@@ -1,0 +1,71 @@
+# TodoSaver on one server: Caddy (TLS) in front of the web and Cobalt.
+# Copy .env.example to .env and keys.example.json to keys.json first (README.md).
+
+services:
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      MEDIA_DOMAIN: ${MEDIA_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+      - cobalt
+
+  web:
+    build:
+      context: ..
+      args:
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL}
+        NEXT_PUBLIC_LEGAL_EMAIL: ${LEGAL_EMAIL:-}
+    restart: unless-stopped
+    environment:
+      COBALT_API_URL: http://cobalt:9000/
+      COBALT_API_KEY: ${COBALT_API_KEY}
+      DISABLED_TOOLS: ${DISABLED_TOOLS:-}
+    # no ports: only Caddy reaches it
+
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    init: true
+    read_only: true
+    restart: unless-stopped
+    environment:
+      # The public address of the tunnels: the media domain behind Caddy.
+      API_URL: ${MEDIA_URL}
+      API_KEY_URL: file:///keys.json
+      API_AUTH_REQUIRED: 1
+      # A tunnel lives 10 minutes; the site resolves again after 8.
+      TUNNEL_LIFESPAN: 600
+      # Phase 2: uncomment with a cookies.json beside this file.
+      # COOKIE_PATH: /cookies.json
+    volumes:
+      - ./keys.json:/keys.json:ro
+      # - ./cookies.json:/cookies.json
+    labels:
+      - com.centurylinklabs.watchtower.scope=cobalt
+    # no ports: the web calls it on the internal network, the world reaches
+    # only /tunnel through Caddy
+
+  # Keeps Cobalt up to date as the networks change (Cobalt's recommendation).
+  watchtower:
+    image: ghcr.io/containrrr/watchtower
+    restart: unless-stopped
+    command: --cleanup --scope cobalt --interval 900 --include-restarting
+    environment:
+      # Watchtower's client defaults to Docker API 1.25; Docker 25+ requires 1.40 or later.
+      DOCKER_API_VERSION: "1.44"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  caddy-data:
+  caddy-config:

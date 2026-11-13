@@ -1,0 +1,69 @@
+/**
+ * Checks every live tool against real public links: resolves each link through
+ * the site's /api/resolve, then fetches the first bytes of the file it returns.
+ *
+ *   bun run check:tools                       # the site on http://localhost:3000
+ *   CHECK_BASE_URL=https://todosaver.example.com bun run check:tools
+ *
+ * Links live in scripts/check-links.json (tool id → public links). Requests are
+ * spaced 3.2 s apart to stay under the site's 20 per minute limit. Exits 1 when
+ * anything fails.
+ */
+import links from "./check-links.json";
+
+type Result =
+  | { status: "single"; file: { url: string; filename: string } }
+  | { status: "picker"; items: { url: string }[]; audio?: { url: string } }
+  | { status: "error"; code: string };
+
+const base = (process.env.CHECK_BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+const GAP_MS = 3200;
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Reads the first chunk of the file and stops: Cobalt tunnels answer 403 to a Range header. */
+async function firstBytes(url: string): Promise<string> {
+  const response = await fetch(url);
+  const reader = response.body?.getReader();
+  const chunk = reader ? await reader.read() : undefined;
+  await reader?.cancel();
+  const size = chunk?.value?.byteLength ?? 0;
+  const type = response.headers.get("content-type") ?? "?";
+  if (!response.ok || size === 0) throw new Error(`HTTP ${response.status}, ${size} bytes`);
+  return `${response.status} ${type}`;
+}
+
+const rows: { tool: string; link: string; result: string; detail: string }[] = [];
+let first = true;
+for (const [tool, urls] of Object.entries(links as Record<string, string[]>)) {
+  for (const url of urls) {
+    if (!first) await pause(GAP_MS);
+    first = false;
+    let result = "FAIL";
+    let detail = "";
+    try {
+      const response = await fetch(`${base}/api/resolve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, tool }),
+      });
+      const data = (await response.json()) as Result;
+      if (data.status === "error") {
+        detail = data.code;
+      } else {
+        const fileUrl = data.status === "single" ? data.file.url : data.items[0]?.url;
+        const count = data.status === "picker" ? `${data.items.length} items${data.audio ? " + audio" : ""}` : "1 file";
+        detail = `${data.status}, ${count}, ${await firstBytes(fileUrl)}`;
+        result = "OK";
+      }
+    } catch (error) {
+      detail = error instanceof Error ? error.message : String(error);
+    }
+    rows.push({ tool, link: url.length > 64 ? `${url.slice(0, 61)}...` : url, result, detail });
+    console.log(`${result.padEnd(4)} ${tool.padEnd(16)} ${url}  ${detail}`);
+  }
+}
+
+console.table(rows);
+const failed = rows.filter((row) => row.result !== "OK").length;
+console.log(failed === 0 ? `All ${rows.length} links passed.` : `${failed} of ${rows.length} links failed.`);
+process.exit(failed === 0 && rows.length > 0 ? 0 : 1);

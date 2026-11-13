@@ -1,5 +1,5 @@
 import { isLocale } from "@/lib/i18n/config";
-import { findTool, liveTools, resolveSection } from "./registry";
+import { findTool, liveTools, networkHasHub, resolveSection, toolPath } from "./registry";
 
 const OG_IMAGE = "opengraph-image";
 
@@ -20,4 +20,17 @@ export function isKnownPath(segments: string[]): boolean {
   }
   if (!findTool(lang, section, slug)) return false;
   return extra === undefined || extra === OG_IMAGE;
+}
+
+/**
+ * Where a path must redirect before rendering, or null. A network with a
+ * single live tool has no hub page: its section sends you to that tool.
+ */
+export function redirectFor(segments: string[]): string | null {
+  const [lang, section, ...rest] = segments;
+  if (!isLocale(lang) || section === undefined || rest.length > 0) return null;
+  const resolved = resolveSection(lang, section);
+  if (resolved?.type !== "network" || networkHasHub(resolved.network.id)) return null;
+  const [tool] = liveTools(resolved.network.id);
+  return tool ? toolPath(lang, tool) : null;
 }

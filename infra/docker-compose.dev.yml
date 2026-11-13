@@ -1,0 +1,18 @@
+# Cobalt alone, on this machine only, for development and `bun run check:tools`.
+#   docker compose -f infra/docker-compose.dev.yml up -d
+# Then run the site with COBALT_API_URL=http://localhost:9000/ and the key from keys.json.
+
+services:
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    init: true
+    read_only: true
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      API_URL: http://localhost:9000/
+      API_KEY_URL: file:///keys.json
+      API_AUTH_REQUIRED: 1
+      TUNNEL_LIFESPAN: 600
+    volumes:
+      - ./keys.json:/keys.json:ro

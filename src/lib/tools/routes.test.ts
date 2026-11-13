@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isKnownPath } from "./routes";
+import { isKnownPath, redirectFor } from "./routes";
 
 const parts = (path: string) => path.split("/").filter(Boolean);
 
@@ -32,5 +32,18 @@ describe("isKnownPath", () => {
     "/fr",
   ])("no conoce %s", (path) => {
     expect(isKnownPath(parts(path))).toBe(false);
+  });
+});
+
+describe("redirectFor", () => {
+  test("una red sin hub lleva a su única herramienta", () => {
+    expect(redirectFor(parts("/es/x"))).toBe("/es/x/descargar-videos");
+    expect(redirectFor(parts("/en/facebook"))).toBe("/en/facebook/video-downloader");
+  });
+
+  test("lo demás no redirige", () => {
+    for (const path of ["/es", "/es/tiktok", "/es/terminos", "/es/x/descargar-videos", "/es/nope"]) {
+      expect(redirectFor(parts(path))).toBeNull();
+    }
   });
 });

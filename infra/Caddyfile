@@ -1,0 +1,17 @@
+# The site: every page and /api/resolve.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+# Downloads: only Cobalt's tunnels are public. Its processing endpoint (POST /)
+# stays on the internal network, where only the web can call it.
+{$MEDIA_DOMAIN} {
+	@tunnel path /tunnel /tunnel/*
+	handle @tunnel {
+		reverse_proxy cobalt:9000
+	}
+	handle {
+		respond 404
+	}
+}
