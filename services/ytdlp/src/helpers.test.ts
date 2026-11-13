@@ -1,0 +1,170 @@
+import { afterAll, describe, expect, test } from "bun:test";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { NETWORKS } from "../../../src/lib/tools/registry";
+import { cookieHeader } from "./cookies";
+import { errorCodeFor } from "./errors";
+import { type YtdlpFormat, pickFormat } from "./formats";
+import { TIKTOK_HOSTS, isTikTokUrl } from "./hosts";
+import { createSlots } from "./slots";
+import { createTunnelStore } from "./tunnels";
+import { runYtdlp } from "./ytdlp";
+
+describe("isTikTokUrl", () => {
+  test("acepta solo TikTok por https", () => {
+    expect(isTikTokUrl("https://www.tiktok.com/@u/video/1")).toBe(true);
+    expect(isTikTokUrl("https://vm.tiktok.com/ZMabc/")).toBe(true);
+    for (const url of [
+      "http://www.tiktok.com/@u/video/1",
+      "https://tiktok.com.evil.com/x",
+      "https://tiktok.com@evil.com/x",
+      "https://www.tiktok.com:8443/x",
+      "https://x.com/u/status/1",
+      "-o /etc/passwd",
+      "",
+    ]) {
+      expect(isTikTokUrl(url), url).toBe(false);
+    }
+  });
+
+  test("los dominios coinciden con el registro de la web", () => {
+    const tiktok = NETWORKS.find((n) => n.id === "tiktok");
+    expect([...TIKTOK_HOSTS].sort()).toEqual([...(tiktok?.hosts ?? [])].sort());
+  });
+});
+
+describe("pickFormat", () => {
+  const f = (over: Partial<YtdlpFormat>): YtdlpFormat => ({ format_id: "x", url: "https://v/x", ...over });
+
+  test("sin marca de agua, prefiere H.264 y la mayor altura", () => {
+    const formats = [
+      f({ format_id: "audio", vcodec: "none" }),
+      f({ format_id: "download", vcodec: "h264", format_note: "watermarked" }),
+      f({ format_id: "wm", vcodec: "h264", height: 1080, format_note: "Watermark" }),
+      f({ format_id: "h265_1080", vcodec: "h265", height: 1080 }),
+      f({ format_id: "h264_540", vcodec: "h264", height: 1024, tbr: 400 }),
+      f({ format_id: "h264_540_hi", vcodec: "h264", height: 1024, tbr: 900 }),
+      f({ format_id: "h264_360", vcodec: "avc1.4d", height: 640 }),
+    ];
+    expect(pickFormat(formats)?.format_id).toBe("h264_540_hi");
+  });
+
+  test("sin H.264 usa el mejor formato sin marca de agua", () => {
+    expect(
+      pickFormat([f({ format_id: "a", vcodec: "h265", height: 720 }), f({ format_id: "b", vcodec: "bytevc1", height: 1024 })])
+        ?.format_id,
+    ).toBe("b");
+  });
+
+  test("sin video utilizable → null", () => {
+    expect(pickFormat([f({ vcodec: "none" }), f({ format_id: "download", vcodec: "h264" })])).toBeNull();
+    expect(pickFormat([])).toBeNull();
+  });
+});
+
+describe("cookieHeader", () => {
+  test("quita los atributos", () => {
+    expect(
+      cookieHeader(
+        "ttwid=a; Domain=.tiktok.com; Path=/; Expires=1794586000; tt_chain_token=b; Domain=.tiktok.com; Path=/; Secure; HttpOnly",
+      ),
+    ).toBe("ttwid=a; tt_chain_token=b");
+  });
+
+  test("vacío o ausente → cadena vacía", () => {
+    expect(cookieHeader(undefined)).toBe("");
+    expect(cookieHeader("")).toBe("");
+  });
+});
+
+describe("createTunnelStore", () => {
+  test("ids largos y distintos que caducan a los 10 minutos", () => {
+    let now = 0;
+    const store = createTunnelStore({ ttlMs: 600_000, now: () => now });
+    const entry = { url: "https://v/1", headers: {}, filename: "a.mp4", ext: "mp4" };
+    const a = store.put(entry);
+    const b = store.put(entry);
+    expect(a).not.toBe(b);
+    expect(a.length).toBeGreaterThanOrEqual(22);
+    expect(store.get(a)).toEqual(entry);
+    expect(store.get("inventado")).toBeUndefined();
+    now = 599_999;
+    expect(store.get(a)).toEqual(entry);
+    now = 600_000;
+    expect(store.get(a)).toBeUndefined();
+  });
+});
+
+describe("createSlots", () => {
+  test("el quinto espera a que se libere un hueco", async () => {
+    const slots = createSlots(4);
+    const held = await Promise.all([0, 1, 2, 3].map(() => slots.acquire(1000)));
+    expect(held.every(Boolean)).toBe(true);
+    const fifth = slots.acquire(1000);
+    held[0]?.();
+    expect(typeof (await fifth)).toBe("function");
+  });
+
+  test("si nadie libera, null al agotar el tiempo", async () => {
+    const slots = createSlots(1);
+    const release = await slots.acquire(100);
+    const started = Date.now();
+    expect(await slots.acquire(50)).toBeNull();
+    expect(Date.now() - started).toBeLessThan(500);
+    release?.();
+    release?.();
+    expect(typeof (await slots.acquire(50))).toBe("function");
+  });
+});
+
+describe("errorCodeFor", () => {
+  test.each([
+    ["ERROR: Unsupported URL: https://www.tiktok.com/@u/photo/1", "error.api.link.unsupported"],
+    ["ERROR: [TikTok] 1: Video not available, status code 10204", "error.api.content.video.unavailable"],
+    ["ERROR: [TikTok] 1: This video is private", "error.api.content.video.unavailable"],
+    ["ERROR: something else broke", "error.api.fetch.fail"],
+    ["", "error.api.fetch.fail"],
+  ])("errorCodeFor(%p) → %s", (stderr, code) => {
+    expect(errorCodeFor(stderr)).toBe(code);
+  });
+});
+
+describe("runYtdlp", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ytdlp-test-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const script = (name: string, body: string) => {
+    const path = join(dir, name);
+    writeFileSync(path, `#!/bin/sh\n${body}\n`);
+    chmodSync(path, 0o755);
+    return path;
+  };
+
+  test("devuelve la información de yt-dlp y le pasa el enlace tras --", async () => {
+    const bin = script(
+      "ok.sh",
+      `for last; do :; done; printf '{"id":"7","formats":[{"format_id":"h","url":"%s"}],"args":"%s"}' "$last" "$*"`,
+    );
+    const result = await runYtdlp("https://www.tiktok.com/@u/video/7", { bin, timeoutMs: 5000 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.info.id).toBe("7");
+    expect(result.info.formats[0]?.url).toBe("https://www.tiktok.com/@u/video/7");
+  });
+
+  test("propaga el error de yt-dlp", async () => {
+    const bin = script("fail.sh", `echo "ERROR: Unsupported URL: x" >&2; exit 1`);
+    expect(await runYtdlp("https://www.tiktok.com/@u/photo/1", { bin, timeoutMs: 5000 })).toEqual({
+      ok: false,
+      stderr: "ERROR: Unsupported URL: x\n",
+    });
+  });
+
+  test("mata el proceso que se cuelga", async () => {
+    const bin = script("hang.sh", "exec sleep 5");
+    const started = Date.now();
+    const result = await runYtdlp("https://www.tiktok.com/@u/video/1", { bin, timeoutMs: 200 });
+    expect(result.ok).toBe(false);
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+});
