@@ -197,6 +197,7 @@
   }
 }
 
+@layer components {
 /* ---------------------------------------------------------------- layout */
 
 .wrap {
@@ -284,7 +285,8 @@
   font-weight: 400;
   font-size: clamp(2rem, 1.35rem + 2.6vw, 3.75rem);
   line-height: 1.06;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.028em;
+  word-spacing: 0.04em;
 }
 .t-h2 {
   font-weight: 400;
@@ -373,6 +375,33 @@
 .link {
   color: inherit;
   text-decoration: none;
+}
+
+}
+
+/* The triptych collage: three sets, each on screen for 2.8 s of the 8.4 s
+   cycle, crossfading over 0.7 s. Set k starts 0.7 s into its fade-in minus
+   k thirds of the cycle, so set one is whole on the first frame. */
+@keyframes collage-set {
+  0% { opacity: 0; }
+  8.33%, 33.33% { opacity: 1; }
+  41.67%, 100% { opacity: 0; }
+}
+.collage__set {
+  opacity: 0;
+  animation: collage-set var(--m-cycle) linear infinite;
+  animation-delay: calc(-0.7s - (3 - var(--set)) * var(--m-cycle) / 3);
+}
+.collage__set:first-child {
+  opacity: 1;
+}
+@media (max-width: 639px), (prefers-reduced-motion: reduce) {
+  .collage__set {
+    animation: none;
+  }
+  .collage__set:not(:first-child) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

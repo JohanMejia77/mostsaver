@@ -1,26 +1,98 @@
 import { notFound } from "next/navigation";
+import { Collage } from "@/components/landing/collage";
+import { UniversalInput } from "@/components/landing/universal-input";
+import { FaqList } from "@/components/site/faq";
 import { PageShell } from "@/components/site/page-shell";
+import { ToolCard } from "@/components/site/tool-card";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { NETWORKS, liveTools, toolPath } from "@/lib/tools/registry";
+import type { Locale } from "@/lib/tools/types";
 
-// Placeholder until Task 9 builds the landing.
 export default async function LandingPage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
+  const other: Locale = lang === "es" ? "en" : "es";
+  const tools = NETWORKS.flatMap((network) =>
+    liveTools(network.id).map((tool) => ({ tool, network })),
+  );
+  const toolHrefs = Object.fromEntries(tools.map(({ tool }) => [tool.id, toolPath(lang, tool)]));
+
   return (
-    <PageShell
-      locale={lang}
-      dict={dict}
-      alternateHref={lang === "es" ? "/en" : "/es"}
-      closeHref="#main"
-    >
-      <section className="hero" data-enter>
+    <PageShell locale={lang} dict={dict} alternateHref={`/${other}`} closeHref="#paste">
+      {/* triptych: the headline, the results people take away, the one field */}
+      <section className="hero" data-enter aria-labelledby="home-h">
         <div className="hero__bg" aria-hidden="true" />
-        <div className="wrap">
-          <h1 className="t-display" data-enter-whole>
-            {dict.landing.h1}
-          </h1>
+        <div className="wrap hero-grid grid gap-6 lg:grid-cols-12">
+          <div className="grid content-start gap-4 lg:col-span-3 lg:content-center">
+            <h1 id="home-h" className="t-display lg:text-[3.25rem]" data-enter-whole>
+              {dict.landing.h1}
+            </h1>
+            <p className="text-base leading-6 text-ink-soft">{dict.landing.subline}</p>
+          </div>
+          <div className="lg:col-span-6 lg:col-start-4">
+            <Collage types={dict.downloader.types} />
+          </div>
+          <div className="grid content-end lg:col-span-3 lg:col-start-10 lg:content-center">
+            <UniversalInput
+              toolHrefs={toolHrefs}
+              labels={{
+                inputLabel: dict.landing.inputLabel,
+                placeholder: dict.landing.inputPlaceholder,
+                submit: dict.landing.inputSubmit,
+                paste: dict.downloader.paste,
+                hint: dict.landing.inputHint,
+                invalid: dict.downloader.errors.invalid_url,
+                unsupported: dict.downloader.errors.unsupported,
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="tools" style={{ ["--hm" as string]: 2 }} aria-labelledby="tools-h">
+        <div className="wrap grid gap-10">
+          <div className="grid max-w-3xl gap-4">
+            <h2 id="tools-h" className="t-h2">
+              {dict.landing.toolsTitle}
+            </h2>
+            <p className="t-lead">{dict.landing.lead}</p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {tools.map(({ tool, network }) => (
+              <li key={tool.id}>
+                <ToolCard
+                  href={toolPath(lang, tool)}
+                  network={network.id}
+                  networkName={network.name}
+                  title={dict.tools[tool.id].shortName}
+                  blurb={dict.tools[tool.id].cardBlurb}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* the page's dealt moment, liquid-type: the statement ripples under a pointer */}
+      <section className="section" id="promise" data-moment="liquid-type" aria-labelledby="promise-h">
+        <div className="wrap grid h-full content-center gap-8">
+          <h2 id="promise-h" className="mo-lt__type t-gradient text-[clamp(3rem,1.6rem+7vw,8.5rem)] font-normal leading-[0.98] tracking-[-0.045em]">
+            {dict.landing.statement}
+          </h2>
+          <p className="t-lead max-w-[46ch]">{dict.site.metaDescription}</p>
+        </div>
+      </section>
+
+      <section className="section" id="faq" aria-labelledby="faq-h">
+        <div className="wrap grid gap-10 lg:grid-cols-12 lg:gap-6">
+          <h2 id="faq-h" className="t-h2 lg:col-span-5">
+            {dict.landing.faqTitle}
+          </h2>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <FaqList items={dict.landing.faq} />
+          </div>
         </div>
       </section>
     </PageShell>

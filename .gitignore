@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design-taste-frontend working state (deal history and waivers are kept)
+.taste-skill/*
+!.taste-skill/history.json
+!.taste-skill/layout-history.json
+!.taste-skill/waivers.json

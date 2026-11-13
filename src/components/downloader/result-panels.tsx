@@ -106,7 +106,7 @@ export function PickerResult({
                 href={item.url}
                 rel="noopener"
                 onClick={(event) => onDownload(event, { kind: "item", index })}
-                className="btn btn-glass inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-medium"
+                className="btn btn-glass inline-flex h-11 items-center justify-center gap-2 rounded-full border-[var(--line)] text-sm font-medium"
               >
                 <DownloadGlyph size={16} />
                 {labels.download}

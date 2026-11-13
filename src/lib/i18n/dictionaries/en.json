@@ -51,7 +51,9 @@
         "q": "Can I download anything I want?",
         "a": "Only public content, and you are responsible for how you use it. Respect the authors' rights and ask for permission before reposting."
       }
-    ]
+    ],
+    "subline": "Videos, photos and audio from TikTok, Instagram, Facebook and X.",
+    "statement": "No watermark. No sign-up."
   },
   "networks": {
     "tiktok": {
@@ -88,7 +90,14 @@
     "limitsTitle": "What doesn't",
     "moreFromNetwork": "More from {network}",
     "otherNetworks": "Other networks",
-    "faqTitle": "Questions about this tool"
+    "faqTitle": "Questions about this tool",
+    "stepTitles": [
+      "Copy the link",
+      "Paste it here",
+      "Save the file"
+    ],
+    "copyLink": "Copy link",
+    "share": "Share"
   },
   "tools": {
     "tiktok-video": {

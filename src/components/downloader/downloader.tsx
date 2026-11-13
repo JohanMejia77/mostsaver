@@ -10,6 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { rememberPendingUrl, takePendingUrl } from "@/lib/downloader/pending";
 import { isStale, initialState, reducer } from "@/lib/downloader/reducer";
 import type { ResolveResult } from "@/lib/engines/types";
 import { formatMessage } from "@/lib/i18n/format";
@@ -18,8 +19,6 @@ import type { ToolId } from "@/lib/tools/types";
 import { extractUrl } from "@/lib/url/extract";
 import { type DownloadTarget, PickerResult, SingleResult } from "./result-panels";
 
-/** The landing page hands a pasted link to the tool through this key. */
-export const PENDING_URL_KEY = "todosaver:pending-url";
 const MULTI_DOWNLOAD_GAP_MS = 700;
 
 type Labels = Dictionary["downloader"];
@@ -53,14 +52,6 @@ function hrefFor(result: ResolveResult, target: DownloadTarget): string | undefi
 }
 
 const subscribeNever = () => () => {};
-
-function rememberForTool(url: string) {
-  try {
-    sessionStorage.setItem(PENDING_URL_KEY, url);
-  } catch {
-    // storage blocked: the person pastes the link again
-  }
-}
 
 /**
  * The tool's one client island: the form in the hero's text column and the
@@ -112,13 +103,7 @@ export function Downloader({
 
   // A link handed over from the landing page or another tool resolves at once.
   useEffect(() => {
-    let pending: string | null = null;
-    try {
-      pending = sessionStorage.getItem(PENDING_URL_KEY);
-      sessionStorage.removeItem(PENDING_URL_KEY);
-    } catch {
-      pending = null;
-    }
+    const pending = takePendingUrl();
     if (!pending) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off hand-over read from storage on mount
     setInput(pending);
@@ -129,7 +114,11 @@ export function Downloader({
 
   const hasResult = state.phase === "single" || state.phase === "picker";
   useEffect(() => {
-    if (hasResult) resultRef.current?.focus();
+    if (!hasResult) return;
+    const heading = resultRef.current;
+    heading?.focus({ preventScroll: true });
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading?.closest(".hero-art")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }, [hasResult]);
 
   /** Tunnels expire: a result older than 8 minutes is resolved again first. */
@@ -253,40 +242,39 @@ export function Downloader({
           >
             {state.phase === "loading" ? labels.loading : labels.submit}
           </button>
-          <p id={statusId} role="status" className="min-h-6 text-sm text-ink-soft">
-            {statusText}
+          <div id={statusId} role="status" className="grid min-h-6 gap-1 text-sm text-ink-soft">
+            {statusText ? <p>{statusText}</p> : null}
             {suggestion ? (
-              <>
-                {" "}
+              <p>
                 {state.phase === "error" ? null : formatMessage(labels.suggestion, { tool: suggestion.name })}{" "}
                 <a
                   href={suggestion.href}
-                  onClick={() => rememberForTool(pendingUrl)}
+                  onClick={() => rememberPendingUrl(pendingUrl)}
                   className="link font-medium text-ink"
                 >
                   {formatMessage(labels.goTo, { tool: suggestion.name })}
                 </a>
-              </>
+              </p>
             ) : null}
-          </p>
+          </div>
         </form>
       </div>
 
       <div
         data-state={hasResult ? "result" : "sample"}
-        className="hero-art relative min-h-[220px] overflow-hidden rounded-[2rem] lg:col-span-6 lg:col-start-7"
+        className="hero-art relative min-h-[220px] scroll-mt-[calc(var(--nav)+16px)] overflow-hidden rounded-[2rem] lg:col-span-6 lg:col-start-7"
         style={{ background: "var(--ground-bg)" }}
       >
         {state.phase === "single" || state.phase === "picker" ? (
           <div className="grid gap-5 p-5 sm:p-8">
             <div className="flex items-center justify-between gap-3">
-              <h2 ref={resultRef} tabIndex={-1} className="text-lg font-medium text-ink outline-none">
+              <h2 ref={resultRef} tabIndex={-1} className="text-base font-medium text-ink outline-none sm:text-lg">
                 {labels.readyTitle}
               </h2>
               <button
                 type="button"
                 onClick={startOver}
-                className="btn btn-glass inline-flex h-11 items-center rounded-full px-4 text-sm font-medium"
+                className="btn btn-glass inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium"
               >
                 {labels.startOver}
               </button>
