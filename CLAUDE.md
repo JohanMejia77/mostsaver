@@ -1,0 +1,33 @@
+@AGENTS.md
+
+# TodoSaver
+
+Sitio para descargar contenido público de TikTok, Facebook, Instagram y X, en
+español e inglés, móvil primero.
+
+- Diseño aprobado: `docs/superpowers/specs/2026-11-12-todosaver-design.md`
+- Plan de la fase 1: `docs/superpowers/plans/2026-11-12-fase-1-web-cobalt.md`
+- Sistema visual: `DESIGN.md`
+
+## Reglas del proyecto
+
+- Bun para instalar, ejecutar scripts y pruebas (`bun test src/lib`). Nada de
+  npm, pnpm ni yarn.
+- Antes de usar una API de Next.js, leer su guía en `node_modules/next/dist/docs/`.
+  Para Tailwind, shadcn y otras librerías, consultar la documentación actual
+  con `npx ctx7@latest`.
+- Cache Components está activo: no exportar `dynamicParams` ni `runtime`; las
+  rutas desconocidas se resuelven con `notFound()`.
+- Idiomas `es` y `en`; inglés por defecto y como `x-default`.
+- El registro `src/lib/tools/registry.ts` es la única fuente de redes,
+  herramientas, slugs y estados. Una herramienta `hidden` no genera página ni
+  aparece en la landing ni en el sitemap.
+- Solo se aceptan enlaces `https` cuyo dominio esté en la lista cerrada de su
+  red. Nunca se guarda ni se registra un enlace pegado.
+- Componentes de servidor por defecto. Islas de cliente: el descargador y el
+  campo de la landing. Sin scripts de terceros.
+- Animación solo con CSS y respetando `prefers-reduced-motion`. Sin modo oscuro.
+- Contraste AA, objetivos táctiles de 44 px o más, y campo y botón principal
+  visibles sin desplazarse en 375 × 667.
+- Los textos no prometen contenido privado ni calidades que no se entregan, y
+  no se repiten entre herramientas cambiando solo el nombre de la red.
