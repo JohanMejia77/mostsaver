@@ -1,0 +1,48 @@
+import type { MediaEngine, PickerItem } from "./types";
+
+function placeholderPhoto(n: number, hue: number): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" viewBox="0 0 360 480"><rect width="360" height="480" fill="hsl(${hue} 70% 80%)"/><text x="180" y="250" font-family="sans-serif" font-size="64" text-anchor="middle" fill="hsl(${hue} 50% 30%)">${n}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * Offline engine for development and tests. The link decides the answer:
+ * `picker` → three photos with audio, `private` → private_or_gone,
+ * `down` → engine_down, anything else → one video.
+ */
+export function createMockEngine(): MediaEngine {
+  return {
+    async resolve({ url }) {
+      const href = url.href;
+      if (href.includes("private")) {
+        return { status: "error", code: "private_or_gone" };
+      }
+      if (href.includes("down")) {
+        return { status: "error", code: "engine_down" };
+      }
+      if (href.includes("picker")) {
+        const items: PickerItem[] = [1, 2, 3].map((n) => {
+          const photo = placeholderPhoto(n, n * 110);
+          return { type: "photo", url: photo, thumb: photo };
+        });
+        return {
+          status: "picker",
+          items,
+          audio: {
+            url: "https://media.invalid/tunnel?id=mock-audio",
+            filename: "mock-audio.mp3",
+            type: "audio",
+          },
+        };
+      }
+      return {
+        status: "single",
+        file: {
+          url: "https://media.invalid/tunnel?id=mock",
+          filename: "mock-video.mp4",
+          type: "video",
+        },
+      };
+    },
+  };
+}

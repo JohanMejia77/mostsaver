@@ -1,0 +1,231 @@
+import { describe, expect, test } from "bun:test";
+import { getTool } from "@/lib/tools/registry";
+import { createCobaltEngine } from "./cobalt";
+import { getEngines } from "./index";
+import { createMockEngine } from "./mock";
+import type { ResolveErrorCode } from "./types";
+
+const tool = getTool("tiktok-video");
+const url = new URL("https://www.tiktok.com/@u/video/1");
+
+type FakeCall = { input: string; init: RequestInit };
+
+function fakeFetch(
+  respond: (call: FakeCall) => Response | Promise<Response>,
+  calls: FakeCall[] = [],
+): typeof fetch {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const call = { input: String(input), init: init ?? {} };
+    calls.push(call);
+    return respond(call);
+  }) as typeof fetch;
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+
+function cobalt(respond: Parameters<typeof fakeFetch>[0], calls?: FakeCall[]) {
+  return createCobaltEngine({
+    apiUrl: "http://cobalt:9000/",
+    apiKey: "k",
+    fetch: fakeFetch(respond, calls),
+    timeoutMs: 50,
+  });
+}
+
+describe("cobalt engine", () => {
+  test("envía cabeceras y cuerpo correctos", async () => {
+    const calls: FakeCall[] = [];
+    await cobalt(
+      () => json({ status: "tunnel", url: "https://m/t", filename: "a.mp4" }),
+      calls,
+    ).resolve({ url, tool });
+
+    expect(calls).toHaveLength(1);
+    const [call] = calls;
+    expect(call.input).toBe("http://cobalt:9000/");
+    expect(call.init.method).toBe("POST");
+    const headers = new Headers(call.init.headers);
+    expect(headers.get("authorization")).toBe("Api-Key k");
+    expect(headers.get("accept")).toBe("application/json");
+    expect(headers.get("content-type")).toBe("application/json");
+    const body = JSON.parse(String(call.init.body));
+    expect(body).toMatchObject({
+      url: "https://www.tiktok.com/@u/video/1",
+      alwaysProxy: true,
+      filenameStyle: "basic",
+      videoQuality: "max",
+      tiktokFullAudio: true,
+    });
+  });
+
+  test("tunnel → single con el tipo según la extensión", async () => {
+    const result = await cobalt(() =>
+      json({ status: "tunnel", url: "https://m/t?id=1", filename: "a.mp4" }),
+    ).resolve({ url, tool });
+    expect(result).toEqual({
+      status: "single",
+      file: { url: "https://m/t?id=1", filename: "a.mp4", type: "video" },
+    });
+  });
+
+  test.each([
+    ["clip.gif", "gif"],
+    ["photo.jpg", "photo"],
+    ["sound.mp3", "audio"],
+    ["noext", "video"],
+  ])("extensión de %s → %s", async (filename, type) => {
+    const result = await cobalt(() =>
+      json({ status: "redirect", url: "https://m/r", filename }),
+    ).resolve({ url, tool });
+    expect(result).toMatchObject({ status: "single", file: { type } });
+  });
+
+  test("picker con audio → picker + audio", async () => {
+    const result = await cobalt(() =>
+      json({
+        status: "picker",
+        audio: "https://m/audio",
+        audioFilename: "sound.mp3",
+        picker: [
+          { type: "photo", url: "https://m/1" },
+          { type: "video", url: "https://m/2", thumb: "https://m/2.jpg" },
+        ],
+      }),
+    ).resolve({ url, tool });
+    expect(result).toEqual({
+      status: "picker",
+      items: [
+        { type: "photo", url: "https://m/1" },
+        { type: "video", url: "https://m/2", thumb: "https://m/2.jpg" },
+      ],
+      audio: { url: "https://m/audio", filename: "sound.mp3", type: "audio" },
+    });
+  });
+
+  test("picker sin audio no incluye audio", async () => {
+    const result = await cobalt(() =>
+      json({ status: "picker", picker: [{ type: "photo", url: "https://m/1" }] }),
+    ).resolve({ url, tool });
+    expect(result).toEqual({
+      status: "picker",
+      items: [{ type: "photo", url: "https://m/1" }],
+    });
+  });
+
+  test.each([
+    ["error.api.content.post.private", "private_or_gone"],
+    ["error.api.content.video.unavailable", "private_or_gone"],
+    ["error.api.fetch.empty", "private_or_gone"],
+    ["error.api.link.unsupported", "unsupported"],
+    ["error.api.service.unsupported", "unsupported"],
+    ["error.api.rate_exceeded", "rate_limited"],
+    ["error.api.fetch.rate", "rate_limited"],
+    ["error.api.fetch.fail", "engine_down"],
+    ["error.api.auth.jwt.missing", "engine_down"],
+  ])("%s → %s", async (code, expected) => {
+    const result = await cobalt(() =>
+      json({ status: "error", error: { code } }, 400),
+    ).resolve({ url, tool });
+    expect(result).toEqual({
+      status: "error",
+      code: expected as ResolveErrorCode,
+    });
+  });
+
+  test("fetch que rechaza → engine_down", async () => {
+    const result = await cobalt(() => {
+      throw new TypeError("connect ECONNREFUSED");
+    }).resolve({ url, tool });
+    expect(result).toEqual({ status: "error", code: "engine_down" });
+  });
+
+  test("respuesta HTML 502 → engine_down", async () => {
+    const result = await cobalt(
+      () => new Response("<html>Bad gateway</html>", { status: 502 }),
+    ).resolve({ url, tool });
+    expect(result).toEqual({ status: "error", code: "engine_down" });
+  });
+
+  test("estado desconocido → engine_down", async () => {
+    const result = await cobalt(() =>
+      json({ status: "local-processing", tunnel: [] }),
+    ).resolve({ url, tool });
+    expect(result).toEqual({ status: "error", code: "engine_down" });
+  });
+
+  test("tiempo agotado → engine_down", async () => {
+    const started = Date.now();
+    const result = await createCobaltEngine({
+      apiUrl: "http://cobalt:9000/",
+      apiKey: "k",
+      fetch: (() => new Promise(() => {})) as unknown as typeof fetch,
+      timeoutMs: 10,
+    }).resolve({ url, tool });
+    expect(result).toEqual({ status: "error", code: "engine_down" });
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+});
+
+describe("mock engine", () => {
+  const mock = createMockEngine();
+  const at = (href: string) => mock.resolve({ url: new URL(href), tool });
+
+  test("por defecto, un video", async () => {
+    expect(await at("https://www.tiktok.com/@u/video/1")).toMatchObject({
+      status: "single",
+      file: { type: "video", url: "https://media.invalid/tunnel?id=mock" },
+    });
+  });
+
+  test("picker → tres fotos con audio", async () => {
+    const result = await at("https://www.tiktok.com/@u/photo/picker");
+    expect(result.status).toBe("picker");
+    if (result.status !== "picker") return;
+    expect(result.items).toHaveLength(3);
+    expect(result.items.every((i) => i.type === "photo")).toBe(true);
+    expect(result.audio?.type).toBe("audio");
+  });
+
+  test("private y down", async () => {
+    expect(await at("https://www.tiktok.com/@private/video/1")).toEqual({
+      status: "error",
+      code: "private_or_gone",
+    });
+    expect(await at("https://www.tiktok.com/@down/video/1")).toEqual({
+      status: "error",
+      code: "engine_down",
+    });
+  });
+});
+
+describe("getEngines", () => {
+  test("MEDIA_ENGINE=mock usa el mock en los dos motores", async () => {
+    const engines = getEngines({ MEDIA_ENGINE: "mock" });
+    expect(await engines.cobalt.resolve({ url, tool })).toMatchObject({
+      status: "single",
+    });
+    expect(await engines.stories.resolve({ url, tool })).toMatchObject({
+      status: "single",
+    });
+  });
+
+  test("sin configuración de Cobalt responde engine_down", async () => {
+    const engines = getEngines({});
+    expect(await engines.cobalt.resolve({ url, tool })).toEqual({
+      status: "error",
+      code: "engine_down",
+    });
+  });
+
+  test("el motor de historias todavía no existe", async () => {
+    const engines = getEngines({ COBALT_API_URL: "http://c/", COBALT_API_KEY: "k" });
+    expect(await engines.stories.resolve({ url, tool })).toEqual({
+      status: "error",
+      code: "unsupported",
+    });
+  });
+});
