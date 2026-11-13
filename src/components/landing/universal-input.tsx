@@ -85,7 +85,6 @@ export function UniversalInput({
         <input
           ref={inputRef}
           id={inputId}
-          name="url"
           type="text"
           inputMode="url"
           autoComplete="off"

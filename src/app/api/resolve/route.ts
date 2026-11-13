@@ -1,5 +1,7 @@
 import { getEngines } from "@/lib/engines";
+import { rateLimitKey } from "@/lib/resolve/client-key";
 import { createRateLimiter } from "@/lib/resolve/rate-limit";
+import { readCappedText } from "@/lib/resolve/read-body";
 import {
   parseDisabledTools,
   resolveRequest,
@@ -19,10 +21,8 @@ function clientIp(headers: Headers): string {
 }
 
 async function readJson(request: Request): Promise<unknown> {
-  const declared = Number(request.headers.get("content-length") ?? 0);
-  if (declared > MAX_BODY_BYTES) return null;
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return null;
+  const text = await readCappedText(request, MAX_BODY_BYTES);
+  if (text === null) return null;
   try {
     return JSON.parse(text);
   } catch {
@@ -32,7 +32,7 @@ async function readJson(request: Request): Promise<unknown> {
 
 // The pasted link is never logged: nothing here writes the body anywhere.
 export async function POST(request: Request) {
-  const { allowed, retryAfterSec } = limiter.check(clientIp(request.headers));
+  const { allowed, retryAfterSec } = limiter.check(rateLimitKey(clientIp(request.headers)));
   if (!allowed) {
     return Response.json(
       { status: "error", code: "rate_limited" },

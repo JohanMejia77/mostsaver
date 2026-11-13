@@ -3,6 +3,10 @@
 	encode zstd gzip
 	# HTTPS only from the first visit on, for the media subdomain too.
 	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	# The API takes a link, never more: refuse bigger bodies before the web reads them.
+	request_body /api/* {
+		max_size 16KB
+	}
 	reverse_proxy web:3000
 }
 

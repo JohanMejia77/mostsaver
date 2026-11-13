@@ -70,6 +70,52 @@ test("doble toque en Descargar hace una sola petición", async ({ page }) => {
   expect(calls).toBe(1);
 });
 
+test("enlace caducado: doble toque en Descargar hace una sola actualización", async ({ page }) => {
+  await page.clock.install();
+  let calls = 0;
+  await page.route("**/api/resolve", async (route) => {
+    calls += 1;
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await route.continue();
+  });
+  await page.route("https://media.invalid/**", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "content-type": "video/mp4", "content-disposition": 'attachment; filename="a.mp4"' },
+      body: "x",
+    }),
+  );
+  await page.goto("/es/x/descargar-videos");
+  await field(page).fill("https://x.com/u/status/1");
+  await submit(page).click();
+  const link = result(page).getByRole("link", { name: "Descargar" });
+  await expect(link).toBeVisible();
+  expect(calls).toBe(1);
+  await page.clock.fastForward("09:00");
+  await link.dblclick();
+  await expect.poll(() => calls).toBe(2);
+  await page.waitForTimeout(1200);
+  expect(calls).toBe(2);
+});
+
+test("enlace caducado: si la actualización falla, se ve el aviso", async ({ page }) => {
+  await page.clock.install();
+  let calls = 0;
+  await page.route("**/api/resolve", async (route) => {
+    calls += 1;
+    if (calls === 1) return route.continue();
+    return route.fulfill({ status: 502, contentType: "text/html", body: "<html>Bad gateway</html>" });
+  });
+  await page.goto("/es/x/descargar-videos");
+  await field(page).fill("https://x.com/u/status/1");
+  await submit(page).click();
+  const link = result(page).getByRole("link", { name: "Descargar" });
+  await expect(link).toBeVisible();
+  await page.clock.fastForward("09:00");
+  await link.click();
+  await expect(page.getByRole("status").filter({ hasText: "no responde" })).toBeVisible();
+});
+
 test("la landing lleva el enlace pegado a su herramienta y lo resuelve", async ({ page }) => {
   await page.goto("/es");
   await page.getByLabel("Pega cualquier enlace").fill("Mira https://www.instagram.com/reel/Cabc/ 🔥");

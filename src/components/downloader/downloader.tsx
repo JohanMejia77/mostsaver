@@ -12,6 +12,7 @@ import {
 } from "react";
 import { rememberPendingUrl, takePendingUrl } from "@/lib/downloader/pending";
 import { isStale, initialState, reducer } from "@/lib/downloader/reducer";
+import { requestResolve } from "@/lib/downloader/request";
 import type { ResolveResult } from "@/lib/engines/types";
 import { formatMessage } from "@/lib/i18n/format";
 import type { Dictionary } from "@/lib/i18n/types";
@@ -22,19 +23,6 @@ import { type DownloadTarget, PickerResult, SingleResult } from "./result-panels
 const MULTI_DOWNLOAD_GAP_MS = 700;
 
 type Labels = Dictionary["downloader"];
-
-async function requestResolve(url: string, tool: ToolId): Promise<ResolveResult> {
-  const response = await fetch("/api/resolve", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url, tool }),
-  });
-  const data: unknown = await response.json();
-  if (!data || typeof data !== "object" || !("status" in data)) {
-    throw new Error("unexpected response");
-  }
-  return data as ResolveResult;
-}
 
 function startDownload(href: string) {
   const link = document.createElement("a");
@@ -73,6 +61,9 @@ export function Downloader({
   const [state, dispatch] = useReducer(reducer, initialState);
   const [input, setInput] = useState("");
   const busy = useRef(false);
+  // One silent refresh at a time: a second tap while it runs is ignored.
+  const refreshing = useRef(false);
+  const [refreshingNow, setRefreshingNow] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const inputId = useId();
@@ -124,6 +115,8 @@ export function Downloader({
   /** Tunnels expire: a result older than 8 minutes is resolved again first. */
   async function refresh(): Promise<ResolveResult | null> {
     if (state.phase !== "single" && state.phase !== "picker") return null;
+    refreshing.current = true;
+    setRefreshingNow(true);
     try {
       const result = await requestResolve(state.url, toolId);
       dispatch({ type: "refreshed", result, at: Date.now() });
@@ -131,10 +124,17 @@ export function Downloader({
     } catch {
       dispatch({ type: "failed" });
       return null;
+    } finally {
+      refreshing.current = false;
+      setRefreshingNow(false);
     }
   }
 
   function onDownload(event: MouseEvent<HTMLAnchorElement>, target: DownloadTarget) {
+    if (refreshing.current) {
+      event.preventDefault();
+      return;
+    }
     if (!isStale(state, Date.now())) return;
     event.preventDefault();
     void refresh().then((fresh) => {
@@ -144,7 +144,7 @@ export function Downloader({
   }
 
   async function onDownloadSelected() {
-    if (state.phase !== "picker" || state.selected.length === 0) return;
+    if (state.phase !== "picker" || state.selected.length === 0 || refreshing.current) return;
     const indexes = state.selected;
     let items = state.items;
     if (isStale(state, Date.now())) {
@@ -183,6 +183,8 @@ export function Downloader({
   const statusText =
     state.phase === "loading"
       ? labels.loading
+      : refreshingNow
+        ? labels.refreshing
       : state.phase === "error"
         ? labels.errors[state.code]
         : hasResult
@@ -213,7 +215,6 @@ export function Downloader({
             <input
               ref={inputRef}
               id={inputId}
-              name="url"
               type="text"
               inputMode="url"
               autoComplete="off"

@@ -86,7 +86,10 @@ export function reducer(state: DownloaderState, action: DownloaderAction): Downl
     }
 
     case "failed":
-      return state.phase === "loading" ? { phase: "error", code: "engine_down" } : state;
+      // a first resolve, or the silent refresh of an expired result, failed
+      return state.phase === "loading" || state.phase === "single" || state.phase === "picker"
+        ? { phase: "error", code: "engine_down" }
+        : state;
 
     case "toggle": {
       if (state.phase !== "picker") return state;

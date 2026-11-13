@@ -69,6 +69,12 @@ describe("reducer", () => {
     expect(reducer(idle, { type: "resolved", result: single, at: 5 })).toBe(idle);
   });
 
+  test("failed tras un resultado (una actualización que falla) también muestra el error", () => {
+    const s = reducer(loading, { type: "resolved", result: single, at: 5 });
+    expect(reducer(s, { type: "failed" })).toEqual({ phase: "error", code: "engine_down" });
+    expect(reducer(initialState, { type: "failed" })).toBe(initialState);
+  });
+
   test("failed → error engine_down", () => {
     expect(reducer(loading, { type: "failed" })).toEqual({ phase: "error", code: "engine_down" });
   });
