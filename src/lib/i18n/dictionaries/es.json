@@ -53,7 +53,21 @@
       }
     ],
     "subline": "Videos, fotos y reels de {networks}.",
-    "statement": "Sin marca de agua. Sin registro."
+    "statement": "Sin marca de agua. Sin registro.",
+    "facts": [
+      {
+        "title": "Gratis",
+        "body": "Sin registro, sin límite de descargas y sin app que instalar."
+      },
+      {
+        "title": "Sin cuenta",
+        "body": "Solo enlaces públicos: tus cuentas de redes nunca intervienen."
+      },
+      {
+        "title": "Nada guardado",
+        "body": "Los enlaces no se guardan y los archivos pasan directos hasta ti."
+      }
+    ]
   },
   "networks": {
     "tiktok": {

@@ -86,9 +86,9 @@ export function SiteFooter({
               </a>
             </div>
           </div>
-          <div className="grid gap-2 border-t border-[var(--line)] pt-6 text-[13px] leading-5 text-muted-ink md:flex md:justify-between md:gap-8">
-            <p>{formatMessage(dict.footer.copyright, { year: YEAR })}</p>
-            <p className="max-w-2xl md:text-right">
+          <div className="grid gap-2 border-t border-[var(--line)] pt-6 text-[13px] leading-5 text-muted-ink lg:grid-cols-12 lg:gap-6">
+            <p className="lg:col-span-5">{formatMessage(dict.footer.copyright, { year: YEAR })}</p>
+            <p className="lg:col-span-6 lg:col-start-7">
               {dict.footer.disclaimer} {dict.footer.trademarks}
             </p>
           </div>

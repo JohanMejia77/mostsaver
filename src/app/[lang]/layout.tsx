@@ -30,23 +30,17 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// The design kit's head line: the hero's words wait for motion.js (700ms at
-// most) instead of flashing. Without script the hero simply stands.
-const ENTER_SCRIPT =
-  "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)";
-
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
 
   return (
-    // The head script adds classes to <html> before React hydrates.
+    // motion.js adds classes to <html> after React hydrates.
     <html lang={lang} className={jakarta.variable} data-type="software" data-motion="" suppressHydrationWarning>
       <head>
         <meta name="page-type" content="software" />
         <meta name="site-kind" content="software" />
-        <script dangerouslySetInnerHTML={{ __html: ENTER_SCRIPT }} />
       </head>
       <body>
         <a

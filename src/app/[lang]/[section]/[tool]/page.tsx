@@ -84,7 +84,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
             toolLinks={toolLinks}
             sample={<SampleWindow kind={tool.kind} withAudio={tool.id === "tiktok-photo"} labels={dict.downloader} />}
           >
-            <div className="grid gap-4">
+            <div className="grid gap-4" data-rise style={{ ["--rise" as string]: 0 }}>
               <Breadcrumbs
                 label={dict.common.breadcrumbLabel}
                 items={[

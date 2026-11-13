@@ -79,7 +79,7 @@ function Hub({ lang, dict, network }: { lang: Locale; dict: Dictionary; network:
       <section className="hero" data-enter aria-labelledby="hub-h">
         <div className="hero__bg" aria-hidden="true" />
         <div className="wrap grid content-start gap-10">
-          <div className="grid max-w-3xl gap-4">
+          <div className="grid max-w-3xl gap-4" data-rise>
             <Breadcrumbs
               label={dict.common.breadcrumbLabel}
               items={[{ name: dict.common.home, href: `/${lang}` }, { name: network.name }]}
@@ -89,7 +89,7 @@ function Hub({ lang, dict, network }: { lang: Locale; dict: Dictionary; network:
             </h1>
             <p className="t-lead max-w-[52ch]">{content.hubLead}</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:gap-6">
+          <div className="grid gap-3 sm:grid-cols-2 lg:gap-6" data-rise style={{ ["--rise" as string]: 2 }}>
             {tools.map((tool) => (
               <ToolCard
                 key={tool.id}

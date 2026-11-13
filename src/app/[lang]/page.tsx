@@ -50,7 +50,7 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
       <section className="hero" data-enter aria-labelledby="home-h">
         <div className="hero__bg" aria-hidden="true" />
         <div className="wrap hero-grid grid gap-6 lg:grid-cols-12">
-          <div className="grid content-start gap-4 lg:col-span-3 lg:content-center">
+          <div className="grid content-start gap-4 lg:col-span-3 lg:content-center" data-rise>
             <h1 id="home-h" className="t-display lg:text-[3.25rem]" data-enter-whole>
               {dict.landing.h1}
             </h1>
@@ -59,7 +59,7 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
           <div className="lg:col-span-6 lg:col-start-4">
             <Collage types={dict.downloader.types} />
           </div>
-          <div className="grid content-end lg:col-span-3 lg:col-start-10 lg:content-center">
+          <div className="grid content-end lg:col-span-3 lg:col-start-10 lg:content-center" data-rise style={{ ["--rise" as string]: 2 }}>
             <UniversalInput
               toolHrefs={toolHrefs}
               labels={{
@@ -76,7 +76,7 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="section" id="tools" style={{ ["--hm" as string]: 2 }} aria-labelledby="tools-h">
+      <section className="section" id="tools" aria-labelledby="tools-h">
         <div className="wrap grid gap-10">
           <div className="grid max-w-3xl gap-4">
             <h2 id="tools-h" className="t-h2">
@@ -107,6 +107,14 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
             {dict.landing.statement}
           </h2>
           <p className="t-lead max-w-[46ch]">{withNetworks(dict.site.metaDescription, lang)}</p>
+          <ul className="grid gap-6 border-t border-[var(--line)] pt-8 sm:grid-cols-3 lg:gap-6">
+            {dict.landing.facts.map((fact) => (
+              <li key={fact.title} className="grid content-start gap-2">
+                <h3 className="t-h3">{fact.title}</h3>
+                <p className="text-[15px] leading-6 text-ink-soft">{fact.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

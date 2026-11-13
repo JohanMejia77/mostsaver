@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   // src/app/global-not-found.tsx.
   experimental: {
     globalNotFound: true,
+    // Most visitors arrive once from search: styles in the HTML remove the
+    // render-blocking CSS requests (FCP/LCP), the case the docs recommend.
+    inlineCss: true,
   },
   // Inlined at build time: the footer's year without reading the clock
   // during prerendering (Cache Components forbids it).

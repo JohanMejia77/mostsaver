@@ -196,6 +196,8 @@ export function Downloader({
         {children}
         <form
           id="downloader"
+          data-rise
+          style={{ ["--rise" as string]: 2 }}
           noValidate
           aria-busy={state.phase === "loading"}
           onSubmit={(event) => {

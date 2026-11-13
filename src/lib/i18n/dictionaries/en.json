@@ -53,7 +53,21 @@
       }
     ],
     "subline": "Videos, photos and reels from {networks}.",
-    "statement": "No watermark. No sign-up."
+    "statement": "No watermark. No sign-up.",
+    "facts": [
+      {
+        "title": "Free",
+        "body": "No sign-up, no download limit and no app to install."
+      },
+      {
+        "title": "No account",
+        "body": "Public links only: your social media accounts are never involved."
+      },
+      {
+        "title": "Nothing kept",
+        "body": "Links are not saved and files pass straight through to you."
+      }
+    ]
   },
   "networks": {
     "tiktok": {
