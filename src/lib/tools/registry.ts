@@ -1,0 +1,206 @@
+import type {
+  LegalPage,
+  Locale,
+  Network,
+  NetworkId,
+  Tool,
+  ToolId,
+} from "./types";
+
+export type * from "./types";
+
+export const LOCALES: readonly Locale[] = ["es", "en"];
+
+/** Display order: TikTok, Instagram, Facebook, X. */
+export const NETWORKS: Network[] = [
+  {
+    id: "tiktok",
+    name: "TikTok",
+    hosts: [
+      "tiktok.com",
+      "www.tiktok.com",
+      "m.tiktok.com",
+      "vm.tiktok.com",
+      "vt.tiktok.com",
+    ],
+    theme: { from: "#25F4EE", to: "#FE2C55", ink: "#000000" },
+  },
+  {
+    id: "instagram",
+    name: "Instagram",
+    hosts: ["instagram.com", "www.instagram.com"],
+    theme: { from: "#F58529", via: "#DD2A7B", to: "#8134AF", ink: "#FFFFFF" },
+  },
+  {
+    id: "facebook",
+    name: "Facebook",
+    hosts: [
+      "facebook.com",
+      "www.facebook.com",
+      "m.facebook.com",
+      "web.facebook.com",
+      "fb.watch",
+    ],
+    theme: { from: "#0866FF", to: "#0A4FD6", ink: "#FFFFFF" },
+  },
+  {
+    id: "x",
+    name: "X",
+    hosts: [
+      "x.com",
+      "www.x.com",
+      "mobile.x.com",
+      "twitter.com",
+      "www.twitter.com",
+      "mobile.twitter.com",
+    ],
+    theme: { from: "#000000", to: "#2F3336", ink: "#FFFFFF" },
+  },
+];
+
+/**
+ * Every tool, live or not. A tool turns `live` only after it works with real
+ * public links (spec §3). Story tools stay hidden until phases 2 and 3.
+ */
+export const TOOLS: Tool[] = [
+  {
+    id: "tiktok-video",
+    network: "tiktok",
+    kind: "video",
+    engine: "cobalt",
+    status: "live",
+    slug: { es: "descargar-videos", en: "video-downloader" },
+  },
+  {
+    id: "tiktok-photo",
+    network: "tiktok",
+    kind: "photo",
+    engine: "cobalt",
+    status: "live",
+    slug: { es: "descargar-fotos", en: "photo-downloader" },
+  },
+  {
+    // Engine is settled in phase 3: Cobalt if it resolves TikTok stories,
+    // otherwise the stories service.
+    id: "tiktok-story",
+    network: "tiktok",
+    kind: "story",
+    engine: "stories",
+    status: "hidden",
+    slug: { es: "descargar-historias", en: "story-downloader" },
+  },
+  {
+    id: "facebook-video",
+    network: "facebook",
+    kind: "video",
+    engine: "cobalt",
+    status: "live",
+    slug: { es: "descargar-videos", en: "video-downloader" },
+  },
+  {
+    id: "facebook-story",
+    network: "facebook",
+    kind: "story",
+    engine: "stories",
+    status: "hidden",
+    slug: { es: "descargar-historias", en: "story-downloader" },
+  },
+  {
+    id: "instagram-photo",
+    network: "instagram",
+    kind: "photo",
+    engine: "cobalt",
+    status: "live",
+    slug: { es: "descargar-fotos", en: "photo-downloader" },
+  },
+  {
+    id: "instagram-reel",
+    network: "instagram",
+    kind: "video",
+    engine: "cobalt",
+    status: "live",
+    slug: { es: "descargar-reels", en: "reels-downloader" },
+  },
+  {
+    // Needs cookies from a dedicated Instagram account (phase 2).
+    id: "instagram-story",
+    network: "instagram",
+    kind: "story",
+    engine: "cobalt",
+    status: "hidden",
+    slug: { es: "descargar-historias", en: "story-downloader" },
+  },
+  {
+    id: "x-video",
+    network: "x",
+    kind: "video",
+    engine: "cobalt",
+    status: "live",
+    slug: { es: "descargar-videos", en: "video-downloader" },
+  },
+];
+
+export const LEGAL_PAGES: LegalPage[] = [
+  { id: "terms", slug: { es: "terminos", en: "terms" } },
+  { id: "privacy", slug: { es: "privacidad", en: "privacy" } },
+];
+
+export function getNetwork(id: NetworkId): Network {
+  const network = NETWORKS.find((n) => n.id === id);
+  if (!network) throw new Error(`Unknown network: ${id}`);
+  return network;
+}
+
+export function getTool(id: ToolId): Tool {
+  const tool = TOOLS.find((t) => t.id === id);
+  if (!tool) throw new Error(`Unknown tool: ${id}`);
+  return tool;
+}
+
+export function liveTools(network?: NetworkId): Tool[] {
+  return TOOLS.filter(
+    (t) => t.status === "live" && (network === undefined || t.network === network),
+  );
+}
+
+/** A network gets its own hub page only when it has two or more live tools. */
+export function networkHasHub(network: NetworkId): boolean {
+  return liveTools(network).length >= 2;
+}
+
+export function toolPath(locale: Locale, tool: Tool): string {
+  return `/${locale}/${tool.network}/${tool.slug[locale]}`;
+}
+
+export function networkPath(locale: Locale, network: NetworkId): string {
+  return `/${locale}/${network}`;
+}
+
+export function legalPath(locale: Locale, page: LegalPage): string {
+  return `/${locale}/${page.slug[locale]}`;
+}
+
+/** Live tool for a localized URL, or undefined (hidden tools have no page). */
+export function findTool(
+  locale: Locale,
+  section: string,
+  slug: string,
+): Tool | undefined {
+  return liveTools().find(
+    (t) => t.network === section && t.slug[locale] === slug,
+  );
+}
+
+export function resolveSection(
+  locale: Locale,
+  section: string,
+):
+  | { type: "network"; network: Network }
+  | { type: "legal"; page: LegalPage }
+  | undefined {
+  const network = NETWORKS.find((n) => n.id === section);
+  if (network) return { type: "network", network };
+  const page = LEGAL_PAGES.find((p) => p.slug[locale] === section);
+  if (page) return { type: "legal", page };
+  return undefined;
+}
