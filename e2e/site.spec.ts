@@ -8,24 +8,27 @@ test("/ redirige según Accept-Language", async ({ request }) => {
   expect(fr.headers().location).toMatch(/\/en$/);
 });
 
-test("la landing enlaza las 4 herramientas live y ninguna oculta", async ({ page }) => {
+test("la landing enlaza las 5 herramientas live y ninguna oculta", async ({ page }) => {
   await page.goto("/es");
   const cards = page.locator("#tools a");
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(5);
   const hrefs = await cards.evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
-  expect(hrefs.some((h) => h.includes("historias") || h.includes("tiktok"))).toBe(false);
+  expect(hrefs.some((h) => h.includes("historias") || h.includes("/tiktok/descargar-fotos"))).toBe(false);
+  expect(hrefs).toContain("/es/tiktok/descargar-videos");
 });
 
 test("una herramienta oculta da 404", async ({ page }) => {
-  for (const path of ["/es/facebook/descargar-historias", "/es/tiktok/descargar-videos", "/es/tiktok"]) {
+  for (const path of ["/es/facebook/descargar-historias", "/es/tiktok/descargar-fotos", "/es/tiktok/descargar-historias"]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);
   }
 });
 
-test("/es/x redirige a /es/x/descargar-videos", async ({ page }) => {
+test("las redes con una sola herramienta redirigen a ella", async ({ page }) => {
   await page.goto("/es/x");
   await expect(page).toHaveURL(/\/es\/x\/descargar-videos$/);
+  await page.goto("/es/tiktok");
+  await expect(page).toHaveURL(/\/es\/tiktok\/descargar-videos$/);
 });
 
 test("cabecera SEO de una herramienta", async ({ page }) => {

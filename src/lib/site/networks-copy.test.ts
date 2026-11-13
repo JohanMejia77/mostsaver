@@ -3,7 +3,7 @@ import { liveNetworkNames, withNetworks } from "./networks-copy";
 
 describe("liveNetworkNames", () => {
   test("solo las redes con herramientas live, en orden de presentación", () => {
-    expect(liveNetworkNames()).toEqual(["Instagram", "Facebook", "X"]);
+    expect(liveNetworkNames()).toEqual(["TikTok", "Instagram", "Facebook", "X"]);
   });
 });
 
@@ -19,7 +19,7 @@ describe("withNetworks", () => {
   });
 
   test("usa las redes live por defecto y deja intacto el texto sin marcas", () => {
-    expect(withNetworks("{networks}", "es")).toBe("Instagram, Facebook y X");
+    expect(withNetworks("{networks}", "es")).toBe("TikTok, Instagram, Facebook y X");
     expect(withNetworks("Sin marcas", "en")).toBe("Sin marcas");
   });
 });

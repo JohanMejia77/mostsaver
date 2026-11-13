@@ -127,7 +127,7 @@ describe("resolveRequest", () => {
   });
 
   test("una herramienta de TikTok oculta → 422 unsupported", async () => {
-    const r = await run({ url: "https://www.tiktok.com/@u/video/1", tool: "tiktok-video" });
+    const r = await run({ url: "https://www.tiktok.com/@u/photo/1", tool: "tiktok-photo" });
     expect(r.http).toBe(422);
     expect(r.result).toEqual({ status: "error", code: "unsupported" });
     expect(r.calls).toHaveLength(0);

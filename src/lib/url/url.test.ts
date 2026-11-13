@@ -96,10 +96,10 @@ describe("pickToolForUrl", () => {
     expect(pick("https://x.com/u/status/1")).toBe("x-video");
   });
 
-  test("TikTok no tiene herramienta mientras esté oculto", () => {
+  test("TikTok: videos y enlaces cortos a videos; las fotos no tienen herramienta", () => {
+    expect(pick("https://www.tiktok.com/@u/video/1")).toBe("tiktok-video");
+    expect(pick("https://vm.tiktok.com/ZMabc/")).toBe("tiktok-video");
     expect(pick("https://www.tiktok.com/@u/photo/1")).toBeUndefined();
-    expect(pick("https://www.tiktok.com/@u/video/1")).toBeUndefined();
-    expect(pick("https://vm.tiktok.com/ZMabc/")).toBeUndefined();
   });
 
   test("una historia no tiene herramienta mientras esté oculta", () => {

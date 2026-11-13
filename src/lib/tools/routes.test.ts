@@ -8,6 +8,8 @@ describe("isKnownPath", () => {
     "/es",
     "/en",
     "/es/instagram",
+    "/es/tiktok",
+    "/es/tiktok/descargar-videos",
     "/es/x",
     "/es/facebook",
     "/es/terminos",
@@ -23,8 +25,7 @@ describe("isKnownPath", () => {
   test.each([
     "/es/facebook/descargar-historias",
     "/es/instagram/descargar-historias",
-    "/es/tiktok",
-    "/es/tiktok/descargar-videos",
+    "/es/tiktok/descargar-fotos",
     "/en/tiktok/photo-downloader",
     "/en/terminos",
     "/es/terms",
@@ -42,10 +43,11 @@ describe("redirectFor", () => {
   test("una red sin hub lleva a su única herramienta", () => {
     expect(redirectFor(parts("/es/x"))).toBe("/es/x/descargar-videos");
     expect(redirectFor(parts("/en/facebook"))).toBe("/en/facebook/video-downloader");
+    expect(redirectFor(parts("/es/tiktok"))).toBe("/es/tiktok/descargar-videos");
   });
 
   test("lo demás no redirige", () => {
-    for (const path of ["/es", "/es/tiktok", "/es/terminos", "/es/x/descargar-videos", "/es/nope"]) {
+    for (const path of ["/es", "/es/instagram", "/es/terminos", "/es/x/descargar-videos", "/es/nope"]) {
       expect(redirectFor(parts(path))).toBeNull();
     }
   });

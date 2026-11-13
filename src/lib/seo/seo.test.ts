@@ -97,10 +97,12 @@ describe("sitemap", () => {
     expect(urls).not.toContain("https://todosaver.example/es/facebook");
     expect(urls).toContain("https://todosaver.example/es");
     expect(urls).toContain("https://todosaver.example/en/instagram");
-    expect(urls.some((u) => u.includes("/tiktok"))).toBe(false);
+    expect(urls).toContain("https://todosaver.example/es/tiktok/descargar-videos");
+    expect(urls).not.toContain("https://todosaver.example/es/tiktok");
+    expect(urls.some((u) => u.includes("descargar-fotos") && u.includes("tiktok"))).toBe(false);
     expect(urls).toContain("https://todosaver.example/es/terminos");
-    // 2 landings + 2 hubs (Instagram) + 8 tools + 4 legal pages
-    expect(entries).toHaveLength(16);
+    // 2 landings + 2 hubs (Instagram) + 10 tools + 4 legal pages
+    expect(entries).toHaveLength(18);
     for (const entry of entries) {
       expect(Object.keys(entry.alternates?.languages ?? {}).sort()).toEqual(["en", "es", "x-default"]);
     }
