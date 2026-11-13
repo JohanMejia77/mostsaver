@@ -1,6 +1,6 @@
 # Adaptador yt-dlp para videos de TikTok — diseño corto
 
-Fecha: 2026-11-13 · Estado: pendiente de aprobación
+Fecha: 2026-11-13 · Estado: aprobado por el dueño
 
 Las líneas marcadas **(mi decisión)** son elecciones mías; el dueño puede
 cambiarlas al revisar.
