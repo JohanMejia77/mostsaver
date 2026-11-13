@@ -8,17 +8,19 @@ test("/ redirige según Accept-Language", async ({ request }) => {
   expect(fr.headers().location).toMatch(/\/en$/);
 });
 
-test("la landing enlaza las 6 herramientas live y ninguna de historias", async ({ page }) => {
+test("la landing enlaza las 4 herramientas live y ninguna oculta", async ({ page }) => {
   await page.goto("/es");
   const cards = page.locator("#tools a");
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(4);
   const hrefs = await cards.evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
-  expect(hrefs.some((h) => h.includes("historias"))).toBe(false);
+  expect(hrefs.some((h) => h.includes("historias") || h.includes("tiktok"))).toBe(false);
 });
 
 test("una herramienta oculta da 404", async ({ page }) => {
-  const response = await page.goto("/es/facebook/descargar-historias");
-  expect(response?.status()).toBe(404);
+  for (const path of ["/es/facebook/descargar-historias", "/es/tiktok/descargar-videos", "/es/tiktok"]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+  }
 });
 
 test("/es/x redirige a /es/x/descargar-videos", async ({ page }) => {
@@ -27,9 +29,9 @@ test("/es/x redirige a /es/x/descargar-videos", async ({ page }) => {
 });
 
 test("cabecera SEO de una herramienta", async ({ page }) => {
-  await page.goto("/es/tiktok/descargar-videos");
+  await page.goto("/es/instagram/descargar-reels");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/es\/tiktok\/descargar-videos$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/es\/instagram\/descargar-reels$/);
   for (const lang of ["es", "en", "x-default"]) {
     await expect(page.locator(`link[rel="alternate"][hreflang="${lang}"]`)).toHaveCount(1);
   }
@@ -42,8 +44,8 @@ test("cabecera SEO de una herramienta", async ({ page }) => {
 });
 
 test("el cambio de idioma lleva a la misma herramienta en inglés", async ({ page }) => {
-  await page.goto("/es/tiktok/descargar-videos");
+  await page.goto("/es/instagram/descargar-reels");
   await page.locator("header").getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en\/tiktok\/video-downloader$/);
-  await expect(page.locator("h1")).toContainText("Download TikTok videos");
+  await expect(page).toHaveURL(/\/en\/instagram\/reels-downloader$/);
+  await expect(page.locator("h1")).toContainText("Download Instagram reels");
 });

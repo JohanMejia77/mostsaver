@@ -83,6 +83,32 @@ Identificadores: `tiktok-video`, `tiktok-photo`, `facebook-video`,
 `tiktok-story`, `facebook-story`, `instagram-story`). Para volver a encenderla,
 quítala de la lista y repite el comando.
 
+## Herramientas ocultas
+
+Una herramienta solo se publica (`status: "live"` en
+`src/lib/tools/registry.ts`) cuando descarga al menos tres enlaces públicos
+reales. Al ocultarla desaparece de la portada, los menús y el sitemap, su URL
+responde 404 y los textos generales dejan de nombrar su red.
+
+| Herramienta | Estado | Motivo (comprobado el 13 de noviembre de 2026) |
+|---|---|---|
+| `tiktok-video`, `tiktok-photo` | Ocultas | Cobalt 11.7.1, la última versión, responde `error.api.fetch.fail` a todos los enlaces de TikTok probados desde Docker en local |
+| `tiktok-story`, `facebook-story` | Ocultas | Fase 3 |
+| `instagram-story` | Oculta | Fase 2 (cookies) |
+
+Para volver a probar TikTok, con Cobalt actualizado o desde el VPS, añade estos
+enlaces a `scripts/check-links.json`, cambia las dos herramientas a `live` y
+ejecuta `bun run check:tools`:
+
+- `https://www.tiktok.com/@tiktok/video/7707063215498399006`
+- `https://www.tiktok.com/@tiktok/video/7704834703446117662`
+- `https://www.tiktok.com/@tiktok/video/7702947070604332319`
+- `https://www.tiktok.com/@tiktok/photo/7704774145829063967`
+
+Si pasan los tres de video y al menos tres de fotos, deja ambas en `live`: los
+textos, la portada y el sitemap las recogen sin más cambios. Si no, vuelve a
+ponerlas en `hidden`.
+
 ## Comprobar el estado
 
 `bun run check:tools` resuelve los enlaces públicos de

@@ -5,7 +5,7 @@ const submit = (page: Page) => page.locator('#downloader button[type="submit"]')
 const result = (page: Page) => page.locator('.hero-art[data-state="result"]');
 
 test("campo y botón visibles sin desplazarse", async ({ page }) => {
-  await page.goto("/es/tiktok/descargar-videos");
+  await page.goto("/es/x/descargar-videos");
   for (const locator of [field(page), submit(page)]) {
     const box = await locator.boundingBox();
     expect(box).not.toBeNull();
@@ -15,8 +15,8 @@ test("campo y botón visibles sin desplazarse", async ({ page }) => {
 });
 
 test("enlace normal → aparece un enlace de descarga", async ({ page }) => {
-  await page.goto("/es/tiktok/descargar-videos");
-  await field(page).fill("https://www.tiktok.com/@u/video/1");
+  await page.goto("/es/x/descargar-videos");
+  await field(page).fill("https://x.com/u/status/1");
   await submit(page).click();
   const link = result(page).getByRole("link", { name: "Descargar" });
   await expect(link).toBeVisible();
@@ -24,8 +24,8 @@ test("enlace normal → aparece un enlace de descarga", async ({ page }) => {
 });
 
 test('enlace "picker" → 3 elementos, seleccionar todo y botón de audio', async ({ page }) => {
-  await page.goto("/es/tiktok/descargar-fotos");
-  await field(page).fill("https://www.tiktok.com/@u/photo/picker");
+  await page.goto("/es/instagram/descargar-fotos");
+  await field(page).fill("https://www.instagram.com/p/picker/");
   await submit(page).click();
   await expect(result(page).getByRole("checkbox")).toHaveCount(3);
   await expect(result(page).getByRole("button", { name: "Descargar seleccionados (3)" })).toBeVisible();
@@ -37,7 +37,7 @@ test('enlace "picker" → 3 elementos, seleccionar todo y botón de audio', asyn
 });
 
 test("enlace de otra red → error con enlace a la herramienta correcta", async ({ page }) => {
-  await page.goto("/es/tiktok/descargar-videos");
+  await page.goto("/es/x/descargar-videos");
   await field(page).fill("https://www.instagram.com/p/Cabc/");
   await submit(page).click();
   const status = page.getByRole("status").filter({ hasText: "Ese enlace es de otra red." });
@@ -63,8 +63,8 @@ test("doble toque en Descargar hace una sola petición", async ({ page }) => {
     await new Promise((resolve) => setTimeout(resolve, 400));
     await route.continue();
   });
-  await page.goto("/es/tiktok/descargar-videos");
-  await field(page).fill("https://www.tiktok.com/@u/video/1");
+  await page.goto("/es/x/descargar-videos");
+  await field(page).fill("https://x.com/u/status/1");
   await submit(page).dblclick();
   await expect(result(page).getByRole("link", { name: "Descargar" })).toBeVisible();
   expect(calls).toBe(1);

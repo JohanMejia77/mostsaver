@@ -15,9 +15,15 @@ import {
 } from "./registry";
 
 describe("registry", () => {
-  test("hay 9 herramientas y 6 live", () => {
+  test("hay 9 herramientas y 4 live", () => {
     expect(TOOLS).toHaveLength(9);
-    expect(liveTools()).toHaveLength(6);
+    expect(liveTools()).toHaveLength(4);
+  });
+
+  test("TikTok queda oculto mientras Cobalt no pueda descargarlo", () => {
+    expect(getTool("tiktok-video").status).toBe("hidden");
+    expect(getTool("tiktok-photo").status).toBe("hidden");
+    expect(liveTools("tiktok")).toHaveLength(0);
   });
 
   test("las tres herramientas de historias empiezan ocultas", () => {
@@ -44,14 +50,15 @@ describe("registry", () => {
   });
 
   test("findTool ignora las ocultas", () => {
-    expect(findTool("es", "tiktok", "descargar-fotos")?.id).toBe(
-      "tiktok-photo",
+    expect(findTool("es", "instagram", "descargar-fotos")?.id).toBe(
+      "instagram-photo",
     );
+    expect(findTool("es", "tiktok", "descargar-videos")).toBeUndefined();
     expect(findTool("en", "instagram", "reels-downloader")?.id).toBe(
       "instagram-reel",
     );
     expect(findTool("es", "facebook", "descargar-historias")).toBeUndefined();
-    expect(findTool("en", "tiktok", "descargar-fotos")).toBeUndefined();
+    expect(findTool("en", "instagram", "descargar-fotos")).toBeUndefined();
     expect(findTool("es", "nope", "descargar-fotos")).toBeUndefined();
   });
 
@@ -72,7 +79,7 @@ describe("registry", () => {
   });
 
   test("hub solo con 2+ herramientas live", () => {
-    expect(networkHasHub("tiktok")).toBe(true);
+    expect(networkHasHub("tiktok")).toBe(false);
     expect(networkHasHub("instagram")).toBe(true);
     expect(networkHasHub("x")).toBe(false);
     expect(networkHasHub("facebook")).toBe(false);

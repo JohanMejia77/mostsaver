@@ -46,8 +46,10 @@ for (const [tool, urls] of Object.entries(links as Record<string, string[]>)) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url, tool }),
       });
-      const data = (await response.json()) as Result;
-      if (data.status === "error") {
+      const data = (await response.json().catch(() => null)) as Result | null;
+      if (!data || typeof data !== "object") {
+        detail = `HTTP ${response.status}, no JSON answer (is the site up?)`;
+      } else if (data.status === "error") {
         detail = data.code;
       } else {
         const fileUrl = data.status === "single" ? data.file.url : data.items[0]?.url;

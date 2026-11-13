@@ -101,16 +101,16 @@ describe("resolveRequest", () => {
   });
 
   test("enlace inválido → 422 invalid_url sin llamar al motor", async () => {
-    for (const url of ["hola", "https://evil.com/x", "http://www.tiktok.com/@u/video/1", "x".repeat(3000)]) {
-      const r = await run({ url, tool: "tiktok-video" });
+    for (const url of ["hola", "https://evil.com/x", "http://x.com/u/status/1", "x".repeat(3000)]) {
+      const r = await run({ url, tool: "x-video" });
       expect(r.http).toBe(422);
       expect(r.result).toEqual({ status: "error", code: "invalid_url" });
       expect(r.calls).toHaveLength(0);
     }
   });
 
-  test("enlace de instagram en tiktok-video → wrong_network + suggestedTool instagram-photo", async () => {
-    const r = await run({ url: "https://www.instagram.com/p/Cabc/", tool: "tiktok-video" });
+  test("enlace de instagram en x-video → wrong_network + suggestedTool instagram-photo", async () => {
+    const r = await run({ url: "https://www.instagram.com/p/Cabc/", tool: "x-video" });
     expect(r.http).toBe(422);
     expect(r.result).toEqual({
       status: "error",
@@ -120,10 +120,17 @@ describe("resolveRequest", () => {
     expect(r.calls).toHaveLength(0);
   });
 
-  test("fotos en tiktok-video → 200 con suggestedTool tiktok-photo", async () => {
-    const r = await run({ url: "https://vm.tiktok.com/ZMabc/", tool: "tiktok-video" }, photos);
+  test("fotos en instagram-reel → 200 con suggestedTool instagram-photo", async () => {
+    const r = await run({ url: "https://www.instagram.com/p/Cabc/", tool: "instagram-reel" }, photos);
     expect(r.http).toBe(200);
-    expect(r.result).toEqual({ ...photos, suggestedTool: "tiktok-photo" });
+    expect(r.result).toEqual({ ...photos, suggestedTool: "instagram-photo" });
+  });
+
+  test("una herramienta de TikTok oculta → 422 unsupported", async () => {
+    const r = await run({ url: "https://www.tiktok.com/@u/video/1", tool: "tiktok-video" });
+    expect(r.http).toBe(422);
+    expect(r.result).toEqual({ status: "error", code: "unsupported" });
+    expect(r.calls).toHaveLength(0);
   });
 
   test("un reel en instagram-photo → 200 con suggestedTool instagram-reel", async () => {
@@ -151,9 +158,9 @@ describe("resolveRequest", () => {
   });
 
   test("texto compartido con enlace dentro → 200 y el motor recibe el enlace limpio", async () => {
-    const r = await run({ url: "Mira esto 😂 https://vm.tiktok.com/ZMabc/ #fyp", tool: "tiktok-video" });
+    const r = await run({ url: "Mira esto 😂 https://x.com/u/status/1 #fyp", tool: "x-video" });
     expect(r.http).toBe(200);
-    expect(r.calls).toEqual([{ url: "https://vm.tiktok.com/ZMabc/", tool: "tiktok-video" }]);
+    expect(r.calls).toEqual([{ url: "https://x.com/u/status/1", tool: "x-video" }]);
   });
 
   test.each([

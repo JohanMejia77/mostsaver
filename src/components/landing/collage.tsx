@@ -1,6 +1,7 @@
 import { AudioGlyph, ImageGlyph, PlayGlyph } from "@/components/downloader/glyphs";
 import { NetworkIcon } from "@/components/site/network-icon";
 import type { Dictionary } from "@/lib/i18n/types";
+import { NETWORKS, liveTools } from "@/lib/tools/registry";
 import type { NetworkId } from "@/lib/tools/types";
 
 type Types = Dictionary["downloader"]["types"];
@@ -9,31 +10,51 @@ type Piece = {
   file: string;
   type: keyof Types;
   thumbs?: number;
-  place: string;
 };
 
-/** Three sets of results TodoSaver hands back, in the triptych hero's frame. */
-const SETS: Piece[][] = [
-  [
-    { network: "tiktok", file: "video.mp4", type: "video", place: "left-[5%] top-[6%] w-[56%]" },
-    { network: "instagram", file: "foto-1.jpg", type: "photo", thumbs: 3, place: "right-[4%] top-[30%] w-[46%]" },
-    { network: "tiktok", file: "audio.mp3", type: "audio", place: "right-[4%] bottom-[4%] w-[50%]" },
+/** What each network hands back; a network shows only while it has live tools. */
+const POOL: Record<NetworkId, Piece[]> = {
+  tiktok: [
+    { network: "tiktok", file: "video.mp4", type: "video" },
+    { network: "tiktok", file: "audio.mp3", type: "audio" },
+    { network: "tiktok", file: "foto-2.jpg", type: "photo", thumbs: 2 },
   ],
-  [
-    { network: "instagram", file: "reel.mp4", type: "video", place: "left-[5%] top-[6%] w-[52%]" },
-    { network: "x", file: "clip.gif", type: "gif", place: "right-[4%] top-[34%] w-[44%]" },
-    { network: "facebook", file: "video.mp4", type: "video", place: "right-[4%] bottom-[4%] w-[54%]" },
+  instagram: [
+    { network: "instagram", file: "foto-1.jpg", type: "photo", thumbs: 3 },
+    { network: "instagram", file: "reel.mp4", type: "video" },
   ],
-  [
-    { network: "tiktok", file: "foto-2.jpg", type: "photo", thumbs: 2, place: "left-[5%] top-[6%] w-[50%]" },
-    { network: "x", file: "video.mp4", type: "video", place: "right-[4%] top-[26%] w-[48%]" },
-    { network: "facebook", file: "reel.mp4", type: "video", place: "right-[4%] bottom-[4%] w-[46%]" },
+  facebook: [
+    { network: "facebook", file: "video.mp4", type: "video" },
+    { network: "facebook", file: "reel.mp4", type: "video" },
   ],
+  x: [
+    { network: "x", file: "clip.gif", type: "gif" },
+    { network: "x", file: "video.mp4", type: "video" },
+  ],
+};
+
+/** The three places in a set: top left, right, bottom right (the pause disc's corner). */
+const PLACES = [
+  "left-[5%] top-[6%] w-[54%]",
+  "right-[4%] top-[30%] w-[46%]",
+  "right-[4%] bottom-[4%] w-[50%]",
 ];
+
+/** Three sets of three, taking the live networks' pieces in turn. */
+function buildSets(): (Piece & { place: string })[][] {
+  const live = NETWORKS.filter((n) => liveTools(n.id).length > 0).map((n) => POOL[n.id]);
+  const pool: Piece[] = [];
+  for (let i = 0; pool.length < 9 && live.some((pieces) => i < pieces.length); i++) {
+    for (const pieces of live) if (pieces[i]) pool.push(pieces[i]);
+  }
+  return [0, 1, 2].map((set) =>
+    PLACES.map((place, slot) => ({ ...pool[(set * 3 + slot) % pool.length], place })),
+  );
+}
 
 const GLYPH = { video: PlayGlyph, gif: PlayGlyph, photo: ImageGlyph, audio: AudioGlyph };
 
-function PieceCard({ piece, types }: { piece: Piece; types: Types }) {
+function PieceCard({ piece, types }: { piece: Piece & { place: string }; types: Types }) {
   const Glyph = GLYPH[piece.type];
   return (
     <div className={`absolute ${piece.place} rounded-3xl bg-white p-3 shadow-[0_24px_50px_-26px_rgb(74_58_128/0.4)]`}>
@@ -79,10 +100,10 @@ export function Collage({ types }: { types: Types }) {
   return (
     <div className="frame hero-art relative h-full min-h-[300px] overflow-hidden rounded-[2rem]" style={{ background: "var(--ground-bg)" }} data-state="sample">
       <div data-m-loop className="collage absolute inset-0" style={{ ["--m-cycle" as string]: "8.4s", ["--m-still" as string]: "0.2" }} aria-hidden="true">
-        {SETS.map((set, index) => (
+        {buildSets().map((set, index) => (
           <div key={index} className="collage__set absolute inset-0" style={{ ["--set" as string]: index }}>
             {set.map((piece) => (
-              <PieceCard key={`${piece.network}-${piece.file}`} piece={piece} types={types} />
+              <PieceCard key={`${piece.network}-${piece.file}-${piece.place}`} piece={piece} types={types} />
             ))}
           </div>
         ))}

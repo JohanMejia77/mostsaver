@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "TodoSaver",
-    "metaTitle": "TodoSaver: TikTok, Instagram, Facebook and X Downloader",
-    "metaDescription": "Download videos, photos, reels and audio from TikTok, Instagram, Facebook and X. Free, no watermark and no account. Made to use from your phone."
+    "metaTitle": "TodoSaver: {networks} Downloader",
+    "metaDescription": "Download videos, photos and reels from {networks}. Free, no watermark and no account, straight from your phone."
   },
   "common": {
     "home": "Home",
@@ -23,9 +23,9 @@
   },
   "landing": {
     "h1": "Save what you see on social media",
-    "lead": "Paste a link from TikTok, Instagram, Facebook or X and download the video, photo or audio. Free, no account, right from your phone.",
+    "lead": "Paste a link from {networks} and download the video or the photos. Free, no account, right from your phone.",
     "inputLabel": "Paste any link",
-    "inputPlaceholder": "Paste a TikTok, Instagram, Facebook or X link",
+    "inputPlaceholder": "Paste a link from {networksOr}",
     "inputSubmit": "Continue",
     "inputHint": "We'll open the right tool for you.",
     "toolsTitle": "Tools by network",
@@ -52,7 +52,7 @@
         "a": "Only public content, and you are responsible for how you use it. Respect the authors' rights and ask for permission before reposting."
       }
     ],
-    "subline": "Videos, photos and audio from TikTok, Instagram, Facebook and X.",
+    "subline": "Videos, photos and reels from {networks}.",
     "statement": "No watermark. No sign-up."
   },
   "networks": {

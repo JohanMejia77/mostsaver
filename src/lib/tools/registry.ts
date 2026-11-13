@@ -63,6 +63,10 @@ export const NETWORKS: Network[] = [
 /**
  * Every tool, live or not. A tool turns `live` only after it works with real
  * public links (spec §3). Story tools stay hidden until phases 2 and 3.
+ *
+ * TikTok (2026-11-13): Cobalt 11.7.1, the latest release, answers
+ * error.api.fetch.fail for every TikTok link tested, so both TikTok tools are
+ * hidden until it works again (infra/README.md, "Herramientas ocultas").
  */
 export const TOOLS: Tool[] = [
   {
@@ -70,7 +74,7 @@ export const TOOLS: Tool[] = [
     network: "tiktok",
     kind: "video",
     engine: "cobalt",
-    status: "live",
+    status: "hidden",
     slug: { es: "descargar-videos", en: "video-downloader" },
   },
   {
@@ -78,7 +82,7 @@ export const TOOLS: Tool[] = [
     network: "tiktok",
     kind: "photo",
     engine: "cobalt",
-    status: "live",
+    status: "hidden",
     slug: { es: "descargar-fotos", en: "photo-downloader" },
   },
   {

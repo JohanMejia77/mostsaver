@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, isLocale } from "./config";
 import en from "./dictionaries/en.json";
 import es from "./dictionaries/es.json";
 import { formatMessage } from "./format";
+import { withNetworks } from "@/lib/site/networks-copy";
 import { pickLocale } from "./pick-locale";
 
 describe("formatMessage", () => {
@@ -98,11 +99,17 @@ describe("dictionaries", () => {
         ["terms", dict.legal.terms],
         ["privacy", dict.legal.privacy],
       ] as const;
+      // general copy names the live networks: check today's list and all four
+      const lists = [undefined, ["TikTok", "Instagram", "Facebook", "X"]];
       for (const [name, meta] of metas) {
-        const where = `${locale}/${name}`;
-        expect(meta.metaTitle.length, `${where} metaTitle`).toBeLessThanOrEqual(60);
-        expect(meta.metaDescription.length, `${where} metaDescription`).toBeGreaterThanOrEqual(120);
-        expect(meta.metaDescription.length, `${where} metaDescription`).toBeLessThanOrEqual(160);
+        for (const names of lists) {
+          const where = `${locale}/${name} (${names ? "all" : "live"} networks)`;
+          const title = withNetworks(meta.metaTitle, locale as "es" | "en", names);
+          const description = withNetworks(meta.metaDescription, locale as "es" | "en", names);
+          expect(title.length, `${where} metaTitle`).toBeLessThanOrEqual(60);
+          expect(description.length, `${where} metaDescription`).toBeGreaterThanOrEqual(120);
+          expect(description.length, `${where} metaDescription`).toBeLessThanOrEqual(160);
+        }
       }
     }
   });

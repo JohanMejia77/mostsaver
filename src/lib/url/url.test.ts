@@ -90,13 +90,16 @@ describe("pickToolForUrl", () => {
   };
 
   test("elige herramienta por tipo y red", () => {
-    expect(pick("https://www.tiktok.com/@u/photo/1")).toBe("tiktok-photo");
-    expect(pick("https://www.tiktok.com/@u/video/1")).toBe("tiktok-video");
-    expect(pick("https://vm.tiktok.com/ZMabc/")).toBe("tiktok-video");
     expect(pick("https://www.instagram.com/p/Cabc/")).toBe("instagram-photo");
     expect(pick("https://www.instagram.com/reel/Cabc/")).toBe("instagram-reel");
     expect(pick("https://fb.watch/abc/")).toBe("facebook-video");
     expect(pick("https://x.com/u/status/1")).toBe("x-video");
+  });
+
+  test("TikTok no tiene herramienta mientras esté oculto", () => {
+    expect(pick("https://www.tiktok.com/@u/photo/1")).toBeUndefined();
+    expect(pick("https://www.tiktok.com/@u/video/1")).toBeUndefined();
+    expect(pick("https://vm.tiktok.com/ZMabc/")).toBeUndefined();
   });
 
   test("una historia no tiene herramienta mientras esté oculta", () => {

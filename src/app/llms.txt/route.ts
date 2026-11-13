@@ -1,6 +1,7 @@
 import en from "@/lib/i18n/dictionaries/en.json";
 import es from "@/lib/i18n/dictionaries/es.json";
 import { absoluteUrl } from "@/lib/seo/site";
+import { withNetworks } from "@/lib/site/networks-copy";
 import { LEGAL_PAGES, legalPath, liveTools, toolPath } from "@/lib/tools/registry";
 
 /** A plain-text map of the site for AI search engines (https://llmstxt.org). */
@@ -8,7 +9,7 @@ export function GET() {
   const lines = [
     "# TodoSaver",
     "",
-    `> ${en.site.metaDescription}`,
+    `> ${withNetworks(en.site.metaDescription, "en")}`,
     "",
     "TodoSaver is a free web tool. It downloads public content only, needs no account and keeps neither the links nor the files. Every tool exists in English and Spanish.",
     "",

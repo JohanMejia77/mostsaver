@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "TodoSaver",
-    "metaTitle": "TodoSaver: descargar de TikTok, Instagram, Facebook y X",
-    "metaDescription": "Descarga videos, fotos, reels y audio de TikTok, Instagram, Facebook y X. Gratis, sin marca de agua y sin cuenta. Pensado para usar desde el teléfono."
+    "metaTitle": "TodoSaver: descargar de {networks}",
+    "metaDescription": "Descarga videos, fotos y reels de {networks}. Gratis, sin marca de agua y sin cuenta, directamente desde tu teléfono."
   },
   "common": {
     "home": "Inicio",
@@ -23,9 +23,9 @@
   },
   "landing": {
     "h1": "Guarda lo que ves en tus redes",
-    "lead": "Pega un enlace de TikTok, Instagram, Facebook o X y descarga el video, la foto o el audio. Gratis, sin cuenta y desde tu teléfono.",
+    "lead": "Pega un enlace de {networks} y descarga el video o las fotos. Gratis, sin cuenta y desde tu teléfono.",
     "inputLabel": "Pega cualquier enlace",
-    "inputPlaceholder": "Pega un enlace de TikTok, Instagram, Facebook o X",
+    "inputPlaceholder": "Pega un enlace de {networksOr}",
     "inputSubmit": "Continuar",
     "inputHint": "Te llevamos a la herramienta adecuada.",
     "toolsTitle": "Herramientas por red",
@@ -52,7 +52,7 @@
         "a": "Solo contenido público, y eres responsable de cómo lo usas. Respeta los derechos de sus autores y pide permiso antes de volver a publicarlo."
       }
     ],
-    "subline": "Videos, fotos y audio de TikTok, Instagram, Facebook y X.",
+    "subline": "Videos, fotos y reels de {networks}.",
     "statement": "Sin marca de agua. Sin registro."
   },
   "networks": {
