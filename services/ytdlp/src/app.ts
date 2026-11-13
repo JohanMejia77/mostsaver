@@ -40,7 +40,7 @@ const TIMED_OUT = Symbol("timed out");
 
 /**
  * The service, with the same API as Cobalt: `POST /` resolves a TikTok link
- * into a tunnel, `GET /tunnel?id=` streams the file. Links and file URLs are
+ * into a tunnel, `GET /ytdlp/tunnel?id=` (the public path, so dev and production share URLs) streams the file. Links and file URLs are
  * never logged.
  */
 export function createApp(deps: AppDeps) {
@@ -153,7 +153,7 @@ export function createApp(deps: AppDeps) {
     async fetch(request: Request): Promise<Response> {
       const url = new URL(request.url);
       if (request.method === "POST" && url.pathname === "/") return resolve(request);
-      if (request.method === "GET" && url.pathname === "/tunnel") return tunnel(url.searchParams.get("id"));
+      if (request.method === "GET" && url.pathname === "/ytdlp/tunnel") return tunnel(url.searchParams.get("id"));
       if (request.method === "GET" && url.pathname === "/health") return new Response("ok");
       return new Response("Not found", { status: 404 });
     },

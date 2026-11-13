@@ -19,6 +19,7 @@ services:
     depends_on:
       - web
       - cobalt
+      - ytdlp
 
   web:
     build:
@@ -30,6 +31,8 @@ services:
     environment:
       COBALT_API_URL: http://cobalt:9000/
       COBALT_API_KEY: ${COBALT_API_KEY}
+      YTDLP_API_URL: http://ytdlp:9100/
+      YTDLP_API_KEY: ${YTDLP_API_KEY}
       DISABLED_TOOLS: ${DISABLED_TOOLS:-}
     # no ports: only Caddy reaches it
 
@@ -54,6 +57,24 @@ services:
       - com.centurylinklabs.watchtower.scope=cobalt
     # no ports: the web calls it on the internal network, the world reaches
     # only /tunnel through Caddy
+
+  # TikTok videos: yt-dlp behind Cobalt's API (services/ytdlp). The world
+  # reaches only /ytdlp/tunnel through Caddy.
+  ytdlp:
+    build:
+      context: ../services/ytdlp
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      YTDLP_API_KEY: ${YTDLP_API_KEY}
+      PUBLIC_URL: ${MEDIA_URL}
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:9100/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   # Keeps Cobalt up to date as the networks change (Cobalt's recommendation).
   watchtower:

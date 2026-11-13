@@ -6,11 +6,13 @@ Todo corre en un solo servidor con Docker Compose:
 |---|---|---|
 | `proxy` (Caddy) | HTTPS automático, compresión, enruta por dominio | Puertos 80 y 443 |
 | `web` (Next.js con Bun) | Páginas y `POST /api/resolve` | Solo a Caddy |
-| `cobalt` | Resuelve enlaces y sirve los archivos (túneles) | Solo `/tunnel` a través de Caddy |
+| `cobalt` | Resuelve enlaces y sirve los archivos (túneles) de Instagram, Facebook y X | Solo `/tunnel` a través de Caddy |
+| `ytdlp` | Lo mismo para los videos de TikTok, con yt-dlp y la misma API que Cobalt | Solo `/ytdlp/tunnel` a través de Caddy |
 | `watchtower` | Actualiza Cobalt cuando sale una versión nueva | Nada |
 
-El punto de Cobalt que resuelve enlaces (`POST /`) no es accesible desde
-internet: solo la web lo llama, por la red interna de Docker y con su clave.
+Los puntos que resuelven enlaces (`POST /` de Cobalt y del servicio `ytdlp`)
+no son accesibles desde internet: solo la web los llama, por la red interna de
+Docker y con su clave.
 Los archivos bajan directamente de `media.tu-dominio` y no pasan por la web.
 
 ## Requisitos
@@ -38,7 +40,8 @@ cp keys.example.json keys.json
    ```
 
 2. Pon esa clave en `keys.json` (sustituyendo la de ejemplo) y en `.env` como
-   `COBALT_API_KEY`.
+   `COBALT_API_KEY`. Genera otra distinta para `YTDLP_API_KEY`, la clave del
+   servicio de yt-dlp.
 3. Rellena en `.env` los dominios (`SITE_DOMAIN`, `MEDIA_DOMAIN`, `SITE_URL`,
    `MEDIA_URL`) y, si quieres que aparezca en Términos y Privacidad,
    `LEGAL_EMAIL`. **Falta antes de publicar:** sin correo, las páginas legales no
@@ -99,22 +102,38 @@ responde 404 y los textos generales dejan de nombrar su red.
 
 | Herramienta | Estado | Motivo (comprobado el 13 de noviembre de 2026) |
 |---|---|---|
-| `tiktok-video`, `tiktok-photo` | Ocultas | Cobalt 11.7.1, la última versión, responde `error.api.fetch.fail` a todos los enlaces de TikTok probados desde Docker en local |
+| `tiktok-photo` | Oculta | Cobalt 11.7.1 falla con todos los enlaces de TikTok, y yt-dlp no admite las publicaciones de fotos (`No suitable extractor`) |
 | `tiktok-story`, `facebook-story` | Ocultas | Fase 3 |
 | `instagram-story` | Oculta | Fase 2 (cookies) |
 
-Para volver a probar TikTok, con Cobalt actualizado o desde el VPS, añade estos
-enlaces a `scripts/check-links.json`, cambia las dos herramientas a `live` y
-ejecuta `bun run check:tools`:
+Los videos de TikTok (`tiktok-video`) usan el servicio `ytdlp`, no Cobalt.
 
-- `https://www.tiktok.com/@tiktok/video/7707063215498399006`
-- `https://www.tiktok.com/@tiktok/video/7704834703446117662`
-- `https://www.tiktok.com/@tiktok/video/7702947070604332319`
-- `https://www.tiktok.com/@tiktok/photo/7704774145829063967`
+Para volver a probar las fotos de TikTok, con un Cobalt o un yt-dlp que las
+admita, añade a `scripts/check-links.json` tres publicaciones públicas de fotos
+(por ejemplo `https://www.tiktok.com/@tiktok/photo/7704774145829063967`),
+cambia `tiktok-photo` a `live` y ejecuta `bun run check:tools`. Si pasan,
+déjala en `live`: los textos, la portada y el sitemap la recogen sin más
+cambios. Si no, vuelve a ponerla en `hidden`.
 
-Si pasan los tres de video y al menos tres de fotos, deja ambas en `live`: los
-textos, la portada y el sitemap las recogen sin más cambios. Si no, vuelve a
-ponerlas en `hidden`.
+## Actualizar yt-dlp
+
+TikTok cambia a menudo y yt-dlp lo sigue con versiones nuevas. Cuando los videos
+de TikTok empiecen a fallar en `check:tools`:
+
+1. Mira la última versión en https://github.com/yt-dlp/yt-dlp/releases y copia
+   de su `SHA2-256SUMS` el valor de la línea `yt-dlp`.
+2. En `services/ytdlp/Dockerfile`, cambia la versión de la URL y el
+   `--checksum=sha256:`.
+3. Reconstruye solo ese servicio y comprueba:
+
+   ```bash
+   docker compose up -d --build ytdlp
+   CHECK_BASE_URL=https://tu-dominio.com bun run check:tools
+   ```
+
+El servicio nunca usa `--impersonate` ni otras formas de esquivar las
+protecciones de TikTok. Si yt-dlp deja de funcionar sin ellas, apaga la
+herramienta con `DISABLED_TOOLS=tiktok-video` mientras sale una versión nueva.
 
 ## Comprobar el estado
 
@@ -150,11 +169,12 @@ Usa los valores comentados al final de `.env.example` (dominios
 `*.todosaver.localhost` y el puerto 8080) y abre
 `http://todosaver.localhost:8080/es`.
 
-## Solo Cobalt, para desarrollar
+## Cobalt y yt-dlp, para desarrollar
 
 ```bash
-docker compose -f infra/docker-compose.dev.yml up -d
-COBALT_API_URL=http://localhost:9000/ COBALT_API_KEY=<la clave de keys.json> bun run dev
+YTDLP_API_KEY=<un uuid> docker compose -f infra/docker-compose.dev.yml up -d
+COBALT_API_URL=http://localhost:9000/ COBALT_API_KEY=<la clave de keys.json> \
+  YTDLP_API_URL=http://localhost:9100/ YTDLP_API_KEY=<el mismo uuid> bun run dev
 ```
 
 ## Fase 2: historias de Instagram

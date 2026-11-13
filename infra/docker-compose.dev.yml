@@ -1,6 +1,8 @@
-# Cobalt alone, on this machine only, for development and `bun run check:tools`.
-#   docker compose -f infra/docker-compose.dev.yml up -d
-# Then run the site with COBALT_API_URL=http://localhost:9000/ and the key from keys.json.
+# Cobalt and the yt-dlp service, on this machine only, for development and
+# `bun run check:tools`:
+#   YTDLP_API_KEY=<any uuid> docker compose -f infra/docker-compose.dev.yml up -d
+# Then run the site with COBALT_API_URL=http://localhost:9000/, the key from
+# keys.json, YTDLP_API_URL=http://localhost:9100/ and the same YTDLP_API_KEY.
 
 services:
   cobalt:
@@ -16,3 +18,15 @@ services:
       TUNNEL_LIFESPAN: 600
     volumes:
       - ./keys.json:/keys.json:ro
+
+  ytdlp:
+    build:
+      context: ../services/ytdlp
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:9100:9100"
+    environment:
+      YTDLP_API_KEY: ${YTDLP_API_KEY}
+      PUBLIC_URL: http://localhost:9100/

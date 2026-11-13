@@ -17,6 +17,16 @@
 	handle @tunnel {
 		reverse_proxy cobalt:9000
 	}
+	# TikTok videos from the yt-dlp service: its tunnel only, streamed as it arrives.
+	@ytdlp {
+		method GET
+		path /ytdlp/tunnel
+	}
+	handle @ytdlp {
+		reverse_proxy ytdlp:9100 {
+			flush_interval -1
+		}
+	}
 	handle {
 		respond 404
 	}

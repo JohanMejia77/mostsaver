@@ -135,7 +135,7 @@ describe("GET /tunnel", () => {
   test("retransmite la descarga de yt-dlp del enlace y formato que el servicio resolvió", async () => {
     const { app, fetched } = setup();
     const id = await tunnelId(app);
-    const response = await app.fetch(new Request(`http://ytdlp:9100/tunnel?id=${id}`));
+    const response = await app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${id}`));
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("VIDEOBYTES");
     expect(response.headers.get("content-type")).toBe("video/mp4");
@@ -160,7 +160,7 @@ describe("GET /tunnel", () => {
       }),
     });
     const id = await tunnelId(app);
-    const response = await app.fetch(new Request(`http://ytdlp:9100/tunnel?id=${id}`));
+    const response = await app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${id}`));
     const reader = response.body?.getReader();
     await reader?.read();
     await reader?.cancel();
@@ -172,15 +172,15 @@ describe("GET /tunnel", () => {
     await downloads.acquire(10);
     const { app, fetched } = setup({ downloads });
     const id = await tunnelId(app);
-    const response = await app.fetch(new Request(`http://ytdlp:9100/tunnel?id=${id}`));
+    const response = await app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${id}`));
     expect(response.status).toBe(503);
     expect(fetched).toHaveLength(0);
   });
 
   test("id inventado → 404 sin descargar nada", async () => {
     const { app, fetched } = setup();
-    expect((await app.fetch(new Request("http://ytdlp:9100/tunnel?id=inventado"))).status).toBe(404);
-    expect((await app.fetch(new Request("http://ytdlp:9100/tunnel"))).status).toBe(404);
+    expect((await app.fetch(new Request("http://ytdlp:9100/ytdlp/tunnel?id=inventado"))).status).toBe(404);
+    expect((await app.fetch(new Request("http://ytdlp:9100/ytdlp/tunnel"))).status).toBe(404);
     expect(fetched).toHaveLength(0);
   });
 
@@ -189,14 +189,14 @@ describe("GET /tunnel", () => {
     const { app, fetched } = setup({ now: () => now });
     const id = await tunnelId(app);
     now = 600_000;
-    expect((await app.fetch(new Request(`http://ytdlp:9100/tunnel?id=${id}`))).status).toBe(404);
+    expect((await app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${id}`))).status).toBe(404);
     expect(fetched).toHaveLength(0);
   });
 
   test("yt-dlp no puede descargar → 502, nunca un archivo vacío", async () => {
     const { app } = setup({ download: () => bytes("", 1) });
     const id = await tunnelId(app);
-    const response = await app.fetch(new Request(`http://ytdlp:9100/tunnel?id=${id}`));
+    const response = await app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${id}`));
     expect(response.status).toBe(502);
     expect(response.headers.get("content-disposition")).toBeNull();
   });
