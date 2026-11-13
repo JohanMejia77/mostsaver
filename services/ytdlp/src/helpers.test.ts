@@ -109,6 +109,7 @@ describe("errorCodeFor", () => {
     ["ERROR: [TikTok] 1: Video not available, status code 10204", "error.api.content.video.unavailable"],
     ["ERROR: [TikTok] 1: This video is private", "error.api.content.video.unavailable"],
     ["ERROR: something else broke", "error.api.fetch.fail"],
+    ["ERROR: Unable to download webpage: HTTP Error 503: Service Unavailable", "error.api.fetch.fail"],
     ["", "error.api.fetch.fail"],
   ])("errorCodeFor(%p) → %s", (stderr, code) => {
     expect(errorCodeFor(stderr)).toBe(code);

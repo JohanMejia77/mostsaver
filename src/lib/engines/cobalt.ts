@@ -6,6 +6,9 @@ import type {
   ResolveResult,
 } from "./types";
 
+/** How long the site waits for an engine. The yt-dlp service answers within less. */
+export const COBALT_TIMEOUT_MS = 20_000;
+
 export interface CobaltConfig {
   /** Cobalt's processing endpoint, reachable only from inside the server. */
   apiUrl: string;
@@ -108,7 +111,7 @@ function mapResponse(data: Record<string, unknown>): ResolveResult {
  */
 export function createCobaltEngine(config: CobaltConfig): MediaEngine {
   const doFetch = config.fetch ?? fetch;
-  const timeoutMs = config.timeoutMs ?? 20_000;
+  const timeoutMs = config.timeoutMs ?? COBALT_TIMEOUT_MS;
 
   return {
     async resolve({ url }) {
