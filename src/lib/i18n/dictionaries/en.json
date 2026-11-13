@@ -1,0 +1,554 @@
+{
+  "site": {
+    "name": "TodoSaver",
+    "metaTitle": "TodoSaver: TikTok, Instagram, Facebook and X Downloader",
+    "metaDescription": "Download videos, photos, reels and audio from TikTok, Instagram, Facebook and X. Free, no watermark and no account. Made to use from your phone."
+  },
+  "common": {
+    "home": "Home",
+    "skipToContent": "Skip to content",
+    "languageLabel": "Language",
+    "otherLanguageName": "Español",
+    "breadcrumbLabel": "Breadcrumb",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you were looking for doesn't exist or isn't available yet.",
+    "notFoundBack": "Back to all tools"
+  },
+  "landing": {
+    "h1": "Save what you see on social media",
+    "lead": "Paste a link from TikTok, Instagram, Facebook or X and download the video, photo or audio. Free, no account, right from your phone.",
+    "inputLabel": "Paste any link",
+    "inputPlaceholder": "Paste a TikTok, Instagram, Facebook or X link",
+    "inputSubmit": "Continue",
+    "inputHint": "We'll open the right tool for you.",
+    "toolsTitle": "Tools by network",
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      {
+        "q": "Is TodoSaver free?",
+        "a": "Yes. There is no sign-up, no limit on how many files you save and no app to install."
+      },
+      {
+        "q": "Do I need to log in to my social accounts?",
+        "a": "Never. TodoSaver only works with public links, so it doesn't need your account or your password."
+      },
+      {
+        "q": "Do you keep the links or the files?",
+        "a": "No. A link is only used to find the file and is not stored, and files pass through our server on their way to your device without being saved."
+      },
+      {
+        "q": "Does it work on iPhone and Android?",
+        "a": "Yes. The site is designed for the phone first: paste the link in Safari or Chrome and the download starts in the browser."
+      },
+      {
+        "q": "Can I download anything I want?",
+        "a": "Only public content, and you are responsible for how you use it. Respect the authors' rights and ask for permission before reposting."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "TikTok downloaders",
+      "hubLead": "Videos without watermark, photo slideshows with their sound, and stories. Pick the tool that matches your link.",
+      "metaTitle": "TikTok Downloader: Videos, Photos and Audio | TodoSaver",
+      "metaDescription": "Every TodoSaver tool for TikTok: videos without watermark, slideshow photos and the original sound as MP3. Free, no app to install and no account."
+    },
+    "instagram": {
+      "hubTitle": "Instagram downloaders",
+      "hubLead": "Photos, full carousels, reels and stories from public accounts. Choose what you want to keep.",
+      "metaTitle": "Instagram Downloader: Photos and Reels | TodoSaver",
+      "metaDescription": "TodoSaver tools for Instagram: download photos and carousels in full or in part, and reels as MP4 with sound. Free and without logging in to Instagram."
+    },
+    "facebook": {
+      "hubTitle": "Facebook downloaders",
+      "hubLead": "Public videos, reels and stories from Facebook, in the format the network delivers.",
+      "metaTitle": "Facebook Downloader: Videos and Reels | TodoSaver",
+      "metaDescription": "TodoSaver tools for Facebook: download public videos and reels as MP4, in HD when it exists. Works with fb.watch links too. Free and with no account."
+    },
+    "x": {
+      "hubTitle": "X (Twitter) downloaders",
+      "hubLead": "Videos and GIFs from public posts on X.",
+      "metaTitle": "X (Twitter) Downloader | TodoSaver",
+      "metaDescription": "TodoSaver tools for X, formerly Twitter: download videos and GIFs from public posts as MP4 or GIF, straight from the post link. Free, no account needed."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Choose a tool"
+  },
+  "toolPage": {
+    "howTitle": "How to download",
+    "supportsTitle": "What works",
+    "limitsTitle": "What doesn't",
+    "moreFromNetwork": "More from {network}",
+    "otherNetworks": "Other networks",
+    "faqTitle": "Questions about this tool"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Videos",
+      "navName": "TikTok videos",
+      "cardBlurb": "No watermark, just as TikTok serves it",
+      "metaTitle": "TikTok Video Downloader Without Watermark | TodoSaver",
+      "metaDescription": "Download TikTok videos without the watermark. Paste the link and get the MP4 that TikTok serves, with no re-compression. Free, no app and no account.",
+      "h1": "Download TikTok videos without watermark",
+      "lead": "Paste a TikTok link and save the video as an MP4 with no watermark or logo on top, exactly as TikTok delivers it.",
+      "steps": [
+        "In TikTok, tap Share and then Copy link.",
+        "Paste the link in the box above and tap Download.",
+        "Save the MP4 to your phone or computer."
+      ],
+      "supports": [
+        "Public TikTok videos, including short links from vm.tiktok.com",
+        "MP4 files without the watermark",
+        "The original audio inside the video"
+      ],
+      "limits": [
+        "Private videos or videos from private accounts",
+        "Live streams",
+        "Photo posts: use the TikTok photo downloader"
+      ],
+      "faq": [
+        {
+          "q": "Does the video lose quality?",
+          "a": "No. TodoSaver hands you the file TikTok serves without re-encoding it, so the resolution and sharpness match what you see in the app."
+        },
+        {
+          "q": "Why is there no watermark?",
+          "a": "TikTok keeps a clean copy of every public video and only adds the logo to the copy its own save button exports. TodoSaver fetches the clean copy."
+        },
+        {
+          "q": "Can I download a video from a private account?",
+          "a": "No. Only videos anyone can open without logging in. If the account is private or the video was deleted, you will see a message saying so."
+        },
+        {
+          "q": "Where does the video go on an iPhone?",
+          "a": "Safari puts it in the Downloads folder of the Files app. From there, tap Share and Save Video to move it to Photos."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Photos",
+      "navName": "TikTok photos",
+      "cardBlurb": "Slideshow photos and the full sound",
+      "metaTitle": "TikTok Photo Downloader: Slideshows and Audio | TodoSaver",
+      "metaDescription": "Save the photos from a TikTok slideshow one by one or all together, plus the full original sound as an MP3. Free, no watermark and no account needed.",
+      "h1": "Download TikTok photos and slideshows",
+      "lead": "Paste the link to a TikTok photo post to save each image without a watermark, and download the complete sound behind it as an MP3.",
+      "steps": [
+        "Open the photo post in TikTok and copy its link from Share.",
+        "Paste it here and tap Download to see every photo.",
+        "Pick the photos you want, and the audio if you need it."
+      ],
+      "supports": [
+        "Photo posts and slideshows from public accounts",
+        "Each image without watermark, one by one or all at once",
+        "The full original sound as an MP3"
+      ],
+      "limits": [
+        "A single video that joins the photos and the sound: you get separate files",
+        "Posts from private accounts"
+      ],
+      "faq": [
+        {
+          "q": "Can I get the photos and the music in one video?",
+          "a": "Not yet. You get the photos and the MP3 as separate files, so you can put them together in any video editor."
+        },
+        {
+          "q": "Is the audio the whole song or just the clip?",
+          "a": "It is the full original sound attached to the post, not only the seconds you hear in the slideshow, whenever TikTok makes it available."
+        },
+        {
+          "q": "Can I choose only some of the photos?",
+          "a": "Yes. Every photo starts selected; untick the ones you don't want and download the rest."
+        },
+        {
+          "q": "What format are the photos in?",
+          "a": "JPEG: the same images TikTok stores for the post, without the logo TikTok adds when you save from the app."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Stories",
+      "navName": "TikTok stories",
+      "cardBlurb": "Public stories while they last",
+      "metaTitle": "TikTok Story Downloader | TodoSaver",
+      "metaDescription": "Download TikTok stories from public accounts before they disappear after 24 hours. Paste the story link and save the video or photo. Free and anonymous.",
+      "h1": "Download TikTok stories",
+      "lead": "Save a TikTok story from a public account while it is still up, as a video or a photo, using the link from the story's Share button.",
+      "steps": [
+        "Open the story in TikTok, tap Share and copy the link.",
+        "Paste the link here and tap Download.",
+        "Save the story before it expires."
+      ],
+      "supports": [
+        "Stories from public accounts that are still live",
+        "Video and photo stories"
+      ],
+      "limits": [
+        "Stories older than 24 hours or already removed",
+        "Stories from private accounts or shared with friends only"
+      ],
+      "faq": [
+        {
+          "q": "Is my account used to download the story?",
+          "a": "No. TodoSaver never asks you to log in, so your account plays no part in the download."
+        },
+        {
+          "q": "How long do I have to save a story?",
+          "a": "While the story is up, normally 24 hours after it was posted. After that the link stops working for everyone."
+        },
+        {
+          "q": "Can I download a story from a private account?",
+          "a": "No. Only stories from public accounts can be downloaded."
+        },
+        {
+          "q": "Why does a story link fail?",
+          "a": "Usually because the story expired or the author deleted it. If you can still see it in the app, copy the link again."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Videos and Reels",
+      "navName": "Facebook videos",
+      "cardBlurb": "Public videos and reels, in HD when available",
+      "metaTitle": "Facebook Video and Reels Downloader | TodoSaver",
+      "metaDescription": "Download public Facebook videos and reels as MP4, in HD when Facebook offers it. Works with fb.watch links and shared links. Free, no login needed.",
+      "h1": "Download Facebook videos and reels",
+      "lead": "Paste the link to a public Facebook video or reel, including fb.watch short links, and save it as an MP4 file.",
+      "steps": [
+        "In Facebook, tap Share on the video or reel and choose Copy link.",
+        "Paste the link here and tap Download.",
+        "Save the MP4 to your device."
+      ],
+      "supports": [
+        "Public videos from pages and profiles",
+        "Facebook reels",
+        "fb.watch short links and Share links"
+      ],
+      "limits": [
+        "Videos in private groups or shared with friends only",
+        "Live videos while they are still streaming"
+      ],
+      "faq": [
+        {
+          "q": "Can I download a video from a private group?",
+          "a": "No. If you have to be logged in to watch it, TodoSaver can't reach it either."
+        },
+        {
+          "q": "Will the video be in HD?",
+          "a": "When Facebook keeps an HD version of a public video, that is the one you get. Some older videos only exist in standard quality."
+        },
+        {
+          "q": "Do fb.watch links work?",
+          "a": "Yes. Paste the fb.watch link as it is and TodoSaver follows it to the original video."
+        },
+        {
+          "q": "Does it work with reels?",
+          "a": "Yes, Facebook reels download the same way as regular videos, as an MP4 with sound."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Stories",
+      "navName": "Facebook stories",
+      "cardBlurb": "Public stories, before they expire",
+      "metaTitle": "Facebook Story Downloader | TodoSaver",
+      "metaDescription": "Save public Facebook stories as a video or photo before they vanish. Paste the story link and download it in seconds, with no login to your account.",
+      "h1": "Download Facebook stories",
+      "lead": "Download a Facebook story its author shared publicly, as a video or an image, before the 24 hours run out.",
+      "steps": [
+        "Open the story on Facebook and copy its link from the address bar or the Share menu.",
+        "Paste it here and tap Download.",
+        "Save each part of the story you want to keep."
+      ],
+      "supports": [
+        "Stories shared publicly by pages and profiles",
+        "Video and photo stories"
+      ],
+      "limits": [
+        "Stories shared with friends or custom lists only",
+        "Expired or deleted stories"
+      ],
+      "faq": [
+        {
+          "q": "Which Facebook stories can I download?",
+          "a": "Only stories whose audience is set to Public. Stories visible to friends only stay private."
+        },
+        {
+          "q": "Can I download every part of a story at once?",
+          "a": "When a story has several parts, they appear in a list so you can save one or all of them."
+        },
+        {
+          "q": "Is my Facebook account used?",
+          "a": "No. You never log in on TodoSaver, so nothing is linked to your account."
+        },
+        {
+          "q": "How do I copy a story link on my phone?",
+          "a": "Open the story, tap the three dots or Share and choose Copy link. On a computer you can copy it from the address bar."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Photos and carousels",
+      "navName": "Instagram photos",
+      "cardBlurb": "Single photos, whole carousels or just the ones you pick",
+      "metaTitle": "Instagram Photo and Carousel Downloader | TodoSaver",
+      "metaDescription": "Download Instagram photos in full size. Save a whole carousel or only the images you choose, straight from the post link. Free, no login required.",
+      "h1": "Download Instagram photos and carousels",
+      "lead": "Paste the link to an Instagram post to download its photos at the size Instagram stores them, whether it is a single image or a full carousel.",
+      "steps": [
+        "Tap the share icon under the post and choose Copy link.",
+        "Paste the link here and tap Download.",
+        "Download the whole carousel or tick only the photos you want."
+      ],
+      "supports": [
+        "Single-photo posts",
+        "Carousels mixing photos and videos",
+        "Choosing specific images from a carousel"
+      ],
+      "limits": [
+        "Posts from private accounts",
+        "Profile pictures and highlights"
+      ],
+      "faq": [
+        {
+          "q": "Can I download just one photo from a carousel?",
+          "a": "Yes. After you paste the link you see every item in the carousel; untick the ones you don't want."
+        },
+        {
+          "q": "What size are the photos?",
+          "a": "The largest version Instagram keeps for the post, usually 1080 pixels wide, with no crops or app interface around it."
+        },
+        {
+          "q": "What happens to videos inside a carousel?",
+          "a": "They show up in the same list as the photos and download as MP4 together with the other items you select."
+        },
+        {
+          "q": "Does it work with posts from private accounts?",
+          "a": "No. TodoSaver only reaches posts anyone can open without following the account."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels and videos",
+      "navName": "Instagram reels",
+      "cardBlurb": "Reels and video posts with their sound",
+      "metaTitle": "Instagram Reels Downloader: Save Reels as MP4 | TodoSaver",
+      "metaDescription": "Download Instagram reels and video posts as MP4 with their sound, in the best quality Instagram offers. Paste the link and save it. Free and no login.",
+      "h1": "Download Instagram reels and videos",
+      "lead": "Paste a reel or video link from Instagram and download the MP4 with its audio, ready to watch offline or keep in your gallery.",
+      "steps": [
+        "Tap the paper plane or the three dots on the reel and choose Copy link.",
+        "Paste the link here and tap Download.",
+        "Save the MP4 when it is ready."
+      ],
+      "supports": [
+        "Reels from public accounts",
+        "Video posts and old IGTV links",
+        "The reel's audio inside the MP4"
+      ],
+      "limits": [
+        "Reels from private accounts",
+        "Live broadcasts"
+      ],
+      "faq": [
+        {
+          "q": "Does the reel keep its music?",
+          "a": "Yes. The MP4 includes the audio exactly as it plays on Instagram, music included."
+        },
+        {
+          "q": "Is the reel downloaded without a watermark?",
+          "a": "Instagram doesn't stamp a watermark on the reels it serves, so the file you get has none."
+        },
+        {
+          "q": "Do I have to follow the account?",
+          "a": "No, but the account has to be public. Reels from private accounts can't be downloaded."
+        },
+        {
+          "q": "Can I save only the audio of a reel?",
+          "a": "Not on this page yet. You get the full video, and any video editor or player can extract the sound from it."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Stories",
+      "navName": "Instagram stories",
+      "cardBlurb": "Public stories, photo or video",
+      "metaTitle": "Instagram Story Downloader | TodoSaver",
+      "metaDescription": "Download Instagram stories from public accounts as a video or photo while they are live. Paste the story link and save it without logging in at all.",
+      "h1": "Download Instagram stories",
+      "lead": "Save a story from a public Instagram account, photo or video, while it is still available, using the link to that story.",
+      "steps": [
+        "Open the story, tap the three dots and choose Copy link.",
+        "Paste the link here and tap Download.",
+        "Save the story to your device."
+      ],
+      "supports": [
+        "Stories from public accounts that are still up",
+        "Photo and video stories"
+      ],
+      "limits": [
+        "Stories from private accounts or Close Friends",
+        "Highlights and stories that have expired"
+      ],
+      "faq": [
+        {
+          "q": "Can I download Close Friends stories?",
+          "a": "No. Only a chosen list of people can see them, so they are not public."
+        },
+        {
+          "q": "Do I need an Instagram account?",
+          "a": "No. You don't log in anywhere; all you need is the link to the story."
+        },
+        {
+          "q": "Why doesn't an old story link work?",
+          "a": "Stories expire after 24 hours unless the author saves them as a highlight. Once they expire, the link no longer leads to the file."
+        },
+        {
+          "q": "Can I download every story from a profile at once?",
+          "a": "Not for now. Each story is downloaded from its own link."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Videos",
+      "navName": "X videos",
+      "cardBlurb": "Videos and GIFs from public posts",
+      "metaTitle": "Twitter Video Downloader: Save X Videos as MP4 | TodoSaver",
+      "metaDescription": "Download videos and GIFs from public posts on X, formerly Twitter. Paste the post link, choose the video if there are several and save the MP4. Free.",
+      "h1": "Download videos from X (Twitter)",
+      "lead": "Paste the link to a public post on X, formerly Twitter, and save its video or GIF. When a post has several videos, you choose which ones.",
+      "steps": [
+        "On the post, tap Share and then Copy link.",
+        "Paste the link here and tap Download.",
+        "Pick the video if the post has more than one, and save it."
+      ],
+      "supports": [
+        "Videos in public posts from x.com and twitter.com",
+        "GIFs, saved as GIF files",
+        "Posts with several videos"
+      ],
+      "limits": [
+        "Posts from protected accounts",
+        "Spaces and live broadcasts"
+      ],
+      "faq": [
+        {
+          "q": "Do twitter.com links still work?",
+          "a": "Yes. Links from twitter.com and x.com are handled the same way."
+        },
+        {
+          "q": "What happens with GIFs?",
+          "a": "X stores GIFs as short videos; TodoSaver turns them back into a GIF file you can share anywhere."
+        },
+        {
+          "q": "The post has several videos. Which one do I get?",
+          "a": "You see all of them in a list and choose which ones to save."
+        },
+        {
+          "q": "Can I download from a protected account?",
+          "a": "No. Posts from protected accounts are only visible to approved followers."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Link to download",
+    "placeholder": "Paste the link here",
+    "paste": "Paste",
+    "submit": "Download",
+    "loading": "Finding the file…",
+    "refreshing": "Refreshing the link…",
+    "readyTitle": "Ready to download",
+    "download": "Download",
+    "downloadSelected": "Download selected ({count})",
+    "selectAll": "Select all",
+    "selectNone": "Clear selection",
+    "audio": "Download audio (MP3)",
+    "item": "Item {n}",
+    "multiHint": "Your browser may ask for permission to download several files.",
+    "startOver": "Download another",
+    "suggestion": "This link fits better with {tool}.",
+    "goTo": "Go to {tool}",
+    "types": {
+      "video": "Video",
+      "photo": "Photo",
+      "gif": "GIF",
+      "audio": "Audio"
+    },
+    "errors": {
+      "invalid_url": "That doesn't look like a link we can use. Paste the full link from the app's Share button.",
+      "wrong_network": "That link is from another network.",
+      "private_or_gone": "We couldn't reach that content. It may be private, deleted or expired.",
+      "rate_limited": "Too many requests in a short time. Wait a minute and try again.",
+      "engine_down": "The download service isn't responding right now. Try again in a few minutes.",
+      "tool_disabled": "This tool is temporarily unavailable. We're working on it.",
+      "unsupported": "This type of link can't be downloaded here yet."
+    }
+  },
+  "legal": {
+    "updated": "Last updated: November 13, 2026",
+    "contact": "Contact: {email}",
+    "terms": {
+      "title": "Terms of use",
+      "metaTitle": "Terms of use | TodoSaver",
+      "metaDescription": "The terms for using TodoSaver: what the tool does, your responsibility for the content you download and how to ask us to stop processing a link.",
+      "sections": [
+        {
+          "title": "What TodoSaver does",
+          "body": "TodoSaver finds the file behind a public link from TikTok, Instagram, Facebook or X and lets you download it. It does not host, store or publish content."
+        },
+        {
+          "title": "Your responsibility",
+          "body": "You can only download public content, and you are responsible for how you use it. Many videos and photos are protected by copyright: keep them for personal use and ask the author before reposting them."
+        },
+        {
+          "title": "No affiliation",
+          "body": "TodoSaver is not affiliated with, endorsed by or connected to TikTok, Instagram, Facebook, Meta or X. Their names and logos belong to their owners."
+        },
+        {
+          "title": "Availability",
+          "body": "The service is provided as is, without guarantees. Networks change how they work, and a tool can stop working for a while."
+        },
+        {
+          "title": "Removal requests",
+          "body": "If you own a piece of content and want TodoSaver to stop processing its link, write to us and we will handle your request."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "metaTitle": "Privacy policy | TodoSaver",
+      "metaDescription": "How TodoSaver handles your data: no accounts, no tracking cookies or analytics, and no storage of the links you paste or the files you download.",
+      "sections": [
+        {
+          "title": "What we don't collect",
+          "body": "There are no accounts, tracking cookies, analytics or ads. We never ask for your social media credentials."
+        },
+        {
+          "title": "The links you paste",
+          "body": "A link is only used to find the file you asked for. It is not saved and it is not written to our logs. When you paste a link on the home page, your browser keeps it for a moment to open the right tool and deletes it as soon as that tool reads it."
+        },
+        {
+          "title": "Files",
+          "body": "Files pass through our server on their way to your device and are never stored."
+        },
+        {
+          "title": "Technical data",
+          "body": "To protect the service from abuse, your IP address is kept in memory for one minute to count requests. It is not stored or shared."
+        },
+        {
+          "title": "Changes",
+          "body": "If this policy changes, the new version will be published on this page with its date."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Tools",
+    "legalTitle": "Legal",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "disclaimer": "TodoSaver is not affiliated with TikTok, Instagram, Facebook or X. Download only public content and respect its authors' rights."
+  }
+}

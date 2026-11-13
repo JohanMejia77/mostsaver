@@ -1,0 +1,554 @@
+{
+  "site": {
+    "name": "TodoSaver",
+    "metaTitle": "TodoSaver: descargar de TikTok, Instagram, Facebook y X",
+    "metaDescription": "Descarga videos, fotos, reels y audio de TikTok, Instagram, Facebook y X. Gratis, sin marca de agua y sin cuenta. Pensado para usar desde el teléfono."
+  },
+  "common": {
+    "home": "Inicio",
+    "skipToContent": "Saltar al contenido",
+    "languageLabel": "Idioma",
+    "otherLanguageName": "English",
+    "breadcrumbLabel": "Migas de pan",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundBody": "La página que buscas no existe o todavía no está disponible.",
+    "notFoundBack": "Volver a todas las herramientas"
+  },
+  "landing": {
+    "h1": "Guarda lo que ves en tus redes",
+    "lead": "Pega un enlace de TikTok, Instagram, Facebook o X y descarga el video, la foto o el audio. Gratis, sin cuenta y desde tu teléfono.",
+    "inputLabel": "Pega cualquier enlace",
+    "inputPlaceholder": "Pega un enlace de TikTok, Instagram, Facebook o X",
+    "inputSubmit": "Continuar",
+    "inputHint": "Te llevamos a la herramienta adecuada.",
+    "toolsTitle": "Herramientas por red",
+    "faqTitle": "Preguntas frecuentes",
+    "faq": [
+      {
+        "q": "¿TodoSaver es gratis?",
+        "a": "Sí. No hay registro, ni límite de archivos que guardar, ni app que instalar."
+      },
+      {
+        "q": "¿Tengo que iniciar sesión en mis redes?",
+        "a": "Nunca. TodoSaver solo trabaja con enlaces públicos, así que no necesita tu cuenta ni tu contraseña."
+      },
+      {
+        "q": "¿Se guardan los enlaces o los archivos?",
+        "a": "No. El enlace solo se usa para encontrar el archivo y no se guarda, y los archivos pasan por nuestro servidor de camino a tu dispositivo sin almacenarse."
+      },
+      {
+        "q": "¿Funciona en iPhone y Android?",
+        "a": "Sí. La web está pensada primero para el teléfono: pega el enlace en Safari o Chrome y la descarga empieza en el navegador."
+      },
+      {
+        "q": "¿Puedo descargar cualquier cosa?",
+        "a": "Solo contenido público, y eres responsable de cómo lo usas. Respeta los derechos de sus autores y pide permiso antes de volver a publicarlo."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Descargas de TikTok",
+      "hubLead": "Videos sin marca de agua, carruseles de fotos con su sonido e historias. Elige la herramienta que corresponde a tu enlace.",
+      "metaTitle": "Descargar de TikTok: videos, fotos y audio | TodoSaver",
+      "metaDescription": "Todas las herramientas de TodoSaver para TikTok: videos sin marca de agua, fotos de carrusel y el sonido original en MP3. Gratis, sin app y sin cuenta."
+    },
+    "instagram": {
+      "hubTitle": "Descargas de Instagram",
+      "hubLead": "Fotos, carruseles completos, reels e historias de cuentas públicas. Elige qué quieres guardar.",
+      "metaTitle": "Descargar de Instagram: fotos y reels | TodoSaver",
+      "metaDescription": "Herramientas de TodoSaver para Instagram: descarga fotos y carruseles completos o por partes, y reels en MP4 con sonido. Gratis y sin iniciar sesión."
+    },
+    "facebook": {
+      "hubTitle": "Descargas de Facebook",
+      "hubLead": "Videos, reels e historias públicas de Facebook, en el formato que entrega la red.",
+      "metaTitle": "Descargar de Facebook: videos y reels | TodoSaver",
+      "metaDescription": "Herramientas de TodoSaver para Facebook: descarga videos y reels públicos en MP4, en HD cuando existe. Funciona con enlaces de fb.watch. Gratis y sin cuenta."
+    },
+    "x": {
+      "hubTitle": "Descargas de X (Twitter)",
+      "hubLead": "Videos y GIF de publicaciones públicas de X.",
+      "metaTitle": "Descargar de X (Twitter) | TodoSaver",
+      "metaDescription": "Herramientas de TodoSaver para X, antes Twitter: descarga videos y GIF de publicaciones públicas en MP4 o GIF, desde el enlace del post. Gratis y sin cuenta."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Elige una herramienta"
+  },
+  "toolPage": {
+    "howTitle": "Cómo se descarga",
+    "supportsTitle": "Qué admite",
+    "limitsTitle": "Qué no admite",
+    "moreFromNetwork": "Más de {network}",
+    "otherNetworks": "Otras redes",
+    "faqTitle": "Preguntas sobre esta herramienta"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Videos",
+      "navName": "Videos de TikTok",
+      "cardBlurb": "Sin marca de agua, tal como lo sirve TikTok",
+      "metaTitle": "Descargar videos de TikTok sin marca de agua | TodoSaver",
+      "metaDescription": "Descarga videos de TikTok sin marca de agua. Pega el enlace y guarda el MP4 que sirve TikTok, sin recomprimir. Gratis, sin app y sin crear cuenta.",
+      "h1": "Descargar videos de TikTok sin marca de agua",
+      "lead": "Pega un enlace de TikTok y guarda el video en MP4, sin marca de agua ni logo encima, tal como lo entrega TikTok.",
+      "steps": [
+        "En TikTok, toca Compartir y después Copiar enlace.",
+        "Pega el enlace en el campo de arriba y toca Descargar.",
+        "Guarda el MP4 en tu teléfono o en tu computadora."
+      ],
+      "supports": [
+        "Videos públicos de TikTok, también enlaces cortos de vm.tiktok.com",
+        "Archivos MP4 sin marca de agua",
+        "El audio original dentro del video"
+      ],
+      "limits": [
+        "Videos privados o de cuentas privadas",
+        "Transmisiones en directo",
+        "Publicaciones de fotos: usa la herramienta de fotos de TikTok"
+      ],
+      "faq": [
+        {
+          "q": "¿El video pierde calidad?",
+          "a": "No. TodoSaver te pasa el archivo que sirve TikTok sin volver a codificarlo, así que la resolución y la nitidez son las mismas que en la app."
+        },
+        {
+          "q": "¿Por qué sale sin marca de agua?",
+          "a": "TikTok guarda una copia limpia de cada video público y solo añade el logo a la copia que exporta su propio botón de guardar. TodoSaver descarga la copia limpia."
+        },
+        {
+          "q": "¿Puedo bajar un video de una cuenta privada?",
+          "a": "No. Solo funcionan los videos que cualquiera puede abrir sin iniciar sesión. Si la cuenta es privada o el video se borró, verás un aviso."
+        },
+        {
+          "q": "¿Dónde se guarda el video en el iPhone?",
+          "a": "Safari lo deja en la carpeta Descargas de la app Archivos. Desde ahí, toca Compartir y Guardar video para pasarlo a Fotos."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Fotos",
+      "navName": "Fotos de TikTok",
+      "cardBlurb": "Fotos de carrusel y el sonido completo",
+      "metaTitle": "Descargar fotos de TikTok y su audio | TodoSaver",
+      "metaDescription": "Guarda las fotos de un carrusel de TikTok una a una o todas juntas, y el sonido original completo en MP3. Gratis, sin marca de agua y sin cuenta.",
+      "h1": "Descargar fotos y carruseles de TikTok",
+      "lead": "Pega el enlace de una publicación de fotos de TikTok para guardar cada imagen sin marca de agua y descargar en MP3 el sonido completo que la acompaña.",
+      "steps": [
+        "Abre la publicación de fotos en TikTok y copia su enlace desde Compartir.",
+        "Pégalo aquí y toca Descargar para ver todas las fotos.",
+        "Elige las fotos que quieras y, si lo necesitas, también el audio."
+      ],
+      "supports": [
+        "Publicaciones de fotos y carruseles de cuentas públicas",
+        "Cada imagen sin marca de agua, por separado o todas a la vez",
+        "El sonido original completo en MP3"
+      ],
+      "limits": [
+        "Un único video que una las fotos con el sonido: se entregan como archivos separados",
+        "Publicaciones de cuentas privadas"
+      ],
+      "faq": [
+        {
+          "q": "¿Puedo tener las fotos y la música en un solo video?",
+          "a": "Todavía no. Recibes las fotos y el MP3 por separado, y puedes unirlos en cualquier editor de video."
+        },
+        {
+          "q": "¿El audio es la canción completa o solo el fragmento?",
+          "a": "Es el sonido original completo asociado a la publicación, no solo los segundos que suenan en el carrusel, siempre que TikTok lo ponga a disposición."
+        },
+        {
+          "q": "¿Puedo elegir solo algunas fotos?",
+          "a": "Sí. Todas empiezan marcadas; desmarca las que no quieras y descarga el resto."
+        },
+        {
+          "q": "¿En qué formato llegan las fotos?",
+          "a": "En JPEG: las mismas imágenes que TikTok guarda para la publicación, sin el logo que añade al guardar desde la app."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Historias",
+      "navName": "Historias de TikTok",
+      "cardBlurb": "Historias públicas mientras duran",
+      "metaTitle": "Descargar historias de TikTok | TodoSaver",
+      "metaDescription": "Descarga historias de TikTok de cuentas públicas antes de que desaparezcan a las 24 horas. Pega el enlace de la historia y guarda el video o la foto.",
+      "h1": "Descargar historias de TikTok",
+      "lead": "Guarda una historia de TikTok de una cuenta pública mientras sigue activa, en video o en foto, con el enlace que da su botón Compartir.",
+      "steps": [
+        "Abre la historia en TikTok, toca Compartir y copia el enlace.",
+        "Pega el enlace aquí y toca Descargar.",
+        "Guarda la historia antes de que caduque."
+      ],
+      "supports": [
+        "Historias de cuentas públicas que sigan activas",
+        "Historias de video y de foto"
+      ],
+      "limits": [
+        "Historias de más de 24 horas o ya eliminadas",
+        "Historias de cuentas privadas o solo para amigos"
+      ],
+      "faq": [
+        {
+          "q": "¿Se usa mi cuenta para descargar la historia?",
+          "a": "No. TodoSaver nunca te pide iniciar sesión, así que tu cuenta no interviene en la descarga."
+        },
+        {
+          "q": "¿Cuánto tiempo tengo para guardar una historia?",
+          "a": "Mientras esté publicada, normalmente 24 horas desde que se subió. Después el enlace deja de funcionar para todos."
+        },
+        {
+          "q": "¿Puedo descargar historias de una cuenta privada?",
+          "a": "No. Solo se pueden descargar historias de cuentas públicas."
+        },
+        {
+          "q": "¿Por qué falla el enlace de una historia?",
+          "a": "Casi siempre porque la historia caducó o su autor la borró. Si todavía la ves en la app, copia el enlace de nuevo."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Videos y Reels",
+      "navName": "Videos de Facebook",
+      "cardBlurb": "Videos y reels públicos, en HD si existe",
+      "metaTitle": "Descargar videos y reels de Facebook | TodoSaver",
+      "metaDescription": "Descarga videos y reels públicos de Facebook en MP4, en HD cuando Facebook lo ofrece. Funciona con enlaces de fb.watch y de Compartir. Gratis y sin cuenta.",
+      "h1": "Descargar videos y reels de Facebook",
+      "lead": "Pega el enlace de un video o reel público de Facebook, también los enlaces cortos de fb.watch, y guárdalo como archivo MP4.",
+      "steps": [
+        "En Facebook, toca Compartir en el video o reel y elige Copiar enlace.",
+        "Pega el enlace aquí y toca Descargar.",
+        "Guarda el MP4 en tu dispositivo."
+      ],
+      "supports": [
+        "Videos públicos de páginas y perfiles",
+        "Reels de Facebook",
+        "Enlaces cortos de fb.watch y enlaces de Compartir"
+      ],
+      "limits": [
+        "Videos de grupos privados o compartidos solo con amigos",
+        "Videos en directo mientras se emiten"
+      ],
+      "faq": [
+        {
+          "q": "¿Puedo descargar un video de un grupo privado?",
+          "a": "No. Si hace falta iniciar sesión para verlo, TodoSaver tampoco puede acceder a él."
+        },
+        {
+          "q": "¿El video se descarga en HD?",
+          "a": "Cuando Facebook guarda una versión HD de un video público, es la que recibes. Algunos videos antiguos solo existen en calidad estándar."
+        },
+        {
+          "q": "¿Funcionan los enlaces de fb.watch?",
+          "a": "Sí. Pega el enlace de fb.watch tal cual y TodoSaver llega hasta el video original."
+        },
+        {
+          "q": "¿Sirve para reels?",
+          "a": "Sí, los reels de Facebook se descargan igual que los videos normales, en MP4 con sonido."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Historias",
+      "navName": "Historias de Facebook",
+      "cardBlurb": "Historias públicas, antes de que caduquen",
+      "metaTitle": "Descargar historias de Facebook | TodoSaver",
+      "metaDescription": "Guarda historias públicas de Facebook en video o en foto antes de que desaparezcan. Pega el enlace de la historia y descárgala sin iniciar sesión.",
+      "h1": "Descargar historias de Facebook",
+      "lead": "Descarga una historia de Facebook que su autor compartió en público, en video o en imagen, antes de que pasen las 24 horas.",
+      "steps": [
+        "Abre la historia en Facebook y copia su enlace desde la barra de direcciones o el menú Compartir.",
+        "Pégalo aquí y toca Descargar.",
+        "Guarda cada parte de la historia que quieras conservar."
+      ],
+      "supports": [
+        "Historias compartidas en público por páginas y perfiles",
+        "Historias de video y de foto"
+      ],
+      "limits": [
+        "Historias compartidas solo con amigos o con listas personalizadas",
+        "Historias caducadas o eliminadas"
+      ],
+      "faq": [
+        {
+          "q": "¿Qué historias de Facebook puedo descargar?",
+          "a": "Solo las que tienen el público configurado como Público. Las historias visibles solo para amigos siguen siendo privadas."
+        },
+        {
+          "q": "¿Puedo descargar todas las partes de una historia a la vez?",
+          "a": "Cuando una historia tiene varias partes, aparecen en una lista para que guardes una o todas."
+        },
+        {
+          "q": "¿Se usa mi cuenta de Facebook?",
+          "a": "No. Nunca inicias sesión en TodoSaver, así que nada queda vinculado a tu cuenta."
+        },
+        {
+          "q": "¿Cómo copio el enlace de una historia en el teléfono?",
+          "a": "Abre la historia, toca los tres puntos o Compartir y elige Copiar enlace. En la computadora puedes copiarlo de la barra de direcciones."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Fotos y carruseles",
+      "navName": "Fotos de Instagram",
+      "cardBlurb": "Fotos sueltas, carruseles completos o solo las que elijas",
+      "metaTitle": "Descargar fotos y carruseles de Instagram | TodoSaver",
+      "metaDescription": "Descarga fotos de Instagram a tamaño completo. Guarda un carrusel entero o solo las imágenes que elijas, desde el enlace de la publicación. Gratis.",
+      "h1": "Descargar fotos y carruseles de Instagram",
+      "lead": "Pega el enlace de una publicación de Instagram para descargar sus fotos al tamaño que las guarda Instagram, sea una sola imagen o un carrusel completo.",
+      "steps": [
+        "Toca el icono de compartir bajo la publicación y elige Copiar enlace.",
+        "Pega el enlace aquí y toca Descargar.",
+        "Descarga el carrusel completo o marca solo las fotos que quieras."
+      ],
+      "supports": [
+        "Publicaciones de una sola foto",
+        "Carruseles con fotos y videos mezclados",
+        "Elegir imágenes concretas de un carrusel"
+      ],
+      "limits": [
+        "Publicaciones de cuentas privadas",
+        "Fotos de perfil y destacadas"
+      ],
+      "faq": [
+        {
+          "q": "¿Puedo descargar solo una foto de un carrusel?",
+          "a": "Sí. Al pegar el enlace ves todos los elementos del carrusel; desmarca los que no quieras."
+        },
+        {
+          "q": "¿De qué tamaño son las fotos?",
+          "a": "La versión más grande que Instagram conserva de la publicación, normalmente de 1080 píxeles de ancho, sin recortes ni interfaz alrededor."
+        },
+        {
+          "q": "¿Qué pasa con los videos dentro de un carrusel?",
+          "a": "Aparecen en la misma lista que las fotos y se descargan en MP4 junto con el resto de elementos que marques."
+        },
+        {
+          "q": "¿Funciona con publicaciones de cuentas privadas?",
+          "a": "No. TodoSaver solo llega a las publicaciones que cualquiera puede abrir sin seguir la cuenta."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels y videos",
+      "navName": "Reels de Instagram",
+      "cardBlurb": "Reels y videos con su sonido",
+      "metaTitle": "Descargar reels de Instagram en MP4 | TodoSaver",
+      "metaDescription": "Descarga reels y videos de Instagram en MP4 con su sonido, en la mejor calidad que ofrece Instagram. Pega el enlace y guárdalo. Gratis y sin cuenta.",
+      "h1": "Descargar reels y videos de Instagram",
+      "lead": "Pega el enlace de un reel o un video de Instagram y descarga el MP4 con su audio, listo para verlo sin conexión o guardarlo en tu galería.",
+      "steps": [
+        "Toca el avión de papel o los tres puntos del reel y elige Copiar enlace.",
+        "Pega el enlace aquí y toca Descargar.",
+        "Guarda el MP4 cuando esté listo."
+      ],
+      "supports": [
+        "Reels de cuentas públicas",
+        "Publicaciones de video y enlaces antiguos de IGTV",
+        "El audio del reel dentro del MP4"
+      ],
+      "limits": [
+        "Reels de cuentas privadas",
+        "Transmisiones en directo"
+      ],
+      "faq": [
+        {
+          "q": "¿El reel conserva la música?",
+          "a": "Sí. El MP4 incluye el audio tal como suena en Instagram, música incluida."
+        },
+        {
+          "q": "¿Se descarga sin marca de agua?",
+          "a": "Instagram no estampa marca de agua en los reels que sirve, así que el archivo que recibes no la lleva."
+        },
+        {
+          "q": "¿Tengo que seguir la cuenta?",
+          "a": "No, pero la cuenta tiene que ser pública. Los reels de cuentas privadas no se pueden descargar."
+        },
+        {
+          "q": "¿Puedo guardar solo el audio de un reel?",
+          "a": "En esta página todavía no. Recibes el video completo, y cualquier editor o reproductor puede extraer el sonido."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Historias",
+      "navName": "Historias de Instagram",
+      "cardBlurb": "Historias públicas, en foto o video",
+      "metaTitle": "Descargar historias de Instagram | TodoSaver",
+      "metaDescription": "Descarga historias de Instagram de cuentas públicas en video o en foto mientras siguen activas. Pega el enlace de la historia y guárdala sin iniciar sesión.",
+      "h1": "Descargar historias de Instagram",
+      "lead": "Guarda una historia de una cuenta pública de Instagram, foto o video, mientras siga disponible, con el enlace de esa historia.",
+      "steps": [
+        "Abre la historia, toca los tres puntos y elige Copiar enlace.",
+        "Pega el enlace aquí y toca Descargar.",
+        "Guarda la historia en tu dispositivo."
+      ],
+      "supports": [
+        "Historias de cuentas públicas que sigan publicadas",
+        "Historias de foto y de video"
+      ],
+      "limits": [
+        "Historias de cuentas privadas o de Mejores amigos",
+        "Destacadas e historias ya caducadas"
+      ],
+      "faq": [
+        {
+          "q": "¿Puedo descargar historias de Mejores amigos?",
+          "a": "No. Solo las ve una lista elegida de personas, así que no son públicas."
+        },
+        {
+          "q": "¿Necesito una cuenta de Instagram?",
+          "a": "No. No inicias sesión en ningún sitio; solo necesitas el enlace de la historia."
+        },
+        {
+          "q": "¿Por qué no funciona el enlace de una historia antigua?",
+          "a": "Las historias caducan a las 24 horas salvo que el autor las guarde como destacada. Al caducar, el enlace ya no lleva al archivo."
+        },
+        {
+          "q": "¿Puedo descargar todas las historias de un perfil a la vez?",
+          "a": "Por ahora no. Cada historia se descarga desde su propio enlace."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Videos",
+      "navName": "Videos de X",
+      "cardBlurb": "Videos y GIF de publicaciones públicas",
+      "metaTitle": "Descargar videos de Twitter (X) en MP4 | TodoSaver",
+      "metaDescription": "Descarga videos y GIF de publicaciones públicas de X, antes Twitter. Pega el enlace, elige el video si hay varios y guarda el MP4. Gratis y sin cuenta.",
+      "h1": "Descargar videos de X (Twitter)",
+      "lead": "Pega el enlace de una publicación pública de X, antes Twitter, y guarda su video o su GIF. Si la publicación tiene varios videos, eliges cuáles.",
+      "steps": [
+        "En la publicación, toca Compartir y después Copiar enlace.",
+        "Pega el enlace aquí y toca Descargar.",
+        "Elige el video si hay más de uno y guárdalo."
+      ],
+      "supports": [
+        "Videos de publicaciones públicas de x.com y twitter.com",
+        "GIF, guardados como archivo GIF",
+        "Publicaciones con varios videos"
+      ],
+      "limits": [
+        "Publicaciones de cuentas protegidas",
+        "Spaces y transmisiones en directo"
+      ],
+      "faq": [
+        {
+          "q": "¿Siguen funcionando los enlaces de twitter.com?",
+          "a": "Sí. Los enlaces de twitter.com y de x.com se tratan igual."
+        },
+        {
+          "q": "¿Qué pasa con los GIF?",
+          "a": "X guarda los GIF como videos cortos; TodoSaver los convierte de nuevo en un archivo GIF que puedes compartir donde quieras."
+        },
+        {
+          "q": "La publicación tiene varios videos. ¿Cuál me llevo?",
+          "a": "Los ves todos en una lista y eliges cuáles guardar."
+        },
+        {
+          "q": "¿Puedo descargar de una cuenta protegida?",
+          "a": "No. Las publicaciones de cuentas protegidas solo las ven los seguidores aprobados."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Enlace para descargar",
+    "placeholder": "Pega aquí el enlace",
+    "paste": "Pegar",
+    "submit": "Descargar",
+    "loading": "Buscando el archivo…",
+    "refreshing": "Actualizando el enlace…",
+    "readyTitle": "Listo para descargar",
+    "download": "Descargar",
+    "downloadSelected": "Descargar seleccionados ({count})",
+    "selectAll": "Seleccionar todo",
+    "selectNone": "Quitar selección",
+    "audio": "Descargar audio (MP3)",
+    "item": "Elemento {n}",
+    "multiHint": "Puede que el navegador pida permiso para descargar varios archivos.",
+    "startOver": "Descargar otro",
+    "suggestion": "Este enlace encaja mejor con {tool}.",
+    "goTo": "Ir a {tool}",
+    "types": {
+      "video": "Video",
+      "photo": "Foto",
+      "gif": "GIF",
+      "audio": "Audio"
+    },
+    "errors": {
+      "invalid_url": "Eso no parece un enlace que podamos usar. Pega el enlace completo que da el botón Compartir de la app.",
+      "wrong_network": "Ese enlace es de otra red.",
+      "private_or_gone": "No pudimos acceder a ese contenido. Puede ser privado, haberse borrado o haber caducado.",
+      "rate_limited": "Demasiadas peticiones seguidas. Espera un minuto y vuelve a intentarlo.",
+      "engine_down": "El servicio de descarga no responde ahora mismo. Inténtalo de nuevo en unos minutos.",
+      "tool_disabled": "Esta herramienta no está disponible temporalmente. Estamos en ello.",
+      "unsupported": "Este tipo de enlace todavía no se puede descargar aquí."
+    }
+  },
+  "legal": {
+    "updated": "Última actualización: 13 de noviembre de 2026",
+    "contact": "Contacto: {email}",
+    "terms": {
+      "title": "Términos de uso",
+      "metaTitle": "Términos de uso | TodoSaver",
+      "metaDescription": "Condiciones para usar TodoSaver: qué hace la herramienta, tu responsabilidad sobre lo que descargas y cómo pedir que dejemos de procesar un enlace.",
+      "sections": [
+        {
+          "title": "Qué hace TodoSaver",
+          "body": "TodoSaver encuentra el archivo que hay detrás de un enlace público de TikTok, Instagram, Facebook o X y te permite descargarlo. No aloja, no guarda ni publica contenido."
+        },
+        {
+          "title": "Tu responsabilidad",
+          "body": "Solo puedes descargar contenido público y eres responsable de cómo lo usas. Muchos videos y fotos tienen derechos de autor: úsalos para fines personales y pide permiso a su autor antes de volver a publicarlos."
+        },
+        {
+          "title": "Sin afiliación",
+          "body": "TodoSaver no está afiliado, respaldado ni vinculado con TikTok, Instagram, Facebook, Meta ni X. Sus nombres y logotipos pertenecen a sus dueños."
+        },
+        {
+          "title": "Disponibilidad",
+          "body": "El servicio se ofrece tal cual, sin garantías. Las redes cambian su funcionamiento y una herramienta puede dejar de funcionar durante un tiempo."
+        },
+        {
+          "title": "Solicitudes de retirada",
+          "body": "Si eres titular de un contenido y quieres que TodoSaver deje de procesar su enlace, escríbenos y atenderemos tu solicitud."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "metaTitle": "Política de privacidad | TodoSaver",
+      "metaDescription": "Cómo trata TodoSaver tus datos: sin cuentas, sin cookies de seguimiento ni analítica, y sin guardar los enlaces que pegas ni los archivos que descargas.",
+      "sections": [
+        {
+          "title": "Lo que no recogemos",
+          "body": "No hay cuentas, cookies de seguimiento, analítica ni publicidad. Nunca te pedimos las credenciales de tus redes sociales."
+        },
+        {
+          "title": "Los enlaces que pegas",
+          "body": "Un enlace solo se usa para encontrar el archivo que pediste. No se guarda ni se escribe en nuestros registros. Cuando pegas un enlace en la página de inicio, tu navegador lo conserva un momento para abrir la herramienta adecuada y lo borra en cuanto esa herramienta lo lee."
+        },
+        {
+          "title": "Los archivos",
+          "body": "Los archivos pasan por nuestro servidor de camino a tu dispositivo y nunca se almacenan."
+        },
+        {
+          "title": "Datos técnicos",
+          "body": "Para proteger el servicio de abusos, tu dirección IP se mantiene en memoria durante un minuto para contar peticiones. No se guarda ni se comparte."
+        },
+        {
+          "title": "Cambios",
+          "body": "Si esta política cambia, la nueva versión se publicará en esta página con su fecha."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Herramientas",
+    "legalTitle": "Legal",
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "disclaimer": "TodoSaver no está afiliado con TikTok, Instagram, Facebook ni X. Descarga solo contenido público y respeta los derechos de sus autores."
+  }
+}
