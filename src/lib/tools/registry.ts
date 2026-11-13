@@ -29,7 +29,9 @@ export const NETWORKS: Network[] = [
     id: "instagram",
     name: "Instagram",
     hosts: ["instagram.com", "www.instagram.com"],
-    theme: { from: "#F58529", via: "#DD2A7B", to: "#8134AF", ink: "#FFFFFF" },
+    // Instagram's own deeper stops: its orange (#F58529) gives white text 2.5:1,
+    // so it only appears in the decorative glow behind the page.
+    theme: { from: "#C13584", via: "#833AB4", to: "#405DE6", ink: "#FFFFFF" },
   },
   {
     id: "facebook",

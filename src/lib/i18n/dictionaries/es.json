@@ -12,7 +12,14 @@
     "breadcrumbLabel": "Migas de pan",
     "notFoundTitle": "Página no encontrada",
     "notFoundBody": "La página que buscas no existe o todavía no está disponible.",
-    "notFoundBack": "Volver a todas las herramientas"
+    "notFoundBack": "Volver a todas las herramientas",
+    "menuOpen": "Abrir menú",
+    "menuClose": "Cerrar menú",
+    "navLabel": "Redes"
+  },
+  "close": {
+    "title": "Pega el enlace. Quédate con el archivo.",
+    "button": "Pegar un enlace"
   },
   "landing": {
     "h1": "Guarda lo que ves en tus redes",
@@ -547,8 +554,11 @@
   "footer": {
     "toolsTitle": "Herramientas",
     "legalTitle": "Legal",
+    "languageTitle": "Idioma",
     "terms": "Términos",
     "privacy": "Privacidad",
+    "copyright": "© {year} TodoSaver",
+    "trademarks": "Los nombres y logotipos de productos son marcas de sus dueños.",
     "disclaimer": "TodoSaver no está afiliado con TikTok, Instagram, Facebook ni X. Descarga solo contenido público y respeta los derechos de sus autores."
   }
 }

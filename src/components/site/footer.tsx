@@ -1,0 +1,99 @@
+import type { CSSProperties } from "react";
+import { formatMessage } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/types";
+import type { NavNetwork } from "@/lib/site/nav";
+import { LEGAL_PAGES, legalPath } from "@/lib/tools/registry";
+import type { Locale } from "@/lib/tools/types";
+import { NetworkIcon } from "./network-icon";
+
+const YEAR = process.env.BUILD_YEAR ?? "2026";
+
+/**
+ * The page's last section (`footer.closing`): row 1 the close, a statement
+ * set large with one action; row 2 the directory and the legal row.
+ */
+export function SiteFooter({
+  locale,
+  dict,
+  networks,
+  alternateHref,
+  closeHref,
+  style,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+  networks: NavNetwork[];
+  alternateHref: string;
+  /** Where the close's button goes: the page's own input. */
+  closeHref: string;
+  style?: CSSProperties;
+}) {
+  const other: Locale = locale === "es" ? "en" : "es";
+  return (
+    <footer className="closing section" style={style} aria-labelledby="close-h">
+      <div className="wrap grid h-full content-between gap-16">
+        <div className="grid max-w-3xl gap-8">
+          <h2 id="close-h" className="t-display">
+            {dict.close.title}
+          </h2>
+          <div>
+            <a href={closeHref} className="btn btn-accent inline-flex min-h-12 items-center rounded-full px-7 text-[15px] font-medium">
+              {dict.close.button}
+            </a>
+          </div>
+        </div>
+
+        <div className="grid gap-10">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 lg:grid-cols-6 lg:gap-x-6">
+            {networks.map((network) => (
+              <div key={network.id}>
+                <p className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
+                  <NetworkIcon network={network.id} size={16} />
+                  {network.name}
+                </p>
+                <ul className="grid">
+                  {network.tools.map((tool) => (
+                    <li key={tool.id}>
+                      <a href={tool.href} className="m-link m-link--bare flex min-h-11 items-center text-sm text-ink-soft">
+                        {tool.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div>
+              <p className="mb-2 text-sm font-medium text-ink">{dict.footer.legalTitle}</p>
+              <ul className="grid">
+                {LEGAL_PAGES.map((page) => (
+                  <li key={page.id}>
+                    <a href={legalPath(locale, page)} className="m-link m-link--bare flex min-h-11 items-center text-sm text-ink-soft">
+                      {page.id === "terms" ? dict.footer.terms : dict.footer.privacy}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-medium text-ink">{dict.footer.languageTitle}</p>
+              <a
+                href={alternateHref}
+                hrefLang={other}
+                lang={other}
+                className="m-link m-link--bare flex min-h-11 items-center text-sm text-ink-soft"
+              >
+                {dict.common.otherLanguageName}
+              </a>
+            </div>
+          </div>
+          <div className="grid gap-2 border-t border-[var(--line)] pt-6 text-[13px] leading-5 text-muted-ink md:flex md:justify-between md:gap-8">
+            <p>{formatMessage(dict.footer.copyright, { year: YEAR })}</p>
+            <p className="max-w-2xl md:text-right">
+              {dict.footer.disclaimer} {dict.footer.trademarks}
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

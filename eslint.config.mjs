@@ -16,7 +16,17 @@ const eslintConfig = defineConfig([
     ".agents/**",
     ".claude/**",
     ".superpowers/**",
+    // The design kit's own files, copied unchanged.
+    "public/assets/**",
   ]),
+  {
+    rules: {
+      // Pages link with plain <a> on purpose: every navigation is a full
+      // document load, so the design kit's motion layer and moments mount on
+      // each page (see src/components/site/kit-motion.tsx).
+      "@next/next/no-html-link-for-pages": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;

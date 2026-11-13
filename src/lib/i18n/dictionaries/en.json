@@ -12,7 +12,14 @@
     "breadcrumbLabel": "Breadcrumb",
     "notFoundTitle": "Page not found",
     "notFoundBody": "The page you were looking for doesn't exist or isn't available yet.",
-    "notFoundBack": "Back to all tools"
+    "notFoundBack": "Back to all tools",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "navLabel": "Networks"
+  },
+  "close": {
+    "title": "Paste the link. Keep the file.",
+    "button": "Paste a link"
   },
   "landing": {
     "h1": "Save what you see on social media",
@@ -547,8 +554,11 @@
   "footer": {
     "toolsTitle": "Tools",
     "legalTitle": "Legal",
+    "languageTitle": "Language",
     "terms": "Terms",
     "privacy": "Privacy",
+    "copyright": "© {year} TodoSaver",
+    "trademarks": "Product names and logos are trademarks of their owners.",
     "disclaimer": "TodoSaver is not affiliated with TikTok, Instagram, Facebook or X. Download only public content and respect its authors' rights."
   }
 }

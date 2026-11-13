@@ -1,130 +1,359 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* The design kit's micro-interaction layer (hover, press, focus, hero
+   entrance), unchanged, bundled here instead of a second blocking request. */
+@import "../../public/assets/motion/motion.css";
 
-@custom-variant dark (&:is(.dark *));
+/*
+  TodoSaver design system: DESIGN.md ("Ethereal Reverie": twilight canvas, frosted
+  glass, pill shapes, Plus Jakarta Sans with light headlines) laid out with the
+  design-taste-frontend rules (one section per screen, equal edges, the kit's
+  motion layer in /assets/motion). Light only: DESIGN.md defines no dark theme.
+*/
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--surface);
+  --color-foreground: var(--on-surface);
+  --color-surface: var(--surface);
+  --color-surface-low: var(--surface-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-high: var(--surface-high);
+  --color-ink: var(--on-surface);
+  --color-ink-soft: var(--on-surface-variant);
+  --color-muted-ink: var(--muted-ink);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-inverse: var(--inverse-surface);
+  --color-on-inverse: var(--inverse-on-surface);
+  --color-error-ink: var(--error);
+  --color-accent-ink: var(--accent-ink);
+
+  /* shadcn's names, mapped to DESIGN.md */
   --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  --radius-2xl: 2.5rem;
+  --radius-3xl: 3rem;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* DESIGN.md colours */
+  --surface: #fcf8ff;
+  --surface-low: #f6f1ff;
+  --surface-container: #f0ebff;
+  --surface-high: #eae5ff;
+  --surface-highest: #e4dfff;
+  --on-surface: #1b1831;
+  --on-surface-variant: #474554;
+  --muted-ink: #5b5675;
+  --outline: #787586;
+  --outline-variant: #c8c4d7;
+  --inverse-surface: #302d47;
+  --inverse-on-surface: #f3eeff;
+  --error: #ba1a1a;
+
+  /* The accent: TodoSaver's Aurora ramp one step deeper (AA with white, see
+     src/lib/theme/brand.ts). Network pages override these four. */
+  --accent-from: #b4524a;
+  --accent-via: #8e4bb5;
+  --accent-to: #5341cd;
+  --accent-ink: #ffffff;
+  /* Decorative glows behind the hero (never under text) */
+  --glow-a: #ffb8b8;
+  --glow-b: #a29bfe;
+  --glow-c: #ffeaa7;
+
+  /* shadcn tokens */
+  --background: var(--surface);
+  --foreground: var(--on-surface);
+  --card: #ffffff;
+  --card-foreground: var(--on-surface);
+  --popover: #ffffff;
+  --popover-foreground: var(--on-surface);
+  --primary: #5341cd;
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-container);
+  --secondary-foreground: var(--on-surface);
+  --muted: var(--surface-container);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--accent-to);
+  --accent-foreground: var(--accent-ink);
+  --destructive: var(--error);
+  --border: rgb(27 24 49 / 0.12);
+  --input: rgb(27 24 49 / 0.18);
+  --ring: var(--accent-to);
+  --radius: 1rem;
+
+  /* Tokens the kit's motion.css and moment.css read */
+  --ink: var(--on-surface);
+  --bg: var(--surface);
+  --line: rgb(27 24 49 / 0.12);
+  --line-strong: rgb(27 24 49 / 0.24);
+  --action: var(--accent-to);
+  --action-ink: var(--accent-ink);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --c-hi: rgb(255 255 255 / 0.7);
+  --r-btn: 9999px;
+  --r-md: 1.5rem;
+  --r-lg: 2rem;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --font-text: var(--font-sans);
+  --t-lead: 1.125rem;
+  --ground-bg:
+    radial-gradient(60% 70% at 85% 10%, color-mix(in oklab, var(--glow-b) 45%, transparent), transparent 70%),
+    radial-gradient(55% 60% at 10% 95%, color-mix(in oklab, var(--glow-a) 40%, transparent), transparent 70%),
+    linear-gradient(160deg, #fdfbff, var(--surface-high));
+
+  /* Layout: one wrap, equal edges, sections one or two screens tall */
+  --nav: 64px;
+  --gut: 24px;
+  --gutter: 12px;
+  --padt: 96px;
+  --padb: 48px;
+  --hero-top: 96px;
+  --hero-bottom: 24px;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+@media (min-width: 640px) {
+  :root {
+    --gut: 48px;
+    --gutter: 24px;
+    --padt: 112px;
+    --padb: 72px;
+    --hero-top: 112px;
+    --hero-bottom: 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gut: 80px;
+    --padt: 120px;
+    --padb: 96px;
+    --hero-top: 120px;
+    --hero-bottom: 64px;
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border;
   }
   html {
-    @apply font-sans;
+    scroll-padding-top: 0;
+    scroll-behavior: auto;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    color: var(--on-surface);
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-to);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.wrap {
+  width: min(100% - 2 * var(--gut), 1280px);
+  margin-inline: auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* A section is one or two screens: exact from 1024px, at least that below,
+   where stacked content may grow it instead of overlapping. */
+.section {
+  position: relative;
+  box-sizing: border-box;
+  padding-top: var(--padt);
+  padding-bottom: var(--padb);
+  min-height: calc(var(--h, 1) * 100svh);
+}
+@media (min-width: 1024px) {
+  .section {
+    height: calc(var(--h, 1) * 100svh);
+  }
+}
+@media (max-width: 639px) {
+  .section:not(.hero) {
+    min-height: calc(var(--hm, var(--h, 1)) * 100lvh);
+  }
+}
+
+.hero {
+  position: relative;
+  box-sizing: border-box;
+  height: 100svh;
+  padding-top: var(--hero-top);
+  padding-bottom: var(--hero-bottom);
+  overflow: clip;
+}
+/* once the downloader shows a result, the hero grows with it */
+.hero:has([data-state="result"]) {
+  height: auto;
+  min-height: 100svh;
+}
+
+/* The twilight canvas behind the hero, tinted with the page's accent */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 45% at 90% 15%, color-mix(in oklab, var(--glow-b) 38%, transparent), transparent 72%),
+    radial-gradient(45% 40% at 5% 85%, color-mix(in oklab, var(--glow-a) 32%, transparent), transparent 72%),
+    radial-gradient(35% 30% at 55% 100%, color-mix(in oklab, var(--glow-c) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, #f8f7ff, #ebe8fc);
+}
+
+/* ---------------------------------------------------------------- type */
+
+.t-display {
+  font-weight: 400;
+  font-size: clamp(2rem, 1.35rem + 2.6vw, 3.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+.t-h2 {
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.t-h3 {
+  font-weight: 500;
+  font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.t-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--on-surface-variant);
+}
+.t-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: var(--muted-ink);
+}
+/* DESIGN.md: emphasis by a gradient fill, never by weight */
+.t-gradient {
+  background: linear-gradient(100deg, var(--accent-from), var(--accent-via, var(--accent-from)) 55%, var(--accent-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------------------------------------------------------------- surfaces */
+
+.glass-1 {
+  background: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: 0 8px 32px 0 rgb(108 92 231 / 0.08);
+}
+.glass-2 {
+  background: rgb(255 255 255 / 0.78);
+  -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(32px);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  box-shadow: 0 12px 40px 0 rgb(74 58 128 / 0.12);
+}
+
+/* ---------------------------------------------------------------- controls */
+
+/* The accent pill. `.btn` gives it the kit's step and press; its hover is
+   DESIGN.md's brightness lift, so the gradient is never flattened. */
+.btn-accent {
+  background-image: linear-gradient(135deg, var(--accent-from), var(--accent-via, var(--accent-from)) 55%, var(--accent-to));
+  color: var(--accent-ink);
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--accent-to) 30%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-accent:hover {
+    filter: brightness(1.06) saturate(1.05);
+  }
+}
+.btn-glass {
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  color: var(--inverse-surface);
+}
+
+.field-glass {
+  background: rgb(255 255 255 / 0.7);
+  border: 1px solid rgb(27 24 49 / 0.16);
+  color: var(--on-surface);
+}
+.field-glass:focus-visible,
+.field-glass:focus {
+  outline: none;
+  border-color: color-mix(in oklab, var(--accent-to) 80%, white);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-to) 25%, transparent);
+}
+
+/* links in running text: the kit's `.link` draws the underline */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }
