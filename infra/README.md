@@ -64,6 +64,13 @@ git pull
 cd infra && docker compose up -d --build web
 ```
 
+Si cambias el `Caddyfile`, reinicia el proxy (un `reload` no ve el archivo
+nuevo si el editor lo reemplaza):
+
+```bash
+docker compose restart proxy
+```
+
 Cobalt se actualiza solo (Watchtower revisa cada 15 minutos).
 
 ## Apagar una herramienta sin redesplegar
