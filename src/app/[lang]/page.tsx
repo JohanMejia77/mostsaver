@@ -1,13 +1,31 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Collage } from "@/components/landing/collage";
 import { UniversalInput } from "@/components/landing/universal-input";
 import { FaqList } from "@/components/site/faq";
+import { JsonLd } from "@/components/site/json-ld";
 import { PageShell } from "@/components/site/page-shell";
 import { ToolCard } from "@/components/site/tool-card";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { faqLd, websiteLd } from "@/lib/seo/jsonld";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { absoluteUrl } from "@/lib/seo/site";
 import { NETWORKS, liveTools, toolPath } from "@/lib/tools/registry";
 import type { Locale } from "@/lib/tools/types";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const dict = await getDictionary(lang);
+  return pageMetadata({
+    locale: lang,
+    title: dict.site.metaTitle,
+    description: dict.site.metaDescription,
+    paths: { es: "/es", en: "/en" },
+    siteName: dict.site.name,
+  });
+}
 
 export default async function LandingPage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -21,6 +39,12 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
 
   return (
     <PageShell locale={lang} dict={dict} alternateHref={`/${other}`} closeHref="#paste">
+      <JsonLd
+        data={[
+          websiteLd({ name: dict.site.name, description: dict.site.metaDescription, url: absoluteUrl(`/${lang}`), locale: lang }),
+          faqLd(dict.landing.faq),
+        ]}
+      />
       {/* triptych: the headline, the results people take away, the one field */}
       <section className="hero" data-enter aria-labelledby="home-h">
         <div className="hero__bg" aria-hidden="true" />

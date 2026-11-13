@@ -1,9 +1,10 @@
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { KitMotion } from "@/components/site/kit-motion";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { siteUrl } from "@/lib/seo/site";
 import { LOCALES } from "@/lib/tools/registry";
 import "../globals.css";
 
@@ -16,6 +17,12 @@ const jakarta = Plus_Jakarta_Sans({
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  applicationName: "TodoSaver",
+  formatDetection: { telephone: false, email: false, address: false },
+};
 
 export const viewport: Viewport = {
   themeColor: "#fcf8ff",

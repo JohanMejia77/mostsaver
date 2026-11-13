@@ -1,13 +1,18 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckGlyph } from "@/components/downloader/glyphs";
 import { Downloader } from "@/components/downloader/downloader";
 import { SampleWindow } from "@/components/downloader/sample-window";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { FaqList } from "@/components/site/faq";
+import { JsonLd } from "@/components/site/json-ld";
 import { PageShell } from "@/components/site/page-shell";
 import { HowTo } from "@/components/tool/how-to";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { breadcrumbLd, faqLd, webApplicationLd } from "@/lib/seo/jsonld";
+import { toolMetadata } from "@/lib/seo/metadata";
+import { absoluteUrl } from "@/lib/seo/site";
 import {
   findTool,
   getNetwork,
@@ -21,6 +26,14 @@ import type { Locale } from "@/lib/tools/types";
 export function generateStaticParams({ params }: { params: { lang: string } }) {
   const lang = isLocale(params.lang) ? params.lang : "en";
   return liveTools().map((tool) => ({ section: tool.network, tool: tool.slug[lang] }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/[tool]">): Promise<Metadata> {
+  const { lang, section, tool: slug } = await params;
+  if (!isLocale(lang)) return {};
+  const tool = findTool(lang, section, slug);
+  if (!tool) return {};
+  return toolMetadata(lang, tool, await getDictionary(lang));
 }
 
 export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/[tool]">) {
@@ -46,6 +59,22 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
       network={network.id}
       theme={network.theme}
     >
+      <JsonLd
+        data={[
+          webApplicationLd({
+            name: content.h1,
+            description: content.metaDescription,
+            url: absoluteUrl(toolPath(lang, tool)),
+            locale: lang,
+          }),
+          faqLd(content.faq),
+          breadcrumbLd([
+            { name: dict.common.home, url: absoluteUrl(`/${lang}`) },
+            ...(networkHasHub(network.id) ? [{ name: network.name, url: absoluteUrl(networkPath(lang, network.id)) }] : []),
+            { name: content.shortName, url: absoluteUrl(toolPath(lang, tool)) },
+          ]),
+        ]}
+      />
       <section className="hero" data-enter aria-labelledby="tool-h">
         <div className="hero__bg" aria-hidden="true" />
         <div className="wrap">

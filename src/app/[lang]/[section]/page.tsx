@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { JsonLd } from "@/components/site/json-ld";
 import { PageShell } from "@/components/site/page-shell";
 import { ToolCard } from "@/components/site/tool-card";
 import { isLocale } from "@/lib/i18n/config";
 import { formatMessage } from "@/lib/i18n/format";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Dictionary } from "@/lib/i18n/types";
+import { breadcrumbLd } from "@/lib/seo/jsonld";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { absoluteUrl } from "@/lib/seo/site";
 import {
   LEGAL_PAGES,
   NETWORKS,
@@ -26,6 +31,32 @@ export function generateStaticParams({ params }: { params: { lang: string } }) {
   ];
 }
 
+export async function generateMetadata({ params }: PageProps<"/[lang]/[section]">): Promise<Metadata> {
+  const { lang, section } = await params;
+  if (!isLocale(lang)) return {};
+  const resolved = resolveSection(lang, section);
+  if (!resolved) return {};
+  const dict = await getDictionary(lang);
+  if (resolved.type === "network") {
+    const content = dict.networks[resolved.network.id];
+    return pageMetadata({
+      locale: lang,
+      title: content.metaTitle,
+      description: content.metaDescription,
+      paths: { es: networkPath("es", resolved.network.id), en: networkPath("en", resolved.network.id) },
+      siteName: dict.site.name,
+    });
+  }
+  const content = resolved.page.id === "terms" ? dict.legal.terms : dict.legal.privacy;
+  return pageMetadata({
+    locale: lang,
+    title: content.metaTitle,
+    description: content.metaDescription,
+    paths: { es: legalPath("es", resolved.page), en: legalPath("en", resolved.page) },
+    siteName: dict.site.name,
+  });
+}
+
 function Hub({ lang, dict, network }: { lang: Locale; dict: Dictionary; network: Network }) {
   const content = dict.networks[network.id];
   const other: Locale = lang === "es" ? "en" : "es";
@@ -39,6 +70,12 @@ function Hub({ lang, dict, network }: { lang: Locale; dict: Dictionary; network:
       network={network.id}
       theme={network.theme}
     >
+      <JsonLd
+        data={breadcrumbLd([
+          { name: dict.common.home, url: absoluteUrl(`/${lang}`) },
+          { name: network.name, url: absoluteUrl(networkPath(lang, network.id)) },
+        ])}
+      />
       <section className="hero" data-enter aria-labelledby="hub-h">
         <div className="hero__bg" aria-hidden="true" />
         <div className="wrap grid content-start gap-10">
