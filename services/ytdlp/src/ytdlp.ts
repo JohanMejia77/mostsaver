@@ -15,6 +15,44 @@ export const YTDLP_ARGS = [
   "--no-download",
 ] as const;
 
+/**
+ * A download with yt-dlp's own client, written to stdout. TikTok refuses the
+ * format URL when another client replays yt-dlp's headers and cookies, so the
+ * service relays this output instead of fetching the URL itself.
+ */
+export const DOWNLOAD_ARGS = [
+  "--ignore-config",
+  "--no-playlist",
+  "--no-cache-dir",
+  "--no-warnings",
+  "--quiet",
+  "--no-progress",
+  "--no-part",
+  "--use-extractors",
+  "TikTok,vm.tiktok",
+] as const;
+
+export interface Download {
+  stdout: ReadableStream<Uint8Array>;
+  kill(): void;
+  exited: Promise<number>;
+}
+
+export function startDownload(
+  source: string,
+  formatId: string,
+  options: { bin: string; maxMs: number },
+): Download {
+  const proc = Bun.spawn([options.bin, ...DOWNLOAD_ARGS, "-f", formatId, "-o", "-", "--", source], {
+    stdout: "pipe",
+    stderr: "ignore",
+    stdin: "ignore",
+  });
+  const timer = setTimeout(() => proc.kill("SIGKILL"), options.maxMs);
+  const exited = proc.exited.finally(() => clearTimeout(timer));
+  return { stdout: proc.stdout, kill: () => proc.kill("SIGKILL"), exited };
+}
+
 export type YtdlpResult =
   | { ok: true; info: { id: string; formats: YtdlpFormat[] } }
   | { ok: false; stderr: string };
@@ -46,7 +84,8 @@ export async function runYtdlp(
   if (code !== 0) return { ok: false, stderr };
   try {
     const info = JSON.parse(stdout) as { id?: unknown; formats?: unknown } | null;
-    if (!info || !Array.isArray(info.formats)) return { ok: false, stderr: "ERROR: no formats" };
+    // yt-dlp can print "null" and exit 0 when no extractor takes the link; its reason is on stderr
+    if (!info || !Array.isArray(info.formats)) return { ok: false, stderr: stderr || "ERROR: no formats" };
     return { ok: true, info: { id: String(info.id ?? "video"), formats: info.formats as YtdlpFormat[] } };
   } catch {
     return { ok: false, stderr: "ERROR: unreadable yt-dlp output" };

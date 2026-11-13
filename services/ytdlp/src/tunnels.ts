@@ -1,8 +1,8 @@
 export interface TunnelEntry {
-  /** The file's URL on TikTok, from yt-dlp. Never one a client sent. */
-  url: string;
-  /** The headers TikTok expects for it, Cookie included. */
-  headers: Record<string, string>;
+  /** The TikTok link this service resolved (already checked as TikTok). */
+  source: string;
+  /** The format yt-dlp picked for it, without a watermark. */
+  formatId: string;
   filename: string;
   ext: string;
 }

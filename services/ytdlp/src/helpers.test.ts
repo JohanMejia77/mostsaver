@@ -3,13 +3,12 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
-import { cookieHeader } from "./cookies";
 import { errorCodeFor } from "./errors";
 import { type YtdlpFormat, pickFormat } from "./formats";
 import { TIKTOK_HOSTS, isTikTokUrl } from "./hosts";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
-import { runYtdlp } from "./ytdlp";
+import { runYtdlp, startDownload } from "./ytdlp";
 
 describe("isTikTokUrl", () => {
   test("acepta solo TikTok por https", () => {
@@ -63,26 +62,11 @@ describe("pickFormat", () => {
   });
 });
 
-describe("cookieHeader", () => {
-  test("quita los atributos", () => {
-    expect(
-      cookieHeader(
-        "ttwid=a; Domain=.tiktok.com; Path=/; Expires=1794586000; tt_chain_token=b; Domain=.tiktok.com; Path=/; Secure; HttpOnly",
-      ),
-    ).toBe("ttwid=a; tt_chain_token=b");
-  });
-
-  test("vacío o ausente → cadena vacía", () => {
-    expect(cookieHeader(undefined)).toBe("");
-    expect(cookieHeader("")).toBe("");
-  });
-});
-
 describe("createTunnelStore", () => {
   test("ids largos y distintos que caducan a los 10 minutos", () => {
     let now = 0;
     const store = createTunnelStore({ ttlMs: 600_000, now: () => now });
-    const entry = { url: "https://v/1", headers: {}, filename: "a.mp4", ext: "mp4" };
+    const entry = { source: "https://www.tiktok.com/@u/video/1", formatId: "h264_540p", filename: "a.mp4", ext: "mp4" };
     const a = store.put(entry);
     const b = store.put(entry);
     expect(a).not.toBe(b);
@@ -121,6 +105,7 @@ describe("createSlots", () => {
 describe("errorCodeFor", () => {
   test.each([
     ["ERROR: Unsupported URL: https://www.tiktok.com/@u/photo/1", "error.api.link.unsupported"],
+    ["ERROR: No suitable extractor found for URL https://www.tiktok.com/@u/photo/1", "error.api.link.unsupported"],
     ["ERROR: [TikTok] 1: Video not available, status code 10204", "error.api.content.video.unavailable"],
     ["ERROR: [TikTok] 1: This video is private", "error.api.content.video.unavailable"],
     ["ERROR: something else broke", "error.api.fetch.fail"],
@@ -152,12 +137,38 @@ describe("runYtdlp", () => {
     expect(result.info.formats[0]?.url).toBe("https://www.tiktok.com/@u/video/7");
   });
 
+  test("si yt-dlp imprime null, devuelve su mensaje de error", async () => {
+    const bin = script("null.sh", `echo "ERROR: No suitable extractor found for URL x" >&2; echo null`);
+    expect(await runYtdlp("https://www.tiktok.com/@u/photo/1", { bin, timeoutMs: 5000 })).toEqual({
+      ok: false,
+      stderr: "ERROR: No suitable extractor found for URL x\n",
+    });
+  });
+
   test("propaga el error de yt-dlp", async () => {
     const bin = script("fail.sh", `echo "ERROR: Unsupported URL: x" >&2; exit 1`);
     expect(await runYtdlp("https://www.tiktok.com/@u/photo/1", { bin, timeoutMs: 5000 })).toEqual({
       ok: false,
       stderr: "ERROR: Unsupported URL: x\n",
     });
+  });
+
+  test("startDownload pide el formato a la salida estándar, con el enlace tras --", async () => {
+    const bin = script("dl.sh", `printf '%s' "$*"`);
+    const download = startDownload("https://www.tiktok.com/@u/video/7", "h264_540p", { bin, maxMs: 5000 });
+    const args = await new Response(download.stdout).text();
+    expect(await download.exited).toBe(0);
+    expect(args).toContain("-f h264_540p -o - -- https://www.tiktok.com/@u/video/7");
+    expect(args).toContain("--use-extractors TikTok,vm.tiktok");
+    expect(args).not.toContain("impersonate");
+  });
+
+  test("startDownload mata una descarga que supera su tiempo máximo", async () => {
+    const bin = script("dl-hang.sh", "exec sleep 5");
+    const started = Date.now();
+    const download = startDownload("https://www.tiktok.com/@u/video/7", "h264_540p", { bin, maxMs: 200 });
+    await download.exited;
+    expect(Date.now() - started).toBeLessThan(2000);
   });
 
   test("mata el proceso que se cuelga", async () => {
