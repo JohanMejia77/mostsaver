@@ -202,6 +202,35 @@ describe("mock engine", () => {
   });
 });
 
+describe("getEngines con yt-dlp", () => {
+  test("YTDLP_* llama al servicio con su clave, con el formato de Cobalt", async () => {
+    const original = globalThis.fetch;
+    const calls: { input: string; auth: string | null }[] = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ input: String(input), auth: new Headers(init?.headers).get("authorization") });
+      return new Response(JSON.stringify({ status: "tunnel", url: "https://m/ytdlp/tunnel?id=1", filename: "tiktok-1.mp4" }));
+    }) as typeof fetch;
+    try {
+      const engines = getEngines({ YTDLP_API_URL: "http://ytdlp:9100/", YTDLP_API_KEY: "yk" });
+      expect(await engines.ytdlp.resolve({ url, tool })).toEqual({
+        status: "single",
+        file: { url: "https://m/ytdlp/tunnel?id=1", filename: "tiktok-1.mp4", type: "video" },
+      });
+      expect(calls).toEqual([{ input: "http://ytdlp:9100/", auth: "Api-Key yk" }]);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  test("sin YTDLP_* el motor responde engine_down", async () => {
+    expect(await getEngines({}).ytdlp.resolve({ url, tool })).toEqual({ status: "error", code: "engine_down" });
+  });
+
+  test("MEDIA_ENGINE=mock también simula yt-dlp", async () => {
+    expect(await getEngines({ MEDIA_ENGINE: "mock" }).ytdlp.resolve({ url, tool })).toMatchObject({ status: "single" });
+  });
+});
+
 describe("getEngines", () => {
   test("MEDIA_ENGINE=mock usa el mock en los dos motores", async () => {
     const engines = getEngines({ MEDIA_ENGINE: "mock" });

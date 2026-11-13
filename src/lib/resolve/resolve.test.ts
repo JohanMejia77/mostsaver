@@ -12,7 +12,7 @@ function stubEngines(result: ResolveResult) {
       return result;
     },
   };
-  const engines: Record<EngineId, MediaEngine> = { cobalt: engine, stories: engine };
+  const engines: Record<EngineId, MediaEngine> = { cobalt: engine, stories: engine, ytdlp: engine };
   return { engines, calls };
 }
 

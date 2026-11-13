@@ -13,13 +13,14 @@ function failingEngine(code: ResolveErrorCode): MediaEngine {
 
 /**
  * Engines by id. `MEDIA_ENGINE=mock` answers offline for development and
- * tests. The stories service arrives in phase 3; until then it reports
- * `unsupported`.
+ * tests. The yt-dlp service (TikTok videos) speaks Cobalt's API, so it uses
+ * the same adapter with its own address and key. The stories service arrives
+ * in phase 3; until then it reports `unsupported`.
  */
 export function getEngines(env: Env): Record<EngineId, MediaEngine> {
   if (env.MEDIA_ENGINE === "mock") {
     const mock = createMockEngine();
-    return { cobalt: mock, stories: mock };
+    return { cobalt: mock, stories: mock, ytdlp: mock };
   }
 
   const cobalt =
@@ -30,5 +31,10 @@ export function getEngines(env: Env): Record<EngineId, MediaEngine> {
         })
       : failingEngine("engine_down");
 
-  return { cobalt, stories: failingEngine("unsupported") };
+  const ytdlp =
+    env.YTDLP_API_URL && env.YTDLP_API_KEY
+      ? createCobaltEngine({ apiUrl: env.YTDLP_API_URL, apiKey: env.YTDLP_API_KEY })
+      : failingEngine("engine_down");
+
+  return { cobalt, stories: failingEngine("unsupported"), ytdlp };
 }

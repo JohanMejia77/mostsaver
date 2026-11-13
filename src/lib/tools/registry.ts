@@ -70,10 +70,11 @@ export const NETWORKS: Network[] = [
  */
 export const TOOLS: Tool[] = [
   {
+    // yt-dlp: Cobalt fails on TikTok (services/ytdlp, same API as Cobalt).
     id: "tiktok-video",
     network: "tiktok",
     kind: "video",
-    engine: "cobalt",
+    engine: "ytdlp",
     status: "hidden",
     slug: { es: "descargar-videos", en: "video-downloader" },
   },

@@ -15,7 +15,7 @@ export type ToolId =
   | "instagram-story"
   | "x-video";
 
-export type EngineId = "cobalt" | "stories";
+export type EngineId = "cobalt" | "stories" | "ytdlp";
 
 export type ToolStatus = "live" | "hidden";
 

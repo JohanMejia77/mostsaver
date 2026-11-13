@@ -20,6 +20,12 @@ describe("registry", () => {
     expect(liveTools()).toHaveLength(4);
   });
 
+  test("los videos de TikTok usan el motor yt-dlp; el resto sigue en Cobalt", () => {
+    expect(getTool("tiktok-video").engine).toBe("ytdlp");
+    expect(getTool("instagram-reel").engine).toBe("cobalt");
+    expect(getTool("x-video").engine).toBe("cobalt");
+  });
+
   test("TikTok queda oculto mientras Cobalt no pueda descargarlo", () => {
     expect(getTool("tiktok-video").status).toBe("hidden");
     expect(getTool("tiktok-photo").status).toBe("hidden");
