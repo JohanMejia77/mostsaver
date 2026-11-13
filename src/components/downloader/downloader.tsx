@@ -1,0 +1,317 @@
+"use client";
+
+import {
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { isStale, initialState, reducer } from "@/lib/downloader/reducer";
+import type { ResolveResult } from "@/lib/engines/types";
+import { formatMessage } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/types";
+import type { ToolId } from "@/lib/tools/types";
+import { extractUrl } from "@/lib/url/extract";
+import { type DownloadTarget, PickerResult, SingleResult } from "./result-panels";
+
+/** The landing page hands a pasted link to the tool through this key. */
+export const PENDING_URL_KEY = "todosaver:pending-url";
+const MULTI_DOWNLOAD_GAP_MS = 700;
+
+type Labels = Dictionary["downloader"];
+
+async function requestResolve(url: string, tool: ToolId): Promise<ResolveResult> {
+  const response = await fetch("/api/resolve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url, tool }),
+  });
+  const data: unknown = await response.json();
+  if (!data || typeof data !== "object" || !("status" in data)) {
+    throw new Error("unexpected response");
+  }
+  return data as ResolveResult;
+}
+
+function startDownload(href: string) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.rel = "noopener";
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
+function hrefFor(result: ResolveResult, target: DownloadTarget): string | undefined {
+  if (target.kind === "single") return result.status === "single" ? result.file.url : undefined;
+  if (result.status !== "picker") return undefined;
+  return target.kind === "audio" ? result.audio?.url : result.items[target.index]?.url;
+}
+
+const subscribeNever = () => () => {};
+
+function rememberForTool(url: string) {
+  try {
+    sessionStorage.setItem(PENDING_URL_KEY, url);
+  } catch {
+    // storage blocked: the person pastes the link again
+  }
+}
+
+/**
+ * The tool's one client island: the form in the hero's text column and the
+ * result in the hero's frame, where `sample` stands until there is a result.
+ */
+export function Downloader({
+  toolId,
+  labels,
+  toolLinks,
+  sample,
+  children,
+}: {
+  toolId: ToolId;
+  labels: Labels;
+  toolLinks: Partial<Record<ToolId, { href: string; name: string }>>;
+  sample: ReactNode;
+  children: ReactNode;
+}) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const [input, setInput] = useState("");
+  const busy = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  const inputId = useId();
+  const statusId = useId();
+  const canPaste = useSyncExternalStore(
+    subscribeNever,
+    () => typeof navigator.clipboard?.readText === "function",
+    () => false,
+  );
+
+  async function resolve(raw: string) {
+    const url = raw.trim();
+    if (busy.current) return;
+    if (!url) {
+      inputRef.current?.focus();
+      return;
+    }
+    busy.current = true;
+    dispatch({ type: "submit", url });
+    try {
+      dispatch({ type: "resolved", result: await requestResolve(url, toolId), at: Date.now() });
+    } catch {
+      dispatch({ type: "failed" });
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  // A link handed over from the landing page or another tool resolves at once.
+  useEffect(() => {
+    let pending: string | null = null;
+    try {
+      pending = sessionStorage.getItem(PENDING_URL_KEY);
+      sessionStorage.removeItem(PENDING_URL_KEY);
+    } catch {
+      pending = null;
+    }
+    if (!pending) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off hand-over read from storage on mount
+    setInput(pending);
+    void resolve(pending);
+    // resolve only reads refs and stable values
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const hasResult = state.phase === "single" || state.phase === "picker";
+  useEffect(() => {
+    if (hasResult) resultRef.current?.focus();
+  }, [hasResult]);
+
+  /** Tunnels expire: a result older than 8 minutes is resolved again first. */
+  async function refresh(): Promise<ResolveResult | null> {
+    if (state.phase !== "single" && state.phase !== "picker") return null;
+    try {
+      const result = await requestResolve(state.url, toolId);
+      dispatch({ type: "refreshed", result, at: Date.now() });
+      return result.status === "error" ? null : result;
+    } catch {
+      dispatch({ type: "failed" });
+      return null;
+    }
+  }
+
+  function onDownload(event: MouseEvent<HTMLAnchorElement>, target: DownloadTarget) {
+    if (!isStale(state, Date.now())) return;
+    event.preventDefault();
+    void refresh().then((fresh) => {
+      const href = fresh ? hrefFor(fresh, target) : undefined;
+      if (href) startDownload(href);
+    });
+  }
+
+  async function onDownloadSelected() {
+    if (state.phase !== "picker" || state.selected.length === 0) return;
+    const indexes = state.selected;
+    let items = state.items;
+    if (isStale(state, Date.now())) {
+      const fresh = await refresh();
+      if (!fresh || fresh.status !== "picker") return;
+      items = fresh.items;
+    }
+    indexes.forEach((index, n) => {
+      const href = items[index]?.url;
+      if (href) setTimeout(() => startDownload(href), n * MULTI_DOWNLOAD_GAP_MS);
+    });
+  }
+
+  async function onPaste() {
+    try {
+      const text = await navigator.clipboard.readText();
+      const url = extractUrl(text) ?? text.trim();
+      setInput(url);
+      inputRef.current?.focus();
+      if (url) void resolve(url);
+    } catch {
+      inputRef.current?.focus();
+    }
+  }
+
+  function startOver() {
+    dispatch({ type: "reset" });
+    setInput("");
+    inputRef.current?.focus();
+  }
+
+  const suggestion =
+    state.phase !== "idle" && state.phase !== "loading" && state.suggestedTool
+      ? toolLinks[state.suggestedTool]
+      : undefined;
+  const statusText =
+    state.phase === "loading"
+      ? labels.loading
+      : state.phase === "error"
+        ? labels.errors[state.code]
+        : hasResult
+          ? labels.readyTitle
+          : "";
+  const pendingUrl = state.phase === "loading" ? state.url : input;
+
+  return (
+    <div className="hero-grid grid gap-8 lg:grid-cols-12 lg:gap-6">
+      <div className="grid content-start gap-6 lg:col-span-5">
+        {children}
+        <form
+          id="downloader"
+          noValidate
+          aria-busy={state.phase === "loading"}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void resolve(input);
+          }}
+          className="grid gap-3"
+        >
+          <label htmlFor={inputId} className="text-sm font-medium text-ink-soft">
+            {labels.inputLabel}
+          </label>
+          <div className="field-glass flex h-14 items-center rounded-full pl-5 pr-1.5 focus-within:border-[color-mix(in_oklab,var(--accent-to)_80%,white)] focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent-to)_25%,transparent)]">
+            <input
+              ref={inputRef}
+              id={inputId}
+              name="url"
+              type="text"
+              inputMode="url"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="go"
+              placeholder={labels.placeholder}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              aria-invalid={state.phase === "error" && state.code === "invalid_url"}
+              aria-describedby={statusId}
+              className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted-ink"
+            />
+            {canPaste ? (
+              <button
+                type="button"
+                onClick={onPaste}
+                className="btn btn-glass inline-flex h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium"
+              >
+                {labels.paste}
+              </button>
+            ) : null}
+          </div>
+          <button
+            type="submit"
+            className="btn btn-accent inline-flex h-14 items-center justify-center gap-2 rounded-full px-8 text-base font-medium sm:justify-self-start"
+          >
+            {state.phase === "loading" ? labels.loading : labels.submit}
+          </button>
+          <p id={statusId} role="status" className="min-h-6 text-sm text-ink-soft">
+            {statusText}
+            {suggestion ? (
+              <>
+                {" "}
+                {state.phase === "error" ? null : formatMessage(labels.suggestion, { tool: suggestion.name })}{" "}
+                <a
+                  href={suggestion.href}
+                  onClick={() => rememberForTool(pendingUrl)}
+                  className="link font-medium text-ink"
+                >
+                  {formatMessage(labels.goTo, { tool: suggestion.name })}
+                </a>
+              </>
+            ) : null}
+          </p>
+        </form>
+      </div>
+
+      <div
+        data-state={hasResult ? "result" : "sample"}
+        className="hero-art relative min-h-[220px] overflow-hidden rounded-[2rem] lg:col-span-6 lg:col-start-7"
+        style={{ background: "var(--ground-bg)" }}
+      >
+        {state.phase === "single" || state.phase === "picker" ? (
+          <div className="grid gap-5 p-5 sm:p-8">
+            <div className="flex items-center justify-between gap-3">
+              <h2 ref={resultRef} tabIndex={-1} className="text-lg font-medium text-ink outline-none">
+                {labels.readyTitle}
+              </h2>
+              <button
+                type="button"
+                onClick={startOver}
+                className="btn btn-glass inline-flex h-11 items-center rounded-full px-4 text-sm font-medium"
+              >
+                {labels.startOver}
+              </button>
+            </div>
+            <div className="rounded-3xl bg-white p-4 shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] sm:p-5">
+              {state.phase === "single" ? (
+                <SingleResult file={state.file} labels={labels} onDownload={onDownload} />
+              ) : (
+                <PickerResult
+                  items={state.items}
+                  audio={state.audio}
+                  selected={state.selected}
+                  labels={labels}
+                  onToggle={(index) => dispatch({ type: "toggle", index })}
+                  onSelectAll={() => dispatch({ type: "selectAll" })}
+                  onDownload={onDownload}
+                  onDownloadSelected={onDownloadSelected}
+                />
+              )}
+            </div>
+          </div>
+        ) : (
+          sample
+        )}
+      </div>
+    </div>
+  );
+}
