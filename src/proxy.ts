@@ -1,14 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale } from "@/lib/i18n/config";
 import { pickLocale } from "@/lib/i18n/pick-locale";
+import { isKnownPath } from "@/lib/tools/routes";
+
+/** Matches no route, so Next.js serves global-not-found.tsx with a real 404. */
+const NOT_FOUND_PATH = "/_/_/_/_/_";
 
 /**
  * Sends every path without a language prefix to the same path under the
- * visitor's language (`/` → `/es` or `/en`).
+ * visitor's language (`/` → `/es` or `/en`), and every unknown path to the
+ * 404 page before anything renders (a streamed page could only answer 200).
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (isLocale(pathname.split("/")[1])) return NextResponse.next();
+  const segments = pathname.split("/").filter(Boolean);
+
+  if (isLocale(segments[0])) {
+    if (isKnownPath(segments)) return NextResponse.next();
+    return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url));
+  }
 
   const locale = pickLocale(request.headers.get("accept-language"));
   const url = request.nextUrl.clone();

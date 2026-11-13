@@ -45,3 +45,8 @@ next-env.d.ts
 !.taste-skill/history.json
 !.taste-skill/layout-history.json
 !.taste-skill/waivers.json
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
