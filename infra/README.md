@@ -12,7 +12,8 @@ Todo corre en un solo servidor con Docker Compose:
 
 Los puntos que resuelven enlaces (`POST /` de Cobalt y del servicio `ytdlp`)
 no son accesibles desde internet: solo la web los llama, por la red interna de
-Docker y con su clave.
+Docker y con su clave. El servicio `ytdlp` corre sin capacidades de Linux ni
+forma de ganar privilegios, con un tope de memoria y de procesos.
 Los archivos bajan directamente de `media.tu-dominio` y no pasan por la web.
 
 ## Requisitos
@@ -130,6 +131,12 @@ de TikTok empiecen a fallar en `check:tools`:
    docker compose up -d --build ytdlp
    CHECK_BASE_URL=https://tu-dominio.com bun run check:tools
    ```
+
+La imagen base de Bun también está fijada por su digest, en la línea `FROM` de
+`services/ytdlp/Dockerfile`, para que una reconstrucción nunca cambie de base
+sin que lo decidas. Para actualizarla, copia el `Digest:` que imprime
+`docker buildx imagetools inspect oven/bun:1.4-slim` y reconstruye como en el
+paso 3.
 
 El servicio nunca usa `--impersonate` ni otras formas de esquivar las
 protecciones de TikTok. Si yt-dlp deja de funcionar sin ellas, apaga la

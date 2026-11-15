@@ -1,4 +1,4 @@
-import { createApp } from "./app";
+import { MAX_BODY_BYTES, createApp } from "./app";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
 import { runYtdlp, startDownload } from "./ytdlp";
@@ -19,12 +19,22 @@ const app = createApp({
   resolve: (url, timeoutMs) => runYtdlp(url, { bin, timeoutMs }),
   // Tunnels live 10 minutes, like Cobalt's; the site resolves again after 8.
   store: createTunnelStore({ ttlMs: 600_000 }),
-  slots: createSlots(4),
+  // Waits are short (8 s for a resolve, 10 s for a download) and the queues
+  // are bounded, so a flood is refused at once instead of piling up.
+  slots: createSlots(4, { maxWaiting: 16 }),
   // Downloads run longer than resolves: their own pool, each capped at 15 minutes.
-  downloads: createSlots(8),
+  downloads: createSlots(8, { maxWaiting: 32 }),
   download: (source, formatId) => startDownload(source, formatId, { bin, maxMs: 15 * 60_000 }),
 });
 
 // idleTimeout covers a stalled download; a flowing stream keeps it alive.
-Bun.serve({ port, hostname: "0.0.0.0", idleTimeout: 60, fetch: app.fetch });
+// The app refuses resolve bodies over 8 KB; Bun answers 413 to larger ones
+// before they reach it.
+Bun.serve({
+  port,
+  hostname: "0.0.0.0",
+  idleTimeout: 60,
+  maxRequestBodySize: 2 * MAX_BODY_BYTES,
+  fetch: app.fetch,
+});
 console.log(`ytdlp: listening on ${port}`);

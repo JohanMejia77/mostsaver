@@ -67,6 +67,15 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    # Least privilege: no Linux capabilities, no privilege gain through setuid
+    # binaries, and caps on processes and memory for at most 12 yt-dlp runs
+    # (4 resolves and 8 downloads, one Python process each).
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1g
     environment:
       YTDLP_API_KEY: ${YTDLP_API_KEY}
       PUBLIC_URL: ${MEDIA_URL}

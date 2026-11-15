@@ -3,7 +3,7 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
-import { errorCodeFor } from "./errors";
+import { errorCodeFor, failureClass } from "./errors";
 import { type YtdlpFormat, pickFormat } from "./formats";
 import { TIKTOK_HOSTS, isTikTokUrl } from "./hosts";
 import { createSlots } from "./slots";
@@ -51,14 +51,31 @@ describe("pickFormat", () => {
 
   test("sin H.264 usa el mejor formato sin marca de agua", () => {
     expect(
-      pickFormat([f({ format_id: "a", vcodec: "h265", height: 720 }), f({ format_id: "b", vcodec: "bytevc1", height: 1024 })])
-        ?.format_id,
-    ).toBe("b");
+      pickFormat([
+        f({ format_id: "h265_720", vcodec: "h265", height: 720 }),
+        f({ format_id: "bytevc1_1024", vcodec: "bytevc1", height: 1024 }),
+      ])?.format_id,
+    ).toBe("bytevc1_1024");
   });
 
   test("sin video utilizable → null", () => {
     expect(pickFormat([f({ vcodec: "none" }), f({ format_id: "download", vcodec: "h264" })])).toBeNull();
     expect(pickFormat([])).toBeNull();
+  });
+
+  test("solo ids de formato sencillos: nunca operadores ni palabras de selección de yt-dlp", () => {
+    const tall = { vcodec: "h264", height: 1080 };
+    const formats = [
+      f({ ...tall, format_id: "h264_1080p+bestaudio" }),
+      f({ ...tall, format_id: "bv*[height<=1080]" }),
+      f({ ...tall, format_id: "best" }),
+      f({ ...tall, format_id: "b.2" }),
+      f({ ...tall, format_id: "mp4" }),
+      f({ ...tall, format_id: undefined as unknown as string }),
+      f({ format_id: "h264_720p_1-0", vcodec: "h264", height: 720 }),
+    ];
+    expect(pickFormat(formats)?.format_id).toBe("h264_720p_1-0");
+    expect(pickFormat(formats.slice(0, 6))).toBeNull();
   });
 });
 
@@ -100,6 +117,27 @@ describe("createSlots", () => {
     release?.();
     expect(typeof (await slots.acquire(50))).toBe("function");
   });
+
+  test("con la cola llena, null al momento", async () => {
+    const slots = createSlots(1, { maxWaiting: 1 });
+    const held = await slots.acquire(10);
+    const queued = slots.acquire(1000);
+    const started = Date.now();
+    expect(await slots.acquire(1000)).toBeNull();
+    expect(Date.now() - started).toBeLessThan(100);
+    held?.();
+    expect(typeof (await queued)).toBe("function");
+  });
+
+  test("sin opción, la cola admite 4 esperas por hueco", async () => {
+    const slots = createSlots(1);
+    await slots.acquire(10);
+    const queued = [0, 1, 2, 3].map(() => slots.acquire(200));
+    const started = Date.now();
+    expect(await slots.acquire(1000)).toBeNull();
+    expect(Date.now() - started).toBeLessThan(100);
+    expect(await Promise.all(queued)).toEqual([null, null, null, null]);
+  });
 });
 
 describe("errorCodeFor", () => {
@@ -113,6 +151,17 @@ describe("errorCodeFor", () => {
     ["", "error.api.fetch.fail"],
   ])("errorCodeFor(%p) → %s", (stderr, code) => {
     expect(errorCodeFor(stderr)).toBe(code);
+  });
+});
+
+describe("failureClass", () => {
+  test("solo el código y el estado HTTP, nunca el enlace", () => {
+    const refused =
+      "ERROR: [TikTok] 7704834703446117662: Unable to download webpage: HTTP Error 403: Forbidden (https://www.tiktok.com/@tiktok/video/7704834703446117662)";
+    expect(failureClass(refused)).toBe("error.api.fetch.fail (HTTP 403)");
+    expect(failureClass("ERROR: yt-dlp timed out")).toBe("timeout");
+    expect(failureClass("ERROR: [TikTok] 1: Video not available")).toBe("error.api.content.video.unavailable");
+    expect(failureClass("")).toBe("error.api.fetch.fail");
   });
 });
 
@@ -162,6 +211,13 @@ describe("runYtdlp", () => {
     expect(args).toContain("-f h264_540p -o - -- https://www.tiktok.com/@u/video/7");
     expect(args).toContain("--use-extractors TikTok,vm.tiktok");
     expect(args).not.toContain("impersonate");
+  });
+
+  test("startDownload guarda lo que yt-dlp escribe en su salida de error", async () => {
+    const bin = script("dl-err.sh", `echo "ERROR: HTTP Error 403: Forbidden" >&2; exit 1`);
+    const download = startDownload("https://www.tiktok.com/@u/video/7", "h264_540p", { bin, maxMs: 5000 });
+    expect(await download.exited).toBe(1);
+    expect(await download.stderr).toBe("ERROR: HTTP Error 403: Forbidden\n");
   });
 
   test("startDownload mata una descarga que supera su tiempo máximo", async () => {

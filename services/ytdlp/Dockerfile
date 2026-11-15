@@ -2,7 +2,10 @@
 
 # TodoSaver's yt-dlp service: TikTok videos, with the same API as Cobalt.
 
-FROM oven/bun:1.4-slim
+# Bun 1.4.4, pinned by the digest of its multi-platform index (amd64 and arm64),
+# so a rebuild never changes base unannounced. To update: copy the Digest from
+# `docker buildx imagetools inspect oven/bun:1.4-slim` (infra/README.md).
+FROM oven/bun:1.4-slim@sha256:1846adf22496bd711036aae8be147e57bdebbaea2e5264e3e0b5af1db187d9a4
 # yt-dlp's zipapp runs on Python; ca-certificates for TikTok's HTTPS.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 ca-certificates \

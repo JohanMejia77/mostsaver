@@ -23,12 +23,26 @@ function isH264(format: YtdlpFormat): boolean {
   return /^(h264|avc)/i.test(format.vcodec ?? "");
 }
 
+const PLAIN_ID = /^[\w.-]{1,80}$/;
+const SELECTOR_WORD =
+  /^(?:(?:b|w|best|worst)(?:v|a|video|audio)?(?:\.\d+)?|all|mergeall|3gp|aac|flv|m4a|mp3|mp4|ogg|wav|webm)$/i;
+
+/**
+ * yt-dlp reads `-f` as a selector, not an id: only plain ids pass, never its
+ * operators (+ / , [ ] *) or its words (best, b.2, mp4…), which would pick
+ * another format than the one chosen here.
+ */
+function hasPlainId(format: YtdlpFormat): boolean {
+  const id: unknown = format.format_id;
+  return typeof id === "string" && PLAIN_ID.test(id) && !SELECTOR_WORD.test(id);
+}
+
 /**
  * The best format without a watermark: H.264 first (it plays everywhere),
  * then the tallest, then the highest bitrate. Null when none qualifies.
  */
 export function pickFormat(formats: YtdlpFormat[]): YtdlpFormat | null {
-  const clean = formats.filter((f) => f.url && hasVideo(f) && !isWatermarked(f));
+  const clean = formats.filter((f) => f.url && hasVideo(f) && !isWatermarked(f) && hasPlainId(f));
   if (clean.length === 0) return null;
   const rank = (f: YtdlpFormat): [number, number, number] => [
     isH264(f) ? 1 : 0,

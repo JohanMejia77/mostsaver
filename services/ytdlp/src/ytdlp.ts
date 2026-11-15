@@ -36,6 +36,8 @@ export interface Download {
   stdout: ReadableStream<Uint8Array>;
   kill(): void;
   exited: Promise<number>;
+  /** What yt-dlp wrote to stderr (its last 4 KB), once it exits. */
+  stderr?: Promise<string>;
 }
 
 export function startDownload(
@@ -45,12 +47,17 @@ export function startDownload(
 ): Download {
   const proc = Bun.spawn([options.bin, ...DOWNLOAD_ARGS, "-f", formatId, "-o", "-", "--", source], {
     stdout: "pipe",
-    stderr: "ignore",
+    stderr: "pipe",
     stdin: "ignore",
   });
+  // Read as it comes, so yt-dlp never blocks on a full pipe; only the tail is kept.
+  const stderr = new Response(proc.stderr).text().then(
+    (text) => text.slice(-4096),
+    () => "",
+  );
   const timer = setTimeout(() => proc.kill("SIGKILL"), options.maxMs);
   const exited = proc.exited.finally(() => clearTimeout(timer));
-  return { stdout: proc.stdout, kill: () => proc.kill("SIGKILL"), exited };
+  return { stdout: proc.stdout, kill: () => proc.kill("SIGKILL"), exited, stderr };
 }
 
 export type YtdlpResult =

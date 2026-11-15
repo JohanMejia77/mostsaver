@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { errorCodeFor } from "./errors";
+import { errorCodeFor, failureClass } from "./errors";
 import { pickFormat } from "./formats";
 import { isTikTokUrl } from "./hosts";
 import type { createSlots } from "./slots";
@@ -18,7 +18,8 @@ export const DEFAULT_FIRST_BYTE_MS = 30_000;
 /** Downloads of one tunnel at the same time: a retry or a second tab, never the whole pool. */
 export const MAX_DOWNLOADS_PER_TUNNEL = 2;
 
-const MAX_BODY_BYTES = 8 * 1024;
+/** The largest resolve body read; the web sends well under 1 KB. */
+export const MAX_BODY_BYTES = 8 * 1024;
 const CONTENT_TYPES: Record<string, string> = { mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime" };
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -39,6 +40,8 @@ export interface AppDeps {
   firstByteMs?: number;
   /** How long a download waits for a free yt-dlp slot before answering 503. */
   downloadWaitMs?: number;
+  /** One line per yt-dlp failure, by class, never the link (console.error by default). */
+  log?: (line: string) => void;
 }
 
 function error(status: number, code: string): Response {
@@ -55,7 +58,49 @@ function sameKey(given: string | null, expected: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-const TIMED_OUT = Symbol("timed out");
+/**
+ * The body as text, or null when it is longer than `max` bytes. A declared
+ * length over the cap is refused unread; otherwise reading stops at the cap.
+ */
+async function readCapped(request: Request, max: number): Promise<string | null> {
+  if (Number(request.headers.get("content-length")) > max) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > max) {
+        reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/** The promise's value, or null when it takes longer than `ms`. */
+async function within<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<null>((done) => {
+        timer = setTimeout(() => done(null), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const stderrOf = (download: Download) => download.stderr ?? Promise.resolve("");
 
 /**
  * The service, with the same API as Cobalt: `POST /` resolves a TikTok link
@@ -68,22 +113,26 @@ export function createApp(deps: AppDeps) {
   const slotWaitMs = Math.min(deps.slotWaitMs ?? DEFAULT_SLOT_WAIT_MS, resolveTimeoutMs);
   const firstByteMs = deps.firstByteMs ?? DEFAULT_FIRST_BYTE_MS;
   const downloadWaitMs = deps.downloadWaitMs ?? 10_000;
+  const log = deps.log ?? ((line: string) => console.error(line));
   const activeDownloads = new Map<string, number>();
 
   async function resolve(request: Request): Promise<Response> {
     if (!sameKey(request.headers.get("authorization"), deps.apiKey)) {
       return error(401, "error.api.auth.key.invalid");
     }
-    const text = await request.text();
+    const text = await readCapped(request, MAX_BODY_BYTES);
     let input: unknown;
     try {
-      input = text.length > MAX_BODY_BYTES ? null : (JSON.parse(text) as { url?: unknown })?.url;
+      input = text === null ? null : (JSON.parse(text) as { url?: unknown })?.url;
     } catch {
       input = null;
     }
     if (typeof input !== "string" || !isTikTokUrl(input)) {
       return error(400, "error.api.link.unsupported");
     }
+    // yt-dlp gets the link as it was checked, never the pasted text, which
+    // another URL parser could read differently (spaces, tabs, backslashes).
+    const link = new URL(input).href;
 
     const started = Date.now();
     const release = await deps.slots.acquire(slotWaitMs);
@@ -93,15 +142,21 @@ export function createApp(deps: AppDeps) {
       if (remaining <= 0) return error(400, "error.api.fetch.fail");
       // yt-dlp gets only the time left and is killed when it runs out, so the
       // slot is never released while a process still runs.
-      const result = await deps.resolve(input, remaining);
-      if (!result.ok) return error(400, errorCodeFor(result.stderr));
+      const result = await deps.resolve(link, remaining);
+      if (!result.ok) {
+        log(`ytdlp: resolve failed: ${failureClass(result.stderr)}`);
+        return error(400, errorCodeFor(result.stderr));
+      }
 
       const format = pickFormat(result.info.formats);
-      if (!format) return error(400, "error.api.fetch.empty");
+      if (!format) {
+        log("ytdlp: resolve found no usable format");
+        return error(400, "error.api.fetch.empty");
+      }
 
       const ext = (format.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
       const filename = `tiktok-${result.info.id.replace(/[^\w-]/g, "")}.${ext}`;
-      const id = deps.store.put({ source: input, formatId: format.format_id, filename, ext });
+      const id = deps.store.put({ source: link, formatId: format.format_id, filename, ext });
       return Response.json(
         { status: "tunnel", url: `${deps.publicUrl}ytdlp/tunnel?id=${id}`, filename },
         { headers: NO_STORE },
@@ -151,22 +206,24 @@ export function createApp(deps: AppDeps) {
 
     // Nothing is sent before the first bytes, and they must come in time: a
     // stalled or failed download is a 502, never an empty file or a held slot.
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let first: Awaited<ReturnType<typeof reader.read>> | typeof TIMED_OUT;
+    let first: Awaited<ReturnType<typeof reader.read>> | null;
     try {
-      first = await Promise.race([
-        reader.read(),
-        new Promise<typeof TIMED_OUT>((done) => {
-          timer = setTimeout(() => done(TIMED_OUT), firstByteMs);
-        }),
-      ]);
+      first = await within(reader.read(), firstByteMs);
     } catch {
-      first = TIMED_OUT;
-    } finally {
-      clearTimeout(timer);
+      first = { done: true, value: undefined };
     }
-    if (first === TIMED_OUT || first.done || !first.value?.byteLength) {
+    if (first === null) {
       finish();
+      log("ytdlp: download stalled before its first byte");
+      return plain(502, "Bad gateway");
+    }
+    // The visitor left while yt-dlp started: not a failure, and nobody to answer.
+    if (over) return plain(499, "Client closed request");
+    if (first.done || !first.value?.byteLength) {
+      // yt-dlp closed its output without a byte: it failed, and says why as it exits.
+      const code = await within(download.exited, 1000);
+      finish();
+      log(`ytdlp: download failed: exit ${code ?? "?"}, ${failureClass(await stderrOf(download))}`);
       return plain(502, "Bad gateway");
     }
     const firstChunk = first.value;
@@ -185,9 +242,14 @@ export function createApp(deps: AppDeps) {
           // The end of the bytes is not the end of the file: a yt-dlp that
           // failed midway must break the download, not finish it as complete.
           const code = await download.exited;
+          const left = over; // the visitor had already gone: not a failure
           finish();
-          if (code === 0) controller.close();
-          else controller.error(new Error(`yt-dlp exited with ${code}`));
+          if (code === 0) {
+            controller.close();
+            return;
+          }
+          if (!left) log(`ytdlp: download failed: exit ${code}, ${failureClass(await stderrOf(download))}`);
+          controller.error(new Error(`yt-dlp exited with ${code}`));
         } catch (failure) {
           finish();
           controller.error(failure);

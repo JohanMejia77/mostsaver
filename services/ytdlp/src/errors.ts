@@ -9,3 +9,15 @@ export function errorCodeFor(stderr: string): string {
   }
   return "error.api.fetch.fail";
 }
+
+/**
+ * A failure's class for the logs: "timeout", or the error code with yt-dlp's
+ * HTTP status when it gives one. Built from a fixed vocabulary, so the link,
+ * the video id and TikTok's file URLs in yt-dlp's output never reach the logs.
+ */
+export function failureClass(stderr: string): string {
+  if (/yt-dlp timed out/i.test(stderr)) return "timeout";
+  const status = /HTTP Error (\d{3})/i.exec(stderr)?.[1];
+  const code = errorCodeFor(stderr);
+  return status ? `${code} (HTTP ${status})` : code;
+}
