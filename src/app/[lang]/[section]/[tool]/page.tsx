@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckGlyph } from "@/components/downloader/glyphs";
 import { Downloader } from "@/components/downloader/downloader";
-import { SampleWindow } from "@/components/downloader/sample-window";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { FaqList } from "@/components/site/faq";
 import { JsonLd } from "@/components/site/json-ld";
@@ -82,7 +81,6 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
             toolId={tool.id}
             labels={dict.downloader}
             toolLinks={toolLinks}
-            sample={<SampleWindow kind={tool.kind} withAudio={tool.id === "tiktok-photo"} labels={dict.downloader} />}
           >
             <div className="grid gap-4" data-rise style={{ ["--rise" as string]: 0 }}>
               <Breadcrumbs

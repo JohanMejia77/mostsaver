@@ -42,20 +42,18 @@ function hrefFor(result: ResolveResult, target: DownloadTarget): string | undefi
 const subscribeNever = () => () => {};
 
 /**
- * The tool's one client island: the form in the hero's text column and the
- * result in the hero's frame, where `sample` stands until there is a result.
+ * The tool's one client island: the form in the hero's text column and, once
+ * a link resolves, the result with its preview in the hero's frame.
  */
 export function Downloader({
   toolId,
   labels,
   toolLinks,
-  sample,
   children,
 }: {
   toolId: ToolId;
   labels: Labels;
   toolLinks: Partial<Record<ToolId, { href: string; name: string }>>;
-  sample: ReactNode;
   children: ReactNode;
 }) {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -263,12 +261,12 @@ export function Downloader({
         </form>
       </div>
 
-      <div
-        data-state={hasResult ? "result" : "sample"}
-        className="hero-art relative min-h-[220px] scroll-mt-[calc(var(--nav)+16px)] overflow-hidden rounded-[2rem] lg:col-span-6 lg:col-start-7"
-        style={{ background: "var(--ground-bg)" }}
-      >
-        {state.phase === "single" || state.phase === "picker" ? (
+      {state.phase === "single" || state.phase === "picker" ? (
+        <div
+          data-state="result"
+          className="hero-art relative min-h-[220px] scroll-mt-[calc(var(--nav)+16px)] overflow-hidden rounded-[2rem] lg:col-span-6 lg:col-start-7"
+          style={{ background: "var(--ground-bg)" }}
+        >
           <div className="grid gap-5 p-5 sm:p-8">
             <div className="flex items-center justify-between gap-3">
               <h2 ref={resultRef} tabIndex={-1} className="text-base font-medium text-ink outline-none sm:text-lg">
@@ -284,7 +282,8 @@ export function Downloader({
             </div>
             <div className="rounded-3xl bg-white p-4 shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] sm:p-5">
               {state.phase === "single" ? (
-                <SingleResult file={state.file} labels={labels} onDownload={onDownload} />
+                // keyed by the file: a refreshed tunnel starts a fresh preview
+                <SingleResult key={state.file.url} file={state.file} labels={labels} onDownload={onDownload} />
               ) : (
                 <PickerResult
                   items={state.items}
@@ -299,10 +298,8 @@ export function Downloader({
               )}
             </div>
           </div>
-        ) : (
-          sample
-        )}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }

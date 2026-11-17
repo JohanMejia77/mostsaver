@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Collage } from "@/components/landing/collage";
 import { UniversalInput } from "@/components/landing/universal-input";
 import { FaqList } from "@/components/site/faq";
 import { JsonLd } from "@/components/site/json-ld";
@@ -46,20 +45,17 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
           faqLd(dict.landing.faq),
         ]}
       />
-      {/* triptych: the headline, the results people take away, the one field */}
+      {/* the headline and the one field, side by side from 1024px */}
       <section className="hero" data-enter aria-labelledby="home-h">
         <div className="hero__bg" aria-hidden="true" />
-        <div className="wrap hero-grid grid gap-6 lg:grid-cols-12">
-          <div className="grid content-start gap-4 lg:col-span-3 lg:content-center" data-rise>
-            <h1 id="home-h" className="t-display lg:text-[3.25rem]" data-enter-whole>
+        <div className="wrap hero-grid grid gap-8 lg:grid-cols-12 lg:gap-6">
+          <div className="grid content-start gap-5 lg:col-span-7 lg:content-center" data-rise>
+            <h1 id="home-h" className="t-display lg:text-[clamp(3.75rem,1.5rem+4.4vw,5.5rem)]" data-enter-whole>
               {dict.landing.h1}
             </h1>
-            <p className="text-base leading-6 text-ink-soft">{withNetworks(dict.landing.subline, lang)}</p>
+            <p className="t-lead max-w-[40ch]">{withNetworks(dict.landing.subline, lang)}</p>
           </div>
-          <div className="lg:col-span-6 lg:col-start-4">
-            <Collage types={dict.downloader.types} />
-          </div>
-          <div className="grid content-end lg:col-span-3 lg:col-start-10 lg:content-center" data-rise style={{ ["--rise" as string]: 2 }}>
+          <div className="grid content-start lg:col-span-5 lg:col-start-8 lg:content-center" data-rise style={{ ["--rise" as string]: 2 }}>
             <UniversalInput
               toolHrefs={toolHrefs}
               labels={{

@@ -1,6 +1,8 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { formatDuration, formatLabel, formatResolution } from "@/lib/downloader/media-info";
+import { type VideoThumbnail, loadThumbnail } from "@/lib/downloader/thumbnail";
 import type { MediaFile, PickerItem } from "@/lib/engines/types";
 import { formatMessage } from "@/lib/i18n/format";
 import type { Dictionary } from "@/lib/i18n/types";
@@ -12,6 +14,15 @@ export type DownloadTarget = { kind: "single" } | { kind: "item"; index: number 
 
 const FILE_GLYPH = { video: PlayGlyph, gif: PlayGlyph, photo: ImageGlyph, audio: AudioGlyph };
 
+/** The tallest the picture grows, so a vertical video never pushes the button off the screen. */
+const PICTURE_MAX_HEIGHT = "min(40svh, 360px)";
+
+/**
+ * One file: its picture, what the browser reads from it (length, size in
+ * pixels) and the download button. A video shows its first frame, drawn from
+ * the start of the file (see loadThumbnail); a photo shows straight from its
+ * link. Without a picture, the file is still shown by name and type.
+ */
 export function SingleResult({
   file,
   labels,
@@ -22,25 +33,128 @@ export function SingleResult({
   onDownload: DownloadClick;
 }) {
   const Glyph = FILE_GLYPH[file.type];
+  const isVideo = file.type === "video";
+  const isImage = file.type === "photo" || file.type === "gif";
+  // `undefined` while the thumbnail loads, `null` when there is none to show.
+  const [thumbnail, setThumbnail] = useState<VideoThumbnail | null | undefined>(isVideo ? undefined : null);
+  const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
+  const loading = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (!isVideo) return;
+    const controller = new AbortController();
+    loading.current = controller;
+    let shown: string | undefined;
+    loadThumbnail(file.url, controller.signal)
+      .then((result) => {
+        if (controller.signal.aborted) {
+          if (result) URL.revokeObjectURL(result.url);
+          return;
+        }
+        shown = result?.url;
+        setThumbnail(result);
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      if (shown) URL.revokeObjectURL(shown);
+    };
+  }, [file.url, isVideo]);
+
+  /** A download started while the thumbnail still loads gets the whole connection. */
+  function stopLoadingThumbnail() {
+    if (thumbnail !== undefined) return;
+    loading.current?.abort();
+    setThumbnail(null);
+  }
+
+  const showVideo = isVideo && thumbnail !== null;
+  const showImage = isImage && !imageFailed;
+  const showPicture = showVideo || showImage;
+  const size = thumbnail ?? imageSize;
+
+  const format = formatLabel(file.filename);
+  const duration = thumbnail ? formatDuration(thumbnail.duration) : null;
+  const resolution = size ? formatResolution(size.width, size.height) : null;
+  const facts = [
+    duration ? { label: labels.info.duration, value: duration } : null,
+    resolution ? { label: labels.info.resolution, value: resolution } : null,
+    format ? { label: labels.info.format, value: format } : null,
+  ].filter((fact) => fact !== null);
+  const ratio = size && size.width > 0 && size.height > 0 ? `${size.width} / ${size.height}` : "16 / 9";
+  const pictureAlt = `${labels.thumbnail}: ${file.filename}`;
+
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-[var(--accent-to)]">
-        <Glyph size={24} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
-        <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
+    <div className="grid gap-4">
+      {showPicture ? (
+        <div className="overflow-hidden rounded-2xl bg-[#14121f]">
+          {showImage ? (
+            // eslint-disable-next-line @next/next/no-img-element -- remote tunnel URL, unknown size
+            <img
+              src={file.url}
+              alt={pictureAlt}
+              decoding="async"
+              onLoad={(event) => {
+                const image = event.currentTarget;
+                setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
+              }}
+              onError={() => setImageFailed(true)}
+              className="block w-full object-contain"
+              style={{ aspectRatio: ratio, maxHeight: PICTURE_MAX_HEIGHT }}
+            />
+          ) : thumbnail ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a frame drawn in the browser
+            <img
+              src={thumbnail.url}
+              alt={pictureAlt}
+              className="block w-full object-contain"
+              style={{ aspectRatio: ratio, maxHeight: PICTURE_MAX_HEIGHT }}
+            />
+          ) : (
+            <div className="flex aspect-video items-center justify-center gap-2 text-sm text-white/80 motion-safe:animate-pulse">
+              <ImageGlyph size={18} />
+              {labels.thumbnailLoading}
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-4">
+        {showPicture ? null : (
+          <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-[var(--accent-to)]">
+            <Glyph size={24} />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
+          <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
+        </div>
+        <a
+          href={file.url}
+          download={file.filename}
+          rel="noopener"
+          onClick={(event) => {
+            stopLoadingThumbnail();
+            onDownload(event, { kind: "single" });
+          }}
+          className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
+        >
+          <DownloadGlyph />
+          {labels.download}
+        </a>
       </div>
-      <a
-        href={file.url}
-        download={file.filename}
-        rel="noopener"
-        onClick={(event) => onDownload(event, { kind: "single" })}
-        className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
-      >
-        <DownloadGlyph />
-        {labels.download}
-      </a>
+
+      {facts.length > 0 ? (
+        <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--line)] pt-4">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="text-[13px] text-muted-ink">{fact.label}</dt>
+              <dd className="text-[15px] font-medium tabular-nums text-ink">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
     </div>
   );
 }

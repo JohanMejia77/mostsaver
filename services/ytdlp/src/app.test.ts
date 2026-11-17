@@ -244,6 +244,7 @@ describe("GET /tunnel", () => {
     expect(response.headers.get("content-type")).toBe("video/mp4");
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="tiktok-7704834703446117662.mp4"');
     expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
     expect(fetched).toEqual([{ source: VIDEO, formatId: "h264_540p" }]);
     expect(logs).toEqual([]);
   });

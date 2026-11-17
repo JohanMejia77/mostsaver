@@ -124,3 +124,35 @@ test("la landing lleva el enlace pegado a su herramienta y lo resuelve", async (
   await expect(field(page)).toHaveValue("https://www.instagram.com/reel/Cabc/");
   await expect(result(page).getByRole("link", { name: "Descargar" })).toBeVisible();
 });
+
+test("un video listo muestra su miniatura con duración, resolución y formato", async ({ page }) => {
+  await page.route("https://media.invalid/**", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "content-type": "video/webm", "access-control-allow-origin": "*" },
+      path: "e2e/fixtures/preview.webm",
+    }),
+  );
+  await page.goto("/es/x/descargar-videos");
+  await field(page).fill("https://x.com/u/status/1");
+  await submit(page).click();
+  await expect(result(page).getByRole("img", { name: "Miniatura: mock-video.mp4" })).toHaveAttribute("src", /^blob:/);
+  await expect(result(page).locator("video")).toHaveCount(0);
+  await expect(result(page).getByText("0:02")).toBeVisible();
+  await expect(result(page).getByText("64 × 36")).toBeVisible();
+  await expect(result(page).getByText("MP4", { exact: true })).toBeVisible();
+  const link = result(page).getByRole("link", { name: "Descargar" });
+  const box = await link.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+});
+
+test("sin miniatura disponible, el archivo se ofrece igual", async ({ page }) => {
+  await page.route("https://media.invalid/**", (route) => route.abort());
+  await page.goto("/es/x/descargar-videos");
+  await field(page).fill("https://x.com/u/status/1");
+  await submit(page).click();
+  await expect(result(page).getByText("mock-video.mp4")).toBeVisible();
+  await expect(result(page).getByText("Cargando la miniatura…")).toHaveCount(0);
+  await expect(result(page).getByRole("img")).toHaveCount(0);
+  await expect(result(page).getByRole("link", { name: "Descargar" })).toBeVisible();
+});

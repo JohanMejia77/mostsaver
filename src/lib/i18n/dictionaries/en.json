@@ -500,6 +500,13 @@
     "startOver": "Download another",
     "suggestion": "This link fits better with {tool}.",
     "goTo": "Go to {tool}",
+    "thumbnail": "Thumbnail",
+    "thumbnailLoading": "Loading the thumbnail…",
+    "info": {
+      "duration": "Duration",
+      "resolution": "Resolution",
+      "format": "Format"
+    },
     "types": {
       "video": "Video",
       "photo": "Photo",

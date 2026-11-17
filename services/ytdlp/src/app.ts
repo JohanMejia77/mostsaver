@@ -265,6 +265,8 @@ export function createApp(deps: AppDeps) {
         ...NO_STORE,
         "Content-Type": CONTENT_TYPES[entry.ext] ?? "application/octet-stream",
         "Content-Disposition": `attachment; filename="${entry.filename}"`,
+        // The site's preview reads the file from its own origin, as it does Cobalt's.
+        "Access-Control-Allow-Origin": "*",
       },
     });
   }
