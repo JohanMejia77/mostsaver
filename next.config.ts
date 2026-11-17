@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
     // Most visitors arrive once from search: styles in the HTML remove the
     // render-blocking CSS requests (FCP/LCP), the case the docs recommend.
     inlineCss: true,
+    // Every navigation is a document load (plain <a>, no <Link>), so no
+    // App Shell is ever prefetched and pages may read `params` at the top.
+    // Validate instant navigation only where a segment exports `instant`.
+    instantInsights: {
+      validationLevel: "manual-warning",
+    },
   },
   // Inlined at build time: the footer's year without reading the clock
   // during prerendering (Cache Components forbids it).
