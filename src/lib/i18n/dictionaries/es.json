@@ -23,6 +23,8 @@
   },
   "landing": {
     "h1": "Guarda lo que ves en tus redes",
+    "h1Highlight": "tus redes",
+    "networksLabel": "O elige una red",
     "lead": "Pega un enlace de {networks} y descarga el video o las fotos. Gratis, sin cuenta y desde tu teléfono.",
     "inputLabel": "Pega cualquier enlace",
     "inputPlaceholder": "Pega un enlace de {networksOr}",

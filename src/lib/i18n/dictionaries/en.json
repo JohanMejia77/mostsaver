@@ -23,6 +23,8 @@
   },
   "landing": {
     "h1": "Save what you see on social media",
+    "h1Highlight": "social media",
+    "networksLabel": "Or pick a network",
     "lead": "Paste a link from {networks} and download the video or the photos. Free, no account, right from your phone.",
     "inputLabel": "Paste any link",
     "inputPlaceholder": "Paste a link from {networksOr}",

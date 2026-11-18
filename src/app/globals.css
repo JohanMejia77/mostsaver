@@ -260,6 +260,22 @@
   height: auto;
   grid-template-rows: auto;
 }
+/* Below 1024px the landing's hero is at least one screen and grows with what it
+   holds, so a short phone scrolls to the network tiles instead of clipping
+   them; the second row takes what the words leave. The next section brings
+   its own top space, so the hero keeps none at its foot. */
+@media (max-width: 1023px) {
+  .hero--grow {
+    --hero-bottom: 0px;
+    height: auto;
+    min-height: 100svh;
+  }
+  .hero--grow .hero-grid {
+    height: auto;
+    min-height: calc(100svh - var(--hero-top) - var(--hero-bottom));
+    grid-template-rows: auto 1fr;
+  }
+}
 
 /* The hero's entrance, once on load, in CSS alone. Words rise from 1%
    opacity, never 0, so they count as painted from the first frame and the

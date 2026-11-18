@@ -3,12 +3,14 @@ import { notFound } from "next/navigation";
 import { UniversalInput } from "@/components/landing/universal-input";
 import { FaqList } from "@/components/site/faq";
 import { JsonLd } from "@/components/site/json-ld";
+import { NetworkIcon } from "@/components/site/network-icon";
 import { PageShell } from "@/components/site/page-shell";
 import { ToolCard } from "@/components/site/tool-card";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { faqLd, websiteLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { navNetworks } from "@/lib/site/nav";
 import { withNetworks } from "@/lib/site/networks-copy";
 import { absoluteUrl } from "@/lib/seo/site";
 import { NETWORKS, liveTools, toolPath } from "@/lib/tools/registry";
@@ -27,6 +29,19 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
   });
 }
 
+/** The headline with its last words set in the accent gradient (DESIGN.md: emphasis by colour, not weight). */
+function Headline({ text, highlight }: { text: string; highlight: string }) {
+  const at = highlight ? text.lastIndexOf(highlight) : -1;
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="t-gradient box-decoration-clone">{highlight}</span>
+      {text.slice(at + highlight.length)}
+    </>
+  );
+}
+
 export default async function LandingPage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -36,6 +51,7 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
     liveTools(network.id).map((tool) => ({ tool, network })),
   );
   const toolHrefs = Object.fromEntries(tools.map(({ tool }) => [tool.id, toolPath(lang, tool)]));
+  const networks = navNetworks(lang, dict);
 
   return (
     <PageShell locale={lang} dict={dict} alternateHref={`/${other}`} closeHref="#paste">
@@ -45,17 +61,22 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
           faqLd(dict.landing.faq),
         ]}
       />
-      {/* the headline and the one field, side by side from 1024px */}
-      <section className="hero" data-enter aria-labelledby="home-h">
+      {/* the headline, then the one field and a way into each network; on a phone
+          the field and the tiles sit centred in what the headline leaves */}
+      <section className="hero hero--grow" data-enter aria-labelledby="home-h">
         <div className="hero__bg" aria-hidden="true" />
-        <div className="wrap hero-grid grid gap-8 lg:grid-cols-12 lg:gap-6">
+        <div className="wrap hero-grid grid gap-7 lg:grid-cols-12 lg:gap-6">
           <div className="grid content-start gap-5 lg:col-span-7 lg:content-center" data-rise>
-            <h1 id="home-h" className="t-display lg:text-[clamp(3.75rem,1.5rem+4.4vw,5.5rem)]" data-enter-whole>
-              {dict.landing.h1}
+            <h1
+              id="home-h"
+              className="t-display text-balance text-[clamp(2.5rem,min(15vw,7svh),4.5rem)] lg:text-[clamp(3.75rem,1.5rem+4.4vw,5.5rem)]"
+              data-enter-whole
+            >
+              <Headline text={dict.landing.h1} highlight={dict.landing.h1Highlight} />
             </h1>
             <p className="t-lead max-w-[40ch]">{withNetworks(dict.landing.subline, lang)}</p>
           </div>
-          <div className="grid content-start lg:col-span-5 lg:col-start-8 lg:content-center" data-rise style={{ ["--rise" as string]: 2 }}>
+          <div className="grid content-center gap-6 lg:col-span-5 lg:col-start-8" data-rise style={{ ["--rise" as string]: 2 }}>
             <UniversalInput
               toolHrefs={toolHrefs}
               labels={{
@@ -68,6 +89,29 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
                 unsupported: dict.downloader.errors.unsupported,
               }}
             />
+            {networks.length > 0 ? (
+              <div className="grid gap-2.5">
+                <p id="home-networks" className="text-sm font-medium text-ink-soft">
+                  {dict.landing.networksLabel}
+                </p>
+                {/* one tile per network with a live tool, in one row: the icon shows,
+                    the name is there for screen readers */}
+                <ul
+                  aria-labelledby="home-networks"
+                  className="grid grid-cols-[repeat(var(--n),minmax(0,1fr))] gap-2.5"
+                  style={{ ["--n" as string]: networks.length }}
+                >
+                  {networks.map((network) => (
+                    <li key={network.id}>
+                      <a href={network.href} className="btn btn-glass flex h-16 items-center justify-center rounded-3xl">
+                        <NetworkIcon network={network.id} size={32} />
+                        <span className="sr-only">{network.name}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
