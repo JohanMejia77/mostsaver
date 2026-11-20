@@ -3,12 +3,12 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
-import { errorCodeFor, failureClass } from "./errors";
+import { errorCodeFor, failureClass, isTransient } from "./errors";
 import { type YtdlpFormat, pickFormat } from "./formats";
-import { TIKTOK_HOSTS, isShortLink, isTikTokCdnUrl, isTikTokUrl } from "./hosts";
+import { TIKTOK_HOSTS, isTikTokCdnUrl, isTikTokUrl } from "./hosts";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
-import { runYtdlp, startDownload } from "./ytdlp";
+import { PHOTO_EXTRACTOR, runYtdlp, startDownload } from "./ytdlp";
 
 describe("isTikTokUrl", () => {
   test("acepta solo TikTok por https", () => {
@@ -152,11 +152,37 @@ describe("errorCodeFor", () => {
     ["ERROR: No suitable extractor found for URL https://www.tiktok.com/@u/photo/1", "error.api.link.unsupported"],
     ["ERROR: [TikTok] 1: Video not available, status code 10204", "error.api.content.video.unavailable"],
     ["ERROR: [TikTok] 1: This video is private", "error.api.content.video.unavailable"],
+    ["ERROR: [TodoSaverTikTokPhoto] 1: Post not available, status code 10204", "error.api.content.video.unavailable"],
+    ["ERROR: [TodoSaverTikTokPhoto] 1: This post may not be comfortable for some audiences. Log in for access", "error.api.content.video.unavailable"],
     ["ERROR: something else broke", "error.api.fetch.fail"],
     ["ERROR: Unable to download webpage: HTTP Error 503: Service Unavailable", "error.api.fetch.fail"],
     ["", "error.api.fetch.fail"],
   ])("errorCodeFor(%p) → %s", (stderr, code) => {
     expect(errorCodeFor(stderr)).toBe(code);
+  });
+});
+
+describe("isTransient", () => {
+  test("los rechazos pasajeros de TikTok sí; los errores definitivos y nuestro propio límite de tiempo, no", () => {
+    for (const stderr of [
+      "ERROR: [TikTok] 7: Unable to download webpage: HTTP Error 403: Forbidden (caused by …)",
+      "ERROR: [TodoSaverTikTokPhoto] 7: Unable to download webpage: HTTP Error 429: Too Many Requests",
+      "ERROR: Unable to download webpage: HTTP Error 503: Service Unavailable",
+      "ERROR: [TikTok] 7: Unable to solve JS challenge",
+      "ERROR: [TikTok] 7: Unable to extract universal data for rehydration",
+    ]) {
+      expect(isTransient(stderr), stderr).toBe(true);
+    }
+    for (const stderr of [
+      "ERROR: yt-dlp timed out",
+      "ERROR: [TikTok] 1: This video is private",
+      "ERROR: [TodoSaverTikTokPhoto] 1: Post not available, status code 10204",
+      "ERROR: Unsupported URL: x",
+      "ERROR: HTTP Error 404: Not Found",
+      "",
+    ]) {
+      expect(isTransient(stderr), stderr).toBe(false);
+    }
   });
 });
 
@@ -174,24 +200,6 @@ describe("failureClass", () => {
     expect(failureClass("relay: HTTP 403")).toBe("relay: HTTP 403");
     expect(failureClass("relay: converter failed")).toBe("relay: converter failed");
     expect(failureClass("relay: https://p16.tiktokcdn.com/x")).toBe("error.api.fetch.fail");
-  });
-});
-
-describe("isShortLink", () => {
-  test("vm., vt. y /t/ son enlaces cortos; los de una publicación, no", () => {
-    for (const link of ["https://vm.tiktok.com/ZMabc123/", "https://vt.tiktok.com/ZSabc/", "https://www.tiktok.com/t/ZTabc/"]) {
-      expect(isShortLink(link), link).toBe(true);
-    }
-    for (const link of [
-      "https://www.tiktok.com/@u/video/1",
-      "https://www.tiktok.com/@u/photo/1",
-      "https://www.tiktok.com/t/ZTabc/extra",
-      "http://vm.tiktok.com/ZMabc/",
-      "https://vm.tiktok.com.evil.com/ZMabc/",
-      "not a link",
-    ]) {
-      expect(isShortLink(link), link).toBe(false);
-    }
   });
 });
 
@@ -236,16 +244,51 @@ describe("runYtdlp", () => {
       "ok.sh",
       `for last; do :; done; printf '{"id":"7","formats":[{"format_id":"h","url":"%s"}],"args":"%s"}' "$last" "$*"`,
     );
-    const result = await runYtdlp("https://www.tiktok.com/@u/video/7", { bin, timeoutMs: 5000 });
+    const result = await runYtdlp("https://www.tiktok.com/@u/video/7", { bin, timeoutMs: 5000, pluginDir: "/app/plugins" });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.info.id).toBe("7");
     expect(result.info.formats[0]?.url).toBe("https://www.tiktok.com/@u/video/7");
+    expect(result.info.photos).toBeUndefined();
+  });
+
+  test("solo el plugin de este servicio, solo los extractores de TikTok, y sin formatos no es un error", async () => {
+    const bin = script("no-formats.sh", `printf '%s' '{"id":"7","formats":[]}'`);
+    // Fails on purpose, saying the arguments it was given.
+    const args = script("args-only.sh", `printf '%s' "$*" >&2; exit 1`);
+    const failed = await runYtdlp("https://vm.tiktok.com/ZMabc/", { bin: args, timeoutMs: 5000, pluginDir: "/app/plugins" });
+    expect(failed.ok).toBe(false);
+    if (failed.ok) return;
+    expect(failed.stderr).toContain("--no-plugin-dirs --plugin-dirs /app/plugins");
+    expect(failed.stderr).toContain(`--use-extractors TikTok,vm.tiktok,${PHOTO_EXTRACTOR}`);
+    expect(failed.stderr).toContain("--ignore-no-formats-error");
+    expect(failed.stderr).toContain("--ignore-config");
+    expect(failed.stderr).toMatch(/-- https:\/\/vm\.tiktok\.com\/ZMabc\/$/);
+    expect(failed.stderr).not.toContain("impersonate");
+    // A photo post without a sound: no formats, but it is an answer.
+    expect((await runYtdlp("https://www.tiktok.com/@u/photo/7", { bin, timeoutMs: 5000, pluginDir: "/app/plugins" })).ok).toBe(true);
+  });
+
+  test("lee las fotos que añade el plugin y la duración del sonido", async () => {
+    const bin = script(
+      "photos.sh",
+      `printf '%s' '{"id":"9","duration":28,"formats":[{"format_id":"audio","url":"https://v77.tiktokcdn.com/s","vcodec":"none"}],"todosaver_photos":[{"urls":["https://p16.tiktokcdn.com/a.jpeg",3],"width":1080,"height":1440},{"urls":"nope"}]}'`,
+    );
+    const result = await runYtdlp("https://www.tiktok.com/@u/photo/9", { bin, timeoutMs: 5000, pluginDir: "/app/plugins" });
+    expect(result).toEqual({
+      ok: true,
+      info: {
+        id: "9",
+        duration: 28,
+        formats: [{ format_id: "audio", url: "https://v77.tiktokcdn.com/s", vcodec: "none" }],
+        photos: [{ urls: ["https://p16.tiktokcdn.com/a.jpeg"], width: 1080, height: 1440 }, { urls: [] }],
+      },
+    });
   });
 
   test("si yt-dlp imprime null, devuelve su mensaje de error", async () => {
     const bin = script("null.sh", `echo "ERROR: No suitable extractor found for URL x" >&2; echo null`);
-    expect(await runYtdlp("https://www.tiktok.com/@u/photo/1", { bin, timeoutMs: 5000 })).toEqual({
+    expect(await runYtdlp("https://www.tiktok.com/@u/photo/1", { bin, timeoutMs: 5000, pluginDir: "/app/plugins" })).toEqual({
       ok: false,
       stderr: "ERROR: No suitable extractor found for URL x\n",
     });
@@ -253,7 +296,7 @@ describe("runYtdlp", () => {
 
   test("propaga el error de yt-dlp", async () => {
     const bin = script("fail.sh", `echo "ERROR: Unsupported URL: x" >&2; exit 1`);
-    expect(await runYtdlp("https://www.tiktok.com/@u/photo/1", { bin, timeoutMs: 5000 })).toEqual({
+    expect(await runYtdlp("https://www.tiktok.com/@u/photo/1", { bin, timeoutMs: 5000, pluginDir: "/app/plugins" })).toEqual({
       ok: false,
       stderr: "ERROR: Unsupported URL: x\n",
     });
@@ -287,7 +330,7 @@ describe("runYtdlp", () => {
   test("mata el proceso que se cuelga", async () => {
     const bin = script("hang.sh", "exec sleep 5");
     const started = Date.now();
-    const result = await runYtdlp("https://www.tiktok.com/@u/video/1", { bin, timeoutMs: 200 });
+    const result = await runYtdlp("https://www.tiktok.com/@u/video/1", { bin, timeoutMs: 200, pluginDir: "/app/plugins" });
     expect(result.ok).toBe(false);
     expect(Date.now() - started).toBeLessThan(2000);
   });

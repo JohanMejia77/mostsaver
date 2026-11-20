@@ -2,6 +2,12 @@
 
 Fecha: 2026-11-19 · Estado: implementado, pendiente de revisión del dueño
 
+> Actualización del 2026-11-20: a petición del dueño, el lector propio de este
+> diseño se sustituyó por un plugin de yt-dlp, que atiende la página de espera
+> de TikTok igual que con los videos. Ver
+> `2026-11-20-tiktok-video-de-fotos-design.md`. Lo demás (túneles, MP3, CDN)
+> sigue igual.
+
 Las líneas marcadas **(mi decisión)** son elecciones mías; el dueño puede
 cambiarlas al revisar.
 
@@ -34,7 +40,8 @@ elegir y, aparte, un botón "Descargar audio (MP3)" con el sonido completo.
 - **Objetivo:** publicar "Descargar fotos de TikTok": cada foto por separado o
   todas, y el sonido completo en MP3.
 - **No-objetivos:** unir fotos y sonido en un video (sigue fuera, §2 del
-  diseño general); historias de TikTok (fase 3).
+  diseño general; el dueño lo pidió el 2026-11-20, ver
+  `2026-11-20-tiktok-video-de-fotos-design.md`); historias de TikTok (fase 3).
 - **Anti-objetivos:** resolver o esquivar la página de espera de TikTok,
   falsear el user agent, rotar IP o usar cookies de una cuenta. Si TikTok deja
   de servir la página sin eso, la herramienta se apaga con `DISABLED_TOOLS`.

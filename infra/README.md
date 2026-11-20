@@ -7,7 +7,7 @@ Todo corre en un solo servidor con Docker Compose:
 | `proxy` (Caddy) | HTTPS automático, compresión, enruta por dominio | Puertos 80 y 443 |
 | `web` (Next.js con Bun) | Páginas y `POST /api/resolve` | Solo a Caddy |
 | `cobalt` | Resuelve enlaces y sirve los archivos (túneles) de Instagram, Facebook y X | Solo `/tunnel` a través de Caddy |
-| `ytdlp` | Lo mismo para TikTok, con la misma API que Cobalt: los videos con yt-dlp y las publicaciones de fotos (fotos y sonido en MP3) leídas por el propio servicio | Solo `/ytdlp/tunnel` a través de Caddy |
+| `ytdlp` | Lo mismo para TikTok, con la misma API que Cobalt: videos y publicaciones de fotos con yt-dlp (más un plugin propio para las fotos); de las fotos entrega cada foto, el sonido en MP3 y un video con todo | Solo `/ytdlp/tunnel` a través de Caddy |
 | `watchtower` | Actualiza Cobalt cuando sale una versión nueva | Nada |
 
 Los puntos que resuelven enlaces (`POST /` de Cobalt y del servicio `ytdlp`)
@@ -112,29 +112,63 @@ TikTok (comprobado el 13 de noviembre de 2026).
 
 ## Fotos de TikTok
 
-yt-dlp no admite las publicaciones de fotos (`Unsupported URL`), así que el
-servicio `ytdlp` las lee él mismo: pide la página pública de la publicación
-(una sola petición, con el user agent de Bun y sin cookies), toma cada foto en
-JPEG y el sonido completo de la publicación, y los retransmite por sus túneles.
-El sonido sale siempre en MP3: si TikTok lo sirve en M4A, ffmpeg (incluido en
-la imagen) lo convierte al vuelo, sin guardar nada en disco. Los enlaces cortos
-(`vm.tiktok.com`, `vt.tiktok.com`) se siguen primero para saber si llevan a
-fotos; si llevan a un video, siguen a yt-dlp tal cual.
+yt-dlp no trae extractor para las publicaciones de fotos (`/photo/`), así que
+el servicio le añade uno: un plugin de yt-dlp
+(`services/ytdlp/plugins/todosaver/yt_dlp_plugins/extractor/todosaver_tiktok.py`)
+que hereda del extractor de TikTok, le pide la publicación exactamente como
+para un video y añade las fotos a su respuesta. El servicio ya no pide páginas
+de TikTok por su cuenta: todo enlace de TikTok (videos, enlaces cortos de
+`vm.tiktok.com` y `vt.tiktok.com`, y fotos) pasa por yt-dlp, una sola vez. Del
+resultado, el servicio toma cada foto en JPEG y el sonido completo, y los
+retransmite por sus túneles. El sonido sale siempre en MP3: si TikTok lo sirve
+en M4A, ffmpeg (incluido en la imagen) lo convierte al vuelo.
 
 TikTok responde a veces con una página de espera ("Please wait…") cuando recibe
-varias peticiones seguidas desde la misma IP. El servicio no la resuelve ni la
-esquiva: la web muestra "Demasiadas peticiones seguidas…" y basta con esperar un
-minuto. Si con tráfico real aparece a menudo, apaga la herramienta con
-`DISABLED_TOOLS=tiktok-photo` mientras se decide qué hacer.
+varias peticiones seguidas desde la misma IP. yt-dlp la atiende por su cuenta,
+igual que con los videos, así que las fotos ya no fallan por ella. El servicio
+no añade nada para esquivarla (ni `--impersonate`, ni user agents propios, ni
+proxies). Si TikTok rechaza una petición un momento (un 403 o 429 tras varias
+seguidas, un 5xx), el servicio la repite una sola vez, tras 1,5 s, si aún queda
+tiempo: la misma petición suele funcionar segundos después.
 
-Si las fotos empiezan a fallar en `check:tools` (por ejemplo,
-`private_or_gone` con publicaciones que siguen públicas), lo más probable es que
-TikTok haya cambiado su página: el lector está en `services/ytdlp/src/posts.ts`.
+El plugin usa piezas internas del extractor de TikTok de yt-dlp. Al actualizar
+yt-dlp, ejecuta `bun run check:tools`: si las fotos fallan y los videos no, el
+plugin necesita un ajuste. Su prueba sin red corre dentro de la imagen:
+
+```bash
+docker run --rm -v "$PWD/services/ytdlp:/work" -w /work --entrypoint bun infra-ytdlp test src/plugin.test.ts
+```
+
+### El video de la publicación
+
+La descarga principal de una publicación de fotos es un MP4 a 24 fps con todas
+las fotos sobre el sonido completo. Tiene la forma de las fotos, hasta 1080p
+(lado corto de 1080 px como mucho, sin agrandar fotos más pequeñas), así que no
+lleva franjas negras; si una publicación mezcla formas, manda la de la mayoría
+y las demás se ven enteras sobre una copia desenfocada de sí mismas. El tiempo
+del sonido se reparte por igual entre las fotos y cada una pasa a la siguiente
+con un desplazamiento horizontal suavizado. Sin sonido, cada foto dura 3 s.
+
+El servicio `ytdlp` lo hace con ffmpeg cuando alguien pulsa "Descargar video":
+descarga las fotos y el sonido a `/tmp` (un tmpfs de 256 MB, en memoria), hace
+el video y lo entrega. Las fotos y el sonido se borran en cuanto el video está
+hecho, y el video en cuanto se descarga entero, o a los 10 minutos si nadie lo
+descarga. Mientras tanto la página muestra el avance (`?prepare=1` en el túnel
+devuelve una línea JSON cada medio segundo).
+
+Coste: a 24 fps cada video cuesta menos de la mitad que a 60 fps; con 30–50 s de
+sonido, unos pocos segundos (las medidas están en
+`docs/superpowers/specs/2026-11-20-tiktok-video-de-fotos-design.md`).
+ffmpeg corre con prioridad baja (`nice`), así que no frena las páginas. Como
+mucho se hacen `SLIDESHOW_RENDERS` videos a la vez (2 por defecto); los demás
+esperan su turno hasta 2 minutos. Con `SLIDESHOW_RENDERS=0` en `infra/.env` y
+`docker compose up -d ytdlp`, la web deja de ofrecer el video y quedan las
+fotos y el MP3.
 
 ## Actualizar yt-dlp
 
-TikTok cambia a menudo y yt-dlp lo sigue con versiones nuevas. Cuando los videos
-de TikTok empiecen a fallar en `check:tools` (las fotos no dependen de yt-dlp):
+TikTok cambia a menudo y yt-dlp lo sigue con versiones nuevas. Cuando TikTok
+empiece a fallar en `check:tools` (videos o fotos: los dos pasan por yt-dlp):
 
 1. Mira la última versión en https://github.com/yt-dlp/yt-dlp/releases y copia
    de su `SHA2-256SUMS` el valor de la línea `yt-dlp`.
@@ -153,9 +187,11 @@ sin que lo decidas. Para actualizarla, copia el `Digest:` que imprime
 `docker buildx imagetools inspect oven/bun:1.4-slim` y reconstruye como en el
 paso 3.
 
-El servicio nunca usa `--impersonate` ni otras formas de esquivar las
-protecciones de TikTok. Si yt-dlp deja de funcionar sin ellas, apaga la
-herramienta con `DISABLED_TOOLS=tiktok-video` mientras sale una versión nueva.
+El servicio no añade nada propio para esquivar las protecciones de TikTok (ni
+`--impersonate`, ni user agents propios, ni proxies): usa yt-dlp tal cual, que
+atiende por su cuenta la página de espera de TikTok. Si yt-dlp deja de
+funcionar, apaga las herramientas con `DISABLED_TOOLS=tiktok-video,tiktok-photo`
+mientras sale una versión nueva.
 
 La misma imagen trae ffmpeg desde los paquetes de Debian. Para recoger sus
 parches de seguridad, reconstrúyela sin caché:

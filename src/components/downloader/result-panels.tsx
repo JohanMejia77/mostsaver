@@ -1,7 +1,8 @@
 "use client";
 
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 import { formatDuration, formatLabel, formatResolution } from "@/lib/downloader/media-info";
+import type { PrepareFailure } from "@/lib/downloader/prepare";
 import { type VideoThumbnail, loadThumbnail } from "@/lib/downloader/thumbnail";
 import type { MediaFile, PickerItem } from "@/lib/engines/types";
 import { formatMessage } from "@/lib/i18n/format";
@@ -11,6 +12,13 @@ import { AudioGlyph, CheckGlyph, DownloadGlyph, ImageGlyph, PlayGlyph } from "./
 type Labels = Dictionary["downloader"];
 export type DownloadClick = (event: MouseEvent<HTMLAnchorElement>, target: DownloadTarget) => void;
 export type DownloadTarget = { kind: "single" } | { kind: "item"; index: number } | { kind: "audio" };
+
+/** Where the video of a photo post stands: made on the server when asked for, then downloaded. */
+export type VideoState =
+  | { phase: "idle" }
+  | { phase: "preparing"; progress: number }
+  | { phase: "started" }
+  | { phase: "failed"; reason: PrepareFailure };
 
 const FILE_GLYPH = { video: PlayGlyph, gif: PlayGlyph, photo: ImageGlyph, audio: AudioGlyph };
 
@@ -159,28 +167,96 @@ export function SingleResult({
   );
 }
 
+/**
+ * The main way to keep a photo post: every photo in one MP4 over the full
+ * sound. The server makes it when the button is pressed; the button shows how
+ * far it has got, and the download starts by itself once it is ready.
+ */
+function VideoDownload({
+  video,
+  silent,
+  labels,
+  onDownloadVideo,
+}: {
+  video: VideoState;
+  /** The post has no sound: the video is the photos alone. */
+  silent: boolean;
+  labels: Labels;
+  onDownloadVideo: () => void;
+}) {
+  const hintId = useId();
+  const preparing = video.phase === "preparing";
+  const percent = preparing ? Math.round(video.progress * 100) : 0;
+  const note =
+    video.phase === "failed"
+      ? video.reason === "busy"
+        ? labels.videoBusy
+        : labels.videoFailed
+      : silent
+        ? labels.videoHintSilent
+        : labels.videoHint;
+  return (
+    <div className="grid gap-2">
+      <button
+        type="button"
+        onClick={onDownloadVideo}
+        aria-disabled={preparing}
+        aria-describedby={hintId}
+        className="btn btn-accent relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-[15px] font-medium tabular-nums aria-disabled:cursor-progress sm:w-auto sm:justify-self-start"
+      >
+        {preparing ? (
+          <>
+            {/* how far the video has got, as a fill behind the label */}
+            <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-white/30" style={{ width: `${percent}%` }} />
+            <span className="relative">{formatMessage(labels.videoPreparing, { percent })}</span>
+          </>
+        ) : (
+          <>
+            <PlayGlyph size={18} />
+            {labels.video}
+          </>
+        )}
+      </button>
+      <p id={hintId} className={`text-[13px] ${video.phase === "failed" ? "font-medium text-ink" : "text-muted-ink"}`}>
+        {note}
+      </p>
+    </div>
+  );
+}
+
 export function PickerResult({
   items,
   audio,
+  slideshow,
+  video,
   selected,
   labels,
   onToggle,
   onSelectAll,
   onDownload,
   onDownloadSelected,
+  onDownloadVideo,
 }: {
   items: PickerItem[];
   audio?: MediaFile;
+  slideshow?: MediaFile;
+  video: VideoState;
   selected: number[];
   labels: Labels;
   onToggle: (index: number) => void;
   onSelectAll: () => void;
   onDownload: DownloadClick;
   onDownloadSelected: () => void;
+  onDownloadVideo: () => void;
 }) {
   const allSelected = selected.length === items.length;
+  // With a video on offer, it is the main button and picking photos comes second.
+  const selectedStyle = slideshow ? "btn-glass" : "btn-accent";
   return (
     <div className="grid gap-5">
+      {slideshow ? (
+        <VideoDownload video={video} silent={!audio} labels={labels} onDownloadVideo={onDownloadVideo} />
+      ) : null}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {items.map((item, index) => {
           const name = formatMessage(labels.item, { n: index + 1 });
@@ -236,7 +312,7 @@ export function PickerResult({
           type="button"
           onClick={onDownloadSelected}
           aria-disabled={selected.length === 0}
-          className="btn btn-accent inline-flex h-12 grow items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium aria-disabled:opacity-60 sm:grow-0"
+          className={`btn ${selectedStyle} inline-flex h-12 grow items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium aria-disabled:opacity-60 sm:grow-0`}
         >
           <DownloadGlyph />
           {formatMessage(labels.downloadSelected, { count: selected.length })}

@@ -34,7 +34,9 @@ inglés.
 
 - Publicidad, analítica, cuentas de usuario, historial de descargas.
 - Modo oscuro (`DESIGN.md` solo define el claro). **(mi decisión)**
-- Unir fotos y audio de TikTok en un MP4. Se entregan por separado.
+- ~~Unir fotos y audio de TikTok en un MP4. Se entregan por separado.~~
+  Cambiado por el dueño el 2026-11-20: el video es la descarga por defecto
+  (`2026-11-20-tiktok-video-de-fotos-design.md`).
 - PWA / "compartir con TodoSaver" desde las apps.
 - Contratar el VPS, el dominio y desplegar en producción: se entregan los
   archivos y las instrucciones, el despliegue lo hace el dueño.
@@ -92,7 +94,9 @@ Reglas:
   adecuada. La excepción son los enlaces de historias cuando esa herramienta
   está oculta o apagada: responden `unsupported`.
 - Fotos de TikTok: se muestran las fotos para elegir y, aparte, un botón
-  "Descargar audio (MP3)" con el sonido completo.
+  "Descargar audio (MP3)" con el sonido completo. Desde el 2026-11-20, la
+  descarga por defecto es un video con todas las fotos sobre el sonido
+  completo (`2026-11-20-tiktok-video-de-fotos-design.md`).
 - Carruseles de Instagram: se puede descargar un elemento, varios o todos.
 - Videos de TikTok: se entrega la mejor calidad compatible (H.264). Ofrecer
   además la variante H.265 queda a criterio de quien construye.

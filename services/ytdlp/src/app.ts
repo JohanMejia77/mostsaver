@@ -1,8 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
-import { errorCodeFor, failureClass } from "./errors";
+import { errorCodeFor, failureClass, isTransient } from "./errors";
 import { pickFormat } from "./formats";
-import { isShortLink, isTikTokUrl } from "./hosts";
-import { type PhotoRead, type PhotoTarget, photoPostOf } from "./posts";
+import { isTikTokUrl } from "./hosts";
+import { type PhotoPost, photoPostFrom } from "./posts";
+import type { RenderJob, createRenderer } from "./render";
+import { MAX_VIDEO_SECONDS } from "./slideshow";
 import type { createSlots } from "./slots";
 import type { TunnelEntry, createTunnelStore } from "./tunnels";
 import type { Download, YtdlpResult } from "./ytdlp";
@@ -18,8 +20,14 @@ export const DEFAULT_SLOT_WAIT_MS = 8_000;
 export const DEFAULT_FIRST_BYTE_MS = 30_000;
 /** Downloads of one tunnel at the same time: a retry or a second tab, never the whole pool. */
 export const MAX_DOWNLOADS_PER_TUNNEL = 2;
-/** The most a short link's redirect may take; past it, yt-dlp follows the link as before. */
-export const SHORT_LINK_WAIT_MS = 5_000;
+/** How long a video's download waits for the video to be made (a render takes 10 minutes at most). */
+export const DEFAULT_RENDER_WAIT_MS = 12 * 60_000;
+/** The pause before trying once more when TikTok turns a request away for a moment. */
+export const RETRY_PAUSE_MS = 1_500;
+/** The time a second try needs: yt-dlp usually answers in 1 to 3 s, up to 6 s past TikTok's waiting page. */
+export const RETRY_MIN_MS = 8_000;
+/** How often a video being made reports its progress. */
+export const PROGRESS_EVERY_MS = 500;
 
 /** The largest resolve body read; the web sends well under 1 KB. */
 export const MAX_BODY_BYTES = 8 * 1024;
@@ -39,26 +47,32 @@ export interface AppDeps {
   apiKey: string;
   /** The media domain as the public sees it, with a trailing slash. */
   publicUrl: string;
-  /** Runs yt-dlp within `timeoutMs`, killing it when the time is up. */
+  /**
+   * Runs yt-dlp within `timeoutMs`, killing it when the time is up. Every
+   * TikTok link goes through it: videos, short links and, with this service's
+   * plugin, photo posts.
+   */
   resolve: (url: string, timeoutMs: number) => Promise<YtdlpResult>;
-  /** Reads a photo post's page within `timeoutMs` (yt-dlp does not take photo posts). */
-  readPhotos: (target: PhotoTarget, timeoutMs: number) => Promise<PhotoRead>;
-  /** Where a short link leads, or null; never throws. */
-  followShortLink: (link: string, timeoutMs: number) => Promise<string | null>;
   store: ReturnType<typeof createTunnelStore>;
-  /** Links being resolved, by yt-dlp or by reading a photo post. */
+  /** yt-dlp processes resolving links. */
   slots: ReturnType<typeof createSlots>;
   /** Processes streaming files to visitors: yt-dlp for videos, ffmpeg for sounds. */
   downloads: ReturnType<typeof createSlots>;
   /** Photos relayed from TikTok's file servers. */
   relays: ReturnType<typeof createSlots>;
-  /** Starts sending a tunnel's file. */
+  /** Starts sending a tunnel's file (videos of photo posts go through `renders`). */
   download: (entry: TunnelEntry) => Download;
+  /** Makes photo posts' videos; without it, photo posts come without one. */
+  renders?: ReturnType<typeof createRenderer>;
+  /** How long a video's download waits for the video to be made. */
+  renderWaitMs?: number;
   resolveTimeoutMs?: number;
   slotWaitMs?: number;
   firstByteMs?: number;
   /** How long a download waits for a free slot before answering 503. */
   downloadWaitMs?: number;
+  /** The pause before the second try of a resolve TikTok turned away (tests shorten it). */
+  retryPauseMs?: number;
   /** One line per failure, by class, never the link (console.error by default). */
   log?: (line: string) => void;
 }
@@ -121,6 +135,11 @@ async function within<T>(promise: Promise<T>, ms: number): Promise<T | null> {
 
 const stderrOf = (download: Download) => download.stderr ?? Promise.resolve("");
 
+/** The part of Bun's server that sets one request's idle timeout. */
+export interface IdleTimeouts {
+  timeout(request: Request, seconds: number): void;
+}
+
 /**
  * The service, with the same API as Cobalt: `POST /` resolves a TikTok link
  * into a tunnel (a video) or a picker (a photo post's photos and sound), and
@@ -132,36 +151,172 @@ export function createApp(deps: AppDeps) {
   const slotWaitMs = Math.min(deps.slotWaitMs ?? DEFAULT_SLOT_WAIT_MS, resolveTimeoutMs);
   const firstByteMs = deps.firstByteMs ?? DEFAULT_FIRST_BYTE_MS;
   const downloadWaitMs = deps.downloadWaitMs ?? 10_000;
+  const retryPauseMs = deps.retryPauseMs ?? RETRY_PAUSE_MS;
+  const renderWaitMs = deps.renderWaitMs ?? DEFAULT_RENDER_WAIT_MS;
   const log = deps.log ?? ((line: string) => console.error(line));
   const activeDownloads = new Map<string, number>();
 
   const tunnelUrl = (entry: TunnelEntry) => `${deps.publicUrl}ytdlp/tunnel?id=${deps.store.put(entry)}`;
 
-  /** A photo post's photos and sound, each behind its own tunnel, the way Cobalt answers a picker. */
-  async function resolvePhotos(target: PhotoTarget, timeoutMs: number): Promise<Response> {
-    if (timeoutMs <= 0) return error(400, "error.api.fetch.fail");
-    let read: PhotoRead;
-    try {
-      read = await deps.readPhotos(target, timeoutMs);
-    } catch {
-      read = { ok: false, code: "error.api.fetch.fail", reason: "read failed" };
-    }
-    if (!read.ok) {
-      log(`ytdlp: photos failed: ${read.reason}`);
-      return error(400, read.code);
-    }
-    const base = `tiktok-${read.post.id.replace(/[^\w-]/g, "")}`;
-    const picker = read.post.photos.map((photo, index) => {
+  /** Counts a request on tunnel `id` and returns its release; null when the tunnel has its share already. */
+  function enter(id: string): (() => void) | null {
+    const active = activeDownloads.get(id) ?? 0;
+    if (active >= MAX_DOWNLOADS_PER_TUNNEL) return null;
+    activeDownloads.set(id, active + 1);
+    let left = false;
+    return () => {
+      if (left) return;
+      left = true;
+      const remaining = (activeDownloads.get(id) ?? 1) - 1;
+      if (remaining > 0) activeDownloads.set(id, remaining);
+      else activeDownloads.delete(id);
+    };
+  }
+
+  const tooMany = () => plain(429, "Too many downloads", { "Retry-After": "10" });
+
+  /**
+   * A photo post's photos, sound and video, each behind its own tunnel, the
+   * way Cobalt answers a picker (the video is this service's addition).
+   */
+  function photoPicker(post: PhotoPost): Response {
+    const base = `tiktok-${post.id.replace(/[^\w-]/g, "")}`;
+    const picker = post.photos.map((photo, index) => {
       const ext = photo.ext.replace(/[^a-z0-9]/gi, "") || "jpg";
       return { type: "photo", url: tunnelUrl({ kind: "photo", url: photo.url, filename: `${base}-${index + 1}.${ext}`, ext }) };
     });
     const answer: Record<string, unknown> = { status: "picker", picker };
-    if (read.post.audio) {
+    if (post.audio) {
       const audioFilename = `${base}-audio.mp3`;
-      answer.audio = tunnelUrl({ kind: "audio", url: read.post.audio, filename: audioFilename, ext: "mp3" });
+      answer.audio = tunnelUrl({ kind: "audio", url: post.audio, filename: audioFilename, ext: "mp3" });
       answer.audioFilename = audioFilename;
     }
+    // The post as one video: its photos over its whole sound. Not for a lone
+    // silent photo (nothing to play) or a sound longer than any TikTok sound.
+    if (deps.renders && (post.audio || post.photos.length > 1) && !((post.audioSeconds ?? 0) > MAX_VIDEO_SECONDS)) {
+      const slideshowFilename = `${base}.mp4`;
+      answer.slideshow = tunnelUrl({
+        kind: "slideshow",
+        photos: post.photos,
+        audio: post.audio,
+        filename: slideshowFilename,
+        ext: "mp4",
+      });
+      answer.slideshowFilename = slideshowFilename;
+    }
     return Response.json(answer, { headers: NO_STORE });
+  }
+
+  /**
+   * How a video is coming along, as NDJSON lines every half second
+   * ({"progress":0.42}), ending in {"ready":true,"size":…} or
+   * {"error":"busy"|"failed"}. The lines also keep the connection alive.
+   */
+  function videoProgress(job: RenderJob, leave: () => void): Response {
+    const encoder = new TextEncoder();
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let closed = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        const send = (line: Record<string, unknown>) => {
+          if (!closed) controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
+        };
+        const progress = () => send({ progress: Math.round(job.progress * 100) / 100 });
+        progress();
+        timer = setInterval(progress, PROGRESS_EVERY_MS);
+        job.done.then((outcome) => {
+          clearInterval(timer);
+          if (closed) return;
+          send(outcome.ok ? { ready: true, size: outcome.size } : { error: outcome.reason === "render: busy" ? "busy" : "failed" });
+          closed = true;
+          leave();
+          controller.close();
+        });
+      },
+      cancel() {
+        closed = true;
+        clearInterval(timer);
+        leave();
+      },
+    });
+    return new Response(body, {
+      headers: { ...NO_STORE, "Content-Type": "application/x-ndjson", "Access-Control-Allow-Origin": "*" },
+    });
+  }
+
+  /**
+   * The finished video; it waits for the render when the page did not prepare
+   * it first. It goes out as a stream of its own, like every tunnel here, so
+   * the end of the download is known (and the video deleted). Bun sends such a
+   * stream chunked: a Content-Length would be dropped, so none is set.
+   */
+  async function videoFile(
+    request: Request,
+    id: string,
+    entry: Extract<TunnelEntry, { kind: "slideshow" }>,
+    job: RenderJob,
+    leave: () => void,
+    server?: IdleTimeouts,
+  ): Promise<Response> {
+    // A render can outlast the server's idle timeout: this request keeps its connection meanwhile.
+    server?.timeout(request, Math.ceil(renderWaitMs / 1000) + 30);
+    const outcome = await within(job.done, renderWaitMs);
+    if (request.signal.aborted) {
+      leave();
+      return plain(499, "Client closed request");
+    }
+    if (outcome === null) {
+      leave();
+      log("ytdlp: video not ready in time");
+      return plain(504, "Gateway timeout");
+    }
+    if (!outcome.ok) {
+      leave();
+      return outcome.reason === "render: busy" ? plain(503, "Busy", { "Retry-After": "30" }) : plain(502, "Bad gateway");
+    }
+    const file = Bun.file(outcome.path);
+    if (!(await file.exists())) {
+      leave();
+      return plain(502, "Bad gateway");
+    }
+    const reader = file.stream().getReader();
+    let over = false;
+    const finish = () => {
+      if (over) return;
+      over = true;
+      leave();
+      reader.cancel().catch(() => {});
+    };
+    const body = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        try {
+          const next = await reader.read();
+          if (!next.done) {
+            controller.enqueue(next.value);
+            return;
+          }
+          finish();
+          // Sent whole: the video is not kept a moment longer.
+          deps.renders?.delivered(id);
+          controller.close();
+        } catch (failure) {
+          finish();
+          controller.error(failure);
+        }
+      },
+      cancel() {
+        finish();
+      },
+    });
+    return new Response(body, {
+      status: 200,
+      headers: {
+        ...NO_STORE,
+        "Content-Type": "video/mp4",
+        "Content-Disposition": `attachment; filename="${entry.filename}"`,
+        "Access-Control-Allow-Origin": "*",
+      },
+    });
   }
 
   async function resolve(request: Request): Promise<Response> {
@@ -186,27 +341,33 @@ export function createApp(deps: AppDeps) {
     const release = await deps.slots.acquire(slotWaitMs);
     if (!release) return error(429, "error.api.rate_exceeded");
     try {
-      const left = () => resolveTimeoutMs - (Date.now() - started);
-
-      // A short link only says whether it leads to photos once it is followed.
-      // Videos keep going to yt-dlp as the link that was pasted.
-      let photos = photoPostOf(link);
-      if (!photos && isShortLink(link)) {
-        const wait = Math.min(SHORT_LINK_WAIT_MS, left());
-        const target = wait > 0 ? await deps.followShortLink(link, wait) : null;
-        photos = target ? photoPostOf(target) : null;
-      }
-      if (photos) return await resolvePhotos(photos, left());
-
-      const remaining = left();
+      const remaining = resolveTimeoutMs - (Date.now() - started);
       if (remaining <= 0) return error(400, "error.api.fetch.fail");
       // yt-dlp gets only the time left and is killed when it runs out, so the
       // slot is never released while a process still runs.
-      const result = await deps.resolve(link, remaining);
+      let result = await deps.resolve(link, remaining);
+      // TikTok sometimes turns one request away (a 403 after several in a row)
+      // and takes the same one seconds later: one more try, if there is time.
+      if (!result.ok && isTransient(result.stderr)) {
+        const left = resolveTimeoutMs - (Date.now() - started) - retryPauseMs;
+        if (left >= RETRY_MIN_MS) {
+          log(`ytdlp: resolve retried: ${failureClass(result.stderr)}`);
+          await new Promise((done) => setTimeout(done, retryPauseMs));
+          result = await deps.resolve(link, left);
+        }
+      }
       if (!result.ok) {
         log(`ytdlp: resolve failed: ${failureClass(result.stderr)}`);
         return error(400, errorCodeFor(result.stderr));
       }
+
+      // A photo post (a /photo/ link, or a short link that leads to one): the plugin listed its photos.
+      const photos = photoPostFrom(result.info);
+      if (photos && !photos.ok) {
+        log(`ytdlp: photos failed: ${photos.reason}`);
+        return error(400, photos.code);
+      }
+      if (photos) return photoPicker(photos.post);
 
       const format = pickFormat(result.info.formats);
       if (!format) {
@@ -223,18 +384,20 @@ export function createApp(deps: AppDeps) {
     }
   }
 
-  async function tunnel(request: Request, id: string | null): Promise<Response> {
+  async function tunnel(request: Request, id: string | null, prepare: boolean, server?: IdleTimeouts): Promise<Response> {
     const entry = id ? deps.store.get(id) : undefined;
     if (!id || !entry) return plain(404, "Not found");
 
-    const active = activeDownloads.get(id) ?? 0;
-    if (active >= MAX_DOWNLOADS_PER_TUNNEL) return plain(429, "Too many downloads", { "Retry-After": "10" });
-    activeDownloads.set(id, active + 1);
-    const leave = () => {
-      const left = (activeDownloads.get(id) ?? 1) - 1;
-      if (left > 0) activeDownloads.set(id, left);
-      else activeDownloads.delete(id);
-    };
+    if (entry.kind === "slideshow") {
+      if (!deps.renders) return plain(404, "Not found");
+      const leave = enter(id);
+      if (!leave) return tooMany();
+      const job = deps.renders.start(id, { photos: entry.photos, audio: entry.audio });
+      return prepare ? videoProgress(job, leave) : videoFile(request, id, entry, job, leave, server);
+    }
+
+    const leave = enter(id);
+    if (!leave) return tooMany();
 
     // Photos are light relays; videos and sounds run a process (yt-dlp, ffmpeg).
     const pool = entry.kind === "photo" ? deps.relays : deps.downloads;
@@ -331,11 +494,12 @@ export function createApp(deps: AppDeps) {
   }
 
   return {
-    async fetch(request: Request): Promise<Response> {
+    /** Bun passes its server second: a video's download uses it to outlast the idle timeout. */
+    async fetch(request: Request, server?: IdleTimeouts): Promise<Response> {
       const url = new URL(request.url);
       if (request.method === "POST" && url.pathname === "/") return resolve(request);
       if (request.method === "GET" && url.pathname === "/ytdlp/tunnel") {
-        return tunnel(request, url.searchParams.get("id"));
+        return tunnel(request, url.searchParams.get("id"), url.searchParams.has("prepare"), server);
       }
       if (request.method === "GET" && url.pathname === "/health") return new Response("ok");
       return new Response("Not found", { status: 404 });

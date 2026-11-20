@@ -1,0 +1,230 @@
+import { afterAll, describe, expect, test } from "bun:test";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { type RendererOptions, createRenderer } from "./render";
+import { createSlots } from "./slots";
+
+const CDN = "https://p16-common-sign.tiktokcdn.com/tos/";
+const SOUND = "https://v77.tiktokcdn.com/abc/?mime_type=audio_mp4";
+
+const dir = mkdtempSync(join(tmpdir(), "render-test-"));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+const work = () => mkdtempSync(join(dir, "work-"));
+
+type Served = { bytes: Uint8Array<ArrayBuffer>; type: string; status?: number };
+
+/** A fetch that serves files by URL and counts the requests. */
+function server(files: Record<string, Served | "hang">) {
+  const requests: string[] = [];
+  const doFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    requests.push(url);
+    const file = files[url];
+    if (file === "hang") {
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+      });
+    }
+    if (!file) return new Response("Not found", { status: 404 });
+    return new Response(file.bytes, { status: file.status ?? 200, headers: { "content-type": file.type } });
+  }) as typeof fetch;
+  return { doFetch, requests };
+}
+
+function renderer(over: Partial<RendererOptions> & { tmpDir: string }) {
+  const logs: string[] = [];
+  const instance = createRenderer({
+    ffmpeg: "ffmpeg",
+    ffprobe: "ffprobe",
+    slots: createSlots(2),
+    slotWaitMs: 1000,
+    maxMs: 60_000,
+    keepMs: 60_000,
+    maxKept: 8,
+    maxPhotoBytes: 1 << 20,
+    maxAudioBytes: 1 << 22,
+    threads: 2,
+    log: (line) => logs.push(line),
+    ...over,
+  });
+  return { instance, logs };
+}
+
+const JPEG_HEAD = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
+
+describe("createRenderer: fallos antes de ffmpeg", () => {
+  test("una foto que no llega hace fallar el video, con el motivo y sin la URL; luego se puede reintentar", async () => {
+    const tmp = work();
+    const { doFetch, requests } = server({
+      [`${CDN}1.jpeg`]: { bytes: JPEG_HEAD, type: "image/jpeg" },
+      [`${CDN}2.jpeg`]: { bytes: new Uint8Array([1]), type: "text/plain", status: 403 },
+    });
+    const { instance, logs } = renderer({ tmpDir: tmp, fetch: doFetch });
+    const source = { photos: [{ url: `${CDN}1.jpeg`, ext: "jpg" }, { url: `${CDN}2.jpeg`, ext: "jpg" }] };
+    expect(await instance.start("a", source).done).toEqual({ ok: false, reason: "render: photo HTTP 403" });
+    expect(logs).toEqual(["ytdlp: video failed: render: photo HTTP 403"]);
+    expect(logs.join(" ")).not.toContain("tiktokcdn");
+    expect(readdirSync(tmp)).toEqual([]);
+    expect(instance.size()).toBe(0);
+    await instance.start("a", source).done;
+    expect(requests.filter((url) => url.endsWith("1.jpeg"))).toHaveLength(2);
+  });
+
+  test("algo que no es una imagen o una URL fuera de TikTok no se usa", async () => {
+    const tmp = work();
+    const { doFetch } = server({ [`${CDN}1.jpeg`]: { bytes: new TextEncoder().encode("<html>"), type: "text/html" } });
+    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch });
+    expect(await instance.start("a", { photos: [{ url: `${CDN}1.jpeg`, ext: "jpg" }] }).done).toEqual({
+      ok: false,
+      reason: "render: not an image",
+    });
+    expect(await instance.start("b", { photos: [{ url: "https://evil.example/1.jpeg", ext: "jpg" }] }).done).toEqual({
+      ok: false,
+      reason: "render: photo off cdn",
+    });
+  });
+
+  test("sin turno libre → busy sin descargar nada", async () => {
+    const slots = createSlots(1);
+    await slots.acquire(10);
+    const { doFetch, requests } = server({});
+    const { instance } = renderer({ tmpDir: work(), fetch: doFetch, slots, slotWaitMs: 20 });
+    expect(await instance.start("a", { photos: [{ url: `${CDN}1.jpeg`, ext: "jpg" }] }).done).toEqual({
+      ok: false,
+      reason: "render: busy",
+    });
+    expect(requests).toHaveLength(0);
+  });
+
+  test("un servidor que no contesta agota el tiempo del render", async () => {
+    const tmp = work();
+    const { doFetch } = server({ [`${CDN}1.jpeg`]: "hang" });
+    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, maxMs: 50 });
+    expect(await instance.start("a", { photos: [{ url: `${CDN}1.jpeg`, ext: "jpg" }] }).done).toEqual({
+      ok: false,
+      reason: "render: timed out",
+    });
+    expect(readdirSync(tmp)).toEqual([]);
+  });
+
+  test("un sonido de más de 10 minutos no se convierte en video", async () => {
+    const ffprobe = join(dir, "ffprobe-long");
+    // A sound of 601 s; photos read as 1080×1920.
+    writeFileSync(
+      ffprobe,
+      `#!/bin/sh\ncase "$*" in\n  *a:0*) echo '{"format":{"duration":"601"},"streams":[{"codec_name":"aac"}]}' ;;\n  *) echo '{"streams":[{"width":1080,"height":1920}]}' ;;\nesac\n`,
+    );
+    chmodSync(ffprobe, 0o755);
+    const { doFetch } = server({
+      [`${CDN}1.jpeg`]: { bytes: JPEG_HEAD, type: "image/jpeg" },
+      [SOUND]: { bytes: new Uint8Array([0, 0, 0, 0x18]), type: "audio/x-m4a" },
+    });
+    const { instance } = renderer({ tmpDir: work(), fetch: doFetch, ffprobe });
+    expect(await instance.start("a", { photos: [{ url: `${CDN}1.jpeg`, ext: "jpg" }], audio: SOUND }).done).toEqual({
+      ok: false,
+      reason: "render: too long",
+    });
+  });
+});
+
+describe.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))("createRenderer con ffmpeg real", () => {
+  const media = mkdtempSync(join(dir, "media-"));
+  const make = (args: string[], file: string): Uint8Array<ArrayBuffer> => {
+    const path = join(media, file);
+    const run = Bun.spawnSync(["ffmpeg", "-hide_banner", "-loglevel", "error", ...args, "-y", path]);
+    if (run.exitCode !== 0) throw new Error(run.stderr.toString());
+    return new Uint8Array(readFileSync(path));
+  };
+  const red = make(["-f", "lavfi", "-i", "color=c=red:s=1080x1440", "-frames:v", "1"], "red.jpg");
+  const blue = make(["-f", "lavfi", "-i", "color=c=blue:s=1080x1080", "-frames:v", "1"], "blue.jpg");
+  const m4a = make(["-f", "lavfi", "-i", "sine=duration=3", "-c:a", "aac", "-f", "ipod"], "sound.m4a");
+  const mp3 = make(["-f", "lavfi", "-i", "sine=duration=2", "-c:a", "libmp3lame"], "sound.mp3");
+  const files = {
+    [`${CDN}red.jpeg`]: { bytes: red, type: "image/jpeg" },
+    [`${CDN}blue.jpeg`]: { bytes: blue, type: "image/jpeg" },
+    [SOUND]: { bytes: m4a, type: "audio/x-m4a" },
+    "https://v58.tiktokcdn.com/s/?mime_type=audio_mpeg": { bytes: mp3, type: "audio/mpeg" },
+  };
+  const photos = [
+    { url: `${CDN}red.jpeg`, ext: "jpg" },
+    { url: `${CDN}blue.jpeg`, ext: "jpg" },
+  ];
+  const probe = (path: string) =>
+    JSON.parse(
+      Bun.spawnSync([
+        "ffprobe", "-v", "error", "-count_frames", "-show_entries",
+        "stream=codec_type,codec_name,width,height,r_frame_rate,nb_read_frames:format=duration", "-of", "json", path,
+      ]).stdout.toString(),
+    ) as { streams: Record<string, string | number>[]; format: { duration: string } };
+
+  test("hace el video con el sonido completo, informa del progreso y comparte el trabajo", async () => {
+    const tmp = work();
+    const { doFetch, requests } = server(files);
+    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch });
+    const job = instance.start("t1", { photos, audio: SOUND });
+    expect(instance.start("t1", { photos, audio: SOUND })).toBe(job);
+    const seen: number[] = [];
+    const watch = setInterval(() => seen.push(job.progress), 5);
+    const outcome = await job.done;
+    clearInterval(watch);
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(job.progress).toBe(1);
+    expect(seen.every((value, n) => n === 0 || value >= seen[n - 1])).toBe(true);
+    expect(requests.sort()).toEqual([SOUND, `${CDN}blue.jpeg`, `${CDN}red.jpeg`].sort());
+    // Only the video is left: the photos and the sound went once it was made.
+    expect(readdirSync(dirname(outcome.path))).toEqual(["video.mp4"]);
+    expect(outcome.size).toBe(readFileSync(outcome.path).byteLength);
+
+    const info = probe(outcome.path);
+    const video = info.streams.find((s) => s.codec_type === "video");
+    const audio = info.streams.find((s) => s.codec_type === "audio");
+    // 24 fps over the 3 s sound, in the first photo's 3:4 shape (the other one, square, goes over its blurred copy).
+    expect(video).toMatchObject({ codec_name: "h264", width: 1080, height: 1440, r_frame_rate: "24/1", nb_read_frames: "72" });
+    expect(audio).toMatchObject({ codec_name: "aac" });
+    expect(Math.abs(Number(info.format.duration) - 3)).toBeLessThan(0.1);
+
+    instance.delivered("t1");
+    expect(existsSync(dirname(outcome.path))).toBe(false);
+    expect(instance.size()).toBe(0);
+  });
+
+  test("un sonido en MP3 pasa a AAC dentro del MP4", async () => {
+    const { doFetch } = server(files);
+    const { instance } = renderer({ tmpDir: work(), fetch: doFetch });
+    const outcome = await instance.start("t", { photos, audio: "https://v58.tiktokcdn.com/s/?mime_type=audio_mpeg" }).done;
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    const info = probe(outcome.path);
+    expect(info.streams.find((s) => s.codec_type === "audio")).toMatchObject({ codec_name: "aac" });
+    expect(info.streams.find((s) => s.codec_type === "video")).toMatchObject({ nb_read_frames: "48" });
+  });
+
+  test("sin sonido, cada foto dura 3 s y el video no lleva pista de audio", async () => {
+    const { doFetch } = server(files);
+    const { instance } = renderer({ tmpDir: work(), fetch: doFetch });
+    const outcome = await instance.start("t", { photos }).done;
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    const info = probe(outcome.path);
+    expect(info.streams.map((s) => s.codec_type)).toEqual(["video"]);
+    expect(info.streams[0]).toMatchObject({ nb_read_frames: "144" });
+  });
+
+  test("un video que nadie descarga se borra a su tiempo, y solo se guardan los más recientes", async () => {
+    const tmp = work();
+    const { doFetch } = server(files);
+    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, keepMs: 300, maxKept: 1 });
+    const first = await instance.start("one", { photos: [photos[0]] , audio: SOUND }).done;
+    const second = await instance.start("two", { photos: [photos[1]], audio: SOUND }).done;
+    expect(first.ok && second.ok).toBe(true);
+    if (!first.ok || !second.ok) return;
+    expect(existsSync(first.path)).toBe(false);
+    expect(existsSync(second.path)).toBe(true);
+    await Bun.sleep(400);
+    expect(existsSync(second.path)).toBe(false);
+    expect(readdirSync(tmp)).toEqual([]);
+    expect(instance.size()).toBe(0);
+  });
+});

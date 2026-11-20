@@ -16,6 +16,14 @@ export type TunnelEntry =
       url: string;
       filename: string;
       ext: string;
+    }
+  | {
+      /** A photo post as a video: its photos over its whole sound, made on demand. */
+      kind: "slideshow";
+      photos: { url: string; ext: string }[];
+      audio?: string;
+      filename: string;
+      ext: string;
     };
 
 function randomId(): string {

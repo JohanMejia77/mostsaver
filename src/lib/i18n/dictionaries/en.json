@@ -160,29 +160,34 @@
     "tiktok-photo": {
       "shortName": "Photos",
       "navName": "TikTok photos",
-      "cardBlurb": "Slideshow photos and the full sound",
-      "metaTitle": "TikTok Photo Downloader: Slideshows and Audio | TodoSaver",
-      "metaDescription": "Save the photos from a TikTok slideshow one by one or all together, plus the full original sound as an MP3. Free, no watermark and no account needed.",
+      "cardBlurb": "As a video with the full sound, or photo by photo",
+      "metaTitle": "TikTok Slideshow to Video, Photos and Audio | TodoSaver",
+      "metaDescription": "Turn a TikTok photo slideshow into an MP4 video with its full sound, or save each photo and the audio as an MP3. Free, no watermark and no account needed.",
       "h1": "Download TikTok photos and slideshows",
-      "lead": "Paste the link to a TikTok photo post to save each image without a watermark, and download the complete sound behind it as an MP3.",
+      "lead": "Paste the link to a TikTok photo post to download it as an MP4 video over its full sound, or save each image without a watermark and the audio as an MP3.",
       "steps": [
         "Open the photo post in TikTok and copy its link from Share.",
         "Paste it here and tap Download to see every photo.",
-        "Pick the photos you want, and the audio if you need it."
+        "Download the video with the sound, or pick single photos and the audio."
       ],
       "supports": [
         "Photo posts and slideshows from public accounts",
+        "An MP4 video with every photo over the full sound, in the photos' own shape (up to 1080p) at 24 fps",
         "Each image without watermark, one by one or all at once",
         "The full original sound as an MP3"
       ],
       "limits": [
-        "A single video that joins the photos and the sound: you get separate files",
-        "Posts from private accounts"
+        "Posts from private accounts",
+        "Age-restricted posts, which TikTok only shows when you're signed in"
       ],
       "faq": [
         {
           "q": "Can I get the photos and the music in one video?",
-          "a": "Not yet. You get the photos and the MP3 as separate files, so you can put them together in any video editor."
+          "a": "Yes, it's the main download: the Download video button puts every photo in one MP4 over the full sound. The audio's length is split evenly between the photos, and each one slides sideways into the next."
+        },
+        {
+          "q": "Why does the video take a few seconds to start downloading?",
+          "a": "Because it's made right then from the photos and the sound. The button shows how far along it is, and the download starts by itself when it's done."
         },
         {
           "q": "Is the audio the whole song or just the clip?",
@@ -190,7 +195,7 @@
         },
         {
           "q": "Can I choose only some of the photos?",
-          "a": "Yes. Every photo starts selected; untick the ones you don't want and download the rest."
+          "a": "Yes, for single photos: every photo starts selected; untick the ones you don't want and download the rest. The video always has every photo."
         },
         {
           "q": "What format are the photos in?",
@@ -496,6 +501,14 @@
     "selectAll": "Select all",
     "selectNone": "Clear selection",
     "audio": "Download audio (MP3)",
+    "video": "Download video (MP4)",
+    "videoHint": "Every photo in one video, over the full sound.",
+    "videoHintSilent": "Every photo in one video, a few seconds each.",
+    "videoPreparing": "Preparing the video… {percent}%",
+    "videoStatusPreparing": "Preparing the video. The download will start by itself.",
+    "videoStarted": "The video is ready and the download has started.",
+    "videoFailed": "We couldn't prepare the video. Try again.",
+    "videoBusy": "Lots of videos are being prepared right now. Try again in a minute.",
     "item": "Item {n}",
     "multiHint": "Your browser may ask for permission to download several files.",
     "startOver": "Download another",
@@ -525,7 +538,7 @@
     }
   },
   "legal": {
-    "updated": "Last updated: November 13, 2026",
+    "updated": "Last updated: November 20, 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Terms of use",
@@ -569,7 +582,7 @@
         },
         {
           "title": "Files",
-          "body": "Files pass through our server on their way to your device and are never stored."
+          "body": "Files pass through our server on their way to your device and are not stored. To make the video of a TikTok slideshow, its photos and sound are processed in the server's memory and deleted as soon as the video is downloaded, or after 10 minutes at most."
         },
         {
           "title": "Technical data",

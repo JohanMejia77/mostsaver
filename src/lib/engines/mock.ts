@@ -7,8 +7,8 @@ function placeholderPhoto(n: number, hue: number): string {
 
 /**
  * Offline engine for development and tests. The link decides the answer:
- * `picker` → three photos with audio, `private` → private_or_gone,
- * `down` → engine_down, anything else → one video.
+ * `picker` → three photos with audio (and, on TikTok, the post as a video),
+ * `private` → private_or_gone, `down` → engine_down, anything else → one video.
  */
 export function createMockEngine(): MediaEngine {
   return {
@@ -33,6 +33,16 @@ export function createMockEngine(): MediaEngine {
             filename: "mock-audio.mp3",
             type: "audio",
           },
+          // Only the yt-dlp service turns photo posts into a video, and only on TikTok.
+          ...(url.hostname.endsWith("tiktok.com")
+            ? {
+                slideshow: {
+                  url: "https://media.invalid/tunnel?id=mock-slideshow",
+                  filename: "mock-slideshow.mp4",
+                  type: "video" as const,
+                },
+              }
+            : {}),
         };
       }
       return {

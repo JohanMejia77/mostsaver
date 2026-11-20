@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { rememberPendingUrl, takePendingUrl } from "@/lib/downloader/pending";
+import { PrepareError, prepareVideo } from "@/lib/downloader/prepare";
 import { isStale, initialState, reducer } from "@/lib/downloader/reducer";
 import { requestResolve } from "@/lib/downloader/request";
 import type { ResolveResult } from "@/lib/engines/types";
@@ -18,7 +19,7 @@ import { formatMessage } from "@/lib/i18n/format";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { ToolId } from "@/lib/tools/types";
 import { extractUrl } from "@/lib/url/extract";
-import { type DownloadTarget, PickerResult, SingleResult } from "./result-panels";
+import { type DownloadTarget, PickerResult, SingleResult, type VideoState } from "./result-panels";
 
 const MULTI_DOWNLOAD_GAP_MS = 700;
 
@@ -62,6 +63,9 @@ export function Downloader({
   // One silent refresh at a time: a second tap while it runs is ignored.
   const refreshing = useRef(false);
   const [refreshingNow, setRefreshingNow] = useState(false);
+  // A photo post's video, while the server makes it: one at a time, stopped by a new link.
+  const [video, setVideo] = useState<VideoState>({ phase: "idle" });
+  const videoRun = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const inputId = useId();
@@ -72,6 +76,14 @@ export function Downloader({
     () => false,
   );
 
+  function stopVideo() {
+    videoRun.current?.abort();
+    videoRun.current = null;
+    setVideo({ phase: "idle" });
+  }
+
+  useEffect(() => () => videoRun.current?.abort(), []);
+
   async function resolve(raw: string) {
     const url = raw.trim();
     if (busy.current) return;
@@ -80,6 +92,7 @@ export function Downloader({
       return;
     }
     busy.current = true;
+    stopVideo();
     dispatch({ type: "submit", url });
     try {
       dispatch({ type: "resolved", result: await requestResolve(url, toolId), at: Date.now() });
@@ -156,6 +169,40 @@ export function Downloader({
     });
   }
 
+  /**
+   * The video of a photo post: the server makes it (the button shows how far
+   * it has got) and the download starts by itself once it is ready. A result
+   * older than 8 minutes is resolved again first, as with any download.
+   */
+  async function onDownloadVideo() {
+    if (state.phase !== "picker" || !state.slideshow || refreshing.current || videoRun.current) return;
+    const run = new AbortController();
+    videoRun.current = run;
+    setVideo({ phase: "preparing", progress: 0 });
+    try {
+      let href = state.slideshow.url;
+      if (isStale(state, Date.now())) {
+        const fresh = await refresh();
+        if (!fresh || fresh.status !== "picker" || !fresh.slideshow) throw new PrepareError("failed");
+        href = fresh.slideshow.url;
+      }
+      await prepareVideo(href, {
+        signal: run.signal,
+        onProgress: (progress) => {
+          if (!run.signal.aborted) setVideo({ phase: "preparing", progress });
+        },
+      });
+      if (run.signal.aborted) return;
+      startDownload(href);
+      setVideo({ phase: "started" });
+    } catch (failure) {
+      if (run.signal.aborted) return;
+      setVideo({ phase: "failed", reason: failure instanceof PrepareError ? failure.reason : "failed" });
+    } finally {
+      if (videoRun.current === run) videoRun.current = null;
+    }
+  }
+
   async function onPaste() {
     try {
       const text = await navigator.clipboard.readText();
@@ -169,6 +216,7 @@ export function Downloader({
   }
 
   function startOver() {
+    stopVideo();
     dispatch({ type: "reset" });
     setInput("");
     inputRef.current?.focus();
@@ -178,6 +226,19 @@ export function Downloader({
     state.phase !== "idle" && state.phase !== "loading" && state.suggestedTool
       ? toolLinks[state.suggestedTool]
       : undefined;
+  // The video's progress shows on its button; this region only says when it starts, ends or fails.
+  const videoStatus =
+    state.phase !== "picker"
+      ? ""
+      : video.phase === "preparing"
+        ? labels.videoStatusPreparing
+        : video.phase === "started"
+          ? labels.videoStarted
+          : video.phase === "failed"
+            ? video.reason === "busy"
+              ? labels.videoBusy
+              : labels.videoFailed
+            : "";
   const statusText =
     state.phase === "loading"
       ? labels.loading
@@ -185,9 +246,7 @@ export function Downloader({
         ? labels.refreshing
       : state.phase === "error"
         ? labels.errors[state.code]
-        : hasResult
-          ? labels.readyTitle
-          : "";
+        : videoStatus || (hasResult ? labels.readyTitle : "");
   const pendingUrl = state.phase === "loading" ? state.url : input;
 
   return (
@@ -288,12 +347,15 @@ export function Downloader({
                 <PickerResult
                   items={state.items}
                   audio={state.audio}
+                  slideshow={state.slideshow}
+                  video={video}
                   selected={state.selected}
                   labels={labels}
                   onToggle={(index) => dispatch({ type: "toggle", index })}
                   onSelectAll={() => dispatch({ type: "selectAll" })}
                   onDownload={onDownload}
                   onDownloadSelected={onDownloadSelected}
+                  onDownloadVideo={onDownloadVideo}
                 />
               )}
             </div>

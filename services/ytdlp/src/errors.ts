@@ -4,10 +4,23 @@ export function errorCodeFor(stderr: string): string {
   if (/unsupported url|no suitable extractor/i.test(stderr)) return "error.api.link.unsupported";
   // An HTTP 5xx is TikTok or the network failing, not a post that is gone.
   if (/HTTP Error 5\d\d/i.test(stderr)) return "error.api.fetch.fail";
-  if (/\bprivate\b|video (?:is )?unavailable|not available|removed|status code 10204/i.test(stderr)) {
+  // …and posts TikTok shows only to signed-in viewers (age-restricted ones too).
+  if (/\bprivate\b|video (?:is )?unavailable|not available|removed|status code 10204|log in for access|requiring login/i.test(stderr)) {
     return "error.api.content.video.unavailable";
   }
   return "error.api.fetch.fail";
+}
+
+/**
+ * TikTok turning a request away for a moment: a 403 or 429 after several
+ * requests in a row, a 5xx, or a waiting page yt-dlp could not get past. The
+ * same request usually works seconds later. Never our own time limit.
+ */
+export function isTransient(stderr: string): boolean {
+  if (/yt-dlp timed out/i.test(stderr)) return false;
+  return /HTTP Error (?:403|429|5\d\d)|Unable to solve JS challenge|Unable to extract universal data|Unexpected response from webpage request/i.test(
+    stderr,
+  );
 }
 
 /**

@@ -24,7 +24,7 @@ services:
       context: ../services/ytdlp
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:size=256m
     ports:
       - "127.0.0.1:9100:9100"
     environment:

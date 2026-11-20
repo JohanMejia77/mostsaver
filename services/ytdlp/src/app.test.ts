@@ -1,28 +1,42 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { COBALT_TIMEOUT_MS } from "../../../src/lib/engines/cobalt";
-import { DEFAULT_RESOLVE_TIMEOUT_MS, DEFAULT_SLOT_WAIT_MS, SHORT_LINK_WAIT_MS, createApp } from "./app";
+import {
+  DEFAULT_RESOLVE_TIMEOUT_MS,
+  DEFAULT_SLOT_WAIT_MS,
+  type IdleTimeouts,
+  createApp,
+} from "./app";
 import type { YtdlpFormat } from "./formats";
-import type { PhotoRead, PhotoTarget } from "./posts";
+import type { RenderJob, RenderOutcome, SlideshowSource, createRenderer } from "./render";
 import { createSlots } from "./slots";
 import { type TunnelEntry, createTunnelStore } from "./tunnels";
-import type { YtdlpResult } from "./ytdlp";
+import type { YtdlpInfo, YtdlpResult } from "./ytdlp";
 
 const KEY = "11111111-2222-4333-8444-555555555555";
 const VIDEO = "https://www.tiktok.com/@tiktok/video/7704834703446117662";
 const PHOTOS = "https://www.tiktok.com/@tiktok/photo/7704774145829063967";
 const SHORT = "https://vm.tiktok.com/ZMabc123/";
 const CDN = "https://p16-common-sign.tiktokcdn.com/photomode/";
-const POST: PhotoRead = {
-  ok: true,
-  post: {
-    id: "7704774145829063967",
-    photos: [
-      { url: `${CDN}a~tplv-photomode-image.jpeg?x-signature=1`, ext: "jpg" },
-      { url: `${CDN}b~tplv-photomode-image.jpeg?x-signature=2`, ext: "jpg" },
-    ],
-    audio: "https://v77.tiktokcdn.com/sound/?mime_type=audio_mp4",
-  },
+const PHOTO_POST = {
+  id: "7704774145829063967",
+  photos: [
+    { url: `${CDN}a~tplv-photomode-image.jpeg?x-signature=1`, ext: "jpg" },
+    { url: `${CDN}b~tplv-photomode-image.jpeg?x-signature=2`, ext: "jpg" },
+  ],
+  audio: "https://v77.tiktokcdn.com/sound/?mime_type=audio_mp4",
+  audioSeconds: 48,
 };
+/** yt-dlp's answer for that post, through this service's plugin. */
+const photoInfo = (over: Partial<YtdlpInfo> = {}): YtdlpInfo => ({
+  id: PHOTO_POST.id,
+  formats: [{ format_id: "audio", url: PHOTO_POST.audio, ext: "m4a", vcodec: "none" }],
+  photos: PHOTO_POST.photos.map((photo) => ({ urls: [photo.url], width: 1080, height: 1440 })),
+  duration: PHOTO_POST.audioSeconds,
+  ...over,
+});
 
 const formats: YtdlpFormat[] = [
   { format_id: "download", url: "https://cdn/wm", vcodec: "h264", format_note: "watermarked" },
@@ -47,22 +61,21 @@ const REFUSED = `ERROR: [TikTok] 7704834703446117662: Unable to download webpage
 function setup(
   options: {
     resolve?: (url: string, timeoutMs: number) => Promise<YtdlpResult>;
-    readPhotos?: (target: PhotoTarget, timeoutMs: number) => Promise<PhotoRead>;
-    followShortLink?: (link: string, timeoutMs: number) => Promise<string | null>;
     download?: (entry: TunnelEntry) => FakeDownload;
     downloads?: ReturnType<typeof createSlots>;
     relays?: ReturnType<typeof createSlots>;
+    renders?: ReturnType<typeof createRenderer>;
+    renderWaitMs?: number;
     now?: () => number;
     slots?: ReturnType<typeof createSlots>;
     resolveTimeoutMs?: number;
     slotWaitMs?: number;
     firstByteMs?: number;
+    retryPauseMs?: number;
   } = {},
 ) {
   const resolved: string[] = [];
   const timeouts: number[] = [];
-  const read: { target: PhotoTarget; timeoutMs: number }[] = [];
-  const followed: { link: string; timeoutMs: number }[] = [];
   const fetched: TunnelEntry[] = [];
   const logs: string[] = [];
   const app = createApp({
@@ -71,17 +84,11 @@ function setup(
     resolve: async (url, timeoutMs) => {
       resolved.push(url);
       timeouts.push(timeoutMs);
-      return options.resolve
-        ? options.resolve(url, timeoutMs)
+      if (options.resolve) return options.resolve(url, timeoutMs);
+      // Like yt-dlp with the plugin: photo links come back as a photo post.
+      return url.includes("/photo/")
+        ? { ok: true, info: photoInfo() }
         : { ok: true, info: { id: "7704834703446117662", formats } };
-    },
-    readPhotos: async (target, timeoutMs) => {
-      read.push({ target, timeoutMs });
-      return options.readPhotos ? options.readPhotos(target, timeoutMs) : POST;
-    },
-    followShortLink: async (link, timeoutMs) => {
-      followed.push({ link, timeoutMs });
-      return options.followShortLink ? options.followShortLink(link, timeoutMs) : null;
     },
     store: createTunnelStore({ ttlMs: 600_000, now: options.now }),
     slots: options.slots ?? createSlots(4),
@@ -91,13 +98,16 @@ function setup(
       fetched.push(entry);
       return options.download ? options.download(entry) : bytes("VIDEOBYTES");
     },
+    renders: options.renders,
+    renderWaitMs: options.renderWaitMs,
     resolveTimeoutMs: options.resolveTimeoutMs,
     slotWaitMs: options.slotWaitMs,
     firstByteMs: options.firstByteMs,
     downloadWaitMs: 50,
+    retryPauseMs: options.retryPauseMs ?? 5,
     log: (line) => logs.push(line),
   });
-  return { app, resolved, read, followed, fetched, timeouts, logs };
+  return { app, resolved, fetched, timeouts, logs };
 }
 
 const post = (body: unknown, key = KEY) =>
@@ -207,9 +217,45 @@ describe("POST /", () => {
   test("un fallo al resolver queda en el registro por su clase, sin el enlace", async () => {
     const { app, logs } = setup({ resolve: async () => ({ ok: false, stderr: REFUSED }) });
     await app.fetch(post({ url: VIDEO }));
-    expect(logs).toEqual(["ytdlp: resolve failed: error.api.fetch.fail (HTTP 403)"]);
+    expect(logs).toEqual([
+      "ytdlp: resolve retried: error.api.fetch.fail (HTTP 403)",
+      "ytdlp: resolve failed: error.api.fetch.fail (HTTP 403)",
+    ]);
     expect(logs.join(" ")).not.toContain("tiktok");
     expect(logs.join(" ")).not.toContain("7704834703446117662");
+  });
+
+  test("un rechazo pasajero de TikTok se reintenta una vez, tras una pausa, y la segunda va bien", async () => {
+    let calls = 0;
+    const { app, resolved, timeouts, logs } = setup({
+      retryPauseMs: 40,
+      resolve: async () =>
+        ++calls === 1
+          ? { ok: false, stderr: REFUSED }
+          : { ok: true, info: { id: "7704834703446117662", formats } },
+    });
+    const started = Date.now();
+    const data = (await (await app.fetch(post({ url: VIDEO }))).json()) as { status: string };
+    expect(data.status).toBe("tunnel");
+    expect(resolved).toEqual([VIDEO, VIDEO]);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(40);
+    // The second try only gets the time left.
+    expect(timeouts[1]).toBeLessThan(timeouts[0]);
+    expect(logs).toEqual(["ytdlp: resolve retried: error.api.fetch.fail (HTTP 403)"]);
+  });
+
+  test("un error definitivo (privado, sin extractor) no se reintenta", async () => {
+    for (const stderr of ["ERROR: [TikTok] 1: This video is private", "ERROR: Unsupported URL: x"]) {
+      const { app, resolved } = setup({ resolve: async () => ({ ok: false, stderr }) });
+      await app.fetch(post({ url: VIDEO }));
+      expect(resolved).toHaveLength(1);
+    }
+  });
+
+  test("sin tiempo para un segundo intento, no hay segundo intento", async () => {
+    const { app, resolved } = setup({ resolveTimeoutMs: 5_000, resolve: async () => ({ ok: false, stderr: REFUSED }) });
+    await app.fetch(post({ url: VIDEO }));
+    expect(resolved).toHaveLength(1);
   });
 
   // The fake honours its time limit the way runYtdlp does: it kills yt-dlp and reports a timeout.
@@ -498,8 +544,8 @@ describe("GET /tunnel", () => {
 type Picker = { status: string; picker: { type: string; url: string }[]; audio?: string; audioFilename?: string };
 
 describe("POST / con una publicación de fotos", () => {
-  test("picker con un túnel por foto y el sonido en MP3, sin ejecutar yt-dlp", async () => {
-    const { app, resolved, read } = setup();
+  test("yt-dlp (con el plugin) lee la publicación: picker con un túnel por foto y el sonido en MP3", async () => {
+    const { app, resolved, timeouts } = setup();
     const response = await app.fetch(post({ url: PHOTOS }));
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -513,83 +559,52 @@ describe("POST / con una publicación de fotos", () => {
     expect(new Set(data.picker.map((item) => item.url)).size).toBe(2);
     expect(data.audio).toMatch(/^https:\/\/media\.example\.com\/ytdlp\/tunnel\?id=[\w-]{22,}$/);
     expect(data.audioFilename).toBe("tiktok-7704774145829063967-audio.mp3");
-    expect(read).toHaveLength(1);
-    expect(read[0].target).toEqual({ user: "tiktok", id: "7704774145829063967" });
-    expect(read[0].timeoutMs).toBeLessThanOrEqual(DEFAULT_RESOLVE_TIMEOUT_MS);
-    expect(resolved).toHaveLength(0);
+    // The service never fetches TikTok's page itself: yt-dlp gets the link, within the time left.
+    expect(resolved).toEqual([PHOTOS]);
+    expect(timeouts[0]).toBeLessThanOrEqual(DEFAULT_RESOLVE_TIMEOUT_MS);
   });
 
   test("sin sonido, el picker llega sin audio", async () => {
-    const { app } = setup({
-      readPhotos: async () => ({ ok: true, post: { id: "1", photos: [{ url: `${CDN}a.jpeg`, ext: "jpg" }] } }),
-    });
+    const { app } = setup({ resolve: async () => ({ ok: true, info: photoInfo({ formats: [], duration: undefined }) }) });
     const data = (await (await app.fetch(post({ url: PHOTOS }))).json()) as Picker;
-    expect(data.picker).toHaveLength(1);
+    expect(data.picker).toHaveLength(2);
     expect(data.audio).toBeUndefined();
     expect(data.audioFilename).toBeUndefined();
   });
 
-  test("un enlace corto que lleva a fotos se sigue y se leen las fotos", async () => {
-    const { app, followed, read, resolved } = setup({ followShortLink: async () => `${PHOTOS}?_r=1&_t=abc` });
+  test("un enlace corto va a yt-dlp tal como se pegó, y si lleva a fotos, llegan las fotos", async () => {
+    const { app, resolved } = setup({ resolve: async () => ({ ok: true, info: photoInfo() }) });
     const data = (await (await app.fetch(post({ url: SHORT }))).json()) as Picker;
     expect(data.status).toBe("picker");
-    expect(followed).toHaveLength(1);
-    expect(followed[0].link).toBe(SHORT);
-    expect(followed[0].timeoutMs).toBeLessThanOrEqual(SHORT_LINK_WAIT_MS);
-    expect(read[0].target).toEqual({ user: "tiktok", id: "7704774145829063967" });
-    expect(resolved).toHaveLength(0);
-  });
-
-  test("un enlace corto que lleva a un video sigue yendo a yt-dlp tal como se pegó", async () => {
-    const { app, read, resolved } = setup({ followShortLink: async () => VIDEO });
-    const data = (await (await app.fetch(post({ url: SHORT }))).json()) as { status: string };
-    expect(data.status).toBe("tunnel");
     expect(resolved).toEqual([SHORT]);
-    expect(read).toHaveLength(0);
   });
 
-  test("un enlace corto que no responde también va a yt-dlp", async () => {
-    const { app, resolved } = setup({ followShortLink: async () => null });
+  test("un enlace corto a un video sigue siendo un video", async () => {
+    const { app, resolved } = setup();
     expect(((await (await app.fetch(post({ url: SHORT }))).json()) as { status: string }).status).toBe("tunnel");
     expect(resolved).toEqual([SHORT]);
   });
 
-  test("un enlace normal de video no se sigue", async () => {
-    const { app, followed } = setup();
-    await app.fetch(post({ url: VIDEO }));
-    expect(followed).toHaveLength(0);
-  });
-
-  test("un fallo al leer las fotos → su código, y el registro dice por qué sin el enlace", async () => {
+  test("una foto fuera de los servidores de TikTok → fetch.empty, y el registro dice por qué sin el enlace", async () => {
     const { app, logs } = setup({
-      readPhotos: async () => ({ ok: false, code: "error.api.fetch.rate", reason: "challenge" }),
+      resolve: async () => ({ ok: true, info: photoInfo({ photos: [{ urls: ["https://evil.example/a.jpeg"] }] }) }),
     });
     expect(await (await app.fetch(post({ url: PHOTOS }))).json()).toEqual({
       status: "error",
-      error: { code: "error.api.fetch.rate" },
+      error: { code: "error.api.fetch.empty" },
     });
-    expect(logs).toEqual(["ytdlp: photos failed: challenge"]);
+    expect(logs).toEqual(["ytdlp: photos failed: photo off cdn"]);
   });
 
-  test("si la lectura lanza un error → fetch.fail", async () => {
-    const { app } = setup({
-      readPhotos: async () => {
-        throw new Error("boom");
-      },
+  test("un fallo de yt-dlp con una publicación de fotos → su código, como con los videos", async () => {
+    const { app, logs } = setup({
+      resolve: async () => ({ ok: false, stderr: "ERROR: [TodoSaverTikTokPhoto] 1: This post is private. Log into an account" }),
     });
     expect(await (await app.fetch(post({ url: PHOTOS }))).json()).toEqual({
       status: "error",
-      error: { code: "error.api.fetch.fail" },
+      error: { code: "error.api.content.video.unavailable" },
     });
-  });
-
-  test("las fotos esperan su turno en los mismos huecos que yt-dlp", async () => {
-    const slots = createSlots(1);
-    await slots.acquire(10);
-    const { app, read } = setup({ slots, slotWaitMs: 30 });
-    const response = await app.fetch(post({ url: PHOTOS }));
-    expect(response.status).toBe(429);
-    expect(read).toHaveLength(0);
+    expect(logs).toEqual(["ytdlp: resolve failed: error.api.content.video.unavailable"]);
   });
 });
 
@@ -652,6 +667,187 @@ describe("GET /tunnel de fotos y sonido", () => {
     const data = await pickerOf(app);
     expect((await app.fetch(new Request(data.picker[0].url))).status).toBe(502);
     expect(logs).toEqual(["ytdlp: download failed: exit 1, relay: HTTP 403"]);
+  });
+});
+
+const videoDir = mkdtempSync(join(tmpdir(), "app-video-"));
+afterAll(() => rmSync(videoDir, { recursive: true, force: true }));
+
+/** A renderer stand-in: one job per key, settled when the test says so (or born settled with `outcome`). */
+function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
+  const started: { key: string; source: SlideshowSource }[] = [];
+  const delivered: string[] = [];
+  const jobs = new Map<string, RenderJob & { settle: (outcome: RenderOutcome) => void }>();
+  const renders = {
+    start(key: string, source: SlideshowSource) {
+      started.push({ key, source });
+      let job = jobs.get(key);
+      if (!job) {
+        let settle!: (outcome: RenderOutcome) => void;
+        const done = new Promise<RenderOutcome>((resolve) => (settle = resolve));
+        job = { progress, done, settle };
+        jobs.set(key, job);
+        if (outcome) settle(outcome);
+      }
+      return job;
+    },
+    delivered(key: string) {
+      delivered.push(key);
+    },
+    size: () => jobs.size,
+  } as unknown as ReturnType<typeof createRenderer>;
+  const settleAll = (outcome: RenderOutcome) => {
+    for (const job of jobs.values()) job.settle(outcome);
+  };
+  return { renders, started, delivered, settleAll };
+}
+
+function videoFile(content: string): { path: string; size: number } {
+  const path = join(videoDir, `${crypto.randomUUID()}.mp4`);
+  writeFileSync(path, content);
+  return { path, size: Buffer.byteLength(content) };
+}
+
+/** NDJSON lines from a progress stream, until it ends. */
+async function lines(response: Response): Promise<Record<string, unknown>[]> {
+  return (await response.text())
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line) as Record<string, unknown>);
+}
+
+describe("el video de una publicación de fotos", () => {
+  test("el picker lo trae, con su nombre, cuando el servicio hace videos", async () => {
+    const { renders } = fakeRenders();
+    const { app } = setup({ renders });
+    const data = (await (await app.fetch(post({ url: PHOTOS }))).json()) as Picker & {
+      slideshow?: string;
+      slideshowFilename?: string;
+    };
+    expect(data.slideshow).toMatch(/^https:\/\/media\.example\.com\/ytdlp\/tunnel\?id=[\w-]{22,}$/);
+    expect(data.slideshowFilename).toBe("tiktok-7704774145829063967.mp4");
+    expect(data.picker).toHaveLength(2);
+    expect(data.audio).toBeTruthy();
+  });
+
+  test("sin videos activados, sin sonido y una sola foto, o con un sonido de más de 10 minutos, no hay video", async () => {
+    const plain = setup();
+    expect(((await (await plain.app.fetch(post({ url: PHOTOS }))).json()) as { slideshow?: string }).slideshow).toBeUndefined();
+
+    const one = [{ urls: [`${CDN}a.jpeg`] }];
+    const sound = [{ format_id: "audio", url: `${CDN}s`, vcodec: "none" }];
+    const cases: YtdlpInfo[] = [
+      photoInfo({ photos: one, formats: [], duration: undefined }),
+      photoInfo({ photos: one, formats: sound, duration: 601 }),
+    ];
+    for (const info of cases) {
+      const { app } = setup({ renders: fakeRenders().renders, resolve: async () => ({ ok: true, info }) });
+      expect(((await (await app.fetch(post({ url: PHOTOS }))).json()) as { slideshow?: string }).slideshow).toBeUndefined();
+    }
+    // One photo with its sound, or several silent photos: there is a video.
+    for (const info of [
+      photoInfo({ photos: one, formats: sound, duration: 600 }),
+      photoInfo({ photos: [...one, { urls: [`${CDN}b.jpeg`] }], formats: [], duration: undefined }),
+    ]) {
+      const { app } = setup({ renders: fakeRenders().renders, resolve: async () => ({ ok: true, info }) });
+      expect(((await (await app.fetch(post({ url: PHOTOS }))).json()) as { slideshow?: string }).slideshow).toBeTruthy();
+    }
+  });
+
+  async function slideshowOf(app: ReturnType<typeof setup>["app"]): Promise<string> {
+    const data = (await (await app.fetch(post({ url: PHOTOS }))).json()) as { slideshow: string };
+    return data.slideshow.replace("https://media.example.com/", "http://ytdlp:9100/");
+  }
+
+  test("prepare: avisa del progreso cada medio segundo y termina en ready con el tamaño", async () => {
+    const { renders, started, settleAll } = fakeRenders(0.4);
+    const { app } = setup({ renders });
+    const url = await slideshowOf(app);
+    const response = await app.fetch(new Request(`${url}&prepare=1`));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("application/x-ndjson");
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    setTimeout(() => settleAll({ ok: true, path: "/x/video.mp4", size: 1234 }), 1100);
+    const received = await lines(response);
+    expect(received[0]).toEqual({ progress: 0.4 });
+    expect(received.length).toBeGreaterThanOrEqual(3);
+    expect(received.at(-1)).toEqual({ ready: true, size: 1234 });
+    expect(started[0].source).toEqual({ photos: PHOTO_POST.photos, audio: PHOTO_POST.audio });
+  });
+
+  test("prepare: un render que falla o que no encuentra turno lo dice", async () => {
+    for (const [outcome, error] of [
+      [{ ok: false, reason: "render: ffmpeg failed" }, "failed"],
+      [{ ok: false, reason: "render: busy" }, "busy"],
+    ] as const) {
+      const { renders } = fakeRenders(0, outcome);
+      const { app } = setup({ renders });
+      const url = await slideshowOf(app);
+      const response = await app.fetch(new Request(`${url}&prepare=1`));
+      expect((await lines(response)).at(-1)).toEqual({ error });
+    }
+  });
+
+  test("la descarga espera al render y envía el MP4; entregado entero, se borra", async () => {
+    const { renders, delivered, settleAll } = fakeRenders();
+    const { app } = setup({ renders });
+    const url = await slideshowOf(app);
+    const timeouts: number[] = [];
+    const server: IdleTimeouts = { timeout: (_request, seconds) => timeouts.push(seconds) };
+    const pending = app.fetch(new Request(url), server);
+    const file = videoFile("MP4BYTES");
+    setTimeout(() => settleAll({ ok: true, ...file }), 30);
+    const response = await pending;
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("video/mp4");
+    expect(response.headers.get("content-disposition")).toBe('attachment; filename="tiktok-7704774145829063967.mp4"');
+    expect(await response.text()).toBe("MP4BYTES");
+    expect(delivered).toEqual([new URL(url).searchParams.get("id") ?? ""]);
+    // The render may outlast Bun's idle timeout: the request asked for more.
+    expect(timeouts).toHaveLength(1);
+    expect(timeouts[0]).toBeGreaterThan(60);
+  });
+
+  test("una descarga cortada no cuenta como entregada", async () => {
+    const { renders, delivered } = fakeRenders(1, { ok: true, ...videoFile("X".repeat(512 * 1024)) });
+    const { app } = setup({ renders });
+    const url = await slideshowOf(app);
+    const response = await app.fetch(new Request(url));
+    const reader = response.body!.getReader();
+    await reader.read();
+    await reader.cancel();
+    expect(delivered).toEqual([]);
+  });
+
+  test("un render que falla → 502; sin turno → 503; demasiado lento → 504 en el registro", async () => {
+    const one = setup({ renders: fakeRenders(0, { ok: false, reason: "render: photo HTTP 403" }).renders });
+    const url = await slideshowOf(one.app);
+    expect((await one.app.fetch(new Request(url))).status).toBe(502);
+
+    const two = setup({ renders: fakeRenders(0, { ok: false, reason: "render: busy" }).renders });
+    const busyUrl = await slideshowOf(two.app);
+    const refused = await two.app.fetch(new Request(busyUrl));
+    expect(refused.status).toBe(503);
+    expect(refused.headers.get("retry-after")).toBe("30");
+
+    const slow = setup({ renders: fakeRenders().renders, renderWaitMs: 30 });
+    const slowUrl = await slideshowOf(slow.app);
+    expect((await slow.app.fetch(new Request(slowUrl))).status).toBe(504);
+    expect(slow.logs).toEqual(["ytdlp: video not ready in time"]);
+  });
+
+  test("un mismo video admite como mucho 2 peticiones a la vez, contando las de progreso", async () => {
+    const { renders } = fakeRenders();
+    const { app } = setup({ renders });
+    const url = await slideshowOf(app);
+    const first = await app.fetch(new Request(`${url}&prepare=1`));
+    const second = await app.fetch(new Request(`${url}&prepare=1`));
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect((await app.fetch(new Request(`${url}&prepare=1`))).status).toBe(429);
+    await first.body?.cancel();
+    expect((await app.fetch(new Request(`${url}&prepare=1`))).status).toBe(200);
   });
 });
 

@@ -1,7 +1,8 @@
 /**
  * Checks every live tool against real public links: resolves each link through
  * the site's /api/resolve, then fetches the first bytes of the file it returns
- * (the first item of a picker, and its audio when it has one).
+ * (the first item of a picker, its audio when it has one, and its video after
+ * having it made).
  *
  *   bun run check:tools                       # the site on http://localhost:3000
  *   CHECK_BASE_URL=https://todosaver.example.com bun run check:tools
@@ -14,7 +15,7 @@ import links from "./check-links.json";
 
 type Result =
   | { status: "single"; file: { url: string; filename: string } }
-  | { status: "picker"; items: { url: string }[]; audio?: { url: string } }
+  | { status: "picker"; items: { url: string }[]; audio?: { url: string }; slideshow?: { url: string } }
   | { status: "error"; code: string };
 
 const base = (process.env.CHECK_BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
@@ -31,6 +32,16 @@ async function firstBytes(url: string): Promise<string> {
   const type = response.headers.get("content-type") ?? "?";
   if (!response.ok || size === 0) throw new Error(`HTTP ${response.status}, ${size} bytes`);
   return `${response.status} ${type}`;
+}
+
+/** Has the media service make a photo post's video, waits until it is ready and says how big and how long it took. */
+async function preparedVideo(url: string): Promise<string> {
+  const started = Date.now();
+  const response = await fetch(`${url}&prepare=1`);
+  const lines = (await response.text()).trim().split("\n");
+  const last = JSON.parse(lines.at(-1) || "{}") as { ready?: boolean; size?: number; error?: string };
+  if (!response.ok || !last.ready) throw new Error(`video ${last.error ?? `HTTP ${response.status}`}`);
+  return `${((last.size ?? 0) / 1e6).toFixed(1)} MB in ${((Date.now() - started) / 1000).toFixed(1)} s`;
 }
 
 const rows: { tool: string; link: string; result: string; detail: string }[] = [];
@@ -58,6 +69,10 @@ for (const [tool, urls] of Object.entries(links as Record<string, string[]>)) {
         detail = `${data.status}, ${count}, ${await firstBytes(fileUrl)}`;
         // The sound of a photo post has its own path (an MP3 relay or ffmpeg): it is checked too.
         if (data.status === "picker" && data.audio) detail += `; audio ${await firstBytes(data.audio.url)}`;
+        // So is the post as one video, made by ffmpeg on request.
+        if (data.status === "picker" && data.slideshow) {
+          detail += `; video ${await preparedVideo(data.slideshow.url)}, ${await firstBytes(data.slideshow.url)}`;
+        }
         result = "OK";
       }
     } catch (error) {

@@ -33,14 +33,6 @@ export function isTikTokUrl(input: string): boolean {
   return url !== null && TIKTOK_HOSTS.includes(url.hostname.toLowerCase());
 }
 
-/** A short link (vm.tiktok.com/…, vt.tiktok.com/…, tiktok.com/t/…): it hides whether it leads to a video or to photos. */
-export function isShortLink(input: string): boolean {
-  const url = parse(input);
-  if (!url || !TIKTOK_HOSTS.includes(url.hostname.toLowerCase())) return false;
-  const host = url.hostname.toLowerCase();
-  return host === "vm.tiktok.com" || host === "vt.tiktok.com" || /^\/t\/\w+\/?$/.test(url.pathname);
-}
-
 /** An https URL on a subdomain of TikTok's file servers, without credentials or a port. */
 export function isTikTokCdnUrl(input: string): boolean {
   const url = parse(input);

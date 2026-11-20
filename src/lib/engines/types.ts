@@ -29,6 +29,8 @@ export type ResolveResult =
       status: "picker";
       items: PickerItem[];
       audio?: MediaFile;
+      /** The items as one video over the audio (TikTok photo posts), made when it is first asked for. */
+      slideshow?: MediaFile;
       suggestedTool?: ToolId;
     }
   | { status: "error"; code: ResolveErrorCode; suggestedTool?: ToolId };

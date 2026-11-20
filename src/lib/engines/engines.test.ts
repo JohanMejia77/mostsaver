@@ -106,6 +106,25 @@ describe("cobalt engine", () => {
     });
   });
 
+  test("picker con el video de la publicación (servicio yt-dlp) → slideshow como video", async () => {
+    const result = await cobalt(() =>
+      json({
+        status: "picker",
+        picker: [{ type: "photo", url: "https://m/1" }],
+        audio: "https://m/audio",
+        audioFilename: "tiktok-1-audio.mp3",
+        slideshow: "https://m/ytdlp/tunnel?id=v",
+        slideshowFilename: "tiktok-1.mp4",
+      }),
+    ).resolve({ url, tool });
+    expect(result).toEqual({
+      status: "picker",
+      items: [{ type: "photo", url: "https://m/1" }],
+      audio: { url: "https://m/audio", filename: "tiktok-1-audio.mp3", type: "audio" },
+      slideshow: { url: "https://m/ytdlp/tunnel?id=v", filename: "tiktok-1.mp4", type: "video" },
+    });
+  });
+
   test("picker sin audio no incluye audio", async () => {
     const result = await cobalt(() =>
       json({ status: "picker", picker: [{ type: "photo", url: "https://m/1" }] }),
@@ -188,6 +207,14 @@ describe("mock engine", () => {
     expect(result.items).toHaveLength(3);
     expect(result.items.every((i) => i.type === "photo")).toBe(true);
     expect(result.audio?.type).toBe("audio");
+    // On TikTok the photo post also comes as one video, as the yt-dlp service sends it.
+    expect(result.slideshow).toEqual({
+      url: "https://media.invalid/tunnel?id=mock-slideshow",
+      filename: "mock-slideshow.mp4",
+      type: "video",
+    });
+    const instagram = await at("https://www.instagram.com/p/picker/");
+    expect(instagram.status === "picker" && instagram.slideshow).toBeFalsy();
   });
 
   test("private y down", async () => {

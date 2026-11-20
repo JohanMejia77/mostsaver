@@ -47,6 +47,62 @@ test("fotos de TikTok → cada foto con su descarga y el audio completo en MP3",
   await expect(audio).toHaveAttribute("download", "mock-audio.mp3");
 });
 
+test("fotos de TikTok → por defecto, un video con el sonido: se prepara y se descarga solo", async ({ page }) => {
+  const asked: string[] = [];
+  await page.route("https://media.invalid/**", (route) => {
+    const url = route.request().url();
+    asked.push(url);
+    if (url.includes("prepare=1")) {
+      return route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/x-ndjson", "access-control-allow-origin": "*" },
+        body: '{"progress":0}\n{"progress":0.5}\n{"ready":true,"size":4}\n',
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      headers: { "content-type": "video/mp4", "content-disposition": 'attachment; filename="mock-slideshow.mp4"' },
+      body: "mp4!",
+    });
+  });
+  await page.goto("/es/tiktok/descargar-fotos");
+  await field(page).fill("https://www.tiktok.com/@u/photo/picker");
+  await submit(page).click();
+  const video = result(page).getByRole("button", { name: "Descargar video (MP4)" });
+  await expect(video).toBeVisible();
+  await expect(result(page).getByText("Todas las fotos en un solo video, con el sonido completo de fondo.")).toBeVisible();
+  // the video comes first and is the main action; picking photos is second
+  await expect(video).toHaveClass(/btn-accent/);
+  await expect(result(page).getByRole("button", { name: /Descargar seleccionados/ })).toHaveClass(/btn-glass/);
+  const box = await video.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+
+  const download = page.waitForEvent("download");
+  await video.click();
+  expect((await download).suggestedFilename()).toBe("mock-slideshow.mp4");
+  await expect(page.getByRole("status").filter({ hasText: "El video está listo y la descarga ha empezado." })).toBeVisible();
+  await expect(video).toHaveText("Descargar video (MP4)");
+  expect(asked).toEqual([
+    "https://media.invalid/tunnel?id=mock-slideshow&prepare=1",
+    "https://media.invalid/tunnel?id=mock-slideshow",
+  ]);
+});
+
+test("fotos de TikTok → si hay demasiados videos preparándose, se dice junto al botón", async ({ page }) => {
+  await page.route("https://media.invalid/**", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "content-type": "application/x-ndjson", "access-control-allow-origin": "*" },
+      body: '{"progress":0}\n{"error":"busy"}\n',
+    }),
+  );
+  await page.goto("/es/tiktok/descargar-fotos");
+  await field(page).fill("https://www.tiktok.com/@u/photo/picker");
+  await submit(page).click();
+  await result(page).getByRole("button", { name: "Descargar video (MP4)" }).click();
+  await expect(result(page).getByText("Ahora mismo se están preparando muchos videos.", { exact: false })).toBeVisible();
+});
+
 test("enlace de otra red → error con enlace a la herramienta correcta", async ({ page }) => {
   await page.goto("/es/x/descargar-videos");
   await field(page).fill("https://www.instagram.com/p/Cabc/");

@@ -1,6 +1,8 @@
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { MAX_BODY_BYTES, createApp } from "./app";
-import { followShortLink, readPhotoPost } from "./posts";
 import { relayFile } from "./relay";
+import { createRenderer } from "./render";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
 import { runYtdlp, startDownload } from "./ytdlp";
@@ -13,15 +15,18 @@ if (!apiKey || !publicUrl) {
 }
 
 const bin = process.env.YTDLP_BIN ?? "yt-dlp";
+// The service's own yt-dlp plugin (TikTok photo posts), next to src/.
+const pluginDir = process.env.YTDLP_PLUGIN_DIR ?? fileURLToPath(new URL("../plugins", import.meta.url));
 const ffmpeg = process.env.FFMPEG_BIN ?? "ffmpeg";
+const ffprobe = process.env.FFPROBE_BIN ?? "ffprobe";
 const port = Number(process.env.PORT ?? 9100);
+// Photo posts' videos made at once: each keeps a CPU busy. 0 turns the videos off.
+const renders = Math.max(0, Math.floor(Number(process.env.SLIDESHOW_RENDERS ?? 2)) || 0);
 
 const app = createApp({
   apiKey,
   publicUrl: publicUrl.endsWith("/") ? publicUrl : `${publicUrl}/`,
-  resolve: (url, timeoutMs) => runYtdlp(url, { bin, timeoutMs }),
-  readPhotos: (target, timeoutMs) => readPhotoPost(target, { timeoutMs }),
-  followShortLink: (link, timeoutMs) => followShortLink(link, { timeoutMs }),
+  resolve: (url, timeoutMs) => runYtdlp(url, { bin, timeoutMs, pluginDir }),
   // Tunnels live 10 minutes, like Cobalt's; the site resolves again after 8.
   store: createTunnelStore({ ttlMs: 600_000 }),
   // Waits are short (8 s for a resolve, 10 s for a download) and the queues
@@ -35,8 +40,28 @@ const app = createApp({
     if (entry.kind === "video") return startDownload(entry.source, entry.formatId, { bin, maxMs: 15 * 60_000 });
     // Photos weigh well under 1 MB and sounds a few MB: the caps only stop what is not a post's file.
     if (entry.kind === "photo") return relayFile(entry.url, { kind: "photo", maxBytes: 32 << 20, maxMs: 2 * 60_000 });
-    return relayFile(entry.url, { kind: "audio", ffmpeg, maxBytes: 64 << 20, maxMs: 5 * 60_000 });
+    if (entry.kind === "audio") return relayFile(entry.url, { kind: "audio", ffmpeg, maxBytes: 64 << 20, maxMs: 5 * 60_000 });
+    throw new Error("videos of photo posts go through the renderer");
   },
+  renders:
+    renders > 0
+      ? createRenderer({
+          ffmpeg,
+          ffprobe,
+          // Below the site and the downloads: a render never slows a page down.
+          nice: Bun.which("nice") ?? undefined,
+          // A tmpfs in the container: photos, sound and video never touch a disk.
+          tmpDir: process.env.TMPDIR ?? tmpdir(),
+          slots: createSlots(renders, { maxWaiting: 8 }),
+          slotWaitMs: 2 * 60_000,
+          maxMs: 10 * 60_000,
+          keepMs: 10 * 60_000,
+          maxKept: 12,
+          maxPhotoBytes: 32 << 20,
+          maxAudioBytes: 64 << 20,
+          threads: 2,
+        })
+      : undefined,
 });
 
 // idleTimeout covers a stalled download; a flowing stream keeps it alive.

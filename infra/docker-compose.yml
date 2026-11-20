@@ -66,21 +66,26 @@ services:
       context: ../services/ytdlp
     restart: unless-stopped
     read_only: true
+    # In memory, never on disk: a photo post's photos, sound and video while
+    # its video is made and downloaded (deleted then, or after 10 minutes).
     tmpfs:
-      - /tmp
+      - /tmp:size=256m
     # Least privilege: no Linux capabilities, no privilege gain through setuid
-    # binaries, and caps on processes and memory for at most 12 processes at
-    # once (4 yt-dlp resolves and 8 downloads: yt-dlp for videos, ffmpeg for
-    # sounds). Photos are relayed without a process.
+    # binaries, and caps on processes and memory for at most 14 processes at
+    # once (4 yt-dlp resolves, 8 downloads: yt-dlp for videos, ffmpeg for
+    # sounds, and 2 ffmpeg making photo posts' videos). Photos are relayed
+    # without a process.
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
     pids_limit: 128
-    mem_limit: 1g
+    mem_limit: 1536m
     environment:
       YTDLP_API_KEY: ${YTDLP_API_KEY}
       PUBLIC_URL: ${MEDIA_URL}
+      # Photo posts' videos made at once (each keeps a CPU busy); 0 turns them off.
+      SLIDESHOW_RENDERS: ${SLIDESHOW_RENDERS:-2}
     healthcheck:
       test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:9100/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 30s

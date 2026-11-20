@@ -54,6 +54,12 @@ describe("reducer", () => {
     });
   });
 
+  test("resolved picker conserva el video de la publicación", () => {
+    const slideshow = { url: "https://m/v", filename: "v.mp4", type: "video" as const };
+    const state = reducer(loading, { type: "resolved", result: { ...picker, slideshow }, at: 5 });
+    expect(state.phase === "picker" && state.slideshow).toEqual(slideshow);
+  });
+
   test("resolved error", () => {
     expect(
       reducer(loading, {

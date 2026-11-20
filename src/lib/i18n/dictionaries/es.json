@@ -160,29 +160,34 @@
     "tiktok-photo": {
       "shortName": "Fotos",
       "navName": "Fotos de TikTok",
-      "cardBlurb": "Fotos de carrusel y el sonido completo",
-      "metaTitle": "Descargar fotos de TikTok y su audio | TodoSaver",
-      "metaDescription": "Guarda las fotos de un carrusel de TikTok una a una o todas juntas, y el sonido original completo en MP3. Gratis, sin marca de agua y sin cuenta.",
+      "cardBlurb": "En video con su sonido completo, o foto a foto",
+      "metaTitle": "Descargar fotos de TikTok en video con su audio | TodoSaver",
+      "metaDescription": "Convierte un carrusel de fotos de TikTok en un video MP4 con su sonido completo, o guarda cada foto y el audio en MP3. Gratis, sin marca de agua y sin cuenta.",
       "h1": "Descargar fotos y carruseles de TikTok",
-      "lead": "Pega el enlace de una publicación de fotos de TikTok para guardar cada imagen sin marca de agua y descargar en MP3 el sonido completo que la acompaña.",
+      "lead": "Pega el enlace de una publicación de fotos de TikTok y descárgala como un video MP4 con su sonido completo de fondo, o guarda cada imagen sin marca de agua y el audio en MP3.",
       "steps": [
         "Abre la publicación de fotos en TikTok y copia su enlace desde Compartir.",
         "Pégalo aquí y toca Descargar para ver todas las fotos.",
-        "Elige las fotos que quieras y, si lo necesitas, también el audio."
+        "Descarga el video con el sonido de fondo, o elige fotos sueltas y el audio."
       ],
       "supports": [
         "Publicaciones de fotos y carruseles de cuentas públicas",
+        "Un video MP4 con todas las fotos y el sonido completo, con la forma de las fotos (hasta 1080p) y a 24 fps",
         "Cada imagen sin marca de agua, por separado o todas a la vez",
         "El sonido original completo en MP3"
       ],
       "limits": [
-        "Un único video que una las fotos con el sonido: se entregan como archivos separados",
-        "Publicaciones de cuentas privadas"
+        "Publicaciones de cuentas privadas",
+        "Publicaciones con restricción de edad, que TikTok solo muestra con sesión iniciada"
       ],
       "faq": [
         {
           "q": "¿Puedo tener las fotos y la música en un solo video?",
-          "a": "Todavía no. Recibes las fotos y el MP3 por separado, y puedes unirlos en cualquier editor de video."
+          "a": "Sí, es la descarga principal: el botón Descargar video junta todas las fotos en un MP4 con el sonido completo de fondo. El tiempo del audio se reparte por igual entre las fotos y cada una pasa a la siguiente con un desplazamiento horizontal."
+        },
+        {
+          "q": "¿Por qué el video tarda unos segundos en empezar a descargarse?",
+          "a": "Porque se crea en ese momento a partir de las fotos y el sonido. El botón muestra cuánto falta y la descarga empieza sola al terminar."
         },
         {
           "q": "¿El audio es la canción completa o solo el fragmento?",
@@ -190,7 +195,7 @@
         },
         {
           "q": "¿Puedo elegir solo algunas fotos?",
-          "a": "Sí. Todas empiezan marcadas; desmarca las que no quieras y descarga el resto."
+          "a": "Sí, para descargar fotos sueltas: todas empiezan marcadas; desmarca las que no quieras y descarga el resto. El video siempre lleva todas las fotos."
         },
         {
           "q": "¿En qué formato llegan las fotos?",
@@ -496,6 +501,14 @@
     "selectAll": "Seleccionar todo",
     "selectNone": "Quitar selección",
     "audio": "Descargar audio (MP3)",
+    "video": "Descargar video (MP4)",
+    "videoHint": "Todas las fotos en un solo video, con el sonido completo de fondo.",
+    "videoHintSilent": "Todas las fotos en un solo video, unos segundos cada una.",
+    "videoPreparing": "Preparando el video… {percent} %",
+    "videoStatusPreparing": "Preparando el video. La descarga empezará sola.",
+    "videoStarted": "El video está listo y la descarga ha empezado.",
+    "videoFailed": "No pudimos preparar el video. Inténtalo de nuevo.",
+    "videoBusy": "Ahora mismo se están preparando muchos videos. Inténtalo de nuevo en un minuto.",
     "item": "Elemento {n}",
     "multiHint": "Puede que el navegador pida permiso para descargar varios archivos.",
     "startOver": "Descargar otro",
@@ -525,7 +538,7 @@
     }
   },
   "legal": {
-    "updated": "Última actualización: 13 de noviembre de 2026",
+    "updated": "Última actualización: 20 de noviembre de 2026",
     "contact": "Contacto: {email}",
     "terms": {
       "title": "Términos de uso",
@@ -569,7 +582,7 @@
         },
         {
           "title": "Los archivos",
-          "body": "Los archivos pasan por nuestro servidor de camino a tu dispositivo y nunca se almacenan."
+          "body": "Los archivos pasan por nuestro servidor de camino a tu dispositivo y no se almacenan. Para crear el video de un carrusel de TikTok, sus fotos y su sonido se procesan en la memoria del servidor y se borran en cuanto el video se descarga, o a los 10 minutos como mucho."
         },
         {
           "title": "Datos técnicos",

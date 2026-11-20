@@ -44,7 +44,7 @@ export function isMp3(head: Uint8Array): boolean {
   return head.length >= 2 && head[0] === 0xff && (head[1] & 0xe0) === 0xe0 && ((head[1] >> 1) & 0x03) === 0x01;
 }
 
-function isImage(type: string, head: Uint8Array): boolean {
+export function isImage(type: string, head: Uint8Array): boolean {
   if (/^image\//i.test(type)) return true;
   return head.length >= 3 && head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff; // JPEG without a type
 }
@@ -53,7 +53,7 @@ function isImage(type: string, head: Uint8Array): boolean {
  * Opens a file on TikTok's file servers, following at most two redirects and
  * only while they stay there. A string is the failure, for the logs.
  */
-async function open(url: string, signal: AbortSignal, doFetch: typeof fetch): Promise<Response | string> {
+export async function openCdnFile(url: string, signal: AbortSignal, doFetch: typeof fetch): Promise<Response | string> {
   let next = url;
   for (let hop = 0; hop < 3; hop += 1) {
     if (!isTikTokCdnUrl(next)) return "relay: off cdn";
@@ -166,7 +166,7 @@ export function relayFile(url: string, options: RelayOptions): Download {
   const timer = setTimeout(() => fail("relay: timed out"), options.maxMs);
 
   async function start(): Promise<ReadableStream<Uint8Array> | null> {
-    const response = await open(url, controller.signal, doFetch);
+    const response = await openCdnFile(url, controller.signal, doFetch);
     if (typeof response === "string") {
       fail(response);
       return null;

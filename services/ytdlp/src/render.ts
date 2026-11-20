@@ -1,0 +1,301 @@
+import { rmSync } from "node:fs";
+import { mkdtemp, rm, stat } from "node:fs/promises";
+import { join } from "node:path";
+import { isImage, openCdnFile } from "./relay";
+import { MAX_VIDEO_SECONDS, type PhotoSize, planLayout, planSlideshow, slideshowArgs, videoSeconds } from "./slideshow";
+import type { createSlots } from "./slots";
+
+/** What a photo post's video is made of: its photos and its sound, on TikTok's file servers. */
+export interface SlideshowSource {
+  photos: { url: string; ext: string }[];
+  audio?: string;
+}
+
+/** The finished video, or why it failed: a fixed vocabulary, never a URL or a path. */
+export type RenderOutcome = { ok: true; path: string; size: number } | { ok: false; reason: string };
+
+export interface RenderJob {
+  /** From 0 to 1: fetching the files takes the first tenth, ffmpeg the rest. */
+  readonly progress: number;
+  /** Settles once. */
+  readonly done: Promise<RenderOutcome>;
+}
+
+export interface RendererOptions {
+  ffmpeg: string;
+  ffprobe: string;
+  /** `nice`, to run ffmpeg below the site and the downloads; without it, ffmpeg runs as it is. */
+  nice?: string;
+  /** Each render works in its own folder in here (a tmpfs in the container). */
+  tmpDir: string;
+  /** Renders at once: each one keeps a CPU busy. */
+  slots: ReturnType<typeof createSlots>;
+  /** How long a render waits for its turn before giving up as busy. */
+  slotWaitMs: number;
+  /** The most one render may take, from its first download to ffmpeg's end. */
+  maxMs: number;
+  /** How long a finished video waits for its download before it is deleted. */
+  keepMs: number;
+  /** Finished videos kept at once; past it the oldest goes. */
+  maxKept: number;
+  maxPhotoBytes: number;
+  maxAudioBytes: number;
+  /** ffmpeg's encoder threads. */
+  threads: number;
+  fetch?: typeof fetch;
+  /** One line per failure, by reason (console.error by default). */
+  log?: (line: string) => void;
+}
+
+const PARALLEL_DOWNLOADS = 4;
+const PROBE_MS = 15_000;
+
+type Job = {
+  progress: number;
+  done: Promise<RenderOutcome>;
+  /** The job's folder, once it exists. */
+  dir?: string;
+  finished: boolean;
+  expiry?: ReturnType<typeof setTimeout>;
+};
+
+class Failure extends Error {}
+
+/** Writes a file from TikTok's file servers to `path`, refusing what is not the expected kind or is too big. */
+async function fetchTo(
+  url: string,
+  path: string,
+  kind: "photo" | "audio",
+  max: number,
+  signal: AbortSignal,
+  doFetch: typeof fetch,
+): Promise<void> {
+  const response = await openCdnFile(url, signal, doFetch);
+  if (typeof response === "string") throw new Failure(`render: ${kind} ${response.replace("relay: ", "")}`);
+  const type = response.headers.get("content-type") ?? "";
+  if (Number(response.headers.get("content-length")) > max) {
+    response.body?.cancel().catch(() => {});
+    throw new Failure(`render: ${kind} too large`);
+  }
+  const writer = Bun.file(path).writer();
+  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value: chunk } = await reader.read();
+      if (done) break;
+      if (size === 0) {
+        const wrong = kind === "photo" ? !isImage(type, chunk) : /^text\//i.test(type);
+        if (wrong) throw new Failure(`render: ${kind === "photo" ? "not an image" : "not audio"}`);
+      }
+      size += chunk.byteLength;
+      if (size > max) throw new Failure(`render: ${kind} too large`);
+      writer.write(chunk);
+    }
+  } catch (error) {
+    reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    await writer.end();
+  }
+  if (size === 0) throw new Failure(`render: ${kind} empty`);
+}
+
+/** The sound's length in seconds and whether it is AAC, read by ffprobe; null when it cannot be read. */
+async function probeSound(ffprobe: string, path: string): Promise<{ seconds: number; aac: boolean } | null> {
+  const proc = Bun.spawn(
+    [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-select_streams", "a:0",
+      "-show_entries", "format=duration:stream=codec_name", "-of", "json", path],
+    { stdin: "ignore", stdout: "pipe", stderr: "ignore", timeout: PROBE_MS, killSignal: "SIGKILL" },
+  );
+  const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
+  if (code !== 0) return null;
+  try {
+    const data = JSON.parse(text) as { format?: { duration?: string }; streams?: { codec_name?: string }[] };
+    const seconds = Number(data.format?.duration);
+    const codec = data.streams?.[0]?.codec_name;
+    if (!codec || !(seconds > 0)) return null;
+    return { seconds, aac: codec === "aac" };
+  } catch {
+    return null;
+  }
+}
+
+/** A photo's size in pixels, read by ffprobe; null when it is not a picture ffmpeg can read. */
+async function probePhoto(ffprobe: string, path: string): Promise<PhotoSize | null> {
+  const proc = Bun.spawn(
+    [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-select_streams", "v:0",
+      "-show_entries", "stream=width,height", "-of", "json", path],
+    { stdin: "ignore", stdout: "pipe", stderr: "ignore", timeout: PROBE_MS, killSignal: "SIGKILL" },
+  );
+  const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
+  if (code !== 0) return null;
+  try {
+    const stream = (JSON.parse(text) as { streams?: { width?: number; height?: number }[] }).streams?.[0];
+    return stream?.width && stream.height ? { width: stream.width, height: stream.height } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Photo posts' videos, made with ffmpeg on demand. One render per key (the
+ * tunnel's id), shared by every request for it while it lasts. The photos,
+ * the sound and the video live in the render's own folder: the inputs go as
+ * soon as the video is made, and the video once it has been delivered whole,
+ * or after `keepMs` if nobody downloads it.
+ */
+export function createRenderer(options: RendererOptions) {
+  const doFetch = options.fetch ?? fetch;
+  const log = options.log ?? ((line: string) => console.error(line));
+  const jobs = new Map<string, Job>();
+
+  function discard(key: string) {
+    const job = jobs.get(key);
+    if (!job) return;
+    jobs.delete(key);
+    clearTimeout(job.expiry);
+    // At once, not later: a deleted video must be gone when this returns (a few files in memory).
+    try {
+      if (job.dir) rmSync(job.dir, { recursive: true, force: true });
+    } catch {
+      // nothing left to do: the folder is in a tmpfs that a restart empties
+    }
+  }
+
+  /** Keeps at most `maxKept` finished videos: the oldest finished one goes first. */
+  function evict() {
+    const finished = [...jobs].filter(([, job]) => job.finished);
+    for (const [key] of finished.slice(0, Math.max(0, finished.length - options.maxKept))) discard(key);
+  }
+
+  async function render(job: Job, source: SlideshowSource): Promise<RenderOutcome> {
+    const release = await options.slots.acquire(options.slotWaitMs);
+    if (!release) return { ok: false, reason: "render: busy" };
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, options.maxMs);
+    try {
+      job.dir = await mkdtemp(join(options.tmpDir, "slideshow-"));
+      const dir = job.dir;
+      const photos = source.photos.map((photo, n) => join(dir, `photo-${n + 1}.${photo.ext.replace(/[^a-z0-9]/gi, "") || "jpg"}`));
+      const audio = source.audio ? join(dir, "sound") : undefined;
+      const tasks = [
+        ...source.photos.map((photo, n) => () => fetchTo(photo.url, photos[n], "photo", options.maxPhotoBytes, controller.signal, doFetch)),
+        ...(source.audio && audio ? [() => fetchTo(source.audio as string, audio, "audio", options.maxAudioBytes, controller.signal, doFetch)] : []),
+      ];
+      let fetched = 0;
+      let next = 0;
+      // The first failed download stops the others: the video cannot be made without it.
+      let failure: unknown;
+      await Promise.all(
+        Array.from({ length: Math.min(PARALLEL_DOWNLOADS, tasks.length) }, async () => {
+          while (next < tasks.length && failure === undefined) {
+            const task = tasks[next++];
+            try {
+              await task();
+            } catch (error) {
+              failure ??= error;
+              controller.abort();
+              return;
+            }
+            fetched += 1;
+            job.progress = 0.1 * (fetched / tasks.length);
+          }
+        }),
+      );
+      if (failure !== undefined) throw failure;
+
+      const [sound, ...sizes] = await Promise.all([
+        audio ? probeSound(options.ffprobe, audio) : Promise.resolve(null),
+        ...photos.map((photo) => probePhoto(options.ffprobe, photo)),
+      ]);
+      if (audio && !sound) throw new Failure("render: audio unreadable");
+      if (sizes.some((size) => size === null)) throw new Failure("render: photo unreadable");
+      const seconds = videoSeconds(sound?.seconds, photos.length);
+      if (seconds > MAX_VIDEO_SECONDS) throw new Failure("render: too long");
+
+      const plan = planSlideshow(seconds, photos.length);
+      // The video takes the photos' own shape, up to 1080p: no black bars.
+      const layout = planLayout(sizes as PhotoSize[]);
+      const output = join(dir, "video.mp4");
+      const args = slideshowArgs(
+        plan,
+        layout,
+        { photos, audio: audio && sound ? { path: audio, aac: sound.aac } : undefined, output },
+        { threads: options.threads },
+      );
+      const command = options.nice ? [options.nice, "-n", "10", options.ffmpeg, ...args] : [options.ffmpeg, ...args];
+      const proc = Bun.spawn(command, { stdin: "ignore", stdout: "pipe", stderr: "ignore" });
+      const stop = () => proc.kill("SIGKILL");
+      controller.signal.addEventListener("abort", stop, { once: true });
+      // ffmpeg's -progress lines: "frame=1234" says how far the video has got.
+      let pending = "";
+      const progress = (proc.stdout as ReadableStream<Uint8Array>).getReader();
+      for (;;) {
+        const { done, value: chunk } = await progress.read();
+        if (done) break;
+        pending += new TextDecoder().decode(chunk);
+        const lines = pending.split("\n");
+        pending = lines.pop() ?? "";
+        for (const line of lines) {
+          const frame = /^frame=(\d+)/.exec(line.trim());
+          if (frame) job.progress = 0.1 + 0.9 * Math.min(1, Number(frame[1]) / plan.frames);
+        }
+      }
+      const code = await proc.exited;
+      controller.signal.removeEventListener("abort", stop);
+      if (timedOut) throw new Failure("render: timed out");
+      if (code !== 0) throw new Failure("render: ffmpeg failed");
+
+      await Promise.all([...photos, ...(audio ? [audio] : [])].map((path) => rm(path, { force: true })));
+      const { size } = await stat(output);
+      job.progress = 1;
+      return { ok: true, path: output, size };
+    } catch (error) {
+      const reason = timedOut ? "render: timed out" : error instanceof Failure ? error.message : "render: failed";
+      return { ok: false, reason };
+    } finally {
+      clearTimeout(timer);
+      release();
+    }
+  }
+
+  return {
+    /** The render for `key`, started on the first call; later calls share it until it is discarded. */
+    start(key: string, source: SlideshowSource): RenderJob {
+      const existing = jobs.get(key);
+      if (existing) return existing;
+      const job: Job = { progress: 0, finished: false, done: Promise.resolve({ ok: false, reason: "render: failed" }) };
+      jobs.set(key, job);
+      job.done = render(job, source).then((outcome) => {
+        if (!outcome.ok) {
+          // A failed render is forgotten at once: asking again starts afresh.
+          log(`ytdlp: video failed: ${outcome.reason}`);
+          discard(key);
+          return outcome;
+        }
+        if (jobs.get(key) !== job) {
+          rm(outcome.path, { force: true }).catch(() => {});
+          return outcome;
+        }
+        job.finished = true;
+        job.expiry = setTimeout(() => discard(key), options.keepMs);
+        evict();
+        return outcome;
+      });
+      return job;
+    },
+    /** The video went out whole: its files go at once. */
+    delivered(key: string): void {
+      discard(key);
+    },
+    /** Renders that exist now, running or finished. */
+    size(): number {
+      return jobs.size;
+    },
+  };
+}

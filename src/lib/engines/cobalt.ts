@@ -94,6 +94,15 @@ function mapResponse(data: Record<string, unknown>): ResolveResult {
           type: "audio",
         };
       }
+      // Only the yt-dlp service sends it: a TikTok photo post as one video.
+      if (typeof data.slideshow === "string") {
+        result.slideshow = {
+          url: data.slideshow,
+          filename:
+            typeof data.slideshowFilename === "string" ? data.slideshowFilename : "video.mp4",
+          type: "video",
+        };
+      }
       return result;
     }
     case "error": {

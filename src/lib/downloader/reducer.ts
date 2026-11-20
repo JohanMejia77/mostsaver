@@ -26,6 +26,8 @@ export type DownloaderState =
       phase: "picker";
       items: PickerItem[];
       audio?: MediaFile;
+      /** The items as one video over the audio, when the engine makes one. */
+      slideshow?: MediaFile;
       selected: number[];
       resolvedAt: number;
       url: string;
@@ -54,6 +56,7 @@ function fromResult(result: ResolveResult, at: number, url: string): DownloaderS
         phase: "picker",
         items: result.items,
         ...(result.audio ? { audio: result.audio } : {}),
+        ...(result.slideshow ? { slideshow: result.slideshow } : {}),
         selected: result.items.map((_, i) => i),
         resolvedAt: at,
         url,
