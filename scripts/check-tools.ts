@@ -1,6 +1,7 @@
 /**
  * Checks every live tool against real public links: resolves each link through
- * the site's /api/resolve, then fetches the first bytes of the file it returns.
+ * the site's /api/resolve, then fetches the first bytes of the file it returns
+ * (the first item of a picker, and its audio when it has one).
  *
  *   bun run check:tools                       # the site on http://localhost:3000
  *   CHECK_BASE_URL=https://todosaver.example.com bun run check:tools
@@ -55,6 +56,8 @@ for (const [tool, urls] of Object.entries(links as Record<string, string[]>)) {
         const fileUrl = data.status === "single" ? data.file.url : data.items[0]?.url;
         const count = data.status === "picker" ? `${data.items.length} items${data.audio ? " + audio" : ""}` : "1 file";
         detail = `${data.status}, ${count}, ${await firstBytes(fileUrl)}`;
+        // The sound of a photo post has its own path (an MP3 relay or ffmpeg): it is checked too.
+        if (data.status === "picker" && data.audio) detail += `; audio ${await firstBytes(data.audio.url)}`;
         result = "OK";
       }
     } catch (error) {

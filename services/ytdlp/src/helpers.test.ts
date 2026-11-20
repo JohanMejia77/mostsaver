@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
 import { errorCodeFor, failureClass } from "./errors";
 import { type YtdlpFormat, pickFormat } from "./formats";
-import { TIKTOK_HOSTS, isTikTokUrl } from "./hosts";
+import { TIKTOK_HOSTS, isShortLink, isTikTokCdnUrl, isTikTokUrl } from "./hosts";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
 import { runYtdlp, startDownload } from "./ytdlp";
@@ -83,7 +83,13 @@ describe("createTunnelStore", () => {
   test("ids largos y distintos que caducan a los 10 minutos", () => {
     let now = 0;
     const store = createTunnelStore({ ttlMs: 600_000, now: () => now });
-    const entry = { source: "https://www.tiktok.com/@u/video/1", formatId: "h264_540p", filename: "a.mp4", ext: "mp4" };
+    const entry = {
+      kind: "video" as const,
+      source: "https://www.tiktok.com/@u/video/1",
+      formatId: "h264_540p",
+      filename: "a.mp4",
+      ext: "mp4",
+    };
     const a = store.put(entry);
     const b = store.put(entry);
     expect(a).not.toBe(b);
@@ -162,6 +168,56 @@ describe("failureClass", () => {
     expect(failureClass("ERROR: yt-dlp timed out")).toBe("timeout");
     expect(failureClass("ERROR: [TikTok] 1: Video not available")).toBe("error.api.content.video.unavailable");
     expect(failureClass("")).toBe("error.api.fetch.fail");
+  });
+
+  test("el motivo de un relevo de fotos o sonido pasa tal cual; con una URL dentro, no", () => {
+    expect(failureClass("relay: HTTP 403")).toBe("relay: HTTP 403");
+    expect(failureClass("relay: converter failed")).toBe("relay: converter failed");
+    expect(failureClass("relay: https://p16.tiktokcdn.com/x")).toBe("error.api.fetch.fail");
+  });
+});
+
+describe("isShortLink", () => {
+  test("vm., vt. y /t/ son enlaces cortos; los de una publicación, no", () => {
+    for (const link of ["https://vm.tiktok.com/ZMabc123/", "https://vt.tiktok.com/ZSabc/", "https://www.tiktok.com/t/ZTabc/"]) {
+      expect(isShortLink(link), link).toBe(true);
+    }
+    for (const link of [
+      "https://www.tiktok.com/@u/video/1",
+      "https://www.tiktok.com/@u/photo/1",
+      "https://www.tiktok.com/t/ZTabc/extra",
+      "http://vm.tiktok.com/ZMabc/",
+      "https://vm.tiktok.com.evil.com/ZMabc/",
+      "not a link",
+    ]) {
+      expect(isShortLink(link), link).toBe(false);
+    }
+  });
+});
+
+describe("isTikTokCdnUrl", () => {
+  test("solo subdominios de los servidores de archivos de TikTok, por https", () => {
+    for (const url of [
+      "https://p16-common-sign.tiktokcdn.com/x~tplv-photomode-image.jpeg?x-signature=1",
+      "https://v77.tiktokcdn.com/abc/?mime_type=audio_mpeg",
+      "https://sf16-ies-music-va.tiktokcdn.com/obj/x.mp3",
+      "https://p16-sign.tiktokcdn-us.com/x.jpeg",
+    ]) {
+      expect(isTikTokCdnUrl(url), url).toBe(true);
+    }
+    for (const url of [
+      "http://p16-common-sign.tiktokcdn.com/x.jpeg",
+      "https://tiktokcdn.com/x.jpeg",
+      "https://eviltiktokcdn.com/x.jpeg",
+      "https://p16.tiktokcdn.com.evil.com/x.jpeg",
+      "https://user@p16.tiktokcdn.com/x.jpeg",
+      "https://p16.tiktokcdn.com:8443/x.jpeg",
+      "https://www.tiktok.com/aweme/v1/play/",
+      "https://169.254.169.254/latest/meta-data",
+      "",
+    ]) {
+      expect(isTikTokCdnUrl(url), url).toBe(false);
+    }
   });
 });
 

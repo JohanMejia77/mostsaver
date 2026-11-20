@@ -74,7 +74,7 @@
   "networks": {
     "tiktok": {
       "hubTitle": "TikTok downloaders",
-      "hubLead": "Videos without watermark, photo slideshows with their sound, and stories. Pick the tool that matches your link.",
+      "hubLead": "Videos without a watermark and photo slideshows with their full sound. Pick the tool that matches your link.",
       "metaTitle": "TikTok Downloader: Videos, Photos and Audio | TodoSaver",
       "metaDescription": "Every TodoSaver tool for TikTok: videos without watermark, slideshow photos and the original sound as MP3. Free, no app to install and no account."
     },
@@ -136,8 +136,7 @@
       ],
       "limits": [
         "Private videos or videos from private accounts",
-        "Live streams",
-        "Photo posts and slideshows"
+        "Live streams"
       ],
       "faq": [
         {

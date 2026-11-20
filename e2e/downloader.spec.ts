@@ -36,6 +36,17 @@ test('enlace "picker" → 3 elementos, seleccionar todo y botón de audio', asyn
   await expect(result(page).getByRole("link", { name: "Descargar audio (MP3)" })).toBeVisible();
 });
 
+test("fotos de TikTok → cada foto con su descarga y el audio completo en MP3", async ({ page }) => {
+  await page.goto("/es/tiktok/descargar-fotos");
+  await field(page).fill("https://www.tiktok.com/@u/photo/picker");
+  await submit(page).click();
+  await expect(result(page).getByRole("checkbox", { checked: true })).toHaveCount(3);
+  await expect(result(page).getByRole("link", { name: /^Descargar\s?Elemento \d$/ })).toHaveCount(3);
+  const audio = result(page).getByRole("link", { name: "Descargar audio (MP3)" });
+  await expect(audio).toBeVisible();
+  await expect(audio).toHaveAttribute("download", "mock-audio.mp3");
+});
+
 test("enlace de otra red → error con enlace a la herramienta correcta", async ({ page }) => {
   await page.goto("/es/x/descargar-videos");
   await field(page).fill("https://www.instagram.com/p/Cabc/");

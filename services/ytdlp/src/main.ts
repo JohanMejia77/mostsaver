@@ -1,4 +1,6 @@
 import { MAX_BODY_BYTES, createApp } from "./app";
+import { followShortLink, readPhotoPost } from "./posts";
+import { relayFile } from "./relay";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
 import { runYtdlp, startDownload } from "./ytdlp";
@@ -11,12 +13,15 @@ if (!apiKey || !publicUrl) {
 }
 
 const bin = process.env.YTDLP_BIN ?? "yt-dlp";
+const ffmpeg = process.env.FFMPEG_BIN ?? "ffmpeg";
 const port = Number(process.env.PORT ?? 9100);
 
 const app = createApp({
   apiKey,
   publicUrl: publicUrl.endsWith("/") ? publicUrl : `${publicUrl}/`,
   resolve: (url, timeoutMs) => runYtdlp(url, { bin, timeoutMs }),
+  readPhotos: (target, timeoutMs) => readPhotoPost(target, { timeoutMs }),
+  followShortLink: (link, timeoutMs) => followShortLink(link, { timeoutMs }),
   // Tunnels live 10 minutes, like Cobalt's; the site resolves again after 8.
   store: createTunnelStore({ ttlMs: 600_000 }),
   // Waits are short (8 s for a resolve, 10 s for a download) and the queues
@@ -24,7 +29,14 @@ const app = createApp({
   slots: createSlots(4, { maxWaiting: 16 }),
   // Downloads run longer than resolves: their own pool, each capped at 15 minutes.
   downloads: createSlots(8, { maxWaiting: 32 }),
-  download: (source, formatId) => startDownload(source, formatId, { bin, maxMs: 15 * 60_000 }),
+  // Photos are plain relays, but a carousel's previews load several at once.
+  relays: createSlots(32, { maxWaiting: 64 }),
+  download: (entry) => {
+    if (entry.kind === "video") return startDownload(entry.source, entry.formatId, { bin, maxMs: 15 * 60_000 });
+    // Photos weigh well under 1 MB and sounds a few MB: the caps only stop what is not a post's file.
+    if (entry.kind === "photo") return relayFile(entry.url, { kind: "photo", maxBytes: 32 << 20, maxMs: 2 * 60_000 });
+    return relayFile(entry.url, { kind: "audio", ffmpeg, maxBytes: 64 << 20, maxMs: 5 * 60_000 });
+  },
 });
 
 // idleTimeout covers a stalled download; a flowing stream keeps it alive.

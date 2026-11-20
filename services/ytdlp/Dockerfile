@@ -1,14 +1,15 @@
 # syntax=docker/dockerfile:1
 
-# TodoSaver's yt-dlp service: TikTok videos, with the same API as Cobalt.
+# TodoSaver's yt-dlp service: TikTok videos and photo posts, with the same API as Cobalt.
 
 # Bun 1.4.4, pinned by the digest of its multi-platform index (amd64 and arm64),
 # so a rebuild never changes base unannounced. To update: copy the Digest from
 # `docker buildx imagetools inspect oven/bun:1.4-slim` (infra/README.md).
 FROM oven/bun:1.4-slim@sha256:1846adf22496bd711036aae8be147e57bdebbaea2e5264e3e0b5af1db187d9a4
-# yt-dlp's zipapp runs on Python; ca-certificates for TikTok's HTTPS.
+# yt-dlp's zipapp runs on Python; ca-certificates for TikTok's HTTPS; ffmpeg
+# turns a photo post's sound into MP3 when TikTok serves it as M4A.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 ca-certificates \
+ && apt-get install -y --no-install-recommends python3 ca-certificates ffmpeg \
  && rm -rf /var/lib/apt/lists/*
 
 # Pinned yt-dlp, checked against the release's SHA2-256SUMS. To update: change
@@ -21,7 +22,8 @@ COPY package.json ./
 COPY src ./src
 ENV NODE_ENV=production \
     PORT=9100 \
-    YTDLP_BIN=/usr/local/bin/yt-dlp
+    YTDLP_BIN=/usr/local/bin/yt-dlp \
+    FFMPEG_BIN=/usr/bin/ffmpeg
 USER bun
 EXPOSE 9100
 CMD ["bun", "src/main.ts"]

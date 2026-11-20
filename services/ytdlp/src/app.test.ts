@@ -1,13 +1,28 @@
 import { describe, expect, test } from "bun:test";
 import { COBALT_TIMEOUT_MS } from "../../../src/lib/engines/cobalt";
-import { DEFAULT_RESOLVE_TIMEOUT_MS, DEFAULT_SLOT_WAIT_MS, createApp } from "./app";
+import { DEFAULT_RESOLVE_TIMEOUT_MS, DEFAULT_SLOT_WAIT_MS, SHORT_LINK_WAIT_MS, createApp } from "./app";
 import type { YtdlpFormat } from "./formats";
+import type { PhotoRead, PhotoTarget } from "./posts";
 import { createSlots } from "./slots";
-import { createTunnelStore } from "./tunnels";
+import { type TunnelEntry, createTunnelStore } from "./tunnels";
 import type { YtdlpResult } from "./ytdlp";
 
 const KEY = "11111111-2222-4333-8444-555555555555";
 const VIDEO = "https://www.tiktok.com/@tiktok/video/7704834703446117662";
+const PHOTOS = "https://www.tiktok.com/@tiktok/photo/7704774145829063967";
+const SHORT = "https://vm.tiktok.com/ZMabc123/";
+const CDN = "https://p16-common-sign.tiktokcdn.com/photomode/";
+const POST: PhotoRead = {
+  ok: true,
+  post: {
+    id: "7704774145829063967",
+    photos: [
+      { url: `${CDN}a~tplv-photomode-image.jpeg?x-signature=1`, ext: "jpg" },
+      { url: `${CDN}b~tplv-photomode-image.jpeg?x-signature=2`, ext: "jpg" },
+    ],
+    audio: "https://v77.tiktokcdn.com/sound/?mime_type=audio_mp4",
+  },
+};
 
 const formats: YtdlpFormat[] = [
   { format_id: "download", url: "https://cdn/wm", vcodec: "h264", format_note: "watermarked" },
@@ -32,8 +47,11 @@ const REFUSED = `ERROR: [TikTok] 7704834703446117662: Unable to download webpage
 function setup(
   options: {
     resolve?: (url: string, timeoutMs: number) => Promise<YtdlpResult>;
-    download?: (source: string, formatId: string) => FakeDownload;
+    readPhotos?: (target: PhotoTarget, timeoutMs: number) => Promise<PhotoRead>;
+    followShortLink?: (link: string, timeoutMs: number) => Promise<string | null>;
+    download?: (entry: TunnelEntry) => FakeDownload;
     downloads?: ReturnType<typeof createSlots>;
+    relays?: ReturnType<typeof createSlots>;
     now?: () => number;
     slots?: ReturnType<typeof createSlots>;
     resolveTimeoutMs?: number;
@@ -43,7 +61,9 @@ function setup(
 ) {
   const resolved: string[] = [];
   const timeouts: number[] = [];
-  const fetched: { source: string; formatId: string }[] = [];
+  const read: { target: PhotoTarget; timeoutMs: number }[] = [];
+  const followed: { link: string; timeoutMs: number }[] = [];
+  const fetched: TunnelEntry[] = [];
   const logs: string[] = [];
   const app = createApp({
     apiKey: KEY,
@@ -55,12 +75,21 @@ function setup(
         ? options.resolve(url, timeoutMs)
         : { ok: true, info: { id: "7704834703446117662", formats } };
     },
+    readPhotos: async (target, timeoutMs) => {
+      read.push({ target, timeoutMs });
+      return options.readPhotos ? options.readPhotos(target, timeoutMs) : POST;
+    },
+    followShortLink: async (link, timeoutMs) => {
+      followed.push({ link, timeoutMs });
+      return options.followShortLink ? options.followShortLink(link, timeoutMs) : null;
+    },
     store: createTunnelStore({ ttlMs: 600_000, now: options.now }),
     slots: options.slots ?? createSlots(4),
     downloads: options.downloads ?? createSlots(8),
-    download: (source, formatId) => {
-      fetched.push({ source, formatId });
-      return options.download ? options.download(source, formatId) : bytes("VIDEOBYTES");
+    relays: options.relays ?? createSlots(32),
+    download: (entry) => {
+      fetched.push(entry);
+      return options.download ? options.download(entry) : bytes("VIDEOBYTES");
     },
     resolveTimeoutMs: options.resolveTimeoutMs,
     slotWaitMs: options.slotWaitMs,
@@ -68,7 +97,7 @@ function setup(
     downloadWaitMs: 50,
     log: (line) => logs.push(line),
   });
-  return { app, resolved, fetched, timeouts, logs };
+  return { app, resolved, read, followed, fetched, timeouts, logs };
 }
 
 const post = (body: unknown, key = KEY) =>
@@ -120,7 +149,7 @@ describe("POST /", () => {
     const { url } = (await (await app.fetch(post({ url: pasted }))).json()) as { url: string };
     expect(resolved).toEqual([normalized]);
     await (await app.fetch(new Request(url))).text();
-    expect(fetched.map((download) => download.source)).toEqual([normalized]);
+    expect(fetched).toMatchObject([{ kind: "video", source: normalized }]);
   });
 
   // A body of 1 KB chunks that counts how many the service reads.
@@ -245,7 +274,9 @@ describe("GET /tunnel", () => {
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="tiktok-7704834703446117662.mp4"');
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
-    expect(fetched).toEqual([{ source: VIDEO, formatId: "h264_540p" }]);
+    expect(fetched).toEqual([
+      { kind: "video", source: VIDEO, formatId: "h264_540p", filename: "tiktok-7704834703446117662.mp4", ext: "mp4" },
+    ]);
     expect(logs).toEqual([]);
   });
 
@@ -461,6 +492,166 @@ describe("GET /tunnel", () => {
     const response = await app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${id}`));
     expect(response.status).toBe(502);
     expect(response.headers.get("content-disposition")).toBeNull();
+  });
+});
+
+type Picker = { status: string; picker: { type: string; url: string }[]; audio?: string; audioFilename?: string };
+
+describe("POST / con una publicación de fotos", () => {
+  test("picker con un túnel por foto y el sonido en MP3, sin ejecutar yt-dlp", async () => {
+    const { app, resolved, read } = setup();
+    const response = await app.fetch(post({ url: PHOTOS }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const data = (await response.json()) as Picker;
+    expect(data.status).toBe("picker");
+    expect(data.picker).toHaveLength(2);
+    for (const item of data.picker) {
+      expect(item.type).toBe("photo");
+      expect(item.url).toMatch(/^https:\/\/media\.example\.com\/ytdlp\/tunnel\?id=[\w-]{22,}$/);
+    }
+    expect(new Set(data.picker.map((item) => item.url)).size).toBe(2);
+    expect(data.audio).toMatch(/^https:\/\/media\.example\.com\/ytdlp\/tunnel\?id=[\w-]{22,}$/);
+    expect(data.audioFilename).toBe("tiktok-7704774145829063967-audio.mp3");
+    expect(read).toHaveLength(1);
+    expect(read[0].target).toEqual({ user: "tiktok", id: "7704774145829063967" });
+    expect(read[0].timeoutMs).toBeLessThanOrEqual(DEFAULT_RESOLVE_TIMEOUT_MS);
+    expect(resolved).toHaveLength(0);
+  });
+
+  test("sin sonido, el picker llega sin audio", async () => {
+    const { app } = setup({
+      readPhotos: async () => ({ ok: true, post: { id: "1", photos: [{ url: `${CDN}a.jpeg`, ext: "jpg" }] } }),
+    });
+    const data = (await (await app.fetch(post({ url: PHOTOS }))).json()) as Picker;
+    expect(data.picker).toHaveLength(1);
+    expect(data.audio).toBeUndefined();
+    expect(data.audioFilename).toBeUndefined();
+  });
+
+  test("un enlace corto que lleva a fotos se sigue y se leen las fotos", async () => {
+    const { app, followed, read, resolved } = setup({ followShortLink: async () => `${PHOTOS}?_r=1&_t=abc` });
+    const data = (await (await app.fetch(post({ url: SHORT }))).json()) as Picker;
+    expect(data.status).toBe("picker");
+    expect(followed).toHaveLength(1);
+    expect(followed[0].link).toBe(SHORT);
+    expect(followed[0].timeoutMs).toBeLessThanOrEqual(SHORT_LINK_WAIT_MS);
+    expect(read[0].target).toEqual({ user: "tiktok", id: "7704774145829063967" });
+    expect(resolved).toHaveLength(0);
+  });
+
+  test("un enlace corto que lleva a un video sigue yendo a yt-dlp tal como se pegó", async () => {
+    const { app, read, resolved } = setup({ followShortLink: async () => VIDEO });
+    const data = (await (await app.fetch(post({ url: SHORT }))).json()) as { status: string };
+    expect(data.status).toBe("tunnel");
+    expect(resolved).toEqual([SHORT]);
+    expect(read).toHaveLength(0);
+  });
+
+  test("un enlace corto que no responde también va a yt-dlp", async () => {
+    const { app, resolved } = setup({ followShortLink: async () => null });
+    expect(((await (await app.fetch(post({ url: SHORT }))).json()) as { status: string }).status).toBe("tunnel");
+    expect(resolved).toEqual([SHORT]);
+  });
+
+  test("un enlace normal de video no se sigue", async () => {
+    const { app, followed } = setup();
+    await app.fetch(post({ url: VIDEO }));
+    expect(followed).toHaveLength(0);
+  });
+
+  test("un fallo al leer las fotos → su código, y el registro dice por qué sin el enlace", async () => {
+    const { app, logs } = setup({
+      readPhotos: async () => ({ ok: false, code: "error.api.fetch.rate", reason: "challenge" }),
+    });
+    expect(await (await app.fetch(post({ url: PHOTOS }))).json()).toEqual({
+      status: "error",
+      error: { code: "error.api.fetch.rate" },
+    });
+    expect(logs).toEqual(["ytdlp: photos failed: challenge"]);
+  });
+
+  test("si la lectura lanza un error → fetch.fail", async () => {
+    const { app } = setup({
+      readPhotos: async () => {
+        throw new Error("boom");
+      },
+    });
+    expect(await (await app.fetch(post({ url: PHOTOS }))).json()).toEqual({
+      status: "error",
+      error: { code: "error.api.fetch.fail" },
+    });
+  });
+
+  test("las fotos esperan su turno en los mismos huecos que yt-dlp", async () => {
+    const slots = createSlots(1);
+    await slots.acquire(10);
+    const { app, read } = setup({ slots, slotWaitMs: 30 });
+    const response = await app.fetch(post({ url: PHOTOS }));
+    expect(response.status).toBe(429);
+    expect(read).toHaveLength(0);
+  });
+});
+
+describe("GET /tunnel de fotos y sonido", () => {
+  async function pickerOf(app: ReturnType<typeof setup>["app"]): Promise<Picker> {
+    return (await (await app.fetch(post({ url: PHOTOS }))).json()) as Picker;
+  }
+
+  test("una foto se descarga como JPEG con su número en el nombre", async () => {
+    const { app, fetched } = setup({ download: () => bytes("JPEGBYTES") });
+    const data = await pickerOf(app);
+    const response = await app.fetch(new Request(data.picker[1].url));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("JPEGBYTES");
+    expect(response.headers.get("content-type")).toBe("image/jpeg");
+    expect(response.headers.get("content-disposition")).toBe('attachment; filename="tiktok-7704774145829063967-2.jpg"');
+    expect(fetched).toEqual([
+      {
+        kind: "photo",
+        url: `${CDN}b~tplv-photomode-image.jpeg?x-signature=2`,
+        filename: "tiktok-7704774145829063967-2.jpg",
+        ext: "jpg",
+      },
+    ]);
+  });
+
+  test("el sonido se descarga como MP3", async () => {
+    const { app, fetched } = setup({ download: () => bytes("MP3BYTES") });
+    const data = await pickerOf(app);
+    const response = await app.fetch(new Request(data.audio ?? ""));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("audio/mpeg");
+    expect(response.headers.get("content-disposition")).toBe(
+      'attachment; filename="tiktok-7704774145829063967-audio.mp3"',
+    );
+    expect(fetched).toMatchObject([{ kind: "audio", url: "https://v77.tiktokcdn.com/sound/?mime_type=audio_mp4" }]);
+  });
+
+  test("las fotos tienen sus propios huecos: los procesos ocupados no las frenan", async () => {
+    const downloads = createSlots(1);
+    await downloads.acquire(10);
+    const { app } = setup({ downloads, download: () => bytes("BYTES") });
+    const data = await pickerOf(app);
+    expect((await app.fetch(new Request(data.picker[0].url))).status).toBe(200);
+    // the sound may need ffmpeg: it waits for a process slot like a video
+    expect((await app.fetch(new Request(data.audio ?? ""))).status).toBe(503);
+  });
+
+  test("sin hueco para otra foto → 503 sin descargar nada", async () => {
+    const relays = createSlots(1);
+    await relays.acquire(10);
+    const { app, fetched } = setup({ relays });
+    const data = await pickerOf(app);
+    expect((await app.fetch(new Request(data.picker[0].url))).status).toBe(503);
+    expect(fetched).toHaveLength(0);
+  });
+
+  test("una foto que no llega → 502 y el motivo del relevo en el registro", async () => {
+    const { app, logs } = setup({ download: () => bytes("", 1, "relay: HTTP 403") });
+    const data = await pickerOf(app);
+    expect((await app.fetch(new Request(data.picker[0].url))).status).toBe(502);
+    expect(logs).toEqual(["ytdlp: download failed: exit 1, relay: HTTP 403"]);
   });
 });
 

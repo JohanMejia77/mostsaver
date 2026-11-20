@@ -2,6 +2,9 @@
 
 Fecha: 2026-11-13 · Estado: aprobado por el dueño
 
+> Actualización del 2026-11-19: las fotos de TikTok ya se publican, leídas por
+> el propio servicio (`2026-11-19-tiktok-fotos-design.md`).
+
 Las líneas marcadas **(mi decisión)** son elecciones mías; el dueño puede
 cambiarlas al revisar.
 

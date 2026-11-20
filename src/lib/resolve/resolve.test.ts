@@ -126,11 +126,26 @@ describe("resolveRequest", () => {
     expect(r.result).toEqual({ ...photos, suggestedTool: "instagram-photo" });
   });
 
-  test("una herramienta de TikTok oculta → 422 unsupported", async () => {
-    const r = await run({ url: "https://www.tiktok.com/@u/photo/1", tool: "tiktok-photo" });
+  test("una herramienta oculta → 422 unsupported sin llamar al motor", async () => {
+    const r = await run({ url: "https://www.tiktok.com/@u/video/1", tool: "tiktok-story" });
     expect(r.http).toBe(422);
     expect(r.result).toEqual({ status: "error", code: "unsupported" });
     expect(r.calls).toHaveLength(0);
+  });
+
+  test("fotos de TikTok → el servicio yt-dlp; un video pegado ahí sugiere la herramienta de videos", async () => {
+    const r = await run({ url: "https://www.tiktok.com/@u/photo/1", tool: "tiktok-photo" }, photos);
+    expect(r.http).toBe(200);
+    expect(r.result).toEqual(photos);
+    expect(r.calls).toEqual([{ url: "https://www.tiktok.com/@u/photo/1", tool: "tiktok-photo" }]);
+    const other = await run({ url: "https://vm.tiktok.com/ZMabc/", tool: "tiktok-photo" }, video);
+    expect(other.result).toEqual({ ...video, suggestedTool: "tiktok-video" });
+  });
+
+  test("un carrusel de fotos pegado en videos de TikTok se entrega y sugiere la herramienta de fotos", async () => {
+    const r = await run({ url: "https://vm.tiktok.com/ZMabc/", tool: "tiktok-video" }, photos);
+    expect(r.http).toBe(200);
+    expect(r.result).toEqual({ ...photos, suggestedTool: "tiktok-photo" });
   });
 
   test("un reel en instagram-photo → 200 con suggestedTool instagram-reel", async () => {

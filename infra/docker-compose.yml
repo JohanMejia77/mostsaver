@@ -58,8 +58,9 @@ services:
     # no ports: the web calls it on the internal network, the world reaches
     # only /tunnel through Caddy
 
-  # TikTok videos: yt-dlp behind Cobalt's API (services/ytdlp). The world
-  # reaches only /ytdlp/tunnel through Caddy.
+  # TikTok videos (yt-dlp) and photo posts (the service reads the post itself),
+  # behind Cobalt's API (services/ytdlp). The world reaches only /ytdlp/tunnel
+  # through Caddy.
   ytdlp:
     build:
       context: ../services/ytdlp
@@ -68,8 +69,9 @@ services:
     tmpfs:
       - /tmp
     # Least privilege: no Linux capabilities, no privilege gain through setuid
-    # binaries, and caps on processes and memory for at most 12 yt-dlp runs
-    # (4 resolves and 8 downloads, one Python process each).
+    # binaries, and caps on processes and memory for at most 12 processes at
+    # once (4 yt-dlp resolves and 8 downloads: yt-dlp for videos, ffmpeg for
+    # sounds). Photos are relayed without a process.
     cap_drop:
       - ALL
     security_opt:

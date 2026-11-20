@@ -65,8 +65,9 @@ export const NETWORKS: Network[] = [
  * public links (spec §3). Story tools stay hidden until phases 2 and 3.
  *
  * TikTok (2026-11-13): Cobalt 11.7.1 answers error.api.fetch.fail for every
- * TikTok link, so TikTok videos run on the yt-dlp service and TikTok photos
- * stay hidden: yt-dlp does not take photo posts (infra/README.md).
+ * TikTok link, so both TikTok tools run on the yt-dlp service: videos through
+ * yt-dlp, and photo posts read by the service itself, since yt-dlp does not
+ * take them (2026-11-19, infra/README.md).
  */
 export const TOOLS: Tool[] = [
   {
@@ -79,11 +80,12 @@ export const TOOLS: Tool[] = [
     slug: { es: "descargar-videos", en: "video-downloader" },
   },
   {
+    // The yt-dlp service reads the post's photos and sends its sound as MP3.
     id: "tiktok-photo",
     network: "tiktok",
     kind: "photo",
-    engine: "cobalt",
-    status: "hidden",
+    engine: "ytdlp",
+    status: "live",
     slug: { es: "descargar-fotos", en: "photo-downloader" },
   },
   {

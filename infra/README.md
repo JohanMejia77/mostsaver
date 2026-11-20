@@ -7,7 +7,7 @@ Todo corre en un solo servidor con Docker Compose:
 | `proxy` (Caddy) | HTTPS automático, compresión, enruta por dominio | Puertos 80 y 443 |
 | `web` (Next.js con Bun) | Páginas y `POST /api/resolve` | Solo a Caddy |
 | `cobalt` | Resuelve enlaces y sirve los archivos (túneles) de Instagram, Facebook y X | Solo `/tunnel` a través de Caddy |
-| `ytdlp` | Lo mismo para los videos de TikTok, con yt-dlp y la misma API que Cobalt | Solo `/ytdlp/tunnel` a través de Caddy |
+| `ytdlp` | Lo mismo para TikTok, con la misma API que Cobalt: los videos con yt-dlp y las publicaciones de fotos (fotos y sonido en MP3) leídas por el propio servicio | Solo `/ytdlp/tunnel` a través de Caddy |
 | `watchtower` | Actualiza Cobalt cuando sale una versión nueva | Nada |
 
 Los puntos que resuelven enlaces (`POST /` de Cobalt y del servicio `ytdlp`)
@@ -101,25 +101,40 @@ Una herramienta solo se publica (`status: "live"` en
 reales. Al ocultarla desaparece de la portada, los menús y el sitemap, su URL
 responde 404 y los textos generales dejan de nombrar su red.
 
-| Herramienta | Estado | Motivo (comprobado el 13 de noviembre de 2026) |
+| Herramienta | Estado | Motivo |
 |---|---|---|
-| `tiktok-photo` | Oculta | Cobalt 11.7.1 falla con todos los enlaces de TikTok, y yt-dlp no admite las publicaciones de fotos (`No suitable extractor`) |
 | `tiktok-story`, `facebook-story` | Ocultas | Fase 3 |
 | `instagram-story` | Oculta | Fase 2 (cookies) |
 
-Los videos de TikTok (`tiktok-video`) usan el servicio `ytdlp`, no Cobalt.
+Las dos herramientas de TikTok (`tiktok-video` y `tiktok-photo`) usan el
+servicio `ytdlp`, no Cobalt: Cobalt 11.7.1 falla con todos los enlaces de
+TikTok (comprobado el 13 de noviembre de 2026).
 
-Para volver a probar las fotos de TikTok, con un Cobalt o un yt-dlp que las
-admita, añade a `scripts/check-links.json` tres publicaciones públicas de fotos
-(por ejemplo `https://www.tiktok.com/@tiktok/photo/7704774145829063967`),
-cambia `tiktok-photo` a `live` y ejecuta `bun run check:tools`. Si pasan,
-déjala en `live`: los textos, la portada y el sitemap la recogen sin más
-cambios. Si no, vuelve a ponerla en `hidden`.
+## Fotos de TikTok
+
+yt-dlp no admite las publicaciones de fotos (`Unsupported URL`), así que el
+servicio `ytdlp` las lee él mismo: pide la página pública de la publicación
+(una sola petición, con el user agent de Bun y sin cookies), toma cada foto en
+JPEG y el sonido completo de la publicación, y los retransmite por sus túneles.
+El sonido sale siempre en MP3: si TikTok lo sirve en M4A, ffmpeg (incluido en
+la imagen) lo convierte al vuelo, sin guardar nada en disco. Los enlaces cortos
+(`vm.tiktok.com`, `vt.tiktok.com`) se siguen primero para saber si llevan a
+fotos; si llevan a un video, siguen a yt-dlp tal cual.
+
+TikTok responde a veces con una página de espera ("Please wait…") cuando recibe
+varias peticiones seguidas desde la misma IP. El servicio no la resuelve ni la
+esquiva: la web muestra "Demasiadas peticiones seguidas…" y basta con esperar un
+minuto. Si con tráfico real aparece a menudo, apaga la herramienta con
+`DISABLED_TOOLS=tiktok-photo` mientras se decide qué hacer.
+
+Si las fotos empiezan a fallar en `check:tools` (por ejemplo,
+`private_or_gone` con publicaciones que siguen públicas), lo más probable es que
+TikTok haya cambiado su página: el lector está en `services/ytdlp/src/posts.ts`.
 
 ## Actualizar yt-dlp
 
 TikTok cambia a menudo y yt-dlp lo sigue con versiones nuevas. Cuando los videos
-de TikTok empiecen a fallar en `check:tools`:
+de TikTok empiecen a fallar en `check:tools` (las fotos no dependen de yt-dlp):
 
 1. Mira la última versión en https://github.com/yt-dlp/yt-dlp/releases y copia
    de su `SHA2-256SUMS` el valor de la línea `yt-dlp`.
@@ -141,6 +156,10 @@ paso 3.
 El servicio nunca usa `--impersonate` ni otras formas de esquivar las
 protecciones de TikTok. Si yt-dlp deja de funcionar sin ellas, apaga la
 herramienta con `DISABLED_TOOLS=tiktok-video` mientras sale una versión nueva.
+
+La misma imagen trae ffmpeg desde los paquetes de Debian. Para recoger sus
+parches de seguridad, reconstrúyela sin caché:
+`docker compose build --no-cache ytdlp && docker compose up -d ytdlp`.
 
 ## Comprobar el estado
 

@@ -1,11 +1,22 @@
-export interface TunnelEntry {
-  /** The TikTok link this service resolved (already checked as TikTok). */
-  source: string;
-  /** The format yt-dlp picked for it, without a watermark. */
-  formatId: string;
-  filename: string;
-  ext: string;
-}
+export type TunnelEntry =
+  | {
+      /** A video, downloaded by yt-dlp. */
+      kind: "video";
+      /** The TikTok link this service resolved (already checked as TikTok). */
+      source: string;
+      /** The format yt-dlp picked for it, without a watermark. */
+      formatId: string;
+      filename: string;
+      ext: string;
+    }
+  | {
+      /** A photo of a photo post, or its sound (which always leaves as MP3). */
+      kind: "photo" | "audio";
+      /** The file on TikTok's file servers, read from the post's page. */
+      url: string;
+      filename: string;
+      ext: string;
+    };
 
 function randomId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));

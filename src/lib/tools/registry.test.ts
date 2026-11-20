@@ -15,21 +15,21 @@ import {
 } from "./registry";
 
 describe("registry", () => {
-  test("hay 9 herramientas y 5 live", () => {
+  test("hay 9 herramientas y 6 live", () => {
     expect(TOOLS).toHaveLength(9);
-    expect(liveTools()).toHaveLength(5);
+    expect(liveTools()).toHaveLength(6);
   });
 
-  test("los videos de TikTok usan el motor yt-dlp; el resto sigue en Cobalt", () => {
+  test("TikTok usa el servicio yt-dlp para videos y fotos; el resto sigue en Cobalt", () => {
     expect(getTool("tiktok-video").engine).toBe("ytdlp");
+    expect(getTool("tiktok-photo").engine).toBe("ytdlp");
     expect(getTool("instagram-reel").engine).toBe("cobalt");
     expect(getTool("x-video").engine).toBe("cobalt");
   });
 
-  test("TikTok: videos activos con yt-dlp, fotos ocultas (yt-dlp no las admite)", () => {
-    expect(getTool("tiktok-video").status).toBe("live");
-    expect(getTool("tiktok-photo").status).toBe("hidden");
-    expect(liveTools("tiktok").map((t) => t.id)).toEqual(["tiktok-video"]);
+  test("TikTok: videos y fotos activos; las historias, ocultas", () => {
+    expect(liveTools("tiktok").map((t) => t.id)).toEqual(["tiktok-video", "tiktok-photo"]);
+    expect(getTool("tiktok-story").status).toBe("hidden");
   });
 
   test("las tres herramientas de historias empiezan ocultas", () => {
@@ -60,7 +60,8 @@ describe("registry", () => {
       "instagram-photo",
     );
     expect(findTool("es", "tiktok", "descargar-videos")?.id).toBe("tiktok-video");
-    expect(findTool("es", "tiktok", "descargar-fotos")).toBeUndefined();
+    expect(findTool("en", "tiktok", "photo-downloader")?.id).toBe("tiktok-photo");
+    expect(findTool("es", "tiktok", "descargar-historias")).toBeUndefined();
     expect(findTool("en", "instagram", "reels-downloader")?.id).toBe(
       "instagram-reel",
     );
@@ -86,7 +87,7 @@ describe("registry", () => {
   });
 
   test("hub solo con 2+ herramientas live", () => {
-    expect(networkHasHub("tiktok")).toBe(false);
+    expect(networkHasHub("tiktok")).toBe(true);
     expect(networkHasHub("instagram")).toBe(true);
     expect(networkHasHub("x")).toBe(false);
     expect(networkHasHub("facebook")).toBe(false);
