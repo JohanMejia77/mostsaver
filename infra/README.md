@@ -105,7 +105,7 @@ responde 404 y los textos generales dejan de nombrar su red.
 | Herramienta | Estado | Motivo |
 |---|---|---|
 | `facebook-story` | Oculta | Fase 3 |
-| `instagram-story` | Oculta | Fase 2 (cookies) |
+| `instagram-story` | Oculta | Instagram solo entrega historias con sesión y el dueño eligió no usar una cuenta (22 de noviembre de 2026) |
 
 Las tres herramientas de TikTok (`tiktok-video`, `tiktok-photo` y
 `tiktok-story`) usan el servicio `ytdlp`, no Cobalt: Cobalt 11.7.1 falla con
@@ -273,12 +273,19 @@ COBALT_API_URL=http://localhost:9000/ COBALT_API_KEY=<la clave de keys.json> \
 
 ## Fase 2: historias de Instagram
 
+La herramienta `instagram-story` sigue oculta por decisión del dueño (22 de
+noviembre de 2026): Instagram solo entrega una historia a una sesión iniciada.
+Ese día, con dos historias activas y sin sesión, su web mostraba un muro de
+registro, Cobalt respondía `error.api.link.unsupported` y yt-dlp pedía iniciar
+sesión. Si algún día se retoma con una cuenta dedicada, estos son los pasos.
+
 Cobalt necesita las cookies de una cuenta dedicada de Instagram (no la personal,
 y que no siga a nadie). Guarda el archivo como `infra/cookies.json` con el
 formato de
 [cookies.example.json de Cobalt](https://github.com/imputnet/cobalt/blob/main/docs/examples/cookies.example.json),
 descomenta `COOKIE_PATH` y el volumen en `docker-compose.yml` y reinicia
-`cobalt`. Ni `cookies.json` ni `keys.json` van al repositorio.
+`cobalt`. Ni `cookies.json` ni `keys.json` van al repositorio. Cobalt usa
+además esa sesión con fotos y reels cuando no los consigue sin ella.
 
 ## Runtime
 

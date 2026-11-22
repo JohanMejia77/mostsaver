@@ -66,7 +66,7 @@ sí depende del sitio.
 | Facebook | Historias | Extractor propio | cookies de una cuenta de Facebook | Cuando pase la prueba |
 | Instagram | Fotos y carruseles | Cobalt | — | Sí |
 | Instagram | Videos y Reels | Cobalt | — | Sí |
-| Instagram | Historias | Cobalt | cookies de una cuenta de Instagram | Cuando haya cookies |
+| Instagram | Historias | Cobalt | cookies de una cuenta de Instagram | ~~Cuando haya cookies~~ No: sigue oculta por decisión del dueño (2026-11-22, §10) |
 | X | Videos | Cobalt | — | Sí |
 
 Reglas:
@@ -381,6 +381,14 @@ tendrá su propio plan de implementación.
    Entregable: sitio que se puede lanzar solo, sin esperar a las otras fases.
 2. **Historias de Instagram.** Cookies de la cuenta dedicada en Cobalt y
    verificación desde el VPS. Entregable: historias de Instagram `live`.
+   Actualización del 2026-11-22: Instagram solo entrega una historia a una
+   sesión iniciada. Se comprobó sin sesión con dos historias activas, una de
+   video y otra de foto: la página de la historia solo trae al autor; su web,
+   en escritorio y en móvil, muestra un muro de registro y no pide la
+   historia; Cobalt 11.7.1 responde `error.api.link.unsupported` y yt-dlp
+   2026.10.26 pide iniciar sesión. El dueño eligió mantener la herramienta
+   oculta en vez de usar una cuenta dedicada o una API de pago. Si se retoma,
+   los pasos con Cobalt están en `infra/README.md`.
 3. **Servicio de historias.** Empieza con una prueba corta: ¿resuelve Cobalt
    las stories de TikTok con un enlace real? Si sí, TikTok usa Cobalt y el
    servicio solo cubre Facebook. Entregable: las dos herramientas `live`, o un
@@ -424,7 +432,9 @@ dominio sí hacen falta para publicarla.
 - Dominio definitivo, con un subdominio para las descargas (mientras tanto,
   `NEXT_PUBLIC_SITE_URL`).
 - Correo de contacto legal para términos y privacidad.
-- Cuenta dedicada de Instagram y otra de Facebook para las cookies.
+- Cuenta dedicada de Instagram y otra de Facebook para las cookies. La de
+  Instagram ya no hace falta: el 2026-11-22 el dueño eligió mantener oculta
+  esa herramienta (§10).
 - Enlaces reales de stories de TikTok e historias de Facebook para las pruebas.
 
 ## 13. A criterio de quien construye
