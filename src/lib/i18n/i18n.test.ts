@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { RESOLVE_ERROR_CODES } from "@/lib/engines/types";
-import { NETWORKS, TOOLS } from "@/lib/tools/registry";
+import { NETWORKS, TOOLS, liveTools } from "@/lib/tools/registry";
 import { DEFAULT_LOCALE, isLocale } from "./config";
 import en from "./dictionaries/en.json";
 import es from "./dictionaries/es.json";
@@ -124,6 +124,22 @@ describe("dictionaries", () => {
       const answers = tools.flatMap((t) => t.faq.map((f) => f.a));
       expect(new Set(answers).size).toBe(answers.length);
     }
+  });
+
+  test("el texto de una red solo nombra historias si su herramienta de historias está live", () => {
+    const storyWord = { es: /\bhistorias?\b/i, en: /\bstor(y|ies)\b/i };
+    const fields = ["hubTitle", "hubLead", "metaTitle", "metaDescription"] as const;
+    const promised: string[] = [];
+    for (const locale of ["es", "en"] as const) {
+      for (const network of NETWORKS) {
+        if (liveTools(network.id).some((t) => t.kind === "story")) continue;
+        const copy = DICTS[locale].networks[network.id];
+        for (const field of fields) {
+          if (storyWord[locale].test(copy[field])) promised.push(`${locale}/${network.id}.${field}`);
+        }
+      }
+    }
+    expect(promised).toEqual([]);
   });
 
   test("hay un mensaje por cada código de error", () => {

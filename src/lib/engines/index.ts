@@ -15,8 +15,9 @@ function failingEngine(code: ResolveErrorCode): MediaEngine {
  * Engines by id. `MEDIA_ENGINE=mock` answers offline for development and
  * tests. The yt-dlp service (TikTok videos, photo posts and stories) speaks
  * Cobalt's API, pickers included, so it uses the same adapter with its own
- * address and key. The stories service (Facebook stories) does not exist yet;
- * until then it reports `unsupported`.
+ * address and key. There is no stories service: Facebook serves stories only
+ * to a logged-in session and its story tool stays hidden (spec §10), so
+ * `stories` reports `unsupported`.
  */
 export function getEngines(env: Env): Record<EngineId, MediaEngine> {
   if (env.MEDIA_ENGINE === "mock") {

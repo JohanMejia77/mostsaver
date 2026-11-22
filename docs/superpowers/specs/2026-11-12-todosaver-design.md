@@ -63,7 +63,7 @@ sí depende del sitio.
 | TikTok | Fotos (con o sin audio completo) | Cobalt | — | Sí |
 | TikTok | Stories | ~~Cobalt o extractor propio (por verificar)~~ yt-dlp (servicio `ytdlp`) | ~~quizá cookies~~ — | Sí, desde el 2026-11-22 (`2026-11-22-tiktok-historias-design.md`) |
 | Facebook | Videos y Reels | Cobalt | — | Sí |
-| Facebook | Historias | Extractor propio | cookies de una cuenta de Facebook | Cuando pase la prueba |
+| Facebook | Historias | Extractor propio | cookies de una cuenta de Facebook | ~~Cuando pase la prueba~~ No: sigue oculta por decisión del dueño (2026-11-22, §10) |
 | Instagram | Fotos y carruseles | Cobalt | — | Sí |
 | Instagram | Videos y Reels | Cobalt | — | Sí |
 | Instagram | Historias | Cobalt | cookies de una cuenta de Instagram | ~~Cuando haya cookies~~ No: sigue oculta por decisión del dueño (2026-11-22, §10) |
@@ -396,6 +396,17 @@ tendrá su propio plan de implementación.
    Actualización del 2026-11-22: las historias de TikTok se publicaron sobre el
    servicio `ytdlp`, sin cuenta (`2026-11-22-tiktok-historias-design.md`); el
    servicio de historias queda solo para Facebook.
+   Actualización del 2026-11-22 (Facebook): Facebook solo entrega una historia
+   a una sesión iniciada. Se comprobó sin sesión con dos historias activas que
+   compartió el dueño, una de video y otra de foto (enlaces
+   `/stories/{autor}/{id}/?view_single=1&source=shared_permalink`): llevan al
+   login en www, m y mbasic, en escritorio y en móvil, igual que el número de
+   la historia (`facebook.com/{n}`); el plugin público de inserción responde
+   que no está disponible; yt-dlp 2026.10.26 no reconoce el enlace y Cobalt 11
+   responde `error.api.link.unsupported`. Coincide con la comprobación del
+   2026-11-18. El dueño eligió mantener la herramienta oculta en vez de usar
+   una cuenta dedicada, una API de pago o el código fuente de la página pegado
+   por el visitante, así que el servicio de historias no se construye.
 
 ## 11. Riesgos
 
@@ -432,10 +443,11 @@ dominio sí hacen falta para publicarla.
 - Dominio definitivo, con un subdominio para las descargas (mientras tanto,
   `NEXT_PUBLIC_SITE_URL`).
 - Correo de contacto legal para términos y privacidad.
-- Cuenta dedicada de Instagram y otra de Facebook para las cookies. La de
-  Instagram ya no hace falta: el 2026-11-22 el dueño eligió mantener oculta
-  esa herramienta (§10).
-- Enlaces reales de stories de TikTok e historias de Facebook para las pruebas.
+- ~~Cuenta dedicada de Instagram y otra de Facebook para las cookies.~~ Ya no
+  hacen falta: el 2026-11-22 el dueño eligió mantener ocultas las historias de
+  Instagram y las de Facebook (§10).
+- ~~Enlaces reales de stories de TikTok e historias de Facebook para las
+  pruebas.~~ Recibidos el 2026-11-22.
 
 ## 13. A criterio de quien construye
 

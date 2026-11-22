@@ -90,10 +90,10 @@ docker compose up -d web
 ```
 
 Identificadores: `tiktok-video`, `tiktok-photo`, `tiktok-story`,
-`facebook-video`, `instagram-photo`, `instagram-reel`, `x-video` (y en las fases
-2 y 3 `facebook-story`, `instagram-story`). Para volver a encenderla, quítala de
-la lista y repite el comando. Con `tiktok-story` apagada, una historia de TikTok
-tampoco se descarga desde Videos o Fotos.
+`facebook-video`, `instagram-photo`, `instagram-reel` y `x-video`
+(`facebook-story` e `instagram-story` siguen ocultas). Para volver a
+encenderla, quítala de la lista y repite el comando. Con `tiktok-story`
+apagada, una historia de TikTok tampoco se descarga desde Videos o Fotos.
 
 ## Herramientas ocultas
 
@@ -104,7 +104,7 @@ responde 404 y los textos generales dejan de nombrar su red.
 
 | Herramienta | Estado | Motivo |
 |---|---|---|
-| `facebook-story` | Oculta | Fase 3 |
+| `facebook-story` | Oculta | Facebook solo entrega historias con sesión y el dueño eligió no usar una cuenta (22 de noviembre de 2026) |
 | `instagram-story` | Oculta | Instagram solo entrega historias con sesión y el dueño eligió no usar una cuenta (22 de noviembre de 2026) |
 
 Las tres herramientas de TikTok (`tiktok-video`, `tiktok-photo` y
@@ -286,6 +286,17 @@ formato de
 descomenta `COOKIE_PATH` y el volumen en `docker-compose.yml` y reinicia
 `cobalt`. Ni `cookies.json` ni `keys.json` van al repositorio. Cobalt usa
 además esa sesión con fotos y reels cuando no los consigue sin ella.
+
+## Fase 3: historias de Facebook
+
+La herramienta `facebook-story` sigue oculta por decisión del dueño (22 de
+noviembre de 2026): Facebook solo entrega una historia a una sesión iniciada.
+Ese día, con dos historias activas (una de video y otra de foto) y sin sesión,
+sus enlaces llevaban al login en www, m y mbasic, el plugin de inserción
+respondía que no estaba disponible, yt-dlp no reconocía el enlace y Cobalt
+respondía `error.api.link.unsupported`. Ningún motor abierto lee historias de
+Facebook: si algún día se retoma, hace falta el servicio de historias de la
+especificación (§5) con las cookies de una cuenta dedicada.
 
 ## Runtime
 
