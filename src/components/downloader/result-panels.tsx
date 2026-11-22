@@ -255,115 +255,195 @@ export function PickerResult({
   onDownloadVideo: () => void;
 }) {
   // A lone item leaves nothing to choose: no checkbox and no selection buttons.
-  const single = items.length === 1;
+  if (items.length === 1) {
+    return (
+      <LoneItemResult
+        item={items[0]}
+        audio={audio}
+        slideshow={slideshow}
+        video={video}
+        labels={labels}
+        onDownload={onDownload}
+        onDownloadVideo={onDownloadVideo}
+      />
+    );
+  }
   const allSelected = selected.length === items.length;
   // With a video on offer, it is the main button and picking photos comes second.
   const selectedStyle = slideshow ? "btn-glass" : "btn-accent";
-  // Without a video, a lone item's own button is the main one.
-  const itemStyle = single && !slideshow ? "btn-accent" : "btn-glass border-[var(--line)]";
-  const tile = "relative block aspect-[3/4] overflow-hidden rounded-2xl bg-surface-container";
   return (
     <div className="grid gap-5">
       {slideshow ? (
-        <VideoDownload video={video} silent={!audio} single={single} labels={labels} onDownloadVideo={onDownloadVideo} />
+        <VideoDownload video={video} silent={!audio} single={false} labels={labels} onDownloadVideo={onDownloadVideo} />
       ) : null}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {items.map((item, index) => {
           const name = formatMessage(labels.item, { n: index + 1 });
-          const preview = item.thumb ?? (item.type === "photo" ? item.url : undefined);
           const isSelected = selected.includes(index);
-          const picture = preview ? (
-            // eslint-disable-next-line @next/next/no-img-element -- remote tunnel URLs, unknown sizes
-            <img src={preview} alt={name} loading="lazy" decoding="async" className="size-full object-cover" />
-          ) : (
-            <span className="flex size-full items-center justify-center text-[var(--accent-to)]">
-              <PlayGlyph size={28} />
-              <span className="sr-only">{name}</span>
-            </span>
-          );
-          const badge =
-            item.type !== "photo" ? (
-              <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[12px] font-medium text-white">
-                {labels.types[item.type]}
-              </span>
-            ) : null;
           return (
             <li key={item.url} className="grid gap-2">
-              {single ? (
-                <div className={tile}>
-                  {picture}
-                  {badge}
-                </div>
-              ) : (
-                <label className={`${tile} cursor-pointer`}>
-                  {picture}
-                  <span className="absolute left-0 top-0 flex size-11 items-center justify-center">
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => onToggle(index)}
-                      className="peer sr-only"
-                      aria-label={name}
-                    />
-                    <span className="inline-flex size-6 items-center justify-center rounded-full border border-white/90 bg-black/25 text-white peer-checked:border-transparent peer-checked:bg-white peer-checked:text-[var(--accent-to)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent-to)]">
-                      {isSelected ? <CheckGlyph size={14} /> : null}
-                    </span>
+              <label className={`${TILE} cursor-pointer`}>
+                <ItemPicture item={item} name={name} labels={labels} />
+                <span className="absolute left-0 top-0 flex size-11 items-center justify-center">
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => onToggle(index)}
+                    className="peer sr-only"
+                    aria-label={name}
+                  />
+                  <span className="inline-flex size-6 items-center justify-center rounded-full border border-white/90 bg-black/25 text-white peer-checked:border-transparent peer-checked:bg-white peer-checked:text-[var(--accent-to)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent-to)]">
+                    {isSelected ? <CheckGlyph size={14} /> : null}
                   </span>
-                  {badge}
-                </label>
-              )}
-              <a
-                href={item.url}
-                rel="noopener"
-                onClick={(event) => onDownload(event, { kind: "item", index })}
-                className={`btn ${itemStyle} inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-medium`}
-              >
-                <DownloadGlyph size={16} />
-                {labels.download}
-                <span className="sr-only">{name}</span>
-              </a>
+                </span>
+              </label>
+              <ItemDownload item={item} index={index} name={name} primary={false} labels={labels} onDownload={onDownload} />
             </li>
           );
         })}
       </ul>
 
-      {single && !audio ? null : (
-        <div className="flex flex-wrap gap-2">
-          {single ? null : (
-            <>
-              <button
-                type="button"
-                onClick={onDownloadSelected}
-                aria-disabled={selected.length === 0}
-                className={`btn ${selectedStyle} inline-flex h-12 grow items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium aria-disabled:opacity-60 sm:grow-0`}
-              >
-                <DownloadGlyph />
-                {formatMessage(labels.downloadSelected, { count: selected.length })}
-              </button>
-              <button
-                type="button"
-                onClick={onSelectAll}
-                className="btn btn-glass inline-flex h-12 items-center justify-center rounded-full px-5 text-[15px] font-medium"
-              >
-                {allSelected ? labels.selectNone : labels.selectAll}
-              </button>
-            </>
-          )}
-          {audio ? (
-            <a
-              href={audio.url}
-              download={audio.filename}
-              rel="noopener"
-              onClick={(event) => onDownload(event, { kind: "audio" })}
-              className="btn btn-glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium"
-            >
-              <AudioGlyph size={18} />
-              {labels.audio}
-            </a>
-          ) : null}
-        </div>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={onDownloadSelected}
+          aria-disabled={selected.length === 0}
+          className={`btn ${selectedStyle} inline-flex h-12 grow items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium aria-disabled:opacity-60 sm:grow-0`}
+        >
+          <DownloadGlyph />
+          {formatMessage(labels.downloadSelected, { count: selected.length })}
+        </button>
+        <button
+          type="button"
+          onClick={onSelectAll}
+          className="btn btn-glass inline-flex h-12 items-center justify-center rounded-full px-5 text-[15px] font-medium"
+        >
+          {allSelected ? labels.selectNone : labels.selectAll}
+        </button>
+        {audio ? <AudioDownload audio={audio} labels={labels} onDownload={onDownload} /> : null}
+      </div>
+      <p className="text-[13px] text-muted-ink">{labels.multiHint}</p>
+    </div>
+  );
+}
+
+const TILE = "relative block aspect-[3/4] overflow-hidden rounded-2xl bg-surface-container";
+
+/** An item's picture (its thumbnail, the photo itself, or a play glyph), saying when it is a video or a GIF. */
+function ItemPicture({ item, name, labels }: { item: PickerItem; name: string; labels: Labels }) {
+  const preview = item.thumb ?? (item.type === "photo" ? item.url : undefined);
+  return (
+    <>
+      {preview ? (
+        // eslint-disable-next-line @next/next/no-img-element -- remote tunnel URLs, unknown sizes
+        <img src={preview} alt={name} loading="lazy" decoding="async" className="size-full object-cover" />
+      ) : (
+        <span className="flex size-full items-center justify-center text-[var(--accent-to)]">
+          <PlayGlyph size={28} />
+          <span className="sr-only">{name}</span>
+        </span>
       )}
-      {items.length > 1 ? <p className="text-[13px] text-muted-ink">{labels.multiHint}</p> : null}
+      {item.type !== "photo" ? (
+        <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[12px] font-medium text-white">
+          {labels.types[item.type]}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+/** An item's own download button: the main one (`primary`) when there is no video to lead. */
+function ItemDownload({
+  item,
+  index,
+  name,
+  primary,
+  labels,
+  onDownload,
+}: {
+  item: PickerItem;
+  index: number;
+  name: string;
+  primary: boolean;
+  labels: Labels;
+  onDownload: DownloadClick;
+}) {
+  return (
+    <a
+      href={item.url}
+      rel="noopener"
+      onClick={(event) => onDownload(event, { kind: "item", index })}
+      className={`btn ${primary ? "btn-accent" : "btn-glass border-[var(--line)]"} inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-medium`}
+    >
+      <DownloadGlyph size={16} />
+      {labels.download}
+      <span className="sr-only">{name}</span>
+    </a>
+  );
+}
+
+function AudioDownload({ audio, labels, onDownload }: { audio: MediaFile; labels: Labels; onDownload: DownloadClick }) {
+  return (
+    <a
+      href={audio.url}
+      download={audio.filename}
+      rel="noopener"
+      onClick={(event) => onDownload(event, { kind: "audio" })}
+      className="btn btn-glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium"
+    >
+      <AudioGlyph size={18} />
+      {labels.audio}
+    </a>
+  );
+}
+
+/**
+ * A picker with one item, such as a photo post of one photo and its sound:
+ * nothing to select. In a narrow card the video comes first, then the picture
+ * with its button, then the sound. Once the card is 24rem wide, the picture
+ * stands on the left with the video and the sound beside it, so the card
+ * keeps no empty columns. The card's own width decides, not the screen's: on
+ * a laptop the card shares the screen with the form and is narrower than on a
+ * tablet. Its actions column fits its widest button (235 px in both languages).
+ */
+function LoneItemResult({
+  item,
+  audio,
+  slideshow,
+  video,
+  labels,
+  onDownload,
+  onDownloadVideo,
+}: {
+  item: PickerItem;
+  audio?: MediaFile;
+  slideshow?: MediaFile;
+  video: VideoState;
+  labels: Labels;
+  onDownload: DownloadClick;
+  onDownloadVideo: () => void;
+}) {
+  const name = formatMessage(labels.item, { n: 1 });
+  return (
+    <div className="@container">
+      <div className="grid gap-5 @sm:grid-cols-[minmax(7.5rem,14rem)_minmax(15rem,1fr)] @sm:grid-rows-[auto_1fr] @sm:gap-x-6">
+        {slideshow ? (
+          <div className="@sm:col-start-2 @sm:row-start-1">
+            <VideoDownload video={video} silent={!audio} single labels={labels} onDownloadVideo={onDownloadVideo} />
+          </div>
+        ) : null}
+        <div className="grid w-1/2 gap-2 @sm:col-start-1 @sm:row-span-2 @sm:row-start-1 @sm:w-auto">
+          <div className={TILE}>
+            <ItemPicture item={item} name={name} labels={labels} />
+          </div>
+          <ItemDownload item={item} index={0} name={name} primary={!slideshow} labels={labels} onDownload={onDownload} />
+        </div>
+        {audio ? (
+          <div className={`flex flex-wrap gap-2 @sm:col-start-2 @sm:self-start ${slideshow ? "@sm:row-start-2" : "@sm:row-start-1"}`}>
+            <AudioDownload audio={audio} labels={labels} onDownload={onDownload} />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

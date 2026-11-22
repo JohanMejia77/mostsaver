@@ -100,6 +100,24 @@ test("una sola foto con sonido → sin casilla ni botones de selección: el vide
   await expect(result(page).getByRole("button", { name: /seleccionados|Seleccionar todo|Quitar selección/ })).toHaveCount(0);
 });
 
+test("una sola foto en escritorio → el video y el audio al lado de la foto, sin columnas vacías", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/es/tiktok/descargar-fotos");
+  await field(page).fill("https://www.tiktok.com/@u/photo/one-photo");
+  await submit(page).click();
+  const photo = (await result(page).getByRole("img", { name: "Elemento 1" }).boundingBox())!;
+  for (const action of [
+    result(page).getByRole("button", { name: "Descargar video (MP4)" }),
+    result(page).getByRole("link", { name: "Descargar audio (MP3)" }),
+  ]) {
+    const box = (await action.boundingBox())!;
+    expect(box.x).toBeGreaterThan(photo.x + photo.width);
+    expect(box.y).toBeLessThan(photo.y + photo.height);
+    // On one line: the column fits its widest button.
+    expect(box.height).toBeLessThanOrEqual(48);
+  }
+});
+
 test("fotos de TikTok → si hay demasiados videos preparándose, se dice junto al botón", async ({ page }) => {
   await page.route("https://media.invalid/**", (route) =>
     route.fulfill({
