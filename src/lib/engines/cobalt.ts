@@ -68,6 +68,11 @@ function toPickerItem(entry: CobaltPickerEntry): PickerItem | null {
   return item;
 }
 
+/** Only the yt-dlp service says whether a post is a story; Cobalt never does. */
+function storyFlag(data: Record<string, unknown>): { story?: boolean } {
+  return typeof data.story === "boolean" ? { story: data.story } : {};
+}
+
 function mapResponse(data: Record<string, unknown>): ResolveResult {
   switch (data.status) {
     case "tunnel":
@@ -77,6 +82,7 @@ function mapResponse(data: Record<string, unknown>): ResolveResult {
       return {
         status: "single",
         file: { url: data.url, filename, type: typeFromFilename(filename) },
+        ...storyFlag(data),
       };
     }
     case "picker": {
@@ -85,7 +91,7 @@ function mapResponse(data: Record<string, unknown>): ResolveResult {
         .map((entry) => toPickerItem(entry as CobaltPickerEntry))
         .filter((item): item is PickerItem => item !== null);
       if (items.length === 0) return { status: "error", code: "private_or_gone" };
-      const result: ResolveResult = { status: "picker", items };
+      const result: ResolveResult = { status: "picker", items, ...storyFlag(data) };
       if (typeof data.audio === "string") {
         result.audio = {
           url: data.audio,

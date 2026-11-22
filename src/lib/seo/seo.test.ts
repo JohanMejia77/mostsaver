@@ -92,7 +92,11 @@ describe("sitemap", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "https://todosaver.example";
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
-    expect(urls.some((u) => u.includes("historias") || u.includes("story"))).toBe(false);
+    // Of the story tools, only TikTok's is published.
+    expect(urls.filter((u) => u.includes("historias") || u.includes("story"))).toEqual([
+      "https://todosaver.example/es/tiktok/descargar-historias",
+      "https://todosaver.example/en/tiktok/story-downloader",
+    ]);
     expect(urls).not.toContain("https://todosaver.example/es/x");
     expect(urls).not.toContain("https://todosaver.example/es/facebook");
     expect(urls).toContain("https://todosaver.example/es");
@@ -101,8 +105,8 @@ describe("sitemap", () => {
     expect(urls).toContain("https://todosaver.example/es/tiktok/descargar-fotos");
     expect(urls).toContain("https://todosaver.example/en/tiktok");
     expect(urls).toContain("https://todosaver.example/es/terminos");
-    // 2 landings + 4 hubs (Instagram, TikTok) + 12 tools + 4 legal pages
-    expect(entries).toHaveLength(22);
+    // 2 landings + 4 hubs (Instagram, TikTok) + 14 tools + 4 legal pages
+    expect(entries).toHaveLength(24);
     for (const entry of entries) {
       expect(Object.keys(entry.alternates?.languages ?? {}).sort()).toEqual(["en", "es", "x-default"]);
     }

@@ -47,8 +47,16 @@ function fail(code: ResolveErrorCode, suggestedTool?: ToolId) {
   return { http: HTTP_STATUS[code], result };
 }
 
-/** What the engine actually returned, when it is clearly one kind. */
-function contentKind(result: ResolveResult): ToolKind | undefined {
+/**
+ * What the engine actually returned, when it is clearly one kind: a story
+ * when the engine says so, otherwise a photo or a video. Only an engine that
+ * tells stories apart (the yt-dlp service) can say that what a story tool got
+ * is something else.
+ */
+function contentKind(result: ResolveResult, tool: Tool): ToolKind | undefined {
+  if (result.status === "error") return undefined;
+  if (result.story) return "story";
+  if (tool.kind === "story" && result.story === undefined) return undefined;
   if (result.status === "single") {
     if (result.file.type === "photo") return "photo";
     if (result.file.type === "video" || result.file.type === "gif") return "video";
@@ -61,10 +69,17 @@ function contentKind(result: ResolveResult): ToolKind | undefined {
   return undefined;
 }
 
+/** The network's story tool, when it is live and not switched off. */
+function storyToolFor(tool: Tool, deps: ResolveDeps): Tool | undefined {
+  return liveTools(tool.network).find((t) => t.kind === "story" && !deps.disabledTools.has(t.id));
+}
+
 /**
  * The whole decision behind POST /api/resolve, free of HTTP details so it can
  * be tested directly. Order: body and tool → kill switch → link → network →
- * stories routing → engine → suggestion when the content belongs elsewhere.
+ * stories routing → engine → suggestion when the content belongs elsewhere
+ * (or `unsupported` for a story whose tool is hidden or off, when only the
+ * engine could tell it was a story: TikTok's short links hide it).
  */
 export async function resolveRequest(
   body: unknown,
@@ -92,9 +107,7 @@ export async function resolveRequest(
   let engineTool: Tool = tool;
   let suggestedTool: ToolId | undefined;
   if (classification.kind === "story" && tool.kind !== "story") {
-    const storyTool = liveTools(tool.network).find(
-      (t) => t.kind === "story" && !deps.disabledTools.has(t.id),
-    );
+    const storyTool = storyToolFor(tool, deps);
     if (!storyTool) return fail("unsupported");
     engineTool = storyTool;
     suggestedTool = storyTool.id;
@@ -108,9 +121,13 @@ export async function resolveRequest(
   });
   if (result.status === "error") return fail(result.code);
 
-  if (!suggestedTool && tool.kind !== "story") {
-    const kind = contentKind(result);
-    if (kind && kind !== tool.kind) {
+  if (!suggestedTool) {
+    const kind = contentKind(result, tool);
+    if (kind === "story" && tool.kind !== "story") {
+      const storyTool = storyToolFor(tool, deps);
+      if (!storyTool) return fail("unsupported");
+      suggestedTool = storyTool.id;
+    } else if (kind && kind !== tool.kind) {
       suggestedTool = liveTools(tool.network).find((t) => t.kind === kind)?.id;
     }
   }

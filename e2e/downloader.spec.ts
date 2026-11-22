@@ -115,6 +115,33 @@ test("enlace de otra red → error con enlace a la herramienta correcta", async 
   );
 });
 
+test("historias de TikTok → la historia se descarga, con el campo y el botón a la vista", async ({ page }) => {
+  await page.goto("/es/tiktok/descargar-historias");
+  for (const locator of [field(page), submit(page)]) {
+    const box = await locator.boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(667);
+  }
+  await field(page).fill("https://vt.tiktok.com/ZSstory/");
+  await submit(page).click();
+  await expect(result(page).getByRole("link", { name: "Descargar" })).toHaveAttribute(
+    "href",
+    "https://media.invalid/tunnel?id=mock",
+  );
+  // A story in its own tool: no note pointing elsewhere.
+  await expect(page.getByRole("status").getByRole("link")).toHaveCount(0);
+});
+
+test("una historia pegada en videos de TikTok se descarga y lleva a Historias de TikTok", async ({ page }) => {
+  await page.goto("/es/tiktok/descargar-videos");
+  await field(page).fill("https://vt.tiktok.com/ZSstory/");
+  await submit(page).click();
+  await expect(result(page).getByRole("link", { name: "Descargar" })).toBeVisible();
+  await expect(page.getByRole("status").getByRole("link", { name: "Ir a Historias de TikTok" })).toHaveAttribute(
+    "href",
+    "/es/tiktok/descargar-historias",
+  );
+});
+
 test('enlace "private" → mensaje de contenido privado o eliminado', async ({ page }) => {
   await page.goto("/es/x/descargar-videos");
   await field(page).fill("https://x.com/private/status/1");

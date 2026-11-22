@@ -6,17 +6,33 @@
  *
  *   bun run check:tools                       # the site on http://localhost:3000
  *   CHECK_BASE_URL=https://todosaver.example.com bun run check:tools
+ *   bun run check:tools tiktok-story <link> [<link>…]   # only these links
  *
- * Links live in scripts/check-links.json (tool id → public links). Requests are
- * spaced 3.2 s apart to stay under the site's 20 per minute limit. Exits 1 when
- * anything fails.
+ * Links live in scripts/check-links.json (tool id → public links). Stories
+ * expire after 24 hours, so story tools have no fixed links: pass live ones on
+ * the command line. Requests are spaced 3.2 s apart to stay under the site's
+ * 20 per minute limit. Exits 1 when anything fails.
  */
 import links from "./check-links.json";
 
 type Result =
-  | { status: "single"; file: { url: string; filename: string } }
-  | { status: "picker"; items: { url: string }[]; audio?: { url: string }; slideshow?: { url: string } }
+  | { status: "single"; file: { url: string; filename: string }; story?: boolean; suggestedTool?: string }
+  | {
+      status: "picker";
+      items: { url: string }[];
+      audio?: { url: string };
+      slideshow?: { url: string };
+      story?: boolean;
+      suggestedTool?: string;
+    }
   | { status: "error"; code: string };
+
+const [argTool, ...argLinks] = process.argv.slice(2);
+if (argTool && argLinks.length === 0) {
+  console.error("Usage: bun run check:tools [<tool id> <link> [<link>…]]");
+  process.exit(2);
+}
+const toCheck: Record<string, string[]> = argTool ? { [argTool]: argLinks } : links;
 
 const base = (process.env.CHECK_BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 const GAP_MS = 3200;
@@ -46,7 +62,7 @@ async function preparedVideo(url: string): Promise<string> {
 
 const rows: { tool: string; link: string; result: string; detail: string }[] = [];
 let first = true;
-for (const [tool, urls] of Object.entries(links as Record<string, string[]>)) {
+for (const [tool, urls] of Object.entries(toCheck)) {
   for (const url of urls) {
     if (!first) await pause(GAP_MS);
     first = false;
@@ -66,7 +82,9 @@ for (const [tool, urls] of Object.entries(links as Record<string, string[]>)) {
       } else {
         const fileUrl = data.status === "single" ? data.file.url : data.items[0]?.url;
         const count = data.status === "picker" ? `${data.items.length} items${data.audio ? " + audio" : ""}` : "1 file";
-        detail = `${data.status}, ${count}, ${await firstBytes(fileUrl)}`;
+        // A story, and content the site points to another tool, still download: say so.
+        const notes = [data.story ? "story" : "", data.suggestedTool ? `suggests ${data.suggestedTool}` : ""].filter(Boolean);
+        detail = `${data.status}, ${count}, ${notes.map((note) => `${note}, `).join("")}${await firstBytes(fileUrl)}`;
         // The sound of a photo post has its own path (an MP3 relay or ffmpeg): it is checked too.
         if (data.status === "picker" && data.audio) detail += `; audio ${await firstBytes(data.audio.url)}`;
         // So is the post as one video, made by ffmpeg on request.

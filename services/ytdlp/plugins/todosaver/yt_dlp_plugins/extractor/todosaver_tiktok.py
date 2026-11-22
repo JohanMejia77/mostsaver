@@ -1,16 +1,24 @@
-"""TodoSaver: TikTok photo posts through yt-dlp's own TikTok extractor.
+"""TodoSaver: what yt-dlp's TikTok extractor leaves out of a TikTok post.
 
-yt-dlp reads a photo post like a video (its sound comes out as an audio-only
-format), but no built-in extractor takes /@user/photo/<id> links and the
-photos are left out. This extractor takes those links, has TikTokIE fetch the
-post exactly as it does for a video (same requests, same handling of TikTok's
-pages) and adds the photos to the result as `todosaver_photos`: for each photo,
-in the post's order, the URLs TikTok lists for it and its size.
+yt-dlp reads every TikTok post from its /video/ page: a video's formats or,
+for a photo post, only its sound (as an audio-only format), leaving the photos
+out. No built-in extractor takes /@user/photo/<id> links either.
 
-The TodoSaver service loads it with `--plugin-dirs` (services/ytdlp/plugins).
-It relies on TikTokIE's web extraction (`_create_url`,
-`_extract_web_data_and_status`, `_parse_aweme_video_web`): after updating
-yt-dlp, run `bun run check:tools` with photo posts.
+- TodoSaverTikTokIE takes the links TikTokIE takes and extracts them exactly
+  as TikTokIE does (same requests, same handling of TikTok's pages). It only
+  adds to the result:
+  - `todosaver_photos`, for a photo post: each photo in the post's order, with
+    the URLs TikTok lists for it and its size. Photo stories need it: their
+    short links lead to a /video/ address, never to /photo/;
+  - `todosaver_story`: true for a story (a post TikTok removes 24 hours after
+    it was posted), false for any other post.
+- TodoSaverTikTokPhotoIE takes /@user/photo/<id> links and reads the post from
+  its /video/ page, the same way.
+
+The TodoSaver service loads them with `--plugin-dirs` (services/ytdlp/plugins)
+and lists them in `--use-extractors` instead of TikTokIE. They rely on
+TikTokIE's web extraction (`_create_url`, `_extract_web_data_and_status`,
+`_parse_aweme_video_web`): after updating yt-dlp, run `bun run check:tools`.
 """
 
 from yt_dlp.extractor.tiktok import TikTokIE
@@ -18,11 +26,28 @@ from yt_dlp.utils import ExtractorError, int_or_none, url_or_none
 from yt_dlp.utils.traversal import traverse_obj
 
 
-class TodoSaverTikTokPhotoIE(TikTokIE):
-    IE_NAME = 'TodoSaverTikTokPhoto'
-    _VALID_URL = r'https?://(?:www\.|m\.)?tiktok\.com/@(?P<user_id>[\w.-]+)/photo/(?P<id>\d+)'
+class TodoSaverTikTokIE(TikTokIE):
+    IE_NAME = 'TodoSaverTikTok'
     _EMBED_REGEX = []
     _TESTS = []
+
+    def _parse_aweme_video_web(self, aweme_detail, webpage_url, video_id, extract_flat=False):
+        info = super()._parse_aweme_video_web(aweme_detail, webpage_url, video_id, extract_flat=extract_flat)
+        images = traverse_obj(aweme_detail, ('imagePost', 'images', {list}))
+        if images:
+            info['todosaver_photos'] = [{
+                'urls': traverse_obj(image, ('imageURL', 'urlList', ..., {url_or_none})) or [],
+                'width': traverse_obj(image, ('imageWidth', {int_or_none})),
+                'height': traverse_obj(image, ('imageHeight', {int_or_none})),
+            } for image in images]
+        # A story says when it expires, in milliseconds; other posts have no such field.
+        info['todosaver_story'] = bool(traverse_obj(aweme_detail, ('story', 'ExpiredAt', {int_or_none})))
+        return info
+
+
+class TodoSaverTikTokPhotoIE(TodoSaverTikTokIE):
+    IE_NAME = 'TodoSaverTikTokPhoto'
+    _VALID_URL = r'https?://(?:www\.|m\.)?tiktok\.com/@(?P<user_id>[\w.-]+)/photo/(?P<id>\d+)'
 
     def _real_extract(self, url):
         post_id, user_id = self._match_valid_url(url).group('id', 'user_id')
@@ -34,11 +59,4 @@ class TodoSaverTikTokPhotoIE(TikTokIE):
             self.raise_login_required('This post is private. Log into an account that has access')
         if not post or status != 0:
             raise ExtractorError(f'Post not available, status code {status}', video_id=post_id, expected=True)
-
-        info = self._parse_aweme_video_web(post, page_url, post_id)
-        info['todosaver_photos'] = [{
-            'urls': traverse_obj(image, ('imageURL', 'urlList', ..., {url_or_none})) or [],
-            'width': traverse_obj(image, ('imageWidth', {int_or_none})),
-            'height': traverse_obj(image, ('imageHeight', {int_or_none})),
-        } for image in traverse_obj(post, ('imagePost', 'images', {list})) or []]
-        return info
+        return self._parse_aweme_video_web(post, page_url, post_id)

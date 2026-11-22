@@ -15,31 +15,34 @@ import {
 } from "./registry";
 
 describe("registry", () => {
-  test("hay 9 herramientas y 6 live", () => {
+  test("hay 9 herramientas y 7 live", () => {
     expect(TOOLS).toHaveLength(9);
-    expect(liveTools()).toHaveLength(6);
+    expect(liveTools()).toHaveLength(7);
   });
 
-  test("TikTok usa el servicio yt-dlp para videos y fotos; el resto sigue en Cobalt", () => {
+  test("TikTok usa el servicio yt-dlp para videos, fotos e historias; el resto sigue en Cobalt", () => {
     expect(getTool("tiktok-video").engine).toBe("ytdlp");
     expect(getTool("tiktok-photo").engine).toBe("ytdlp");
+    expect(getTool("tiktok-story").engine).toBe("ytdlp");
     expect(getTool("instagram-reel").engine).toBe("cobalt");
     expect(getTool("x-video").engine).toBe("cobalt");
   });
 
-  test("TikTok: videos y fotos activos; las historias, ocultas", () => {
-    expect(liveTools("tiktok").map((t) => t.id)).toEqual(["tiktok-video", "tiktok-photo"]);
-    expect(getTool("tiktok-story").status).toBe("hidden");
+  test("TikTok: videos, fotos e historias activos", () => {
+    expect(liveTools("tiktok").map((t) => t.id)).toEqual(["tiktok-video", "tiktok-photo", "tiktok-story"]);
   });
 
-  test("las tres herramientas de historias empiezan ocultas", () => {
+  test("de las tres herramientas de historias, solo la de TikTok está publicada", () => {
     const stories = TOOLS.filter((t) => t.kind === "story");
     expect(stories.map((t) => t.id).sort()).toEqual([
       "facebook-story",
       "instagram-story",
       "tiktok-story",
     ]);
-    expect(stories.every((t) => t.status === "hidden")).toBe(true);
+    expect(stories.filter((t) => t.status === "hidden").map((t) => t.id).sort()).toEqual([
+      "facebook-story",
+      "instagram-story",
+    ]);
   });
 
   test("rutas localizadas", () => {
@@ -61,7 +64,8 @@ describe("registry", () => {
     );
     expect(findTool("es", "tiktok", "descargar-videos")?.id).toBe("tiktok-video");
     expect(findTool("en", "tiktok", "photo-downloader")?.id).toBe("tiktok-photo");
-    expect(findTool("es", "tiktok", "descargar-historias")).toBeUndefined();
+    expect(findTool("es", "tiktok", "descargar-historias")?.id).toBe("tiktok-story");
+    expect(findTool("en", "tiktok", "story-downloader")?.id).toBe("tiktok-story");
     expect(findTool("en", "instagram", "reels-downloader")?.id).toBe(
       "instagram-reel",
     );

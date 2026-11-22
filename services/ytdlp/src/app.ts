@@ -7,7 +7,7 @@ import type { RenderJob, createRenderer } from "./render";
 import { MAX_VIDEO_SECONDS } from "./slideshow";
 import type { createSlots } from "./slots";
 import type { TunnelEntry, createTunnelStore } from "./tunnels";
-import type { Download, YtdlpResult } from "./ytdlp";
+import type { Download, YtdlpInfo, YtdlpResult } from "./ytdlp";
 
 /**
  * The whole resolve answers within this budget, below the web's 20 s timeout
@@ -142,7 +142,8 @@ export interface IdleTimeouts {
 
 /**
  * The service, with the same API as Cobalt: `POST /` resolves a TikTok link
- * into a tunnel (a video) or a picker (a photo post's photos and sound), and
+ * into a tunnel (a video, or a lone photo) or a picker (a photo post's photos
+ * and sound), saying in `story` whether the post is a story, and
  * `GET /ytdlp/tunnel?id=` (the public path, so development and production
  * share URLs) streams a file. Links and file URLs are never logged.
  */
@@ -176,16 +177,33 @@ export function createApp(deps: AppDeps) {
   const tooMany = () => plain(429, "Too many downloads", { "Retry-After": "10" });
 
   /**
-   * A photo post's photos, sound and video, each behind its own tunnel, the
-   * way Cobalt answers a picker (the video is this service's addition).
+   * Whether the post is a story, so the site can point to its story tool
+   * (this service's addition to Cobalt's answers); nothing when yt-dlp's
+   * answer does not say.
    */
-  function photoPicker(post: PhotoPost): Response {
+  const storyOf = (info: YtdlpInfo) => (info.story === undefined ? {} : { story: info.story });
+
+  /**
+   * A photo post's photos, sound and video, each behind its own tunnel, the
+   * way Cobalt answers a picker (the video is this service's addition). A lone
+   * photo without a sound (most photo stories) is one file instead, the way
+   * Cobalt answers a single photo: there is nothing to choose from.
+   */
+  function photoAnswer(post: PhotoPost, extra: { story?: boolean }): Response {
     const base = `tiktok-${post.id.replace(/[^\w-]/g, "")}`;
+    const extOf = (photo: PhotoPost["photos"][number]) => photo.ext.replace(/[^a-z0-9]/gi, "") || "jpg";
+    if (post.photos.length === 1 && !post.audio) {
+      const [photo] = post.photos;
+      const ext = extOf(photo);
+      const filename = `${base}.${ext}`;
+      const url = tunnelUrl({ kind: "photo", url: photo.url, filename, ext });
+      return Response.json({ status: "tunnel", url, filename, ...extra }, { headers: NO_STORE });
+    }
     const picker = post.photos.map((photo, index) => {
-      const ext = photo.ext.replace(/[^a-z0-9]/gi, "") || "jpg";
+      const ext = extOf(photo);
       return { type: "photo", url: tunnelUrl({ kind: "photo", url: photo.url, filename: `${base}-${index + 1}.${ext}`, ext }) };
     });
-    const answer: Record<string, unknown> = { status: "picker", picker };
+    const answer: Record<string, unknown> = { status: "picker", picker, ...extra };
     if (post.audio) {
       const audioFilename = `${base}-audio.mp3`;
       answer.audio = tunnelUrl({ kind: "audio", url: post.audio, filename: audioFilename, ext: "mp3" });
@@ -367,7 +385,7 @@ export function createApp(deps: AppDeps) {
         log(`ytdlp: photos failed: ${photos.reason}`);
         return error(400, photos.code);
       }
-      if (photos) return photoPicker(photos.post);
+      if (photos) return photoAnswer(photos.post, storyOf(result.info));
 
       const format = pickFormat(result.info.formats);
       if (!format) {
@@ -378,7 +396,7 @@ export function createApp(deps: AppDeps) {
       const ext = (format.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
       const filename = `tiktok-${result.info.id.replace(/[^\w-]/g, "")}.${ext}`;
       const url = tunnelUrl({ kind: "video", source: link, formatId: format.format_id, filename, ext });
-      return Response.json({ status: "tunnel", url, filename }, { headers: NO_STORE });
+      return Response.json({ status: "tunnel", url, filename, ...storyOf(result.info) }, { headers: NO_STORE });
     } finally {
       release();
     }

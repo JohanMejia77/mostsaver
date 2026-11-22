@@ -62,12 +62,13 @@ export const NETWORKS: Network[] = [
 
 /**
  * Every tool, live or not. A tool turns `live` only after it works with real
- * public links (spec §3). Story tools stay hidden until phases 2 and 3.
+ * public links (spec §3). Instagram's and Facebook's story tools stay hidden
+ * until phases 2 and 3.
  *
  * TikTok (2026-11-13): Cobalt 11.7.1 answers error.api.fetch.fail for every
- * TikTok link, so both TikTok tools run on the yt-dlp service: videos through
- * yt-dlp, and photo posts read by the service itself, since yt-dlp does not
- * take them (2026-11-19, infra/README.md).
+ * TikTok link, so every TikTok tool runs on the yt-dlp service, with its own
+ * plugin for what yt-dlp leaves out: a photo post's photos, and whether a post
+ * is a story (infra/README.md).
  */
 export const TOOLS: Tool[] = [
   {
@@ -89,13 +90,14 @@ export const TOOLS: Tool[] = [
     slug: { es: "descargar-fotos", en: "photo-downloader" },
   },
   {
-    // Engine is settled in phase 3: Cobalt if it resolves TikTok stories,
-    // otherwise the stories service.
+    // A story is a TikTok post that expires: yt-dlp reads it like any post,
+    // with no account (2026-11-22). Video stories come as a video, photo
+    // stories as their photos (and their sound, when they have one).
     id: "tiktok-story",
     network: "tiktok",
     kind: "story",
-    engine: "stories",
-    status: "hidden",
+    engine: "ytdlp",
+    status: "live",
     slug: { es: "descargar-historias", en: "story-downloader" },
   },
   {

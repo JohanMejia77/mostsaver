@@ -9,11 +9,15 @@ function placeholderPhoto(n: number, hue: number): string {
  * Offline engine for development and tests. The link decides the answer:
  * `picker` → three photos with audio (and, on TikTok, the post as a video),
  * `private` → private_or_gone, `down` → engine_down, anything else → one video.
+ * On TikTok it also says whether the post is a story, as the yt-dlp service
+ * does: only links with `story` in them are.
  */
 export function createMockEngine(): MediaEngine {
   return {
     async resolve({ url }) {
       const href = url.href;
+      const tiktok = url.hostname.endsWith("tiktok.com");
+      const story = tiktok ? { story: href.includes("story") } : {};
       if (href.includes("private")) {
         return { status: "error", code: "private_or_gone" };
       }
@@ -34,7 +38,7 @@ export function createMockEngine(): MediaEngine {
             type: "audio",
           },
           // Only the yt-dlp service turns photo posts into a video, and only on TikTok.
-          ...(url.hostname.endsWith("tiktok.com")
+          ...(tiktok
             ? {
                 slideshow: {
                   url: "https://media.invalid/tunnel?id=mock-slideshow",
@@ -43,6 +47,7 @@ export function createMockEngine(): MediaEngine {
                 },
               }
             : {}),
+          ...story,
         };
       }
       return {
@@ -52,6 +57,7 @@ export function createMockEngine(): MediaEngine {
           filename: "mock-video.mp4",
           type: "video",
         },
+        ...story,
       };
     },
   };

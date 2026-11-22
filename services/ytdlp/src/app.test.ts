@@ -150,6 +150,8 @@ describe("POST /", () => {
     expect(data.url).toMatch(/^https:\/\/media\.example\.com\/ytdlp\/tunnel\?id=[\w-]{22,}$/);
     expect(data.filename).toBe("tiktok-7704834703446117662.mp4");
     expect(resolved).toEqual([VIDEO]);
+    // yt-dlp's answer did not say whether it is a story: neither does the service.
+    expect(data).not.toHaveProperty("story");
   });
 
   test("yt-dlp recibe el enlace normalizado que se validó, no el texto pegado", async () => {
@@ -608,6 +610,48 @@ describe("POST / con una publicación de fotos", () => {
   });
 });
 
+describe("POST / con una historia o una sola foto", () => {
+  const STORY = "https://vt.tiktok.com/ZS9abcStory/";
+  const ONE = [{ urls: [`${CDN}a~tplv-photomode-image.jpeg?x-signature=1`], width: 1440, height: 2560 }];
+  type Answer = { status: string; url?: string; filename?: string; story?: boolean; picker?: unknown[]; audio?: string };
+  const answerFor = async (info: YtdlpInfo, renders?: ReturnType<typeof createRenderer>) => {
+    const { app } = setup({ renders, resolve: async () => ({ ok: true, info }) });
+    return { app, data: (await (await app.fetch(post({ url: STORY }))).json()) as Answer };
+  };
+
+  test("dice si un video es una historia, como lo dice el plugin", async () => {
+    const story = await answerFor({ id: "7711000000000000001", formats, story: true });
+    expect(story.data).toMatchObject({ status: "tunnel", filename: "tiktok-7711000000000000001.mp4", story: true });
+    expect((await answerFor({ id: "7704834703446117662", formats, story: false })).data.story).toBe(false);
+  });
+
+  test("una sola foto sin sonido (casi todas las historias de foto) es un solo archivo, que se descarga como JPEG", async () => {
+    const { app, data } = await answerFor(photoInfo({ photos: ONE, formats: [], duration: undefined, story: true }), fakeRenders().renders);
+    expect(data).toEqual({
+      status: "tunnel",
+      url: expect.stringMatching(/^https:\/\/media\.example\.com\/ytdlp\/tunnel\?id=[\w-]{22,}$/),
+      filename: "tiktok-7704774145829063967.jpg",
+      story: true,
+    });
+    const response = await app.fetch(new Request(data.url ?? ""));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/jpeg");
+    expect(response.headers.get("content-disposition")).toBe('attachment; filename="tiktok-7704774145829063967.jpg"');
+  });
+
+  test("una historia de fotos con sonido llega como cualquier publicación de fotos: fotos, sonido y video", async () => {
+    const { data } = await answerFor(photoInfo({ story: true }), fakeRenders().renders);
+    expect(data).toMatchObject({ status: "picker", story: true });
+    expect(data.picker).toHaveLength(2);
+    expect(data.audio).toBeTruthy();
+    expect(data).toHaveProperty("slideshow");
+    // One photo with its sound is a post to play, not a lone photo.
+    const single = await answerFor(photoInfo({ photos: ONE, story: false }), fakeRenders().renders);
+    expect(single.data).toMatchObject({ status: "picker", story: false });
+    expect(single.data.picker).toHaveLength(1);
+  });
+});
+
 describe("GET /tunnel de fotos y sonido", () => {
   async function pickerOf(app: ReturnType<typeof setup>["app"]): Promise<Picker> {
     return (await (await app.fetch(post({ url: PHOTOS }))).json()) as Picker;
@@ -730,13 +774,14 @@ describe("el video de una publicación de fotos", () => {
     expect(data.audio).toBeTruthy();
   });
 
-  test("sin videos activados, sin sonido y una sola foto, o con un sonido de más de 10 minutos, no hay video", async () => {
+  test("sin videos activados, con una sola foto sin sonido, o con un sonido de más de 10 minutos, no hay video", async () => {
     const plain = setup();
     expect(((await (await plain.app.fetch(post({ url: PHOTOS }))).json()) as { slideshow?: string }).slideshow).toBeUndefined();
 
     const one = [{ urls: [`${CDN}a.jpeg`] }];
     const sound = [{ format_id: "audio", url: `${CDN}s`, vcodec: "none" }];
     const cases: YtdlpInfo[] = [
+      // A lone silent photo is a single file, never a video.
       photoInfo({ photos: one, formats: [], duration: undefined }),
       photoInfo({ photos: one, formats: sound, duration: 601 }),
     ];

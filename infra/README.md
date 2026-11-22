@@ -7,7 +7,7 @@ Todo corre en un solo servidor con Docker Compose:
 | `proxy` (Caddy) | HTTPS automático, compresión, enruta por dominio | Puertos 80 y 443 |
 | `web` (Next.js con Bun) | Páginas y `POST /api/resolve` | Solo a Caddy |
 | `cobalt` | Resuelve enlaces y sirve los archivos (túneles) de Instagram, Facebook y X | Solo `/tunnel` a través de Caddy |
-| `ytdlp` | Lo mismo para TikTok, con la misma API que Cobalt: videos y publicaciones de fotos con yt-dlp (más un plugin propio para las fotos); de las fotos entrega cada foto, el sonido en MP3 y un video con todo | Solo `/ytdlp/tunnel` a través de Caddy |
+| `ytdlp` | Lo mismo para TikTok, con la misma API que Cobalt: videos, publicaciones de fotos e historias con yt-dlp (más un plugin propio para las fotos y las historias); de las fotos entrega cada foto, el sonido en MP3 y un video con todo | Solo `/ytdlp/tunnel` a través de Caddy |
 | `watchtower` | Actualiza Cobalt cuando sale una versión nueva | Nada |
 
 Los puntos que resuelven enlaces (`POST /` de Cobalt y del servicio `ytdlp`)
@@ -89,10 +89,11 @@ DISABLED_TOOLS=instagram-photo,instagram-reel
 docker compose up -d web
 ```
 
-Identificadores: `tiktok-video`, `tiktok-photo`, `facebook-video`,
-`instagram-photo`, `instagram-reel`, `x-video` (y en las fases 2 y 3
-`tiktok-story`, `facebook-story`, `instagram-story`). Para volver a encenderla,
-quítala de la lista y repite el comando.
+Identificadores: `tiktok-video`, `tiktok-photo`, `tiktok-story`,
+`facebook-video`, `instagram-photo`, `instagram-reel`, `x-video` (y en las fases
+2 y 3 `facebook-story`, `instagram-story`). Para volver a encenderla, quítala de
+la lista y repite el comando. Con `tiktok-story` apagada, una historia de TikTok
+tampoco se descarga desde Videos o Fotos.
 
 ## Herramientas ocultas
 
@@ -103,25 +104,29 @@ responde 404 y los textos generales dejan de nombrar su red.
 
 | Herramienta | Estado | Motivo |
 |---|---|---|
-| `tiktok-story`, `facebook-story` | Ocultas | Fase 3 |
+| `facebook-story` | Oculta | Fase 3 |
 | `instagram-story` | Oculta | Fase 2 (cookies) |
 
-Las dos herramientas de TikTok (`tiktok-video` y `tiktok-photo`) usan el
-servicio `ytdlp`, no Cobalt: Cobalt 11.7.1 falla con todos los enlaces de
-TikTok (comprobado el 13 de noviembre de 2026).
+Las tres herramientas de TikTok (`tiktok-video`, `tiktok-photo` y
+`tiktok-story`) usan el servicio `ytdlp`, no Cobalt: Cobalt 11.7.1 falla con
+todos los enlaces de TikTok (comprobado el 13 de noviembre de 2026).
 
 ## Fotos de TikTok
 
-yt-dlp no trae extractor para las publicaciones de fotos (`/photo/`), así que
-el servicio le añade uno: un plugin de yt-dlp
+yt-dlp lee una publicación de fotos como un video y deja fuera las fotos, y no
+trae extractor para los enlaces `/photo/`. El servicio le añade un plugin
 (`services/ytdlp/plugins/todosaver/yt_dlp_plugins/extractor/todosaver_tiktok.py`)
-que hereda del extractor de TikTok, le pide la publicación exactamente como
-para un video y añade las fotos a su respuesta. El servicio ya no pide páginas
-de TikTok por su cuenta: todo enlace de TikTok (videos, enlaces cortos de
-`vm.tiktok.com` y `vt.tiktok.com`, y fotos) pasa por yt-dlp, una sola vez. Del
-resultado, el servicio toma cada foto en JPEG y el sonido completo, y los
-retransmite por sus túneles. El sonido sale siempre en MP3: si TikTok lo sirve
-en M4A, ffmpeg (incluido en la imagen) lo convierte al vuelo.
+con dos extractores que heredan del de TikTok: uno toma los mismos enlaces que
+él (`/video/`) y otro los `/photo/`. Los dos piden la publicación exactamente
+como yt-dlp pide un video y solo añaden a su respuesta las fotos y si la
+publicación es una historia. El servicio usa el del plugin en lugar del de
+yt-dlp y ya no pide páginas de TikTok por su cuenta: todo enlace de TikTok
+(videos, enlaces cortos de `vm.tiktok.com` y `vt.tiktok.com`, fotos e
+historias) pasa por yt-dlp, una sola vez. Del resultado, el servicio toma cada
+foto en JPEG y el sonido completo, y los retransmite por sus túneles. El sonido
+sale siempre en MP3: si TikTok lo sirve en M4A, ffmpeg (incluido en la imagen)
+lo convierte al vuelo. Una publicación de una sola foto sin sonido se entrega
+como un solo archivo.
 
 TikTok responde a veces con una página de espera ("Please wait…") cuando recibe
 varias peticiones seguidas desde la misma IP. yt-dlp la atiende por su cuenta,
@@ -132,8 +137,9 @@ seguidas, un 5xx), el servicio la repite una sola vez, tras 1,5 s, si aún queda
 tiempo: la misma petición suele funcionar segundos después.
 
 El plugin usa piezas internas del extractor de TikTok de yt-dlp. Al actualizar
-yt-dlp, ejecuta `bun run check:tools`: si las fotos fallan y los videos no, el
-plugin necesita un ajuste. Su prueba sin red corre dentro de la imagen:
+yt-dlp, ejecuta `bun run check:tools`: si fallan videos y fotos a la vez, o
+solo las fotos, el plugin puede necesitar un ajuste. Su prueba sin red corre
+dentro de la imagen:
 
 ```bash
 docker run --rm -v "$PWD/services/ytdlp:/work" -w /work --entrypoint bun infra-ytdlp test src/plugin.test.ts
@@ -165,10 +171,27 @@ esperan su turno hasta 2 minutos. Con `SLIDESHOW_RENDERS=0` en `infra/.env` y
 `docker compose up -d ytdlp`, la web deja de ofrecer el video y quedan las
 fotos y el MP3.
 
+### Historias de TikTok
+
+Una historia es una publicación de TikTok que caduca a las 24 horas. Su enlace
+corto lleva a su página `/video/`, también el de una historia de foto, y TikTok
+la sirve sin sesión, así que el servicio la lee como cualquier otra
+publicación: una historia de video sale en MP4 y una de foto como su foto (con
+su sonido en MP3 y el video, si tiene sonido o varias fotos). El plugin dice si
+la publicación es una historia y la web lo usa para señalar la herramienta
+adecuada cuando alguien pega una historia en Videos o Fotos, o un video normal
+en Historias. No hay cuenta ni cookies de por medio.
+
+Para una publicación que no existe, TikTok responde con el estado 10204 (yt-dlp
+lo redacta como un bloqueo de la IP, "Your IP address is blocked from accessing
+this post"), y la página dice que el contenido puede ser privado, haberse
+borrado o haber caducado.
+
 ## Actualizar yt-dlp
 
 TikTok cambia a menudo y yt-dlp lo sigue con versiones nuevas. Cuando TikTok
-empiece a fallar en `check:tools` (videos o fotos: los dos pasan por yt-dlp):
+empiece a fallar en `check:tools` (videos, fotos o historias: todos pasan por
+yt-dlp):
 
 1. Mira la última versión en https://github.com/yt-dlp/yt-dlp/releases y copia
    de su `SHA2-256SUMS` el valor de la línea `yt-dlp`.
@@ -190,8 +213,9 @@ paso 3.
 El servicio no añade nada propio para esquivar las protecciones de TikTok (ni
 `--impersonate`, ni user agents propios, ni proxies): usa yt-dlp tal cual, que
 atiende por su cuenta la página de espera de TikTok. Si yt-dlp deja de
-funcionar, apaga las herramientas con `DISABLED_TOOLS=tiktok-video,tiktok-photo`
-mientras sale una versión nueva.
+funcionar, apaga las herramientas con
+`DISABLED_TOOLS=tiktok-video,tiktok-photo,tiktok-story` mientras sale una
+versión nueva.
 
 La misma imagen trae ffmpeg desde los paquetes de Debian. Para recoger sus
 parches de seguridad, reconstrúyela sin caché:
@@ -204,6 +228,14 @@ parches de seguridad, reconstrúyela sin caché:
 archivo. Ejecútalo tras desplegar y cuando sospeches que algo falla: las redes
 tratan distinto a las IP de centros de datos que a tu conexión de casa, así que
 lo que funciona en local puede fallar en el VPS.
+
+Las historias caducan a las 24 horas, así que no tienen enlaces fijos en ese
+archivo. Para comprobarlas, copia el enlace de una o varias historias públicas
+activas (botón Compartir) y pásalos al script; solo comprueba esos:
+
+```bash
+CHECK_BASE_URL=https://tu-dominio.com bun run check:tools tiktok-story https://vt.tiktok.com/… https://vt.tiktok.com/…
+```
 
 No hay monitorización automática en esta fase.
 

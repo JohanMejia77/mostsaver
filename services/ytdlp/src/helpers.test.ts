@@ -8,7 +8,7 @@ import { type YtdlpFormat, pickFormat } from "./formats";
 import { TIKTOK_HOSTS, isTikTokCdnUrl, isTikTokUrl } from "./hosts";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
-import { PHOTO_EXTRACTOR, runYtdlp, startDownload } from "./ytdlp";
+import { PHOTO_EXTRACTOR, POST_EXTRACTOR, runYtdlp, startDownload } from "./ytdlp";
 
 describe("isTikTokUrl", () => {
   test("acepta solo TikTok por https", () => {
@@ -154,6 +154,12 @@ describe("errorCodeFor", () => {
     ["ERROR: [TikTok] 1: This video is private", "error.api.content.video.unavailable"],
     ["ERROR: [TodoSaverTikTokPhoto] 1: Post not available, status code 10204", "error.api.content.video.unavailable"],
     ["ERROR: [TodoSaverTikTokPhoto] 1: This post may not be comfortable for some audiences. Log in for access", "error.api.content.video.unavailable"],
+    // yt-dlp's words for TikTok's status 10204, which TikTok gives for a post that does not exist (checked 2026-11-22).
+    ["ERROR: [TodoSaverTikTok] 7710761603532082434: Your IP address is blocked from accessing this post", "error.api.content.video.unavailable"],
+    [
+      "ERROR: [TodoSaverTikTok] 1: You do not have permission to view this post. Log into an account that has access. Use --cookies-from-browser or --cookies for the authentication",
+      "error.api.content.video.unavailable",
+    ],
     ["ERROR: something else broke", "error.api.fetch.fail"],
     ["ERROR: Unable to download webpage: HTTP Error 503: Service Unavailable", "error.api.fetch.fail"],
     ["", "error.api.fetch.fail"],
@@ -252,7 +258,7 @@ describe("runYtdlp", () => {
     expect(result.info.photos).toBeUndefined();
   });
 
-  test("solo el plugin de este servicio, solo los extractores de TikTok, y sin formatos no es un error", async () => {
+  test("solo el plugin de este servicio, en lugar del extractor de TikTok de yt-dlp, y sin formatos no es un error", async () => {
     const bin = script("no-formats.sh", `printf '%s' '{"id":"7","formats":[]}'`);
     // Fails on purpose, saying the arguments it was given.
     const args = script("args-only.sh", `printf '%s' "$*" >&2; exit 1`);
@@ -260,7 +266,9 @@ describe("runYtdlp", () => {
     expect(failed.ok).toBe(false);
     if (failed.ok) return;
     expect(failed.stderr).toContain("--no-plugin-dirs --plugin-dirs /app/plugins");
-    expect(failed.stderr).toContain(`--use-extractors TikTok,vm.tiktok,${PHOTO_EXTRACTOR}`);
+    // The plugin's extractor first: it takes /video/ links (stories included) in place of yt-dlp's.
+    expect(failed.stderr).toContain(`--use-extractors ${POST_EXTRACTOR},vm.tiktok,${PHOTO_EXTRACTOR}`);
+    expect(failed.stderr).not.toMatch(/--use-extractors TikTok\b/);
     expect(failed.stderr).toContain("--ignore-no-formats-error");
     expect(failed.stderr).toContain("--ignore-config");
     expect(failed.stderr).toMatch(/-- https:\/\/vm\.tiktok\.com\/ZMabc\/$/);
@@ -284,6 +292,19 @@ describe("runYtdlp", () => {
         photos: [{ urls: ["https://p16.tiktokcdn.com/a.jpeg"], width: 1080, height: 1440 }, { urls: [] }],
       },
     });
+  });
+
+  test("dice si la publicación es una historia cuando el plugin lo dice, y nada si no", async () => {
+    const answer = (story: string) =>
+      script(`story-${story.replace(/\W/g, "")}.sh`, `printf '%s' '{"id":"5","formats":[],"todosaver_story":${story}}'`);
+    const read = async (story: string) => {
+      const result = await runYtdlp("https://vt.tiktok.com/ZSabc/", { bin: answer(story), timeoutMs: 5000, pluginDir: "/app/plugins" });
+      return result.ok ? result.info.story : "failed";
+    };
+    expect(await read("true")).toBe(true);
+    expect(await read("false")).toBe(false);
+    expect(await read('"yes"')).toBeUndefined();
+    expect(await read("null")).toBeUndefined();
   });
 
   test("si yt-dlp imprime null, devuelve su mensaje de error", async () => {

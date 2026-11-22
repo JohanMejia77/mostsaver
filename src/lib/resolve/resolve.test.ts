@@ -127,7 +127,7 @@ describe("resolveRequest", () => {
   });
 
   test("una herramienta oculta → 422 unsupported sin llamar al motor", async () => {
-    const r = await run({ url: "https://www.tiktok.com/@u/video/1", tool: "tiktok-story" });
+    const r = await run({ url: "https://www.facebook.com/stories/123/abc/", tool: "facebook-story" });
     expect(r.http).toBe(422);
     expect(r.result).toEqual({ status: "error", code: "unsupported" });
     expect(r.calls).toHaveLength(0);
@@ -176,6 +176,53 @@ describe("resolveRequest", () => {
     const r = await run({ url: "Mira esto 😂 https://x.com/u/status/1 #fyp", tool: "x-video" });
     expect(r.http).toBe(200);
     expect(r.calls).toEqual([{ url: "https://x.com/u/status/1", tool: "x-video" }]);
+  });
+
+  describe("historias de TikTok: solo el motor sabe si un enlace corto es una historia", () => {
+    const SHORT = "https://vt.tiktok.com/ZS9abc/";
+    const videoStory: ResolveResult = { ...video, story: true };
+    const photoStory: ResolveResult = { ...photo, story: true };
+
+    test("una historia en su herramienta → el servicio yt-dlp y sin sugerencia", async () => {
+      for (const result of [videoStory, photoStory, { ...photos, story: true } as ResolveResult]) {
+        const r = await run({ url: SHORT, tool: "tiktok-story" }, result);
+        expect(r.http).toBe(200);
+        expect(r.result).toEqual(result);
+      }
+      expect((await run({ url: SHORT, tool: "tiktok-story" }, videoStory)).calls).toEqual([
+        { url: SHORT, tool: "tiktok-video" },
+      ]);
+    });
+
+    test("una historia pegada en videos o fotos se entrega y sugiere la herramienta de historias", async () => {
+      const inVideos = await run({ url: SHORT, tool: "tiktok-video" }, videoStory);
+      expect(inVideos.http).toBe(200);
+      expect(inVideos.result).toEqual({ ...videoStory, suggestedTool: "tiktok-story" });
+      const inPhotos = await run({ url: SHORT, tool: "tiktok-photo" }, photoStory);
+      expect(inPhotos.result).toEqual({ ...photoStory, suggestedTool: "tiktok-story" });
+    });
+
+    test("un video o unas fotos que no son historia, pegados en historias, sugieren su herramienta", async () => {
+      const notStory = await run({ url: SHORT, tool: "tiktok-story" }, { ...video, story: false });
+      expect(notStory.result).toEqual({ ...video, story: false, suggestedTool: "tiktok-video" });
+      const carousel = await run({ url: SHORT, tool: "tiktok-story" }, { ...photos, story: false });
+      expect(carousel.result).toEqual({ ...photos, story: false, suggestedTool: "tiktok-photo" });
+    });
+
+    test("si el motor no dice si es una historia, la herramienta de historias no sugiere nada", async () => {
+      expect((await run({ url: SHORT, tool: "tiktok-story" }, video)).result).toEqual(video);
+    });
+
+    test("con la herramienta de historias apagada, una historia no se entrega por otra herramienta", async () => {
+      const r = await run({ url: SHORT, tool: "tiktok-video" }, videoStory, ["tiktok-story"]);
+      expect(r.http).toBe(422);
+      expect(r.result).toEqual({ status: "error", code: "unsupported" });
+      // A post that is not a story is unaffected.
+      expect((await run({ url: SHORT, tool: "tiktok-video" }, { ...video, story: false }, ["tiktok-story"])).result).toEqual({
+        ...video,
+        story: false,
+      });
+    });
   });
 
   test.each([

@@ -125,6 +125,22 @@ describe("cobalt engine", () => {
     });
   });
 
+  test("el servicio yt-dlp dice si es una historia; Cobalt no dice nada y nada se supone", async () => {
+    const tunnel = { status: "tunnel", url: "https://m/ytdlp/tunnel?id=1", filename: "tiktok-1.jpg" };
+    expect(await cobalt(() => json({ ...tunnel, story: true })).resolve({ url, tool })).toEqual({
+      status: "single",
+      file: { url: "https://m/ytdlp/tunnel?id=1", filename: "tiktok-1.jpg", type: "photo" },
+      story: true,
+    });
+    const picker = await cobalt(() =>
+      json({ status: "picker", picker: [{ type: "photo", url: "https://m/1" }], story: false }),
+    ).resolve({ url, tool });
+    expect(picker).toEqual({ status: "picker", items: [{ type: "photo", url: "https://m/1" }], story: false });
+    for (const story of [undefined, "yes", 1]) {
+      expect(await cobalt(() => json({ ...tunnel, story })).resolve({ url, tool })).not.toHaveProperty("story");
+    }
+  });
+
   test("picker sin audio no incluye audio", async () => {
     const result = await cobalt(() =>
       json({ status: "picker", picker: [{ type: "photo", url: "https://m/1" }] }),

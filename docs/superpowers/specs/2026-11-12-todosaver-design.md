@@ -61,7 +61,7 @@ sí depende del sitio.
 |---|---|---|---|---|
 | TikTok | Videos sin marca de agua | Cobalt | — | Sí |
 | TikTok | Fotos (con o sin audio completo) | Cobalt | — | Sí |
-| TikTok | Stories | Cobalt o extractor propio (por verificar) | quizá cookies | Cuando pase la prueba |
+| TikTok | Stories | ~~Cobalt o extractor propio (por verificar)~~ yt-dlp (servicio `ytdlp`) | ~~quizá cookies~~ — | Sí, desde el 2026-11-22 (`2026-11-22-tiktok-historias-design.md`) |
 | Facebook | Videos y Reels | Cobalt | — | Sí |
 | Facebook | Historias | Extractor propio | cookies de una cuenta de Facebook | Cuando pase la prueba |
 | Instagram | Fotos y carruseles | Cobalt | — | Sí |
@@ -385,6 +385,9 @@ tendrá su propio plan de implementación.
    las stories de TikTok con un enlace real? Si sí, TikTok usa Cobalt y el
    servicio solo cubre Facebook. Entregable: las dos herramientas `live`, o un
    informe claro de por qué alguna no es viable.
+   Actualización del 2026-11-22: las historias de TikTok se publicaron sobre el
+   servicio `ytdlp`, sin cuenta (`2026-11-22-tiktok-historias-design.md`); el
+   servicio de historias queda solo para Facebook.
 
 ## 11. Riesgos
 
@@ -393,7 +396,9 @@ tendrá su propio plan de implementación.
 - **Historias de Facebook.** No hay motor abierto que las cubra; depende de un
   scraper propio con sesión. Puede romperse con cambios de Facebook y la cuenta
   usada puede ser bloqueada. Conviene una cuenta dedicada, no la personal.
-- **Stories de TikTok.** Sin verificar hasta la prueba de la fase 3.
+- **Stories de TikTok.** ~~Sin verificar hasta la prueba de la fase 3.~~
+  Verificadas el 2026-11-22: se leen sin sesión, como cualquier publicación, y
+  sin cuenta que deje rastro ante el autor.
 - **Un solo servidor.** Si el VPS cae, cae todo el sitio. Las descargas y las
   páginas comparten CPU, memoria y ancho de banda, así que un pico de
   descargas puede ralentizar la web.

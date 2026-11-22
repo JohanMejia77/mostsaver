@@ -1,13 +1,19 @@
 import type { YtdlpFormat } from "./formats";
 
-/** This service's yt-dlp plugin for TikTok photo posts (plugins/todosaver). */
+/**
+ * This service's yt-dlp plugin (plugins/todosaver): TikTok's own extractor for
+ * /video/ links (videos, photo posts and stories), with each post's photos and
+ * whether it is a story added to its answer…
+ */
+export const POST_EXTRACTOR = "TodoSaverTikTok";
+/** …and the same for /photo/ links, which no built-in extractor takes. */
 export const PHOTO_EXTRACTOR = "TodoSaverTikTokPhoto";
 
 /**
- * Metadata only, TikTok's extractors only (videos, short links and, through
- * this service's plugin, photo posts), no user config, cache or other plugins.
- * A photo post without a sound has no format at all, so a missing format is no
- * error here: the service decides. Never `--impersonate`.
+ * Metadata only, TikTok's extractors only (this service's plugin in place of
+ * yt-dlp's TikTok extractor, and short links), no user config, cache or other
+ * plugins. A photo post without a sound has no format at all, so a missing
+ * format is no error here: the service decides. Never `--impersonate`.
  */
 export function resolveArgs(pluginDir: string): string[] {
   return [
@@ -18,8 +24,9 @@ export function resolveArgs(pluginDir: string): string[] {
     "--no-plugin-dirs",
     "--plugin-dirs",
     pluginDir,
+    // Listed first, the plugin's extractor takes /video/ links before anything else could.
     "--use-extractors",
-    `TikTok,vm.tiktok,${PHOTO_EXTRACTOR}`,
+    `${POST_EXTRACTOR},vm.tiktok,${PHOTO_EXTRACTOR}`,
     "--ignore-no-formats-error",
     "--dump-single-json",
     "--no-download",
@@ -85,6 +92,8 @@ export interface YtdlpInfo {
   photos?: YtdlpPhoto[];
   /** Seconds: a video's length, or a photo post's sound. */
   duration?: number;
+  /** Whether the post is a story, as the plugin says; absent when it does not say. */
+  story?: boolean;
 }
 
 export type YtdlpResult = { ok: true; info: YtdlpInfo } | { ok: false; stderr: string };
@@ -131,6 +140,7 @@ export async function runYtdlp(
       id?: unknown;
       formats?: unknown;
       todosaver_photos?: unknown;
+      todosaver_story?: unknown;
       duration?: unknown;
     } | null;
     const photos = photosOf(info?.todosaver_photos);
@@ -143,6 +153,7 @@ export async function runYtdlp(
         formats: Array.isArray(info.formats) ? (info.formats as YtdlpFormat[]) : [],
         ...(photos ? { photos } : {}),
         ...(typeof info.duration === "number" && info.duration > 0 ? { duration: info.duration } : {}),
+        ...(typeof info.todosaver_story === "boolean" ? { story: info.todosaver_story } : {}),
       },
     };
   } catch {
