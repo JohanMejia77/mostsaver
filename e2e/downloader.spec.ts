@@ -88,6 +88,18 @@ test("fotos de TikTok → por defecto, un video con el sonido: se prepara y se d
   ]);
 });
 
+test("una sola foto con sonido → sin casilla ni botones de selección: el video, la foto y el audio", async ({ page }) => {
+  await page.goto("/es/tiktok/descargar-fotos");
+  await field(page).fill("https://www.tiktok.com/@u/photo/one-photo");
+  await submit(page).click();
+  await expect(result(page).getByRole("button", { name: "Descargar video (MP4)" })).toBeVisible();
+  await expect(result(page).getByText("La foto en un video, con el sonido completo de fondo.")).toBeVisible();
+  await expect(result(page).getByRole("link", { name: /^Descargar\s?Elemento 1$/ })).toBeVisible();
+  await expect(result(page).getByRole("link", { name: "Descargar audio (MP3)" })).toBeVisible();
+  await expect(result(page).getByRole("checkbox")).toHaveCount(0);
+  await expect(result(page).getByRole("button", { name: /seleccionados|Seleccionar todo|Quitar selección/ })).toHaveCount(0);
+});
+
 test("fotos de TikTok → si hay demasiados videos preparándose, se dice junto al botón", async ({ page }) => {
   await page.route("https://media.invalid/**", (route) =>
     route.fulfill({

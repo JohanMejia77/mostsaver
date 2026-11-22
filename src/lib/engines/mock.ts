@@ -8,7 +8,8 @@ function placeholderPhoto(n: number, hue: number): string {
 /**
  * Offline engine for development and tests. The link decides the answer:
  * `picker` → three photos with audio (and, on TikTok, the post as a video),
- * `private` → private_or_gone, `down` → engine_down, anything else → one video.
+ * `one-photo` → the same with a single photo, `private` → private_or_gone,
+ * `down` → engine_down, anything else → one video.
  * On TikTok it also says whether the post is a story, as the yt-dlp service
  * does: only links with `story` in them are.
  */
@@ -24,8 +25,9 @@ export function createMockEngine(): MediaEngine {
       if (href.includes("down")) {
         return { status: "error", code: "engine_down" };
       }
-      if (href.includes("picker")) {
-        const items: PickerItem[] = [1, 2, 3].map((n) => {
+      const photos = href.includes("picker") ? 3 : href.includes("one-photo") ? 1 : 0;
+      if (photos > 0) {
+        const items: PickerItem[] = Array.from({ length: photos }, (_, index) => index + 1).map((n) => {
           const photo = placeholderPhoto(n, n * 110);
           return { type: "photo", url: photo, thumb: photo };
         });

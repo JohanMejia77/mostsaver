@@ -504,6 +504,7 @@
     "video": "Descargar video (MP4)",
     "videoHint": "Todas las fotos en un solo video, con el sonido completo de fondo.",
     "videoHintSilent": "Todas las fotos en un solo video, unos segundos cada una.",
+    "videoHintSingle": "La foto en un video, con el sonido completo de fondo.",
     "videoPreparing": "Preparando el video… {percent} %",
     "videoStatusPreparing": "Preparando el video. La descarga empezará sola.",
     "videoStarted": "El video está listo y la descarga ha empezado.",

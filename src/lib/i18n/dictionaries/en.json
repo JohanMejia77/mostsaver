@@ -504,6 +504,7 @@
     "video": "Download video (MP4)",
     "videoHint": "Every photo in one video, over the full sound.",
     "videoHintSilent": "Every photo in one video, a few seconds each.",
+    "videoHintSingle": "The photo as a video, over the full sound.",
     "videoPreparing": "Preparing the video… {percent}%",
     "videoStatusPreparing": "Preparing the video. The download will start by itself.",
     "videoStarted": "The video is ready and the download has started.",
