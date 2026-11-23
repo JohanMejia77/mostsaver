@@ -250,7 +250,7 @@ test("la landing lleva el enlace pegado a su herramienta y lo resuelve", async (
   await expect(result(page).getByRole("link", { name: "Descargar" })).toBeVisible();
 });
 
-test("un video listo muestra su miniatura con duración, resolución y formato", async ({ page }) => {
+test("un video listo muestra su miniatura con la forma del video", async ({ page }) => {
   await page.route("https://media.invalid/**", (route) =>
     route.fulfill({
       status: 200,
@@ -261,11 +261,18 @@ test("un video listo muestra su miniatura con duración, resolución y formato",
   await page.goto("/es/x/descargar-videos");
   await field(page).fill("https://x.com/u/status/1");
   await submit(page).click();
-  await expect(result(page).getByRole("img", { name: "Miniatura: mock-video.mp4" })).toHaveAttribute("src", /^blob:/);
+  const thumbnail = result(page).getByRole("img", { name: "Miniatura: mock-video.mp4" });
+  await expect(thumbnail).toHaveAttribute("src", /^blob:/);
   await expect(result(page).locator("video")).toHaveCount(0);
-  await expect(result(page).getByText("0:02")).toBeVisible();
-  await expect(result(page).getByText("64 × 36")).toBeVisible();
-  await expect(result(page).getByText("MP4", { exact: true })).toBeVisible();
+  // The fixture is 64 × 36: once the file says so, the frame morphs to its 16:9 shape.
+  await expect
+    .poll(async () => {
+      const box = await thumbnail.boundingBox();
+      return box ? Math.round((box.width / box.height) * 100) / 100 : 0;
+    })
+    .toBe(1.78);
+  // No length, size or format under the file.
+  await expect(result(page).locator("dl")).toHaveCount(0);
   const link = result(page).getByRole("link", { name: "Descargar" });
   const box = await link.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);

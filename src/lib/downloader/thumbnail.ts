@@ -13,10 +13,9 @@ const MAX_EDGE = 960;
 export interface VideoThumbnail {
   /** An object URL of the frame, to be revoked by whoever shows it. */
   url: string;
-  /** The video's own size and length, not the thumbnail's. */
+  /** The video's own size, not the thumbnail's. */
   width: number;
   height: number;
-  duration: number;
 }
 
 /**
@@ -67,8 +66,8 @@ export async function readHead<T>(
 
 /**
  * The first frame of a video, drawn from the start of its file, with the size
- * and length the file declares. Null when the browser cannot decode a frame
- * from what it was given (too little of the file, or a format it does not play).
+ * the file declares. Null when the browser cannot decode a frame from what it
+ * was given (too little of the file, or a format it does not play).
  */
 export function grabFrame(head: Blob, signal?: AbortSignal): Promise<VideoThumbnail | null> {
   return new Promise((resolve) => {
@@ -96,7 +95,7 @@ export function grabFrame(head: Blob, signal?: AbortSignal): Promise<VideoThumbn
     video.addEventListener(
       "loadeddata",
       () => {
-        const { videoWidth: width, videoHeight: height, duration } = video;
+        const { videoWidth: width, videoHeight: height } = video;
         const canvas = document.createElement("canvas");
         const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
         canvas.width = Math.round(width * scale);
@@ -107,7 +106,7 @@ export function grabFrame(head: Blob, signal?: AbortSignal): Promise<VideoThumbn
         canvas.toBlob(
           (image) => {
             if (settled || !image) return giveUp();
-            finish({ url: URL.createObjectURL(image), width, height, duration });
+            finish({ url: URL.createObjectURL(image), width, height });
           },
           "image/jpeg",
           0.82,

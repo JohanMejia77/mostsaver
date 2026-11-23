@@ -1,7 +1,6 @@
 "use client";
 
 import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
-import { formatDuration, formatLabel, formatResolution } from "@/lib/downloader/media-info";
 import type { PrepareFailure } from "@/lib/downloader/prepare";
 import { type VideoThumbnail, loadThumbnail } from "@/lib/downloader/thumbnail";
 import type { MediaFile, PickerItem } from "@/lib/engines/types";
@@ -33,12 +32,11 @@ const FILE_GLYPH = { video: PlayGlyph, gif: PlayGlyph, photo: ImageGlyph, audio:
 const GUESSED_RATIO = 9 / 16;
 
 /**
- * One file: its picture, what the browser reads from it (length, size in
- * pixels) and the download button. A video shows its first frame, drawn from
- * the start of the file (see loadThumbnail); a photo shows straight from its
- * link. The picture's frame takes the file's own shape (`.picture` in
- * globals.css). Without a picture the frame folds away, and the file is still
- * shown by name and type.
+ * One file: its picture and the download button. A video shows its first
+ * frame, drawn from the start of the file (see loadThumbnail); a photo shows
+ * straight from its link. The picture's frame takes the file's own shape
+ * (`.picture` in globals.css). Without a picture the frame folds away, and the
+ * file is still shown by name and type.
  */
 export function SingleResult({
   file,
@@ -93,15 +91,6 @@ export function SingleResult({
   const showPicture = showVideo || showImage;
   const pictureUrl = showImage ? file.url : thumbnail?.url;
   const size = thumbnail ?? imageSize;
-
-  const format = formatLabel(file.filename);
-  const duration = thumbnail ? formatDuration(thumbnail.duration) : null;
-  const resolution = size ? formatResolution(size.width, size.height) : null;
-  const facts = [
-    duration ? { label: labels.info.duration, value: duration } : null,
-    resolution ? { label: labels.info.resolution, value: resolution } : null,
-    format ? { label: labels.info.format, value: format } : null,
-  ].filter((fact) => fact !== null);
   const ratio = size && size.width > 0 && size.height > 0 ? size.width / size.height : GUESSED_RATIO;
   const pictureAlt = `${labels.thumbnail}: ${file.filename}`;
 
@@ -135,43 +124,29 @@ export function SingleResult({
         </div>
       ) : null}
 
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center gap-4">
-          {showPicture ? null : (
-            <span className="fade-in inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-[var(--accent-to)]">
-              <Glyph size={24} />
-            </span>
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
-            <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
-          </div>
-          <a
-            href={file.url}
-            download={file.filename}
-            rel="noopener"
-            onClick={(event) => {
-              stopLoadingThumbnail();
-              onDownload(event, { kind: "single" });
-            }}
-            className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
-          >
-            <DownloadGlyph />
-            {labels.download}
-          </a>
+      <div className="flex flex-wrap items-center gap-4">
+        {showPicture ? null : (
+          <span className="fade-in inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-[var(--accent-to)]">
+            <Glyph size={24} />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
+          <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
         </div>
-
-        {facts.length > 0 ? (
-          <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--line)] pt-4">
-            {facts.map((fact) => (
-              // the length and the size arrive with the picture and fade in
-              <div key={fact.label} className="fade-in">
-                <dt className="text-[13px] text-muted-ink">{fact.label}</dt>
-                <dd className="text-[15px] font-medium tabular-nums text-ink">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
+        <a
+          href={file.url}
+          download={file.filename}
+          rel="noopener"
+          onClick={(event) => {
+            stopLoadingThumbnail();
+            onDownload(event, { kind: "single" });
+          }}
+          className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
+        >
+          <DownloadGlyph />
+          {labels.download}
+        </a>
       </div>
     </div>
   );

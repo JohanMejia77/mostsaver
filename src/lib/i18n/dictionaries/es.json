@@ -517,11 +517,6 @@
     "goTo": "Ir a {tool}",
     "thumbnail": "Miniatura",
     "thumbnailLoading": "Cargando la miniatura…",
-    "info": {
-      "duration": "Duración",
-      "resolution": "Resolución",
-      "format": "Formato"
-    },
     "types": {
       "video": "Video",
       "photo": "Foto",

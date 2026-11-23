@@ -183,14 +183,15 @@ Respuesta normalizada, una de:
 Las respuestas `single` y `picker` incluyen además `suggestedTool` cuando el
 contenido corresponde a otra herramienta de la misma red.
 
-Vista previa: un video único se muestra con una miniatura y con su duración,
-resolución y formato. Los motores no dan miniatura, así que la página lee solo
-el principio del archivo (hasta 2 MB, en pasos), dibuja su primer fotograma y
-corta la lectura; la duración y la resolución salen de ese mismo principio. Si
-el navegador no logra dibujarlo o el visitante pulsa Descargar antes, queda la
-tarjeta con nombre y tipo. Una foto única se muestra desde su enlace. Las
-miniaturas del selector de varios elementos aparecen solo cuando el motor las
-entrega.
+Vista previa: un video único se muestra con una miniatura, en un marco con la
+forma del propio video. Los motores no dan miniatura, así que la página lee
+solo el principio del archivo (hasta 2 MB, en pasos), dibuja su primer
+fotograma y corta la lectura; la forma sale de ese mismo principio. Si el
+navegador no logra dibujarlo o el visitante pulsa Descargar antes, queda la
+tarjeta con nombre y tipo. La tarjeta no muestra duración, resolución ni
+formato: esa sección se quitó el 2026-11-23. Una foto única se muestra desde
+su enlace. Las miniaturas del selector de varios elementos aparecen solo
+cuando el motor las entrega.
 
 Cambiar de motor en el futuro significa escribir otro adaptador; las páginas no
 se tocan.

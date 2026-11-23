@@ -607,7 +607,7 @@
   }
 }
 
-/* What appears on its own (a status message, a fact, a file's mark) fades in. */
+/* What appears on its own (a status message, a file's mark) fades in. */
 .fade-in {
   transition: opacity 240ms var(--ease);
 }
