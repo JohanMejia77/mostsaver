@@ -20,7 +20,7 @@ export function generateStaticParams() {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  applicationName: "TodoSaver",
+  applicationName: "MostSaver",
   formatDetection: { telephone: false, email: false, address: false },
 };
 

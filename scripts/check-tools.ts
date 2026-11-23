@@ -5,7 +5,7 @@
  * having it made).
  *
  *   bun run check:tools                       # the site on http://localhost:3000
- *   CHECK_BASE_URL=https://todosaver.example.com bun run check:tools
+ *   CHECK_BASE_URL=https://mostsaver.example.com bun run check:tools
  *   bun run check:tools tiktok-story <link> [<link>…]   # only these links
  *
  * Links live in scripts/check-links.json (tool id → public links). Stories

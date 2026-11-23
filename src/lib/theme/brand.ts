@@ -1,7 +1,7 @@
 import type { NetworkTheme } from "@/lib/tools/types";
 
 /**
- * TodoSaver's own accent, from DESIGN.md's Aurora ramp (coral → rosy violet →
+ * MostSaver's own accent, from DESIGN.md's Aurora ramp (coral → rosy violet →
  * indigo). DESIGN.md's light stops (#FF9F93, #A29BFE) give white text about
  * 2:1, so buttons use the same ramp one step deeper; the light stops stay for
  * decorative glows behind content.

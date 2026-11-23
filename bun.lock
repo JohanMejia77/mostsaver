@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "todosaver",
+      "name": "mostsaver",
       "dependencies": {
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.2",

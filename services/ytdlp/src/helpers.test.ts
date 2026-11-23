@@ -152,12 +152,12 @@ describe("errorCodeFor", () => {
     ["ERROR: No suitable extractor found for URL https://www.tiktok.com/@u/photo/1", "error.api.link.unsupported"],
     ["ERROR: [TikTok] 1: Video not available, status code 10204", "error.api.content.video.unavailable"],
     ["ERROR: [TikTok] 1: This video is private", "error.api.content.video.unavailable"],
-    ["ERROR: [TodoSaverTikTokPhoto] 1: Post not available, status code 10204", "error.api.content.video.unavailable"],
-    ["ERROR: [TodoSaverTikTokPhoto] 1: This post may not be comfortable for some audiences. Log in for access", "error.api.content.video.unavailable"],
+    ["ERROR: [MostSaverTikTokPhoto] 1: Post not available, status code 10204", "error.api.content.video.unavailable"],
+    ["ERROR: [MostSaverTikTokPhoto] 1: This post may not be comfortable for some audiences. Log in for access", "error.api.content.video.unavailable"],
     // yt-dlp's words for TikTok's status 10204, which TikTok gives for a post that does not exist (checked 2026-11-22).
-    ["ERROR: [TodoSaverTikTok] 7710761603532082434: Your IP address is blocked from accessing this post", "error.api.content.video.unavailable"],
+    ["ERROR: [MostSaverTikTok] 7710761603532082434: Your IP address is blocked from accessing this post", "error.api.content.video.unavailable"],
     [
-      "ERROR: [TodoSaverTikTok] 1: You do not have permission to view this post. Log into an account that has access. Use --cookies-from-browser or --cookies for the authentication",
+      "ERROR: [MostSaverTikTok] 1: You do not have permission to view this post. Log into an account that has access. Use --cookies-from-browser or --cookies for the authentication",
       "error.api.content.video.unavailable",
     ],
     ["ERROR: something else broke", "error.api.fetch.fail"],
@@ -172,7 +172,7 @@ describe("isTransient", () => {
   test("los rechazos pasajeros de TikTok sí; los errores definitivos y nuestro propio límite de tiempo, no", () => {
     for (const stderr of [
       "ERROR: [TikTok] 7: Unable to download webpage: HTTP Error 403: Forbidden (caused by …)",
-      "ERROR: [TodoSaverTikTokPhoto] 7: Unable to download webpage: HTTP Error 429: Too Many Requests",
+      "ERROR: [MostSaverTikTokPhoto] 7: Unable to download webpage: HTTP Error 429: Too Many Requests",
       "ERROR: Unable to download webpage: HTTP Error 503: Service Unavailable",
       "ERROR: [TikTok] 7: Unable to solve JS challenge",
       "ERROR: [TikTok] 7: Unable to extract universal data for rehydration",
@@ -182,7 +182,7 @@ describe("isTransient", () => {
     for (const stderr of [
       "ERROR: yt-dlp timed out",
       "ERROR: [TikTok] 1: This video is private",
-      "ERROR: [TodoSaverTikTokPhoto] 1: Post not available, status code 10204",
+      "ERROR: [MostSaverTikTokPhoto] 1: Post not available, status code 10204",
       "ERROR: Unsupported URL: x",
       "ERROR: HTTP Error 404: Not Found",
       "",
@@ -280,7 +280,7 @@ describe("runYtdlp", () => {
   test("lee las fotos que añade el plugin y la duración del sonido", async () => {
     const bin = script(
       "photos.sh",
-      `printf '%s' '{"id":"9","duration":28,"formats":[{"format_id":"audio","url":"https://v77.tiktokcdn.com/s","vcodec":"none"}],"todosaver_photos":[{"urls":["https://p16.tiktokcdn.com/a.jpeg",3],"width":1080,"height":1440},{"urls":"nope"}]}'`,
+      `printf '%s' '{"id":"9","duration":28,"formats":[{"format_id":"audio","url":"https://v77.tiktokcdn.com/s","vcodec":"none"}],"mostsaver_photos":[{"urls":["https://p16.tiktokcdn.com/a.jpeg",3],"width":1080,"height":1440},{"urls":"nope"}]}'`,
     );
     const result = await runYtdlp("https://www.tiktok.com/@u/photo/9", { bin, timeoutMs: 5000, pluginDir: "/app/plugins" });
     expect(result).toEqual({
@@ -296,7 +296,7 @@ describe("runYtdlp", () => {
 
   test("dice si la publicación es una historia cuando el plugin lo dice, y nada si no", async () => {
     const answer = (story: string) =>
-      script(`story-${story.replace(/\W/g, "")}.sh`, `printf '%s' '{"id":"5","formats":[],"todosaver_story":${story}}'`);
+      script(`story-${story.replace(/\W/g, "")}.sh`, `printf '%s' '{"id":"5","formats":[],"mostsaver_story":${story}}'`);
     const read = async (story: string) => {
       const result = await runYtdlp("https://vt.tiktok.com/ZSabc/", { bin: answer(story), timeoutMs: 5000, pluginDir: "/app/plugins" });
       return result.ok ? result.info.story : "failed";

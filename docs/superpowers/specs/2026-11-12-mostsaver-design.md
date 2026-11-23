@@ -1,4 +1,4 @@
-# TodoSaver — diseño
+# MostSaver — diseño
 
 Fecha: 2026-11-12 · Estado: aprobado por el dueño
 
@@ -7,7 +7,7 @@ proyecto no pidió expresamente; puede cambiarlas al revisar.
 
 ## 1. Qué es y por qué
 
-TodoSaver es un sitio público para descargar contenido de TikTok, Facebook,
+MostSaver es un sitio público para descargar contenido de TikTok, Facebook,
 Instagram y X. La persona pega un enlace, ve lo que hay y lo descarga. Se usa
 sobre todo desde el móvil, llegando desde Google con una búsqueda del tipo
 "descargar video de tiktok sin marca de agua".
@@ -37,7 +37,7 @@ inglés.
 - ~~Unir fotos y audio de TikTok en un MP4. Se entregan por separado.~~
   Cambiado por el dueño el 2026-11-20: el video es la descarga por defecto
   (`2026-11-20-tiktok-video-de-fotos-design.md`).
-- PWA / "compartir con TodoSaver" desde las apps.
+- PWA / "compartir con MostSaver" desde las apps.
 - Contratar el VPS, el dominio y desplegar en producción: se entregan los
   archivos y las instrucciones, el despliegue lo hace el dueño.
 - Más idiomas o más redes (la estructura debe permitir añadirlos sin rehacer).
@@ -122,7 +122,7 @@ de Vercel. A cambio, el VPS es el único punto de fallo y no hay red de
 distribución global salvo que se añada un CDN.
 
 Cobalt es AGPL-3.0. Se usa sin modificar, como servicio aparte al que se llama
-por HTTP, de modo que el código de TodoSaver no queda sujeto a esa licencia. Si
+por HTTP, de modo que el código de MostSaver no queda sujeto a esa licencia. Si
 algún día se modifica Cobalt, esos cambios sí habría que publicarlos.
 
 ## 5. Arquitectura
@@ -252,7 +252,7 @@ piezas propias de un diario de sueños (esferas de ánimo, ondas de audio, barra
 de navegación inferior).
 
 - **Landing**: usa la paleta propia de `DESIGN.md` (coral → violeta → índigo)
-  como marca de TodoSaver.
+  como marca de MostSaver.
 - **Páginas de herramienta**: misma plantilla; un atributo con la red cambia
   las variables de color (degradado del botón principal, halo del foco, manchas
   del fondo, icono). Nada más cambia.
@@ -280,7 +280,7 @@ Restricciones:
 
 ```
 ┌──────────────────────────────┐
-│ TodoSaver             ES | EN│
+│ MostSaver             ES | EN│
 │ Inicio › TikTok › Videos     │
 │                              │
 │ Descargar videos de TikTok   │
@@ -307,7 +307,7 @@ Restricciones:
 
 ```
 ┌──────────────────────────────┐
-│ TodoSaver             ES | EN│
+│ MostSaver             ES | EN│
 │ Guarda lo que ves en         │
 │ tus redes                    │
 │ ┌──────────────────────────┐ │

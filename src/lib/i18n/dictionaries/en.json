@@ -1,7 +1,7 @@
 {
   "site": {
-    "name": "TodoSaver",
-    "metaTitle": "TodoSaver: {networks} Downloader",
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: {networks} Downloader",
     "metaDescription": "Download videos, photos and reels from {networks}. Free, no watermark and no account, straight from your phone."
   },
   "common": {
@@ -34,12 +34,12 @@
     "faqTitle": "Frequently asked questions",
     "faq": [
       {
-        "q": "Is TodoSaver free?",
+        "q": "Is MostSaver free?",
         "a": "Yes. There is no sign-up, no limit on how many files you save and no app to install."
       },
       {
         "q": "Do I need to log in to my social accounts?",
-        "a": "Never. TodoSaver only works with public links, so it doesn't need your account or your password."
+        "a": "Never. MostSaver only works with public links, so it doesn't need your account or your password."
       },
       {
         "q": "Do you keep the links or the files?",
@@ -75,26 +75,26 @@
     "tiktok": {
       "hubTitle": "TikTok downloaders",
       "hubLead": "Videos without a watermark, photo slideshows with their full sound, and public stories while they last. Pick the tool that matches your link.",
-      "metaTitle": "TikTok Downloader: Videos, Photos and Audio | TodoSaver",
-      "metaDescription": "Every TodoSaver tool for TikTok: videos without watermark, slideshow photos with their sound as MP3, and public stories. Free, with no app or account."
+      "metaTitle": "TikTok Downloader: Videos, Photos and Audio | MostSaver",
+      "metaDescription": "Every MostSaver tool for TikTok: videos without watermark, slideshow photos with their sound as MP3, and public stories. Free, with no app or account."
     },
     "instagram": {
       "hubTitle": "Instagram downloaders",
       "hubLead": "Photos, full carousels and reels from public accounts. Choose what you want to keep.",
-      "metaTitle": "Instagram Downloader: Photos and Reels | TodoSaver",
-      "metaDescription": "TodoSaver tools for Instagram: download photos and carousels in full or in part, and reels as MP4 with sound. Free and without logging in to Instagram."
+      "metaTitle": "Instagram Downloader: Photos and Reels | MostSaver",
+      "metaDescription": "MostSaver tools for Instagram: download photos and carousels in full or in part, and reels as MP4 with sound. Free and without logging in to Instagram."
     },
     "facebook": {
       "hubTitle": "Facebook downloaders",
       "hubLead": "Public videos and reels from Facebook, in the format the network delivers.",
-      "metaTitle": "Facebook Downloader: Videos and Reels | TodoSaver",
-      "metaDescription": "TodoSaver tools for Facebook: download public videos and reels as MP4, in HD when it exists. Works with fb.watch links too. Free and with no account."
+      "metaTitle": "Facebook Downloader: Videos and Reels | MostSaver",
+      "metaDescription": "MostSaver tools for Facebook: download public videos and reels as MP4, in HD when it exists. Works with fb.watch links too. Free and with no account."
     },
     "x": {
       "hubTitle": "X (Twitter) downloaders",
       "hubLead": "Videos and GIFs from public posts on X.",
-      "metaTitle": "X (Twitter) Downloader | TodoSaver",
-      "metaDescription": "TodoSaver tools for X, formerly Twitter: download videos and GIFs from public posts as MP4 or GIF, straight from the post link. Free, no account needed."
+      "metaTitle": "X (Twitter) Downloader | MostSaver",
+      "metaDescription": "MostSaver tools for X, formerly Twitter: download videos and GIFs from public posts as MP4 or GIF, straight from the post link. Free, no account needed."
     }
   },
   "hub": {
@@ -120,7 +120,7 @@
       "shortName": "Videos",
       "navName": "TikTok videos",
       "cardBlurb": "No watermark, just as TikTok serves it",
-      "metaTitle": "TikTok Video Downloader Without Watermark | TodoSaver",
+      "metaTitle": "TikTok Video Downloader Without Watermark | MostSaver",
       "metaDescription": "Download TikTok videos without the watermark. Paste the link and get the MP4 that TikTok serves, with no re-compression. Free, no app and no account.",
       "h1": "Download TikTok videos without watermark",
       "lead": "Paste a TikTok link and save the video as an MP4 with no watermark or logo on top, exactly as TikTok delivers it.",
@@ -141,11 +141,11 @@
       "faq": [
         {
           "q": "Does the video lose quality?",
-          "a": "No. TodoSaver hands you the file TikTok serves without re-encoding it, so the resolution and sharpness match what you see in the app."
+          "a": "No. MostSaver hands you the file TikTok serves without re-encoding it, so the resolution and sharpness match what you see in the app."
         },
         {
           "q": "Why is there no watermark?",
-          "a": "TikTok keeps a clean copy of every public video and only adds the logo to the copy its own save button exports. TodoSaver fetches the clean copy."
+          "a": "TikTok keeps a clean copy of every public video and only adds the logo to the copy its own save button exports. MostSaver fetches the clean copy."
         },
         {
           "q": "Can I download a video from a private account?",
@@ -161,7 +161,7 @@
       "shortName": "Photos",
       "navName": "TikTok photos",
       "cardBlurb": "As a video with the full sound, or photo by photo",
-      "metaTitle": "TikTok Slideshow to Video, Photos and Audio | TodoSaver",
+      "metaTitle": "TikTok Slideshow to Video, Photos and Audio | MostSaver",
       "metaDescription": "Turn a TikTok photo slideshow into an MP4 video with its full sound, or save each photo and the audio as an MP3. Free, no watermark and no account needed.",
       "h1": "Download TikTok photos and slideshows",
       "lead": "Paste the link to a TikTok photo post to download it as an MP4 video over its full sound, or save each image without a watermark and the audio as an MP3.",
@@ -207,7 +207,7 @@
       "shortName": "Stories",
       "navName": "TikTok stories",
       "cardBlurb": "Public stories while they last",
-      "metaTitle": "TikTok Story Downloader | TodoSaver",
+      "metaTitle": "TikTok Story Downloader | MostSaver",
       "metaDescription": "Download TikTok stories from public accounts before they disappear after 24 hours. Paste the story link and save the video or photo. Free and anonymous.",
       "h1": "Download TikTok stories",
       "lead": "Save a TikTok story from a public account while it is still up, as a video or a photo, using the link from the story's Share button.",
@@ -227,7 +227,7 @@
       "faq": [
         {
           "q": "Is my account used to download the story?",
-          "a": "No. TodoSaver never asks you to log in, so your account plays no part in the download."
+          "a": "No. MostSaver never asks you to log in, so your account plays no part in the download."
         },
         {
           "q": "How long do I have to save a story?",
@@ -247,7 +247,7 @@
       "shortName": "Videos and Reels",
       "navName": "Facebook videos",
       "cardBlurb": "Public videos and reels, in HD when available",
-      "metaTitle": "Facebook Video and Reels Downloader | TodoSaver",
+      "metaTitle": "Facebook Video and Reels Downloader | MostSaver",
       "metaDescription": "Download public Facebook videos and reels as MP4, in HD when Facebook offers it. Works with fb.watch links and shared links. Free, no login needed.",
       "h1": "Download Facebook videos and reels",
       "lead": "Paste the link to a public Facebook video or reel, including fb.watch short links, and save it as an MP4 file.",
@@ -268,7 +268,7 @@
       "faq": [
         {
           "q": "Can I download a video from a private group?",
-          "a": "No. If you have to be logged in to watch it, TodoSaver can't reach it either."
+          "a": "No. If you have to be logged in to watch it, MostSaver can't reach it either."
         },
         {
           "q": "Will the video be in HD?",
@@ -276,7 +276,7 @@
         },
         {
           "q": "Do fb.watch links work?",
-          "a": "Yes. Paste the fb.watch link as it is and TodoSaver follows it to the original video."
+          "a": "Yes. Paste the fb.watch link as it is and MostSaver follows it to the original video."
         },
         {
           "q": "Does it work with reels?",
@@ -288,7 +288,7 @@
       "shortName": "Stories",
       "navName": "Facebook stories",
       "cardBlurb": "Public stories, before they expire",
-      "metaTitle": "Facebook Story Downloader | TodoSaver",
+      "metaTitle": "Facebook Story Downloader | MostSaver",
       "metaDescription": "Save public Facebook stories as a video or photo before they vanish. Paste the story link and download it in seconds, with no login to your account.",
       "h1": "Download Facebook stories",
       "lead": "Download a Facebook story its author shared publicly, as a video or an image, before the 24 hours run out.",
@@ -316,7 +316,7 @@
         },
         {
           "q": "Is my Facebook account used?",
-          "a": "No. You never log in on TodoSaver, so nothing is linked to your account."
+          "a": "No. You never log in on MostSaver, so nothing is linked to your account."
         },
         {
           "q": "How do I copy a story link on my phone?",
@@ -328,7 +328,7 @@
       "shortName": "Photos and carousels",
       "navName": "Instagram photos",
       "cardBlurb": "Single photos, whole carousels or just the ones you pick",
-      "metaTitle": "Instagram Photo and Carousel Downloader | TodoSaver",
+      "metaTitle": "Instagram Photo and Carousel Downloader | MostSaver",
       "metaDescription": "Download Instagram photos in full size. Save a whole carousel or only the images you choose, straight from the post link. Free, no login required.",
       "h1": "Download Instagram photos and carousels",
       "lead": "Paste the link to an Instagram post to download its photos at the size Instagram stores them, whether it is a single image or a full carousel.",
@@ -361,7 +361,7 @@
         },
         {
           "q": "Does it work with posts from private accounts?",
-          "a": "No. TodoSaver only reaches posts anyone can open without following the account."
+          "a": "No. MostSaver only reaches posts anyone can open without following the account."
         }
       ]
     },
@@ -369,7 +369,7 @@
       "shortName": "Reels and videos",
       "navName": "Instagram reels",
       "cardBlurb": "Reels and video posts with their sound",
-      "metaTitle": "Instagram Reels Downloader: Save Reels as MP4 | TodoSaver",
+      "metaTitle": "Instagram Reels Downloader: Save Reels as MP4 | MostSaver",
       "metaDescription": "Download Instagram reels and video posts as MP4 with their sound, in the best quality Instagram offers. Paste the link and save it. Free and no login.",
       "h1": "Download Instagram reels and videos",
       "lead": "Paste a reel or video link from Instagram and download the MP4 with its audio, ready to watch offline or keep in your gallery.",
@@ -410,7 +410,7 @@
       "shortName": "Stories",
       "navName": "Instagram stories",
       "cardBlurb": "Public stories, photo or video",
-      "metaTitle": "Instagram Story Downloader | TodoSaver",
+      "metaTitle": "Instagram Story Downloader | MostSaver",
       "metaDescription": "Download Instagram stories from public accounts as a video or photo while they are live. Paste the story link and save it without logging in at all.",
       "h1": "Download Instagram stories",
       "lead": "Save a story from a public Instagram account, photo or video, while it is still available, using the link to that story.",
@@ -450,7 +450,7 @@
       "shortName": "Videos",
       "navName": "X videos",
       "cardBlurb": "Videos and GIFs from public posts",
-      "metaTitle": "Twitter Video Downloader: Save X Videos as MP4 | TodoSaver",
+      "metaTitle": "Twitter Video Downloader: Save X Videos as MP4 | MostSaver",
       "metaDescription": "Download videos and GIFs from public posts on X, formerly Twitter. Paste the post link, choose the video if there are several and save the MP4. Free.",
       "h1": "Download videos from X (Twitter)",
       "lead": "Paste the link to a public post on X, formerly Twitter, and save its video or GIF. When a post has several videos, you choose which ones.",
@@ -475,7 +475,7 @@
         },
         {
           "q": "What happens with GIFs?",
-          "a": "X stores GIFs as short videos; TodoSaver turns them back into a GIF file you can share anywhere."
+          "a": "X stores GIFs as short videos; MostSaver turns them back into a GIF file you can share anywhere."
         },
         {
           "q": "The post has several videos. Which one do I get?",
@@ -538,12 +538,12 @@
     "contact": "Contact: {email}",
     "terms": {
       "title": "Terms of use",
-      "metaTitle": "Terms of use | TodoSaver",
-      "metaDescription": "The terms for using TodoSaver: what the tool does, your responsibility for the content you download and how to ask us to stop processing a link.",
+      "metaTitle": "Terms of use | MostSaver",
+      "metaDescription": "The terms for using MostSaver: what the tool does, your responsibility for the content you download and how to ask us to stop processing a link.",
       "sections": [
         {
-          "title": "What TodoSaver does",
-          "body": "TodoSaver finds the file behind a public link from TikTok, Instagram, Facebook or X and lets you download it. It does not host, store or publish content."
+          "title": "What MostSaver does",
+          "body": "MostSaver finds the file behind a public link from TikTok, Instagram, Facebook or X and lets you download it. It does not host, store or publish content."
         },
         {
           "title": "Your responsibility",
@@ -551,7 +551,7 @@
         },
         {
           "title": "No affiliation",
-          "body": "TodoSaver is not affiliated with, endorsed by or connected to TikTok, Instagram, Facebook, Meta or X. Their names and logos belong to their owners."
+          "body": "MostSaver is not affiliated with, endorsed by or connected to TikTok, Instagram, Facebook, Meta or X. Their names and logos belong to their owners."
         },
         {
           "title": "Availability",
@@ -559,14 +559,14 @@
         },
         {
           "title": "Removal requests",
-          "body": "If you own a piece of content and want TodoSaver to stop processing its link, write to us and we will handle your request."
+          "body": "If you own a piece of content and want MostSaver to stop processing its link, write to us and we will handle your request."
         }
       ]
     },
     "privacy": {
       "title": "Privacy policy",
-      "metaTitle": "Privacy policy | TodoSaver",
-      "metaDescription": "How TodoSaver handles your data: no accounts, no tracking cookies or analytics, and no storage of the links you paste or the files you download.",
+      "metaTitle": "Privacy policy | MostSaver",
+      "metaDescription": "How MostSaver handles your data: no accounts, no tracking cookies or analytics, and no storage of the links you paste or the files you download.",
       "sections": [
         {
           "title": "What we don't collect",
@@ -597,8 +597,8 @@
     "languageTitle": "Language",
     "terms": "Terms",
     "privacy": "Privacy",
-    "copyright": "© {year} TodoSaver",
+    "copyright": "© {year} MostSaver",
     "trademarks": "Product names and logos are trademarks of their owners.",
-    "disclaimer": "TodoSaver is not affiliated with TikTok, Instagram, Facebook or X. Download only public content and respect its authors' rights."
+    "disclaimer": "MostSaver is not affiliated with TikTok, Instagram, Facebook or X. Download only public content and respect its authors' rights."
   }
 }

@@ -8,7 +8,7 @@ import { findTool, getNetwork, liveTools } from "@/lib/tools/registry";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "TodoSaver";
+export const alt = "MostSaver";
 
 export function generateStaticParams({ params }: { params: { lang: string } }) {
   const lang = isLocale(params.lang) ? params.lang : "en";

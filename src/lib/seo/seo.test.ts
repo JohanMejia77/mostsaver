@@ -16,8 +16,8 @@ afterEach(() => {
 
 describe("siteUrl", () => {
   test("quita la barra final y usa localhost por defecto", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://todosaver.example/";
-    expect(siteUrl()).toBe("https://todosaver.example");
+    process.env.NEXT_PUBLIC_SITE_URL = "https://mostsaver.example/";
+    expect(siteUrl()).toBe("https://mostsaver.example");
     delete process.env.NEXT_PUBLIC_SITE_URL;
     expect(siteUrl()).toBe("http://localhost:3000");
   });
@@ -25,13 +25,13 @@ describe("siteUrl", () => {
 
 describe("alternatesFor", () => {
   test("x-default apunta al inglés y canonical al idioma actual", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://todosaver.example";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://mostsaver.example";
     const a = alternatesFor({ es: "/es/x/descargar-videos", en: "/en/x/video-downloader" }, "es");
-    expect(a.canonical).toBe("https://todosaver.example/es/x/descargar-videos");
+    expect(a.canonical).toBe("https://mostsaver.example/es/x/descargar-videos");
     expect(a.languages).toEqual({
-      es: "https://todosaver.example/es/x/descargar-videos",
-      en: "https://todosaver.example/en/x/video-downloader",
-      "x-default": "https://todosaver.example/en/x/video-downloader",
+      es: "https://mostsaver.example/es/x/descargar-videos",
+      en: "https://mostsaver.example/en/x/video-downloader",
+      "x-default": "https://mostsaver.example/en/x/video-downloader",
     });
   });
 });
@@ -75,36 +75,36 @@ describe("JSON-LD", () => {
 
 describe("toolMetadata", () => {
   test("usa metaTitle y metaDescription del diccionario, con canonical y hreflang", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://todosaver.example";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://mostsaver.example";
     const tool = getTool("tiktok-video");
     const meta = toolMetadata("es", tool, es);
     expect(meta.title).toEqual({ absolute: es.tools["tiktok-video"].metaTitle });
     expect(meta.description).toBe(es.tools["tiktok-video"].metaDescription);
-    expect(meta.alternates?.canonical).toBe("https://todosaver.example/es/tiktok/descargar-videos");
-    expect(meta.openGraph).toMatchObject({ url: "https://todosaver.example/es/tiktok/descargar-videos", locale: "es_ES" });
+    expect(meta.alternates?.canonical).toBe("https://mostsaver.example/es/tiktok/descargar-videos");
+    expect(meta.openGraph).toMatchObject({ url: "https://mostsaver.example/es/tiktok/descargar-videos", locale: "es_ES" });
     expect(meta.twitter).toMatchObject({ card: "summary_large_image" });
-    expect(toolMetadata("en", tool, en).alternates?.canonical).toBe("https://todosaver.example/en/tiktok/video-downloader");
+    expect(toolMetadata("en", tool, en).alternates?.canonical).toBe("https://mostsaver.example/en/tiktok/video-downloader");
   });
 });
 
 describe("sitemap", () => {
   test("no incluye herramientas ocultas ni redes sin hub, y todo lleva alternativas", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://todosaver.example";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://mostsaver.example";
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
     // Of the story tools, only TikTok's is published.
     expect(urls.filter((u) => u.includes("historias") || u.includes("story"))).toEqual([
-      "https://todosaver.example/es/tiktok/descargar-historias",
-      "https://todosaver.example/en/tiktok/story-downloader",
+      "https://mostsaver.example/es/tiktok/descargar-historias",
+      "https://mostsaver.example/en/tiktok/story-downloader",
     ]);
-    expect(urls).not.toContain("https://todosaver.example/es/x");
-    expect(urls).not.toContain("https://todosaver.example/es/facebook");
-    expect(urls).toContain("https://todosaver.example/es");
-    expect(urls).toContain("https://todosaver.example/en/instagram");
-    expect(urls).toContain("https://todosaver.example/es/tiktok/descargar-videos");
-    expect(urls).toContain("https://todosaver.example/es/tiktok/descargar-fotos");
-    expect(urls).toContain("https://todosaver.example/en/tiktok");
-    expect(urls).toContain("https://todosaver.example/es/terminos");
+    expect(urls).not.toContain("https://mostsaver.example/es/x");
+    expect(urls).not.toContain("https://mostsaver.example/es/facebook");
+    expect(urls).toContain("https://mostsaver.example/es");
+    expect(urls).toContain("https://mostsaver.example/en/instagram");
+    expect(urls).toContain("https://mostsaver.example/es/tiktok/descargar-videos");
+    expect(urls).toContain("https://mostsaver.example/es/tiktok/descargar-fotos");
+    expect(urls).toContain("https://mostsaver.example/en/tiktok");
+    expect(urls).toContain("https://mostsaver.example/es/terminos");
     // 2 landings + 4 hubs (Instagram, TikTok) + 14 tools + 4 legal pages
     expect(entries).toHaveLength(24);
     for (const entry of entries) {

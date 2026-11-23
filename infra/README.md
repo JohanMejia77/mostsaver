@@ -1,4 +1,4 @@
-# Despliegue de TodoSaver
+# Despliegue de MostSaver
 
 Todo corre en un solo servidor con Docker Compose:
 
@@ -29,7 +29,7 @@ Los archivos bajan directamente de `media.tu-dominio` y no pasan por la web.
 ## Primer despliegue
 
 ```bash
-git clone <repositorio> todosaver && cd todosaver/infra
+git clone <repositorio> mostsaver && cd mostsaver/infra
 cp .env.example .env
 cp keys.example.json keys.json
 ```
@@ -115,7 +115,7 @@ todos los enlaces de TikTok (comprobado el 13 de noviembre de 2026).
 
 yt-dlp lee una publicación de fotos como un video y deja fuera las fotos, y no
 trae extractor para los enlaces `/photo/`. El servicio le añade un plugin
-(`services/ytdlp/plugins/todosaver/yt_dlp_plugins/extractor/todosaver_tiktok.py`)
+(`services/ytdlp/plugins/mostsaver/yt_dlp_plugins/extractor/mostsaver_tiktok.py`)
 con dos extractores que heredan del de TikTok: uno toma los mismos enlaces que
 él (`/video/`) y otro los `/photo/`. Los dos piden la publicación exactamente
 como yt-dlp pide un video y solo añaden a su respuesta las fotos y si la
@@ -260,8 +260,8 @@ otros continentes. Si lo pones:
 ## Probar la pila completa en tu ordenador
 
 Usa los valores comentados al final de `.env.example` (dominios
-`*.todosaver.localhost` y el puerto 8080) y abre
-`http://todosaver.localhost:8080/es`.
+`*.mostsaver.localhost` y el puerto 8080) y abre
+`http://mostsaver.localhost:8080/es`.
 
 ## Cobalt y yt-dlp, para desarrollar
 

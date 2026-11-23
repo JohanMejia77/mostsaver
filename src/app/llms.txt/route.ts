@@ -7,11 +7,11 @@ import { LEGAL_PAGES, legalPath, liveTools, toolPath } from "@/lib/tools/registr
 /** A plain-text map of the site for AI search engines (https://llmstxt.org). */
 export function GET() {
   const lines = [
-    "# TodoSaver",
+    "# MostSaver",
     "",
     `> ${withNetworks(en.site.metaDescription, "en")}`,
     "",
-    "TodoSaver is a free web tool. It downloads public content only, needs no account and keeps neither the links nor the files. Every tool exists in English and Spanish.",
+    "MostSaver is a free web tool. It downloads public content only, needs no account and keeps neither the links nor the files. Every tool exists in English and Spanish.",
     "",
     "## Tools (English)",
     ...liveTools().map(

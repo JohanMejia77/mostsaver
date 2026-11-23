@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# TodoSaver's yt-dlp service: TikTok videos and photo posts (the latter through
+# MostSaver's yt-dlp service: TikTok videos and photo posts (the latter through
 # its own yt-dlp plugin), with the same API as Cobalt.
 
 # Bun 1.4.4, pinned by the digest of its multi-platform index (amd64 and arm64),

@@ -9,7 +9,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Page not found · TodoSaver",
+  title: "Page not found · MostSaver",
   robots: { index: false },
 };
 

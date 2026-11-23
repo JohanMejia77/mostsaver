@@ -75,16 +75,16 @@ mantienen como opciones secundarias.
 - yt-dlp ya lee una publicación de fotos si se le da su dirección `/video/`
   (devuelve el sonido como formato de solo audio), pero no tiene extractor para
   los enlaces `/photo/` y deja fuera las fotos.
-- **Plugin** (`services/ytdlp/plugins/todosaver/yt_dlp_plugins/extractor/todosaver_tiktok.py`):
+- **Plugin** (`services/ytdlp/plugins/mostsaver/yt_dlp_plugins/extractor/mostsaver_tiktok.py`):
   un extractor que hereda de `TikTokIE`, toma solo enlaces `/@usuario/photo/ID`
   (también de `m.tiktok.com`), pide la publicación con la misma extracción web
   que yt-dlp usa para un video (`_create_url`, `_extract_web_data_and_status`,
-  `_parse_aweme_video_web`) y añade `todosaver_photos`: las URLs y el tamaño de
+  `_parse_aweme_video_web`) y añade `mostsaver_photos`: las URLs y el tamaño de
   cada foto. Errores de privacidad y de publicación borrada con los mensajes
   que el servicio ya entiende.
 - **Un solo camino:** el servicio pasa todo enlace de TikTok a yt-dlp con
   `--no-plugin-dirs --plugin-dirs <plugins>`, `--use-extractors
-  TikTok,vm.tiktok,TodoSaverTikTokPhoto` y `--ignore-no-formats-error` (una
+  TikTok,vm.tiktok,MostSaverTikTokPhoto` y `--ignore-no-formats-error` (una
   publicación sin sonido no tiene formatos). Si la respuesta trae fotos, es una
   publicación de fotos; si no, un video. Los enlaces cortos los sigue yt-dlp.
   El servicio ya no pide páginas de TikTok por su cuenta.

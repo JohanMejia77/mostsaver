@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# TodoSaver web: Next.js standalone output, built and run with Bun.
+# MostSaver web: Next.js standalone output, built and run with Bun.
 
 FROM oven/bun:1.4 AS deps
 WORKDIR /app

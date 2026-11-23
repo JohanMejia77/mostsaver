@@ -46,15 +46,15 @@ botón Compartir (`vt.tiktok.com`): una historia de video y una de foto.
 
 ### El plugin, para cualquier publicación
 
-- **`TodoSaverTikTokIE`** hereda del extractor de TikTok de yt-dlp y toma sus
+- **`MostSaverTikTokIE`** hereda del extractor de TikTok de yt-dlp y toma sus
   mismos enlaces (`/video/`, `/embed/`…). Extrae exactamente igual (mismas
   peticiones, misma página de espera) y solo añade a la respuesta
-  `todosaver_photos`, cuando la publicación tiene fotos, y `todosaver_story`
+  `mostsaver_photos`, cuando la publicación tiene fotos, y `mostsaver_story`
   (`true` si trae `story.ExpiredAt`). Así una publicación de fotos llega con sus
   fotos por cualquier enlace, también una historia de foto.
-- **`TodoSaverTikTokPhotoIE`** (enlaces `/photo/`) hereda ahora de él.
+- **`MostSaverTikTokPhotoIE`** (enlaces `/photo/`) hereda ahora de él.
 - **En lugar del extractor de yt-dlp:** el servicio resuelve con
-  `--use-extractors TodoSaverTikTok,vm.tiktok,TodoSaverTikTokPhoto`. Las
+  `--use-extractors MostSaverTikTok,vm.tiktok,MostSaverTikTokPhoto`. Las
   descargas de video siguen con `TikTok,vm.tiktok`, que da los mismos formatos.
   **(mi decisión: un extractor propio en la lista en vez de sustituir el de
   yt-dlp con su mecanismo de plugins que reemplazan extractores, más difícil de

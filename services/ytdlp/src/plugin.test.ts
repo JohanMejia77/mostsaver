@@ -12,14 +12,14 @@ import { resolveArgs } from "./ytdlp";
  */
 const YTDLP = process.env.YTDLP_BIN ?? "/usr/local/bin/yt-dlp";
 const PLUGIN_DIR = join(import.meta.dir, "../plugins");
-const PLUGIN = join(PLUGIN_DIR, "todosaver/yt_dlp_plugins/extractor/todosaver_tiktok.py");
+const PLUGIN = join(PLUGIN_DIR, "mostsaver/yt_dlp_plugins/extractor/mostsaver_tiktok.py");
 const isZipapp = (path: string) => existsSync(path) && readFileSync(path).includes(Buffer.from("PK\u0003\u0004"));
 const available = Boolean(Bun.which("python3")) && isZipapp(YTDLP);
 
 const HARNESS = `
 import importlib.util, json, sys
 sys.path.insert(0, sys.argv[1])
-spec = importlib.util.spec_from_file_location('todosaver_tiktok', sys.argv[2])
+spec = importlib.util.spec_from_file_location('mostsaver_tiktok', sys.argv[2])
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 from yt_dlp import YoutubeDL
@@ -29,7 +29,7 @@ def fake(self, url, video_id, fatal=True):
     calls.append(url)
     return fixture['post'], fixture['status']
 # Both extractors read posts through this one method.
-module.TodoSaverTikTokIE._extract_web_data_and_status = fake
+module.MostSaverTikTokIE._extract_web_data_and_status = fake
 IE = getattr(module, fixture['ie'])
 out = {'suitable': {link: bool(IE.suitable(link)) for link in fixture.get('links', [])}}
 with YoutubeDL({'quiet': True, 'no_warnings': True}) as ydl:
@@ -50,12 +50,12 @@ type Outcome = {
     id: string;
     duration?: number;
     formats: { format_id: string; url: string; ext: string; vcodec: string }[];
-    todosaver_photos?: { urls: string[]; width: number; height: number }[];
-    todosaver_story: boolean;
+    mostsaver_photos?: { urls: string[]; width: number; height: number }[];
+    mostsaver_story: boolean;
   };
 };
 
-type Extractor = "TodoSaverTikTokIE" | "TodoSaverTikTokPhotoIE";
+type Extractor = "MostSaverTikTokIE" | "MostSaverTikTokPhotoIE";
 
 function extract(ie: Extractor, fixture: Record<string, unknown>): Outcome {
   // -I ignores PYTHONDONTWRITEBYTECODE: -B keeps Python from leaving a __pycache__ next to the plugin.
@@ -99,7 +99,7 @@ const videoPost = (extra: Record<string, unknown> = {}) => ({
 
 describe.skipIf(!available)("plugin de yt-dlp para publicaciones de fotos", () => {
   test("toma solo enlaces /photo/ y pide la página /video/ de la publicación, como yt-dlp para un video", () => {
-    const outcome = extract("TodoSaverTikTokPhotoIE", {
+    const outcome = extract("MostSaverTikTokPhotoIE", {
       url: URL_,
       post: post({ id: "1", title: "original sound", playUrl: SOUND, duration: 28 }),
       status: 0,
@@ -116,40 +116,40 @@ describe.skipIf(!available)("plugin de yt-dlp para publicaciones de fotos", () =
   });
 
   test("devuelve cada foto con sus URLs y su tamaño, y el sonido completo como formato de audio", () => {
-    const outcome = extract("TodoSaverTikTokPhotoIE", {
+    const outcome = extract("MostSaverTikTokPhotoIE", {
       url: URL_,
       post: post({ id: "1", title: "original sound", playUrl: SOUND, duration: 28 }),
       status: 0,
     });
     const info = outcome.info!;
     expect(info.id).toBe(ID);
-    expect(info.todosaver_photos).toEqual([
+    expect(info.mostsaver_photos).toEqual([
       { urls: [`${CDN}/a~tplv-photomode-image.jpeg?x=1`, `${CDN}/a~tplv-photomode-image.webp?x=2`], width: 1080, height: 1440 },
       { urls: [`${CDN}/b~tplv-photomode-image.jpeg?x=3`], width: 1440, height: 1920 },
     ]);
     expect(info.formats).toEqual([expect.objectContaining({ format_id: "audio", url: SOUND, ext: "mp3", vcodec: "none" })]);
     expect(info.duration).toBe(28);
-    expect(info.todosaver_story).toBe(false);
+    expect(info.mostsaver_story).toBe(false);
   });
 
   test("sin sonido: las fotos y ningún formato", () => {
-    const info = extract("TodoSaverTikTokPhotoIE", { url: URL_, post: post(undefined), status: 0 }).info!;
-    expect(info.todosaver_photos).toHaveLength(2);
+    const info = extract("MostSaverTikTokPhotoIE", { url: URL_, post: post(undefined), status: 0 }).info!;
+    expect(info.mostsaver_photos).toHaveLength(2);
     expect(info.formats ?? []).toEqual([]);
   });
 
   test("privadas o borradas: errores que el servicio entiende", () => {
-    const hidden = extract("TodoSaverTikTokPhotoIE", { url: URL_, post: {}, status: 10222 });
+    const hidden = extract("MostSaverTikTokPhotoIE", { url: URL_, post: {}, status: 10222 });
     expect(hidden.ok).toBe(false);
     expect(hidden.error).toMatch(/private/i);
-    const gone = extract("TodoSaverTikTokPhotoIE", { url: URL_, post: {}, status: 10204 });
+    const gone = extract("MostSaverTikTokPhotoIE", { url: URL_, post: {}, status: 10204 });
     expect(gone.error).toMatch(/not available, status code 10204/);
   });
 });
 
 describe.skipIf(!available)("plugin de yt-dlp para enlaces /video/ (videos, fotos e historias)", () => {
   test("toma los enlaces que toma el extractor de TikTok de yt-dlp, no los /photo/", () => {
-    const outcome = extract("TodoSaverTikTokIE", {
+    const outcome = extract("MostSaverTikTokIE", {
       url: VIDEO_URL,
       post: videoPost(),
       status: 0,
@@ -165,39 +165,39 @@ describe.skipIf(!available)("plugin de yt-dlp para enlaces /video/ (videos, foto
   });
 
   test("un video sale como lo da yt-dlp, sin fotos, y no es una historia", () => {
-    const info = extract("TodoSaverTikTokIE", { url: VIDEO_URL, post: videoPost(), status: 0 }).info!;
+    const info = extract("MostSaverTikTokIE", { url: VIDEO_URL, post: videoPost(), status: 0 }).info!;
     expect(info.formats).toEqual(
       expect.arrayContaining([expect.objectContaining({ format_id: "play", url: PLAY, vcodec: "h264" })]),
     );
-    expect(info.todosaver_photos).toBeUndefined();
-    expect(info.todosaver_story).toBe(false);
+    expect(info.mostsaver_photos).toBeUndefined();
+    expect(info.mostsaver_story).toBe(false);
   });
 
   test("una historia de video lo dice", () => {
-    const info = extract("TodoSaverTikTokIE", { url: VIDEO_URL, post: videoPost(STORY), status: 0 }).info!;
+    const info = extract("MostSaverTikTokIE", { url: VIDEO_URL, post: videoPost(STORY), status: 0 }).info!;
     expect(info.formats.some((format) => format.format_id === "play")).toBe(true);
-    expect(info.todosaver_story).toBe(true);
+    expect(info.mostsaver_story).toBe(true);
   });
 
   test("una historia de foto, que llega por /video/: sus fotos, y que es una historia", () => {
     // Photo stories have no sound to play (`playUrl` is empty): no formats at all.
     const music = { id: "0", title: "original sound", playUrl: "" };
-    const info = extract("TodoSaverTikTokIE", { url: VIDEO_URL, post: post(music, STORY), status: 0 }).info!;
-    expect(info.todosaver_photos).toHaveLength(2);
-    expect(info.todosaver_photos?.[0]).toEqual({
+    const info = extract("MostSaverTikTokIE", { url: VIDEO_URL, post: post(music, STORY), status: 0 }).info!;
+    expect(info.mostsaver_photos).toHaveLength(2);
+    expect(info.mostsaver_photos?.[0]).toEqual({
       urls: [`${CDN}/a~tplv-photomode-image.jpeg?x=1`, `${CDN}/a~tplv-photomode-image.webp?x=2`],
       width: 1080,
       height: 1440,
     });
     expect(info.formats ?? []).toEqual([]);
-    expect(info.todosaver_story).toBe(true);
+    expect(info.mostsaver_story).toBe(true);
   });
 
   test("privados o borrados: los errores del extractor de TikTok, que el servicio ya entiende", () => {
-    const hidden = extract("TodoSaverTikTokIE", { url: VIDEO_URL, post: {}, status: 10216 });
+    const hidden = extract("MostSaverTikTokIE", { url: VIDEO_URL, post: {}, status: 10216 });
     expect(hidden.ok).toBe(false);
     expect(hidden.error).toMatch(/permission to view this post/i);
-    const gone = extract("TodoSaverTikTokIE", { url: VIDEO_URL, post: {}, status: 10204 });
+    const gone = extract("MostSaverTikTokIE", { url: VIDEO_URL, post: {}, status: 10204 });
     expect(gone.error).toMatch(/IP address is blocked/i);
   });
 
@@ -210,8 +210,8 @@ describe.skipIf(!available)("plugin de yt-dlp para enlaces /video/ (videos, foto
       );
       return /ERROR: \[([\w.]+)\]/.exec(run.stderr.toString())?.[1];
     };
-    expect(takenBy(VIDEO_URL)).toBe("TodoSaverTikTok");
-    expect(takenBy(URL_)).toBe("TodoSaverTikTokPhoto");
+    expect(takenBy(VIDEO_URL)).toBe("MostSaverTikTok");
+    expect(takenBy(URL_)).toBe("MostSaverTikTokPhoto");
     expect(takenBy("https://vt.tiktok.com/ZS9abc/")).toBe("vm.tiktok");
   });
 });

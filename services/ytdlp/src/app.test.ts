@@ -600,7 +600,7 @@ describe("POST / con una publicación de fotos", () => {
 
   test("un fallo de yt-dlp con una publicación de fotos → su código, como con los videos", async () => {
     const { app, logs } = setup({
-      resolve: async () => ({ ok: false, stderr: "ERROR: [TodoSaverTikTokPhoto] 1: This post is private. Log into an account" }),
+      resolve: async () => ({ ok: false, stderr: "ERROR: [MostSaverTikTokPhoto] 1: This post is private. Log into an account" }),
     });
     expect(await (await app.fetch(post({ url: PHOTOS }))).json()).toEqual({
       status: "error",

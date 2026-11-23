@@ -1,4 +1,4 @@
-# TodoSaver · Fase 1 (web + Cobalt) — plan de implementación
+# MostSaver · Fase 1 (web + Cobalt) — plan de implementación
 
 > **Para quien ejecute:** SUB-SKILL REQUERIDA: usa
 > superpowers:subagent-driven-development o superpowers:executing-plans para
@@ -18,7 +18,7 @@ Los archivos se descargan directamente de los túneles de Cobalt.
 TypeScript, Tailwind, shadcn/ui, `bun test`, Playwright, Docker Compose, Caddy,
 Cobalt 11.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-todosaver-design.md`
+**Spec:** `docs/superpowers/specs/2026-11-12-mostsaver-design.md`
 
 ## Restricciones globales
 
@@ -105,7 +105,7 @@ Las pruebas unitarias viven junto a su archivo (`registry.test.ts`).
 
 - [ ] **Paso 1:** crear la rama `fase-1-web-cobalt`.
 - [ ] **Paso 2:** la carpeta no está vacía, así que generar el esqueleto en el
-  scratchpad con `bun create next-app@latest todosaver --yes` y copiarlo a la
+  scratchpad con `bun create next-app@latest mostsaver --yes` y copiarlo a la
   raíz sin `.git` ni `node_modules`, conservando `DESIGN.md`, `docs/`,
   `.agents/`, `.claude/` y `skills-lock.json`. Ejecutar `bun install`.
 - [ ] **Paso 3:** consultar con ctx7 la instalación actual de shadcn en Next.js
@@ -479,7 +479,7 @@ descarga por archivo; en `picker`, casillas, "Seleccionar todo", "Descargar
 seleccionadas" y, si hay audio, "Descargar audio (MP3)"; nota con enlace cuando
 viene `suggestedTool`. Al pulsar una descarga con el resultado caducado
 (`isStale`), se vuelve a resolver el mismo enlace antes de descargar. Al
-montar, si existe `sessionStorage['todosaver:pending-url']`, se usa y se borra.
+montar, si existe `sessionStorage['mostsaver:pending-url']`, se usa y se borra.
 El mecanismo de descarga múltiple se decide probando en Safari de iOS y Chrome
 de Android (spec, sección 13).
 
@@ -522,7 +522,7 @@ test('caduca a los 8 minutos', () => {
 - **Landing:** H1, campo universal, herramientas `live` agrupadas por red en el
   orden TikTok, Instagram, Facebook, X, y preguntas frecuentes.
 - **Campo universal:** `extractUrl` → `classifyUrl` → `pickToolForUrl`; guarda
-  el enlace en `sessionStorage['todosaver:pending-url']` y navega a la
+  el enlace en `sessionStorage['mostsaver:pending-url']` y navega a la
   herramienta. Si no reconoce el enlace, muestra el error `invalid_url`.
 
 - [ ] **Paso 1:** implementar las páginas.

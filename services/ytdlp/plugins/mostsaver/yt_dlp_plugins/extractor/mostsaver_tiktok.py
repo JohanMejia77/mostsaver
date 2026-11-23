@@ -1,21 +1,21 @@
-"""TodoSaver: what yt-dlp's TikTok extractor leaves out of a TikTok post.
+"""MostSaver: what yt-dlp's TikTok extractor leaves out of a TikTok post.
 
 yt-dlp reads every TikTok post from its /video/ page: a video's formats or,
 for a photo post, only its sound (as an audio-only format), leaving the photos
 out. No built-in extractor takes /@user/photo/<id> links either.
 
-- TodoSaverTikTokIE takes the links TikTokIE takes and extracts them exactly
+- MostSaverTikTokIE takes the links TikTokIE takes and extracts them exactly
   as TikTokIE does (same requests, same handling of TikTok's pages). It only
   adds to the result:
-  - `todosaver_photos`, for a photo post: each photo in the post's order, with
+  - `mostsaver_photos`, for a photo post: each photo in the post's order, with
     the URLs TikTok lists for it and its size. Photo stories need it: their
     short links lead to a /video/ address, never to /photo/;
-  - `todosaver_story`: true for a story (a post TikTok removes 24 hours after
+  - `mostsaver_story`: true for a story (a post TikTok removes 24 hours after
     it was posted), false for any other post.
-- TodoSaverTikTokPhotoIE takes /@user/photo/<id> links and reads the post from
+- MostSaverTikTokPhotoIE takes /@user/photo/<id> links and reads the post from
   its /video/ page, the same way.
 
-The TodoSaver service loads them with `--plugin-dirs` (services/ytdlp/plugins)
+The MostSaver service loads them with `--plugin-dirs` (services/ytdlp/plugins)
 and lists them in `--use-extractors` instead of TikTokIE. They rely on
 TikTokIE's web extraction (`_create_url`, `_extract_web_data_and_status`,
 `_parse_aweme_video_web`): after updating yt-dlp, run `bun run check:tools`.
@@ -26,8 +26,8 @@ from yt_dlp.utils import ExtractorError, int_or_none, url_or_none
 from yt_dlp.utils.traversal import traverse_obj
 
 
-class TodoSaverTikTokIE(TikTokIE):
-    IE_NAME = 'TodoSaverTikTok'
+class MostSaverTikTokIE(TikTokIE):
+    IE_NAME = 'MostSaverTikTok'
     _EMBED_REGEX = []
     _TESTS = []
 
@@ -35,18 +35,18 @@ class TodoSaverTikTokIE(TikTokIE):
         info = super()._parse_aweme_video_web(aweme_detail, webpage_url, video_id, extract_flat=extract_flat)
         images = traverse_obj(aweme_detail, ('imagePost', 'images', {list}))
         if images:
-            info['todosaver_photos'] = [{
+            info['mostsaver_photos'] = [{
                 'urls': traverse_obj(image, ('imageURL', 'urlList', ..., {url_or_none})) or [],
                 'width': traverse_obj(image, ('imageWidth', {int_or_none})),
                 'height': traverse_obj(image, ('imageHeight', {int_or_none})),
             } for image in images]
         # A story says when it expires, in milliseconds; other posts have no such field.
-        info['todosaver_story'] = bool(traverse_obj(aweme_detail, ('story', 'ExpiredAt', {int_or_none})))
+        info['mostsaver_story'] = bool(traverse_obj(aweme_detail, ('story', 'ExpiredAt', {int_or_none})))
         return info
 
 
-class TodoSaverTikTokPhotoIE(TodoSaverTikTokIE):
-    IE_NAME = 'TodoSaverTikTokPhoto'
+class MostSaverTikTokPhotoIE(MostSaverTikTokIE):
+    IE_NAME = 'MostSaverTikTokPhoto'
     _VALID_URL = r'https?://(?:www\.|m\.)?tiktok\.com/@(?P<user_id>[\w.-]+)/photo/(?P<id>\d+)'
 
     def _real_extract(self, url):

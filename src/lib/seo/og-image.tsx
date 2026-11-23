@@ -32,7 +32,7 @@ export function renderOgImage({
         <div style={{ display: "flex", fontSize: 76, lineHeight: 1.05, letterSpacing: "-0.035em", maxWidth: 980 }}>
           {title}
         </div>
-        <div style={{ display: "flex", fontSize: 34, letterSpacing: "-0.02em" }}>TodoSaver</div>
+        <div style={{ display: "flex", fontSize: 34, letterSpacing: "-0.02em" }}>MostSaver</div>
       </div>
     ),
     OG_SIZE,

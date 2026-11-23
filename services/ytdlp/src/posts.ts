@@ -3,7 +3,7 @@ import type { YtdlpInfo } from "./ytdlp";
 
 /**
  * TikTok photo posts, as yt-dlp reads them through this service's plugin
- * (plugins/todosaver): yt-dlp fetches the post exactly as it does a video,
+ * (plugins/mostsaver): yt-dlp fetches the post exactly as it does a video,
  * and the plugin adds the photos. The service only picks what to deliver.
  */
 

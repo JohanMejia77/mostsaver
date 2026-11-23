@@ -1,4 +1,4 @@
-# TodoSaver
+# MostSaver
 
 Descargador de contenido público de TikTok, Facebook, Instagram y X, en
 español e inglés.
@@ -27,5 +27,5 @@ Todo corre en un VPS con Docker Compose. La guía está en `infra/README.md`.
 
 ## Documentos
 
-- Diseño: `docs/superpowers/specs/2026-11-12-todosaver-design.md`
+- Diseño: `docs/superpowers/specs/2026-11-12-mostsaver-design.md`
 - Plan de la fase 1: `docs/superpowers/plans/2026-11-12-fase-1-web-cobalt.md`

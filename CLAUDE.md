@@ -1,11 +1,11 @@
 @AGENTS.md
 
-# TodoSaver
+# MostSaver
 
 Sitio para descargar contenido público de TikTok, Facebook, Instagram y X, en
 español e inglés, móvil primero.
 
-- Diseño aprobado: `docs/superpowers/specs/2026-11-12-todosaver-design.md`
+- Diseño aprobado: `docs/superpowers/specs/2026-11-12-mostsaver-design.md`
 - Plan de la fase 1: `docs/superpowers/plans/2026-11-12-fase-1-web-cobalt.md`
 - Sistema visual: `DESIGN.md`
 

@@ -22,7 +22,7 @@ export function SiteHeader({
     <header className="nav fixed inset-x-0 top-0 z-10 h-[var(--nav)] border-b border-[var(--line)] bg-surface">
       <div className="wrap flex h-full items-center justify-between gap-6">
         <a href={`/${locale}`} className="flex min-h-11 items-center text-xl font-medium tracking-[-0.02em] text-ink">
-          TodoSaver
+          MostSaver
         </a>
         <nav aria-label={dict.common.navLabel} className="hidden items-center gap-7 md:flex">
           {networks.map((network) => (

@@ -8,7 +8,7 @@ import { LOCALES } from "@/lib/tools/registry";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "TodoSaver";
+export const alt = "MostSaver";
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));

@@ -1,13 +1,13 @@
 import type { YtdlpFormat } from "./formats";
 
 /**
- * This service's yt-dlp plugin (plugins/todosaver): TikTok's own extractor for
+ * This service's yt-dlp plugin (plugins/mostsaver): TikTok's own extractor for
  * /video/ links (videos, photo posts and stories), with each post's photos and
  * whether it is a story added to its answer…
  */
-export const POST_EXTRACTOR = "TodoSaverTikTok";
+export const POST_EXTRACTOR = "MostSaverTikTok";
 /** …and the same for /photo/ links, which no built-in extractor takes. */
-export const PHOTO_EXTRACTOR = "TodoSaverTikTokPhoto";
+export const PHOTO_EXTRACTOR = "MostSaverTikTokPhoto";
 
 /**
  * Metadata only, TikTok's extractors only (this service's plugin in place of
@@ -139,11 +139,11 @@ export async function runYtdlp(
     const info = JSON.parse(stdout) as {
       id?: unknown;
       formats?: unknown;
-      todosaver_photos?: unknown;
-      todosaver_story?: unknown;
+      mostsaver_photos?: unknown;
+      mostsaver_story?: unknown;
       duration?: unknown;
     } | null;
-    const photos = photosOf(info?.todosaver_photos);
+    const photos = photosOf(info?.mostsaver_photos);
     // yt-dlp can print "null" and exit 0 when no extractor takes the link; its reason is on stderr
     if (!info || (!Array.isArray(info.formats) && !photos)) return { ok: false, stderr: stderr || "ERROR: no formats" };
     return {
@@ -153,7 +153,7 @@ export async function runYtdlp(
         formats: Array.isArray(info.formats) ? (info.formats as YtdlpFormat[]) : [],
         ...(photos ? { photos } : {}),
         ...(typeof info.duration === "number" && info.duration > 0 ? { duration: info.duration } : {}),
-        ...(typeof info.todosaver_story === "boolean" ? { story: info.todosaver_story } : {}),
+        ...(typeof info.mostsaver_story === "boolean" ? { story: info.mostsaver_story } : {}),
       },
     };
   } catch {

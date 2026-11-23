@@ -1,5 +1,5 @@
 /** The landing page and suggestion links hand a pasted link to a tool page through this sessionStorage key. */
-export const PENDING_URL_KEY = "todosaver:pending-url";
+export const PENDING_URL_KEY = "mostsaver:pending-url";
 
 export function rememberPendingUrl(url: string): void {
   try {

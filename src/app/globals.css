@@ -6,7 +6,7 @@
 @import "../../public/assets/motion/motion.css";
 
 /*
-  TodoSaver design system: DESIGN.md ("Ethereal Reverie": twilight canvas, frosted
+  MostSaver design system: DESIGN.md ("Ethereal Reverie": twilight canvas, frosted
   glass, pill shapes, Plus Jakarta Sans with light headlines) laid out with the
   design-taste-frontend rules (one section per screen, equal edges, the kit's
   motion layer in /assets/motion). Light only: DESIGN.md defines no dark theme.
@@ -74,7 +74,7 @@
   --inverse-on-surface: #f3eeff;
   --error: #ba1a1a;
 
-  /* The accent: TodoSaver's Aurora ramp one step deeper (AA with white, see
+  /* The accent: MostSaver's Aurora ramp one step deeper (AA with white, see
      src/lib/theme/brand.ts). Network pages override these four. */
   --accent-from: #b4524a;
   --accent-via: #8e4bb5;
