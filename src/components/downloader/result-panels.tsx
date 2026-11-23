@@ -13,23 +13,32 @@ type Labels = Dictionary["downloader"];
 export type DownloadClick = (event: MouseEvent<HTMLAnchorElement>, target: DownloadTarget) => void;
 export type DownloadTarget = { kind: "single" } | { kind: "item"; index: number } | { kind: "audio" };
 
-/** Where the video of a photo post stands: made on the server when asked for, then downloaded. */
+/**
+ * Where the video of a photo post stands: made on the server when asked for,
+ * then downloaded. `progress` runs from 0 to 1; a failure keeps where it stopped.
+ */
 export type VideoState =
   | { phase: "idle" }
   | { phase: "preparing"; progress: number }
   | { phase: "started" }
-  | { phase: "failed"; reason: PrepareFailure };
+  | { phase: "failed"; reason: PrepareFailure; progress: number };
 
 const FILE_GLYPH = { video: PlayGlyph, gif: PlayGlyph, photo: ImageGlyph, audio: AudioGlyph };
 
-/** The tallest the picture grows, so a vertical video never pushes the button off the screen. */
-const PICTURE_MAX_HEIGHT = "min(40svh, 360px)";
+/**
+ * Until a file says its shape, its frame takes the likeliest one: a vertical
+ * video, at the frame's full height. Most results are one, so their picture
+ * arrives without moving anything below it; any other shape morphs into place.
+ */
+const GUESSED_RATIO = 9 / 16;
 
 /**
  * One file: its picture, what the browser reads from it (length, size in
  * pixels) and the download button. A video shows its first frame, drawn from
  * the start of the file (see loadThumbnail); a photo shows straight from its
- * link. Without a picture, the file is still shown by name and type.
+ * link. The picture's frame takes the file's own shape (`.picture` in
+ * globals.css). Without a picture the frame folds away, and the file is still
+ * shown by name and type.
  */
 export function SingleResult({
   file,
@@ -47,6 +56,8 @@ export function SingleResult({
   const [thumbnail, setThumbnail] = useState<VideoThumbnail | null | undefined>(isVideo ? undefined : null);
   const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
+  // The picture has loaded and fades in over its placeholder.
+  const [pictureLoaded, setPictureLoaded] = useState(false);
   const loading = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -80,6 +91,7 @@ export function SingleResult({
   const showVideo = isVideo && thumbnail !== null;
   const showImage = isImage && !imageFailed;
   const showPicture = showVideo || showImage;
+  const pictureUrl = showImage ? file.url : thumbnail?.url;
   const size = thumbnail ?? imageSize;
 
   const format = formatLabel(file.filename);
@@ -90,79 +102,77 @@ export function SingleResult({
     resolution ? { label: labels.info.resolution, value: resolution } : null,
     format ? { label: labels.info.format, value: format } : null,
   ].filter((fact) => fact !== null);
-  const ratio = size && size.width > 0 && size.height > 0 ? `${size.width} / ${size.height}` : "16 / 9";
+  const ratio = size && size.width > 0 && size.height > 0 ? size.width / size.height : GUESSED_RATIO;
   const pictureAlt = `${labels.thumbnail}: ${file.filename}`;
 
   return (
-    <div className="grid gap-4">
-      {showPicture ? (
-        <div className="overflow-hidden rounded-2xl bg-[#14121f]">
-          {showImage ? (
-            // eslint-disable-next-line @next/next/no-img-element -- remote tunnel URL, unknown size
-            <img
-              src={file.url}
-              alt={pictureAlt}
-              decoding="async"
-              onLoad={(event) => {
-                const image = event.currentTarget;
-                setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
-              }}
-              onError={() => setImageFailed(true)}
-              className="block w-full object-contain"
-              style={{ aspectRatio: ratio, maxHeight: PICTURE_MAX_HEIGHT }}
-            />
-          ) : thumbnail ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a frame drawn in the browser
-            <img
-              src={thumbnail.url}
-              alt={pictureAlt}
-              className="block w-full object-contain"
-              style={{ aspectRatio: ratio, maxHeight: PICTURE_MAX_HEIGHT }}
-            />
-          ) : (
-            <div className="flex aspect-video items-center justify-center gap-2 text-sm text-white/80 motion-safe:animate-pulse">
-              <ImageGlyph size={18} />
-              {labels.thumbnailLoading}
-            </div>
+    <div className="grid">
+      {isVideo || isImage ? (
+        <div className="picture-slot" data-gone={showPicture ? undefined : ""}>
+          <div className="picture" style={{ ["--ratio" as string]: ratio }}>
+            {showPicture && !pictureLoaded ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-sm text-white/80 motion-safe:animate-pulse">
+                <ImageGlyph size={18} />
+                {labels.thumbnailLoading}
+              </div>
+            ) : null}
+            {showPicture && pictureUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a remote tunnel URL or a frame drawn in the browser
+              <img
+                src={pictureUrl}
+                alt={pictureAlt}
+                decoding="async"
+                data-loaded={pictureLoaded || undefined}
+                onLoad={(event) => {
+                  const image = event.currentTarget;
+                  if (showImage) setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
+                  setPictureLoaded(true);
+                }}
+                onError={() => (showImage ? setImageFailed(true) : setThumbnail(null))}
+              />
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="grid gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          {showPicture ? null : (
+            <span className="fade-in inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-[var(--accent-to)]">
+              <Glyph size={24} />
+            </span>
           )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
+            <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
+          </div>
+          <a
+            href={file.url}
+            download={file.filename}
+            rel="noopener"
+            onClick={(event) => {
+              stopLoadingThumbnail();
+              onDownload(event, { kind: "single" });
+            }}
+            className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
+          >
+            <DownloadGlyph />
+            {labels.download}
+          </a>
         </div>
-      ) : null}
 
-      <div className="flex flex-wrap items-center gap-4">
-        {showPicture ? null : (
-          <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-[var(--accent-to)]">
-            <Glyph size={24} />
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
-          <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
-        </div>
-        <a
-          href={file.url}
-          download={file.filename}
-          rel="noopener"
-          onClick={(event) => {
-            stopLoadingThumbnail();
-            onDownload(event, { kind: "single" });
-          }}
-          className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
-        >
-          <DownloadGlyph />
-          {labels.download}
-        </a>
+        {facts.length > 0 ? (
+          <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--line)] pt-4">
+            {facts.map((fact) => (
+              // the length and the size arrive with the picture and fade in
+              <div key={fact.label} className="fade-in">
+                <dt className="text-[13px] text-muted-ink">{fact.label}</dt>
+                <dd className="text-[15px] font-medium tabular-nums text-ink">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
       </div>
-
-      {facts.length > 0 ? (
-        <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--line)] pt-4">
-          {facts.map((fact) => (
-            <div key={fact.label}>
-              <dt className="text-[13px] text-muted-ink">{fact.label}</dt>
-              <dd className="text-[15px] font-medium tabular-nums text-ink">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
     </div>
   );
 }
@@ -189,7 +199,11 @@ function VideoDownload({
 }) {
   const hintId = useId();
   const preparing = video.phase === "preparing";
-  const percent = preparing ? Math.round(video.progress * 100) : 0;
+  // A finished video counts as whole and a failed one keeps where it stopped,
+  // so the fill and the label fade out from there.
+  const progress =
+    video.phase === "preparing" || video.phase === "failed" ? video.progress : video.phase === "started" ? 1 : 0;
+  const percent = Math.round(progress * 100);
   const note =
     video.phase === "failed"
       ? video.reason === "busy"
@@ -207,20 +221,32 @@ function VideoDownload({
         onClick={onDownloadVideo}
         aria-disabled={preparing}
         aria-describedby={hintId}
-        className="btn btn-accent relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-[15px] font-medium tabular-nums aria-disabled:cursor-progress sm:w-auto sm:justify-self-start"
+        className="btn btn-accent relative inline-flex h-12 w-full items-center justify-center overflow-hidden rounded-full px-6 text-[15px] font-medium tabular-nums aria-disabled:cursor-progress sm:w-auto sm:justify-self-start"
       >
-        {preparing ? (
-          <>
-            {/* how far the video has got, as a fill behind the label */}
-            <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-white/30" style={{ width: `${percent}%` }} />
-            <span className="relative">{formatMessage(labels.videoPreparing, { percent })}</span>
-          </>
-        ) : (
-          <>
+        {video.phase === "idle" ? null : (
+          // how far the video has got, as a fill behind the label that glides
+          // between steps: each run starts a fresh one, which fades once it ends
+          <span
+            key={preparing ? "run" : "end"}
+            aria-hidden="true"
+            className="progress-fill"
+            data-ended={preparing ? undefined : ""}
+            style={{ ["--progress" as string]: progress }}
+          />
+        )}
+        {/* Its labels share one place and the button keeps the width of the
+            longest, the label at 100 %, so it never changes size while the
+            video is made; on a narrow phone the words wrap. */}
+        <span className="label-stack">
+          <span aria-hidden="true" className="invisible">
+            {formatMessage(labels.videoPreparing, { percent: 100 })}
+          </span>
+          <span aria-hidden={preparing}>
             <PlayGlyph size={18} />
             {labels.video}
-          </>
-        )}
+          </span>
+          <span aria-hidden={!preparing}>{formatMessage(labels.videoPreparing, { percent })}</span>
+        </span>
       </button>
       <p id={hintId} className={`text-[13px] ${video.phase === "failed" ? "font-medium text-ink" : "text-muted-ink"}`}>
         {note}
@@ -292,8 +318,8 @@ export function PickerResult({
                     className="peer sr-only"
                     aria-label={name}
                   />
-                  <span className="inline-flex size-6 items-center justify-center rounded-full border border-white/90 bg-black/25 text-white peer-checked:border-transparent peer-checked:bg-white peer-checked:text-[var(--accent-to)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent-to)]">
-                    {isSelected ? <CheckGlyph size={14} /> : null}
+                  <span className="inline-flex size-6 items-center justify-center rounded-full border border-white/90 bg-black/25 text-white transition-colors duration-150 peer-checked:border-transparent peer-checked:bg-white peer-checked:text-[var(--accent-to)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent-to)]">
+                    {isSelected ? <CheckGlyph size={14} className="tick" /> : null}
                   </span>
                 </span>
               </label>

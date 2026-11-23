@@ -19,6 +19,7 @@ import { formatMessage } from "@/lib/i18n/format";
 import type { Dictionary } from "@/lib/i18n/types";
 import type { ToolId } from "@/lib/tools/types";
 import { extractUrl } from "@/lib/url/extract";
+import { BusyLabel } from "./busy-label";
 import { type DownloadTarget, PickerResult, SingleResult, type VideoState } from "./result-panels";
 
 const MULTI_DOWNLOAD_GAP_MS = 700;
@@ -119,8 +120,16 @@ export function Downloader({
     if (!hasResult) return;
     const heading = resultRef.current;
     heading?.focus({ preventScroll: true });
+    const result = heading?.closest<HTMLElement>(".hero-art");
+    if (!result) return;
+    // Beside the form the result opens in view, and moving the page would only
+    // jolt it. It is brought up when it opens below the form (a phone, a
+    // tablet), in the lower half of the screen or past it, or under the header.
+    const top = result.getBoundingClientRect().top;
+    const clear = parseFloat(getComputedStyle(result).scrollMarginTop) || 0;
+    if (top >= clear && top <= window.innerHeight / 2) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    heading?.closest(".hero-art")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    result.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }, [hasResult]);
 
   /** Tunnels expire: a result older than 8 minutes is resolved again first. */
@@ -179,6 +188,8 @@ export function Downloader({
     const run = new AbortController();
     videoRun.current = run;
     setVideo({ phase: "preparing", progress: 0 });
+    // Kept for a failure, so the button's fill and label fade out where they stopped.
+    let reached = 0;
     try {
       let href = state.slideshow.url;
       if (isStale(state, Date.now())) {
@@ -189,6 +200,7 @@ export function Downloader({
       await prepareVideo(href, {
         signal: run.signal,
         onProgress: (progress) => {
+          reached = progress;
           if (!run.signal.aborted) setVideo({ phase: "preparing", progress });
         },
       });
@@ -197,7 +209,8 @@ export function Downloader({
       setVideo({ phase: "started" });
     } catch (failure) {
       if (run.signal.aborted) return;
-      setVideo({ phase: "failed", reason: failure instanceof PrepareError ? failure.reason : "failed" });
+      const reason = failure instanceof PrepareError ? failure.reason : "failed";
+      setVideo({ phase: "failed", reason, progress: reached });
     } finally {
       if (videoRun.current === run) videoRun.current = null;
     }
@@ -247,6 +260,12 @@ export function Downloader({
       : state.phase === "error"
         ? labels.errors[state.code]
         : videoStatus || (hasResult ? labels.readyTitle : "");
+  // Every change is announced, but the line shows only what nothing else on
+  // screen says: the button says it is searching, the result's heading that it
+  // is ready, the video's own note why the video failed.
+  const statusShownElsewhere =
+    state.phase === "loading" ||
+    (hasResult && !refreshingNow && video.phase !== "preparing" && video.phase !== "started");
   const pendingUrl = state.phase === "loading" ? state.url : input;
 
   return (
@@ -298,12 +317,19 @@ export function Downloader({
           </div>
           <button
             type="submit"
-            className="btn btn-accent inline-flex h-14 items-center justify-center gap-2 rounded-full px-8 text-base font-medium sm:justify-self-start"
+            className="btn btn-accent inline-flex h-14 items-center justify-center rounded-full px-8 text-base font-medium sm:justify-self-start"
           >
-            {state.phase === "loading" ? labels.loading : labels.submit}
+            <BusyLabel busy={state.phase === "loading"} busyLabel={labels.loading}>
+              {labels.submit}
+            </BusyLabel>
           </button>
           <div id={statusId} role="status" className="grid min-h-6 gap-1 text-sm text-ink-soft">
-            {statusText ? <p>{statusText}</p> : null}
+            {statusText ? (
+              // keyed by its words: each new message fades in
+              <p key={statusText} className={statusShownElsewhere ? "sr-only" : "fade-in"}>
+                {statusText}
+              </p>
+            ) : null}
             {suggestion ? (
               <p>
                 {state.phase === "error" ? null : formatMessage(labels.suggestion, { tool: suggestion.name })}{" "}

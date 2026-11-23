@@ -290,12 +290,18 @@
     transform: none;
   }
 }
+/* The hero's frame holds a result: it fades in as it settles, from 1% opacity
+   like the words; under reduced motion it only fades. It settles from its top
+   edge, which stays put, so a scroll to it lands where the frame ends up. */
 @keyframes hero-settle {
   from {
-    scale: 0.98;
+    opacity: 0.01;
+    scale: 0.97;
   }
-  to {
-    scale: 1;
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0.01;
   }
 }
 .hero[data-enter] [data-rise] {
@@ -303,12 +309,15 @@
   animation-delay: calc(var(--rise, 0) * 70ms);
 }
 .hero[data-enter] .hero-art {
-  animation: hero-settle 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top;
+  animation: hero-settle 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero[data-enter] [data-rise],
-  .hero[data-enter] .hero-art {
+  .hero[data-enter] [data-rise] {
     animation: none;
+  }
+  .hero[data-enter] .hero-art {
+    animation: hero-fade 240ms var(--ease) both;
   }
 }
 
@@ -392,17 +401,22 @@
   color: var(--accent-ink);
   box-shadow: 0 8px 24px color-mix(in oklab, var(--accent-to) 30%, transparent);
 }
-@media (hover: hover) and (pointer: fine) {
-  .btn-accent:hover {
-    filter: brightness(1.06) saturate(1.05);
-  }
-}
 .btn-glass {
   background: rgb(255 255 255 / 0.62);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border: 1px solid rgb(255 255 255 / 0.9);
   color: var(--inverse-surface);
+}
+/* On hover the accent brightens and its glow deepens; a glass pill frosts over. */
+@media (hover: hover) and (pointer: fine) {
+  .btn-accent:hover {
+    filter: brightness(1.06) saturate(1.05);
+    box-shadow: 0 12px 28px color-mix(in oklab, var(--accent-to) 38%, transparent);
+  }
+  .btn-glass:hover {
+    background-color: rgb(255 255 255 / 0.86);
+  }
 }
 
 .field-glass {
@@ -423,6 +437,220 @@
   text-decoration: none;
 }
 
+/* ---------------------------------------------------------------- the downloader */
+
+/* A busy button's two labels (BusyLabel), one shown at a time and the other
+   aria-hidden: the shown one fades in while the button's width follows its
+   words, so neither the button nor what sits beside it jumps. Each label sits
+   in its own one-column grid that folds to nothing; minmax(0, …) lets the
+   column reach 0 while the button sizes itself to its content. Under reduced
+   motion the labels only cross-fade. */
+.swap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  transition:
+    opacity 220ms var(--ease),
+    visibility 300ms;
+}
+.swap > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.swap[aria-hidden="true"] {
+  grid-template-columns: minmax(0, 0fr);
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swap {
+    transition:
+      opacity 220ms var(--ease),
+      visibility 300ms,
+      grid-template-columns 300ms var(--ease);
+  }
+}
+
+/* A button's labels in one place (the video's): the shown one fades in over
+   the others, which stay aria-hidden, and the button keeps the width of the
+   widest, so it never changes size. Unlike .swap's, its words may wrap when a
+   narrow phone has no room for them on one line. */
+.label-stack {
+  position: relative;
+  display: grid;
+}
+.label-stack > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  transition:
+    opacity 220ms var(--ease),
+    visibility 220ms;
+}
+.label-stack > span[aria-hidden="true"]:not(.invisible) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The busy mark: a ring that turns; slower under reduced motion, so it still
+   says the work goes on. */
+.spinner {
+  flex: none;
+  width: 1.125em;
+  height: 1.125em;
+  border: 2px solid color-mix(in oklab, currentColor 35%, transparent);
+  border-top-color: currentColor;
+  border-radius: 9999px;
+  animation: spinner-turn 800ms linear infinite;
+}
+.swap[aria-hidden="true"] .spinner {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+@keyframes spinner-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* How far a video being made has got: a light fill behind its button's label,
+   drawn by scale so each step glides on the compositor. A run's fill fades in;
+   once the run ends (data-ended) it fades out where it stopped. */
+.progress-fill {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.3);
+  transform-origin: left;
+  scale: var(--progress, 0) 1;
+  transition: opacity 240ms var(--ease);
+}
+.progress-fill[data-ended] {
+  opacity: 0;
+  transition-duration: 600ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .progress-fill {
+    transition:
+      opacity 240ms var(--ease),
+      scale 400ms var(--ease);
+  }
+}
+@starting-style {
+  .progress-fill {
+    opacity: 0;
+  }
+  .progress-fill[data-ended] {
+    opacity: 1;
+  }
+}
+
+/* A result's picture (SingleResult), in a frame of the file's own shape
+   (--ratio, width over height): as tall as --picture-max at most, so a
+   vertical video never pushes the download button off a phone's screen, and
+   never wider than the card. Until the shape is known the frame takes the
+   likeliest one; another morphs into place. The picture fades in once loaded,
+   and a file with no picture folds its frame away. */
+.picture-slot {
+  container-type: inline-size;
+  padding-bottom: 1rem;
+}
+.picture {
+  --picture-max: min(40svh, 360px);
+  --picture-h: min(var(--picture-max), 100cqi / var(--ratio, 0.5625));
+  position: relative;
+  width: calc(var(--picture-h) * var(--ratio, 0.5625));
+  height: var(--picture-h);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 2.5rem;
+  background: #14121f;
+}
+.picture > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 320ms var(--ease);
+}
+.picture > img[data-loaded] {
+  opacity: 1;
+}
+.picture-slot[data-gone] {
+  padding-bottom: 0;
+}
+.picture-slot[data-gone] > .picture {
+  height: 0;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .picture-slot {
+    transition: padding-bottom 360ms var(--ease);
+  }
+  .picture {
+    transition:
+      width 360ms var(--ease),
+      height 360ms var(--ease),
+      opacity 240ms var(--ease);
+  }
+}
+
+/* What appears on its own (a status message, a fact, a file's mark) fades in. */
+.fade-in {
+  transition: opacity 240ms var(--ease);
+}
+@starting-style {
+  .fade-in {
+    opacity: 0;
+  }
+}
+
+/* A picked photo's tick fades in, growing as it does unless motion is reduced. */
+.tick {
+  transition:
+    opacity 160ms var(--ease),
+    scale 160ms var(--ease);
+}
+@starting-style {
+  .tick {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .tick {
+      scale: 0.6;
+    }
+  }
+}
+
+}
+
+/* The kit's buttons ease their tone, shadow and step (motion.css). Two more
+   ease the same way: the accent's hover brightness (filter) and the dimming of
+   a button that cannot act yet (opacity). Unlayered, like motion.css, so it
+   wins over the kit's list. */
+html:not([data-motion="off"]) .btn {
+  transition:
+    background-color var(--m-out) var(--m-ease),
+    color var(--m-out) var(--m-ease),
+    border-color var(--m-out) var(--m-ease),
+    box-shadow var(--m-out) var(--m-ease),
+    transform var(--m-press) var(--m-ease),
+    filter var(--m-out) var(--m-ease),
+    opacity var(--m-out) var(--m-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

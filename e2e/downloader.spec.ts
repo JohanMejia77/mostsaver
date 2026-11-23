@@ -81,7 +81,8 @@ test("fotos de TikTok → por defecto, un video con el sonido: se prepara y se d
   await video.click();
   expect((await download).suggestedFilename()).toBe("mock-slideshow.mp4");
   await expect(page.getByRole("status").filter({ hasText: "El video está listo y la descarga ha empezado." })).toBeVisible();
-  await expect(video).toHaveText("Descargar video (MP4)");
+  // Back to its own label: the button holds both, and names itself by the one shown.
+  await expect(video).toHaveAccessibleName("Descargar video (MP4)");
   expect(asked).toEqual([
     "https://media.invalid/tunnel?id=mock-slideshow&prepare=1",
     "https://media.invalid/tunnel?id=mock-slideshow",
