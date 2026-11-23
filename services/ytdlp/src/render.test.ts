@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { type RendererOptions, createRenderer } from "./render";
+import { PARALLEL_PROBES, type RendererOptions, createRenderer } from "./render";
 import { createSlots } from "./slots";
 
 const CDN = "https://p16-common-sign.tiktokcdn.com/tos/";
@@ -125,6 +125,35 @@ describe("createRenderer: fallos antes de ffmpeg", () => {
       ok: false,
       reason: "render: too long",
     });
+  });
+
+  test("las fotos se miden de pocas en pocas: nunca más de PARALLEL_PROBES ffprobe a la vez", async () => {
+    const log = join(dir, "probes.log");
+    const ffprobe = join(dir, "ffprobe-slow");
+    // Each run notes its start and end; the 601 s sound stops the render right after the probes.
+    writeFileSync(
+      ffprobe,
+      `#!/bin/sh\necho start >> '${log}'\nsleep 0.1\necho end >> '${log}'\ncase "$*" in\n  *a:0*) echo '{"format":{"duration":"601"},"streams":[{"codec_name":"aac"}]}' ;;\n  *) echo '{"streams":[{"width":1080,"height":1920}]}' ;;\nesac\n`,
+    );
+    chmodSync(ffprobe, 0o755);
+    const photos = Array.from({ length: 9 }, (_, n) => ({ url: `${CDN}p${n}.jpeg`, ext: "jpg" }));
+    const { doFetch } = server({
+      ...Object.fromEntries(photos.map((photo) => [photo.url, { bytes: JPEG_HEAD, type: "image/jpeg" }])),
+      [SOUND]: { bytes: new Uint8Array([0, 0, 0, 0x18]), type: "audio/x-m4a" },
+    });
+    const { instance } = renderer({ tmpDir: work(), fetch: doFetch, ffprobe });
+    expect(await instance.start("a", { photos, audio: SOUND }).done).toEqual({ ok: false, reason: "render: too long" });
+
+    const lines = readFileSync(log, "utf8").trim().split("\n");
+    let running = 0;
+    let most = 0;
+    for (const line of lines) {
+      running += line === "start" ? 1 : -1;
+      most = Math.max(most, running);
+    }
+    expect(lines.filter((line) => line === "start")).toHaveLength(10);
+    expect(most).toBeLessThanOrEqual(PARALLEL_PROBES);
+    expect(most).toBeGreaterThan(1);
   });
 });
 

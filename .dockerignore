@@ -1,3 +1,6 @@
+# Only what `next build` needs: no history, no local builds or dependencies,
+# no secrets, and none of the other services, tests, docs or tooling (they
+# would only slow the build and its type check).
 .git
 .next
 node_modules
@@ -5,12 +8,20 @@ node_modules
 .claude
 .superpowers
 .taste-skill
+.vscode
+.idea
 test-results
 playwright-report
 blob-report
 infra
+services
+scripts
 docs
 e2e
+playwright.config.ts
+**/*.test.ts
+*.md
+*.tsbuildinfo
 *.log
 .env*
 .DS_Store

@@ -48,6 +48,11 @@ export interface RendererOptions {
 }
 
 const PARALLEL_DOWNLOADS = 4;
+/**
+ * ffprobe processes at once: the sound's and up to three photos'. Each holds
+ * about 10 MB of its own, so a 35-photo post probed all at once took 191 MB.
+ */
+export const PARALLEL_PROBES = 4;
 const PROBE_MS = 15_000;
 
 type Job = {
@@ -119,6 +124,21 @@ async function probeSound(ffprobe: string, path: string): Promise<{ seconds: num
   } catch {
     return null;
   }
+}
+
+/** Runs `tasks` at most `limit` at a time; their results, in order. */
+async function inTurns<T>(tasks: (() => Promise<T>)[], limit: number): Promise<T[]> {
+  const results: T[] = new Array(tasks.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, tasks.length) }, async () => {
+      while (next < tasks.length) {
+        const index = next++;
+        results[index] = await tasks[index]();
+      }
+    }),
+  );
+  return results;
 }
 
 /** A photo's size in pixels, read by ffprobe; null when it is not a picture ffmpeg can read. */
@@ -209,9 +229,12 @@ export function createRenderer(options: RendererOptions) {
       );
       if (failure !== undefined) throw failure;
 
-      const [sound, ...sizes] = await Promise.all([
+      const [sound, sizes] = await Promise.all([
         audio ? probeSound(options.ffprobe, audio) : Promise.resolve(null),
-        ...photos.map((photo) => probePhoto(options.ffprobe, photo)),
+        inTurns(
+          photos.map((photo) => () => probePhoto(options.ffprobe, photo)),
+          audio ? PARALLEL_PROBES - 1 : PARALLEL_PROBES,
+        ),
       ]);
       if (audio && !sound) throw new Failure("render: audio unreadable");
       if (sizes.some((size) => size === null)) throw new Failure("render: photo unreadable");

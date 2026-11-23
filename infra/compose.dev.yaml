@@ -1,6 +1,6 @@
 # Cobalt and the yt-dlp service, on this machine only, for development and
-# `bun run check:tools`:
-#   YTDLP_API_KEY=<any uuid> docker compose -f infra/docker-compose.dev.yml up -d
+# `bun run check:tools`, with the same memory settings as compose.yaml:
+#   YTDLP_API_KEY=<any uuid> docker compose -f infra/compose.dev.yaml up -d
 # Then run the site with COBALT_API_URL=http://localhost:9000/, the key from
 # keys.json, YTDLP_API_URL=http://localhost:9100/ and the same YTDLP_API_KEY.
 
@@ -16,12 +16,15 @@ services:
       API_KEY_URL: file:///keys.json
       API_AUTH_REQUIRED: 1
       TUNNEL_LIFESPAN: 600
+      NODE_OPTIONS: --max-semi-space-size=2 --max-old-space-size=128
     volumes:
       - ./keys.json:/keys.json:ro
+    mem_limit: 512m
 
   ytdlp:
     build:
       context: ../services/ytdlp
+    init: true
     read_only: true
     tmpfs:
       - /tmp:size=256m
@@ -30,3 +33,4 @@ services:
     environment:
       YTDLP_API_KEY: ${YTDLP_API_KEY}
       PUBLIC_URL: http://localhost:9100/
+    mem_limit: 1536m

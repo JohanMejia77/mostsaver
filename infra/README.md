@@ -5,7 +5,7 @@ Todo corre en un solo servidor con Docker Compose:
 | Servicio | Qué hace | Expuesto |
 |---|---|---|
 | `proxy` (Caddy) | HTTPS automático, compresión, enruta por dominio | Puertos 80 y 443 |
-| `web` (Next.js con Bun) | Páginas y `POST /api/resolve` | Solo a Caddy |
+| `web` (Next.js con Node.js) | Páginas y `POST /api/resolve` | Solo a Caddy |
 | `cobalt` | Resuelve enlaces y sirve los archivos (túneles) de Instagram, Facebook y X | Solo `/tunnel` a través de Caddy |
 | `ytdlp` | Lo mismo para TikTok, con la misma API que Cobalt: videos, publicaciones de fotos e historias con yt-dlp (más un plugin propio para las fotos y las historias); de las fotos entrega cada foto, el sonido en MP3 y un video con todo | Solo `/ytdlp/tunnel` a través de Caddy |
 | `watchtower` | Actualiza Cobalt cuando sale una versión nueva | Nada |
@@ -13,13 +13,16 @@ Todo corre en un solo servidor con Docker Compose:
 Los puntos que resuelven enlaces (`POST /` de Cobalt y del servicio `ytdlp`)
 no son accesibles desde internet: solo la web los llama, por la red interna de
 Docker y con su clave. El servicio `ytdlp` corre sin capacidades de Linux ni
-forma de ganar privilegios, con un tope de memoria y de procesos.
+forma de ganar privilegios, con un tope de procesos. Cada servicio tiene un
+tope de memoria (ver [Memoria](#memoria)).
 Los archivos bajan directamente de `media.tu-dominio` y no pasan por la web.
 
 ## Requisitos
 
-- Un VPS Linux con Docker y el plugin de Compose (2 GB de RAM como mínimo; Cobalt
-  usa ffmpeg para unir audio y video).
+- Un VPS Linux con Docker 25 o posterior y el plugin de Compose (2 GB de RAM
+  como mínimo: en reposo la pila usa unos 130 MB, pero el video de una
+  publicación de fotos de TikTok y la unión de audio y video de Cobalt piden
+  más).
 - Un dominio con dos registros DNS `A` (y `AAAA` si hay IPv6) apuntando al VPS:
   `tu-dominio.com` y `media.tu-dominio.com`.
 - Puertos 80 y 443 abiertos.
@@ -196,7 +199,9 @@ yt-dlp):
 1. Mira la última versión en https://github.com/yt-dlp/yt-dlp/releases y copia
    de su `SHA2-256SUMS` el valor de la línea `yt-dlp`.
 2. En `services/ytdlp/Dockerfile`, cambia la versión de la URL y el
-   `--checksum=sha256:`.
+   `--checksum=sha256:`. La imagen descomprime el zipapp y compila su bytecode
+   al construirse, así que cada proceso de yt-dlp usa un tercio menos de
+   memoria; no hace falta nada más.
 3. Reconstruye solo ese servicio y comprueba:
 
    ```bash
@@ -204,11 +209,12 @@ yt-dlp):
    CHECK_BASE_URL=https://tu-dominio.com bun run check:tools
    ```
 
-La imagen base de Bun también está fijada por su digest, en la línea `FROM` de
-`services/ytdlp/Dockerfile`, para que una reconstrucción nunca cambie de base
-sin que lo decidas. Para actualizarla, copia el `Digest:` que imprime
-`docker buildx imagetools inspect oven/bun:1.4-slim` y reconstruye como en el
-paso 3.
+Las imágenes base también están fijadas por su digest, en las líneas `FROM` de
+`services/ytdlp/Dockerfile` (Bun) y del `Dockerfile` de la web (la misma de
+Bun para compilar y Node.js para servir), para que una reconstrucción nunca
+cambie de base sin que lo decidas. Para actualizarlas, copia el `Digest:` que
+imprime `docker buildx imagetools inspect oven/bun:1.4-slim` (o
+`node:24-slim`) y reconstruye como en el paso 3.
 
 El servicio no añade nada propio para esquivar las protecciones de TikTok (ni
 `--impersonate`, ni user agents propios, ni proxies): usa yt-dlp tal cual, que
@@ -239,6 +245,49 @@ CHECK_BASE_URL=https://tu-dominio.com bun run check:tools tiktok-story https://v
 
 No hay monitorización automática en esta fase.
 
+## Memoria
+
+Cada servicio tiene un tope (`mem_limit` en `compose.yaml`) por encima de lo
+que usa con carga, para que ninguno deje sin memoria a los demás en un
+servidor pequeño. Medido en local el 23 de noviembre de 2026 (memoria anónima
+de cada contenedor, sin la caché de archivos):
+
+| Servicio | En reposo | Con carga | Tope |
+|---|---|---|---|
+| `proxy` (Caddy) | 16 MB | 19 MB | 128 MB |
+| `web` | 45 MB | 64 MB con `check:tools`; 124 MB con 96 peticiones a la vez | 256 MB |
+| `cobalt` | 47 MB | 55 MB | 512 MB |
+| `ytdlp` | 6–10 MB | 150 MB con `check:tools`; un video de 35 fotos, 520 MB | 1,5 GB |
+| `watchtower` | 5 MB | — | 64 MB |
+
+Qué la mantiene baja (antes → ahora):
+
+- `web`: sirve con Node.js en lugar de Bun, con la generación joven de V8
+  pequeña (`--max-semi-space-size=2`), dos arenas de `malloc`, sin una segunda
+  copia en memoria de las páginas prerenderizadas (`cacheMaxMemorySize: 0`) y
+  sin optimizador de imágenes (`images.unoptimized`, que además impide que
+  alguien haga cargar sharp a través de `/_next/image`). En reposo, 60 → 45 MB;
+  con 96 peticiones a la vez, 272 → 124 MB.
+- `cobalt`: los mismos parámetros de V8, en `NODE_OPTIONS`. En reposo,
+  70 → 47 MB; tras una ráfaga, 107 → 55 MB.
+- `ytdlp`: Bun con `--smol` (14 → 10 MB) y yt-dlp descomprimido con su bytecode
+  ya compilado: cada proceso, 64 → 43 MB, y arranca 0,6 s antes. Antes de
+  hacer el video de una publicación de fotos, mide el sonido y las fotos con
+  ffprobe de cuatro en cuatro, no todas a la vez: con 35 fotos, 190 → 50 MB.
+- Caddy fija su `GOMEMLIMIT` al 90 % de su tope por su cuenta.
+- Los healthchecks usan `bash` en lugar de arrancar Node.js o Bun cada 30 s.
+
+Lo que más memoria pide es el video de una publicación de fotos: ffmpeg tiene
+todas las fotos en memoria mientras lo hace (unos 250 MB con 11 fotos y 520 MB
+con 35, el máximo de TikTok). `SLIDESHOW_RENDERS` (2 por defecto) limita
+cuántos se hacen a la vez; con 1, el peor caso baja a la mitad.
+
+Para ver el consumo, `docker stats` (su columna de memoria incluye archivos que
+el kernel guarda en caché para el contenedor y que devuelve cuando falta
+memoria). Si un contenedor se reinicia por falta de memoria,
+`docker inspect --format '{{.State.OOMKilled}}' infra-ytdlp-1` (o el que sea)
+lo confirma: sube entonces su `mem_limit`.
+
 ## Poner un CDN delante (recomendado, no obligatorio)
 
 Un CDN (por ejemplo Cloudflare en modo proxy) acerca las páginas a visitantes de
@@ -266,7 +315,7 @@ Usa los valores comentados al final de `.env.example` (dominios
 ## Cobalt y yt-dlp, para desarrollar
 
 ```bash
-YTDLP_API_KEY=<un uuid> docker compose -f infra/docker-compose.dev.yml up -d
+YTDLP_API_KEY=<un uuid> docker compose -f infra/compose.dev.yaml up -d
 COBALT_API_URL=http://localhost:9000/ COBALT_API_KEY=<la clave de keys.json> \
   YTDLP_API_URL=http://localhost:9100/ YTDLP_API_KEY=<el mismo uuid> bun run dev
 ```
@@ -283,7 +332,7 @@ Cobalt necesita las cookies de una cuenta dedicada de Instagram (no la personal,
 y que no siga a nadie). Guarda el archivo como `infra/cookies.json` con el
 formato de
 [cookies.example.json de Cobalt](https://github.com/imputnet/cobalt/blob/main/docs/examples/cookies.example.json),
-descomenta `COOKIE_PATH` y el volumen en `docker-compose.yml` y reinicia
+descomenta `COOKIE_PATH` y el volumen en `compose.yaml` y reinicia
 `cobalt`. Ni `cookies.json` ni `keys.json` van al repositorio. Cobalt usa
 además esa sesión con fotos y reels cuando no los consigue sin ella.
 
@@ -300,7 +349,9 @@ especificación (§5) con las cookies de una cuenta dedicada.
 
 ## Runtime
 
-La imagen de la web ejecuta el servidor de Next.js con Bun. La documentación de
-Next.js solo garantiza Node.js para Cache Components; Bun sirvió todas las rutas
-en nuestras pruebas. Si algo fallara solo en producción, cambia la última etapa
-del `Dockerfile` a `FROM node:24-slim` y el comando a `node server.js`.
+La imagen de la web instala y compila con Bun, y sirve con Node.js 24
+(`node server.js`): es el runtime que la documentación de Next.js garantiza
+para Cache Components y, con la misma carga, retuvo la mitad de memoria que
+Bun en los picos (ver [Memoria](#memoria)). Bun sigue siendo la herramienta
+del proyecto para instalar, ejecutar scripts y pruebas, y el runtime del
+servicio `ytdlp`.

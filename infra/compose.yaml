@@ -1,5 +1,9 @@
 # MostSaver on one server: Caddy (TLS) in front of the web and Cobalt.
 # Copy .env.example to .env and keys.example.json to keys.json first (README.md).
+#
+# Memory: every service has a hard cap (mem_limit) above what it was measured
+# to use under load, so none can starve the others on a small server; the
+# measurements and the knobs are in README.md, "Memoria".
 
 services:
   proxy:
@@ -16,10 +20,17 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    # About 20 MB at rest. Caddy sets Go's soft limit (GOMEMLIMIT) to 90 % of
+    # this cap by itself, so its garbage collector tightens before the cap.
+    mem_limit: 128m
     depends_on:
-      - web
-      - cobalt
-      - ytdlp
+      # The pages wait for the web to answer; the tunnels need not.
+      web:
+        condition: service_healthy
+      cobalt:
+        condition: service_started
+      ytdlp:
+        condition: service_started
 
   web:
     build:
@@ -28,12 +39,26 @@ services:
         NEXT_PUBLIC_SITE_URL: ${SITE_URL}
         NEXT_PUBLIC_LEGAL_EMAIL: ${LEGAL_EMAIL:-}
     restart: unless-stopped
+    # tini as PID 1: Node stops at once on SIGTERM instead of after 10 s.
+    init: true
     environment:
       COBALT_API_URL: http://cobalt:9000/
       COBALT_API_KEY: ${COBALT_API_KEY}
       YTDLP_API_URL: http://ytdlp:9100/
       YTDLP_API_KEY: ${YTDLP_API_KEY}
       DISABLED_TOOLS: ${DISABLED_TOOLS:-}
+    # About 45 MB at rest and 125 MB with 96 requests at once (Node's memory
+    # flags are in the Dockerfile).
+    mem_limit: 256m
+    # bash's /dev/tcp: the image has no curl, and a Node process per check
+    # would weigh some 40 MB.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000 && printf 'GET /robots.txt HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ $$status == 'HTTP/1.1 200'* ]]"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
     # no ports: only Caddy reaches it
 
   cobalt:
@@ -48,11 +73,24 @@ services:
       API_AUTH_REQUIRED: 1
       # A tunnel lives 10 minutes; the site resolves again after 8.
       TUNNEL_LIFESPAN: 600
+      # V8's young generation at 3 x 2 MiB instead of up to 3 x 16 MiB: about
+      # 50 MB at rest instead of 70 MB, and 55 MB after a burst instead of
+      # 107 MB, at the same speed.
+      NODE_OPTIONS: --max-semi-space-size=2 --max-old-space-size=128
       # Phase 2: uncomment with a cookies.json beside this file.
       # COOKIE_PATH: /cookies.json
     volumes:
       - ./keys.json:/keys.json:ro
       # - ./cookies.json:/cookies.json
+    # Room for the ffmpeg processes that join audio and video.
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
     labels:
       - com.centurylinklabs.watchtower.scope=cobalt
     # no ports: the web calls it on the internal network, the world reaches
@@ -65,16 +103,21 @@ services:
     build:
       context: ../services/ytdlp
     restart: unless-stopped
+    # tini as PID 1: it reaps whatever a killed yt-dlp leaves behind, so the
+    # process cap below never fills with zombies.
+    init: true
     read_only: true
     # In memory, never on disk: a photo post's photos, sound and video while
     # its video is made and downloaded (deleted then, or after 10 minutes).
+    # It counts toward mem_limit.
     tmpfs:
       - /tmp:size=256m
     # Least privilege: no Linux capabilities, no privilege gain through setuid
     # binaries, and caps on processes and memory for at most 14 processes at
     # once (4 yt-dlp resolves, 8 downloads: yt-dlp for videos, ffmpeg for
     # sounds, and 2 ffmpeg making photo posts' videos). Photos are relayed
-    # without a process.
+    # without a process. Measured: the server 10 MB, each yt-dlp up to 43 MB,
+    # each video up to 520 MB (35 photos).
     cap_drop:
       - ALL
     security_opt:
@@ -86,15 +129,19 @@ services:
       PUBLIC_URL: ${MEDIA_URL}
       # Photo posts' videos made at once (each keeps a CPU busy); 0 turns them off.
       SLIDESHOW_RENDERS: ${SLIDESHOW_RENDERS:-2}
+    # bash's /dev/tcp: lighter than starting Bun for every check.
     healthcheck:
-      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:9100/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9100 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ $$status == 'HTTP/1.1 200'* ]]"]
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 30s
+      start_interval: 1s
 
   # Keeps Cobalt up to date as the networks change (Cobalt's recommendation).
   watchtower:
-    image: ghcr.io/containrrr/watchtower
+    # 1.7.1 is the image `latest` pointed to; pinned so it never changes unannounced.
+    image: ghcr.io/containrrr/watchtower:1.7.1
     restart: unless-stopped
     command: --cleanup --scope cobalt --interval 900 --include-restarting
     environment:
@@ -102,6 +149,8 @@ services:
       DOCKER_API_VERSION: "1.44"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    # About 5 MB at rest.
+    mem_limit: 64m
 
 volumes:
   caddy-data:

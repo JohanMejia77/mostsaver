@@ -5,16 +5,19 @@ import { resolveArgs } from "./ytdlp";
 
 /**
  * The service's yt-dlp plugin, run against the real yt-dlp with the post's
- * page replaced by a fixture (no network). yt-dlp's zipapp and Python are in
- * the service's image, so this runs there:
+ * page replaced by a fixture (no network). yt-dlp (unpacked in /opt/yt-dlp)
+ * and Python are in the service's image, so this runs there:
  *   docker run --rm -v "$PWD/services/ytdlp:/work" -w /work --entrypoint bun infra-ytdlp test src/plugin.test.ts
  * Elsewhere it is skipped.
  */
 const YTDLP = process.env.YTDLP_BIN ?? "/usr/local/bin/yt-dlp";
+/** Where Python imports yt_dlp from: the image's unpacked copy, or a zipapp. */
+const YTDLP_HOME = process.env.YTDLP_HOME ?? "/opt/yt-dlp";
 const PLUGIN_DIR = join(import.meta.dir, "../plugins");
 const PLUGIN = join(PLUGIN_DIR, "mostsaver/yt_dlp_plugins/extractor/mostsaver_tiktok.py");
 const isZipapp = (path: string) => existsSync(path) && readFileSync(path).includes(Buffer.from("PK\u0003\u0004"));
-const available = Boolean(Bun.which("python3")) && isZipapp(YTDLP);
+const importable = (path: string) => existsSync(join(path, "yt_dlp", "__init__.py")) || isZipapp(path);
+const available = Boolean(Bun.which("python3")) && existsSync(YTDLP) && importable(YTDLP_HOME);
 
 const HARNESS = `
 import importlib.util, json, sys
@@ -59,7 +62,7 @@ type Extractor = "MostSaverTikTokIE" | "MostSaverTikTokPhotoIE";
 
 function extract(ie: Extractor, fixture: Record<string, unknown>): Outcome {
   // -I ignores PYTHONDONTWRITEBYTECODE: -B keeps Python from leaving a __pycache__ next to the plugin.
-  const run = Bun.spawnSync(["python3", "-I", "-B", "-c", HARNESS, YTDLP, PLUGIN, JSON.stringify({ ie, ...fixture })], {
+  const run = Bun.spawnSync(["python3", "-I", "-B", "-c", HARNESS, YTDLP_HOME, PLUGIN, JSON.stringify({ ie, ...fixture })], {
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
   });
   if (run.exitCode !== 0) throw new Error(run.stderr.toString());
