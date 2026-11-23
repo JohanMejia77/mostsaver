@@ -560,7 +560,8 @@
    vertical video never pushes the download button off a phone's screen, and
    never wider than the card. Until the shape is known the frame takes the
    likeliest one; another morphs into place. The picture fades in once loaded,
-   and a file with no picture folds its frame away. */
+   and a file with no picture folds its frame away. Its corners stay square,
+   unlike DESIGN.md's soft ones, so none of the picture is cut off. */
 .picture-slot {
   container-type: inline-size;
   padding-bottom: 1rem;
@@ -573,7 +574,6 @@
   height: var(--picture-h);
   margin-inline: auto;
   overflow: hidden;
-  border-radius: 2.5rem;
   background: #14121f;
 }
 .picture > img {
