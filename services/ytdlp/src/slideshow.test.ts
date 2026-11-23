@@ -1,11 +1,14 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   SILENT_PHOTO_SECONDS,
   SLIDESHOW_FPS,
+  joinArgs,
+  joinList,
   planLayout,
+  planPasses,
   planSlideshow,
   slideshowArgs,
   slideshowGraph,
@@ -141,6 +144,55 @@ describe("slideshowGraph y slideshowArgs", () => {
   });
 });
 
+describe("planPasses, joinList y joinArgs", () => {
+  test("si caben todas las fotos, una sola pasada con el plan entero", () => {
+    const plan = planSlideshow(28, 5);
+    expect(planPasses(plan, 6)).toEqual([{ photos: [0, 1, 2, 3, 4], plan }]);
+    expect(planPasses(plan, 5)).toEqual([{ photos: [0, 1, 2, 3, 4], plan }]);
+  });
+
+  test("varias pasadas: cada una abre deslizando desde la última foto de la anterior, y suman los mismos fotogramas", () => {
+    const plan = planSlideshow(28, 5);
+    const { holds, slide } = plan;
+    const passes = planPasses(plan, 2);
+    expect(passes.map((pass) => pass.photos)).toEqual([[0, 1], [1, 2, 3], [3, 4]]);
+    expect(passes.map((pass) => pass.plan.holds)).toEqual([[holds[0], holds[1]], [0, holds[2], holds[3]], [0, holds[4]]]);
+    for (const pass of passes) {
+      expect(pass.plan.slide).toBe(slide);
+      expect(pass.plan.frames).toBe(sum(pass.plan.holds) + (pass.photos.length - 1) * slide);
+    }
+    expect(sum(passes.map((pass) => pass.plan.frames))).toBe(plan.frames);
+    // At most the run's own photos plus the one sliding out of the previous run.
+    expect(Math.max(...passes.map((pass) => pass.photos.length))).toBe(3);
+  });
+
+  test("fotos que cortan (sin deslizamiento): ninguna pasada necesita la foto anterior", () => {
+    const plan = planSlideshow(2, 35); // under 2 frames per photo
+    expect(plan.slide).toBe(0);
+    const passes = planPasses(plan, 6);
+    expect(passes).toHaveLength(6);
+    expect(passes[1].photos).toEqual([6, 7, 8, 9, 10, 11]);
+    expect(passes.flatMap((pass) => pass.photos)).toEqual(plan.holds.map((_, k) => k));
+    expect(sum(passes.map((pass) => pass.plan.frames))).toBe(plan.frames);
+  });
+
+  test("la lista nombra las pasadas en orden; se unen sin recodificar, solo con archivos locales", () => {
+    expect(joinList(["pass-1.mp4", "pass-2.mp4"])).toBe("ffconcat version 1.0\nfile pass-1.mp4\nfile pass-2.mp4\n");
+    const copy = joinArgs({ list: "/tmp/a/passes.ffconcat", audio: { path: "/tmp/a/sound", aac: true }, output: "/tmp/a/video.mp4" });
+    for (const path of ["/tmp/a/passes.ffconcat", "/tmp/a/sound"]) {
+      const at = copy.indexOf(path);
+      expect(copy.slice(at - 3, at)).toEqual(["-protocol_whitelist", "file", "-i"]);
+    }
+    expect(copy.slice(copy.indexOf("-f"), copy.indexOf("-f") + 2)).toEqual(["-f", "concat"]);
+    expect(copy).not.toContain("-safe");
+    expect(copy).toEqual(expect.arrayContaining(["-map", "0:v", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy"]));
+    expect(copy.slice(-6)).toEqual(["-movflags", "+faststart", "-f", "mp4", "-y", "/tmp/a/video.mp4"]);
+    const encode = joinArgs({ list: "/tmp/a/l", audio: { path: "/tmp/a/sound", aac: false }, output: "/tmp/a/v.mp4" });
+    expect(encode).toEqual(expect.arrayContaining(["-c:a", "aac", "-b:a", "192k"]));
+    expect(joinArgs({ list: "/tmp/a/l", output: "/tmp/a/v.mp4" }).join(" ")).not.toMatch(/-c:a|a:0/);
+  });
+});
+
 describe.skipIf(!Bun.which("ffmpeg"))("con ffmpeg real", () => {
   const dir = mkdtempSync(join(tmpdir(), "slideshow-test-"));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -212,5 +264,76 @@ describe.skipIf(!Bun.which("ffmpeg"))("con ffmpeg real", () => {
     const step = (i: number) => edge(video, 42 + i, 1080, 1440) - edge(video, 43 + i, 1080, 1440);
     expect(step(5)).toBeGreaterThan(step(0) * 2);
     expect(step(5)).toBeGreaterThan(step(10) * 2);
+  });
+
+  test("en pasadas de una foto, unidas sin recodificar: los mismos 96 fotogramas, y los deslizamientos cruzan las uniones sin saltos", () => {
+    const red = join(dir, "red-3x4.jpg");
+    const blue = join(dir, "blue-3x4.jpg");
+    const sound = join(dir, "sound4.m4a");
+    run(["-f", "lavfi", "-i", "color=c=red:s=1080x1440", "-frames:v", "1", "-y", red]);
+    run(["-f", "lavfi", "-i", "color=c=blue:s=1080x1440", "-frames:v", "1", "-y", blue]);
+    run(["-f", "lavfi", "-i", "sine=frequency=440:duration=4", "-c:a", "aac", "-f", "ipod", "-y", sound]);
+
+    const plan = planSlideshow(4, 3);
+    expect(plan).toEqual({ frames: 96, holds: [27, 22, 27], slide: 10 });
+    const layout = planLayout([{ width: 1080, height: 1440 }, { width: 1080, height: 1440 }, { width: 1080, height: 1440 }]);
+    const files = [red, blue, red];
+    const passes = planPasses(plan, 1);
+    expect(passes.map((pass) => pass.photos)).toEqual([[0], [0, 1], [1, 2]]);
+    const names = passes.map((pass, n) => {
+      const name = `pass-${n + 1}.mp4`;
+      const args = slideshowArgs(
+        pass.plan,
+        { ...layout, fit: pass.photos.map((photo) => layout.fit[photo]) },
+        { photos: pass.photos.map((photo) => files[photo]), output: join(dir, name) },
+        { threads: 2 },
+      );
+      expect(Bun.spawnSync(["ffmpeg", ...args]).exitCode).toBe(0);
+      return name;
+    });
+    const list = join(dir, "passes.ffconcat");
+    writeFileSync(list, joinList(names));
+    const video = join(dir, "joined.mp4");
+    expect(Bun.spawnSync(["ffmpeg", ...joinArgs({ list, audio: { path: sound, aac: true }, output: video })]).exitCode).toBe(0);
+
+    const probe = JSON.parse(
+      Bun.spawnSync([
+        "ffprobe", "-v", "error", "-count_frames", "-show_entries",
+        "stream=codec_name,r_frame_rate,nb_read_frames:format=duration", "-of", "json", video,
+      ]).stdout.toString(),
+    ) as { streams: Record<string, string | number>[]; format: { duration: string } };
+    const [v, a] = probe.streams;
+    expect(v).toMatchObject({ codec_name: "h264", r_frame_rate: "24/1", nb_read_frames: "96" });
+    expect(a).toMatchObject({ codec_name: "aac" });
+    expect(Math.abs(Number(probe.format.duration) - 4)).toBeLessThan(0.1);
+    // One frame every 1/24 s, across the joins too.
+    const times = Bun.spawnSync([
+      "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time", "-of", "csv=p=0", video,
+    ]).stdout.toString().trim().split("\n").map(Number).sort((x, y) => x - y);
+    expect(times).toHaveLength(96);
+    for (let n = 1; n < times.length; n += 1) expect(Math.abs(times[n] - times[n - 1] - 1 / 24)).toBeLessThan(0.002);
+
+    // Where the incoming photo starts on frame n's middle row: red into blue, then blue into red.
+    const enters = (n: number, color: "red" | "blue") => {
+      const pixels = row(video, n, 720, 1080);
+      for (let x = 0; x < 1080; x += 1) {
+        const [r, b] = [pixels[x * 3], pixels[x * 3 + 2]];
+        if (color === "blue" ? b > r : r > b) return x;
+      }
+      return 1080;
+    };
+    const expected = (i: number) => {
+      const u = (i + 1) / 11;
+      return 1080 - 1080 * u * u * (3 - 2 * u);
+    };
+    // Frame 26 ends the first run and frame 27 opens the second with the slide; 58 and 59 join the next.
+    expect(enters(26, "blue")).toBe(1080);
+    expect(enters(37, "blue")).toBe(0);
+    expect(enters(58, "red")).toBe(1080);
+    expect(enters(69, "red")).toBe(0);
+    for (const i of [0, 4, 9]) {
+      expect(Math.abs(enters(27 + i, "blue") - expected(i))).toBeLessThanOrEqual(8);
+      expect(Math.abs(enters(59 + i, "red") - expected(i))).toBeLessThanOrEqual(8);
+    }
   });
 });

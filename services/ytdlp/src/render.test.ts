@@ -3,6 +3,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { PARALLEL_PROBES, type RendererOptions, createRenderer } from "./render";
+import { planPasses, planSlideshow } from "./slideshow";
 import { createSlots } from "./slots";
 
 const CDN = "https://p16-common-sign.tiktokcdn.com/tos/";
@@ -113,7 +114,7 @@ describe("createRenderer: fallos antes de ffmpeg", () => {
     // A sound of 601 s; photos read as 1080×1920.
     writeFileSync(
       ffprobe,
-      `#!/bin/sh\ncase "$*" in\n  *a:0*) echo '{"format":{"duration":"601"},"streams":[{"codec_name":"aac"}]}' ;;\n  *) echo '{"streams":[{"width":1080,"height":1920}]}' ;;\nesac\n`,
+      `#!/bin/sh\ncase "$*" in\n  *a:0*) echo '{"streams":[{"codec_name":"aac","sample_rate":"1000"}],"frames":[{"nb_samples":601000}]}' ;;\n  *) echo '{"streams":[{"width":1080,"height":1920}]}' ;;\nesac\n`,
     );
     chmodSync(ffprobe, 0o755);
     const { doFetch } = server({
@@ -133,7 +134,7 @@ describe("createRenderer: fallos antes de ffmpeg", () => {
     // Each run notes its start and end; the 601 s sound stops the render right after the probes.
     writeFileSync(
       ffprobe,
-      `#!/bin/sh\necho start >> '${log}'\nsleep 0.1\necho end >> '${log}'\ncase "$*" in\n  *a:0*) echo '{"format":{"duration":"601"},"streams":[{"codec_name":"aac"}]}' ;;\n  *) echo '{"streams":[{"width":1080,"height":1920}]}' ;;\nesac\n`,
+      `#!/bin/sh\necho start >> '${log}'\nsleep 0.1\necho end >> '${log}'\ncase "$*" in\n  *a:0*) echo '{"streams":[{"codec_name":"aac","sample_rate":"1000"}],"frames":[{"nb_samples":601000}]}' ;;\n  *) echo '{"streams":[{"width":1080,"height":1920}]}' ;;\nesac\n`,
     );
     chmodSync(ffprobe, 0o755);
     const photos = Array.from({ length: 9 }, (_, n) => ({ url: `${CDN}p${n}.jpeg`, ext: "jpg" }));
@@ -154,6 +155,56 @@ describe("createRenderer: fallos antes de ffmpeg", () => {
     expect(lines.filter((line) => line === "start")).toHaveLength(10);
     expect(most).toBeLessThanOrEqual(PARALLEL_PROBES);
     expect(most).toBeGreaterThan(1);
+  });
+});
+
+describe("createRenderer: en varias pasadas", () => {
+  test("una pasada por cada pocas fotos y una unión al final; solo queda el video y el avance llega a 1", async () => {
+    const log = join(dir, "ffmpeg-passes.log");
+    const ffprobe = join(dir, "ffprobe-4s");
+    writeFileSync(
+      ffprobe,
+      `#!/bin/sh\ncase "$*" in\n  *a:0*) echo '{"streams":[{"codec_name":"aac","sample_rate":"1000"}],"frames":[{"nb_samples":4000}]}' ;;\n  *) echo '{"streams":[{"width":1080,"height":1920}]}' ;;\nesac\n`,
+    );
+    // Notes each call (and the join's list), reports its -frames:v as progress and writes its output.
+    const ffmpeg = join(dir, "ffmpeg-fake");
+    writeFileSync(
+      ffmpeg,
+      `#!/bin/sh\nprintf '%s\\n' "$*" >> '${log}'\nout=""; frames=""; prev=""\nfor a in "$@"; do [ "$prev" = "-frames:v" ] && frames="$a"; prev="$a"; out="$a"; done\ncase "$*" in *"-f concat"*) cat "$(dirname "$out")/passes.ffconcat" >> '${log}' ;; esac\n[ -n "$frames" ] && echo "frame=$frames"\necho "progress=end"\nprintf 'x' > "$out"\n`,
+    );
+    chmodSync(ffprobe, 0o755);
+    chmodSync(ffmpeg, 0o755);
+    const photos = Array.from({ length: 5 }, (_, n) => ({ url: `${CDN}q${n}.jpeg`, ext: "jpg" }));
+    const { doFetch } = server({
+      ...Object.fromEntries(photos.map((photo) => [photo.url, { bytes: JPEG_HEAD, type: "image/jpeg" }])),
+      [SOUND]: { bytes: new Uint8Array([0, 0, 0, 0x18]), type: "audio/x-m4a" },
+    });
+    const tmp = work();
+    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, ffprobe, ffmpeg, photosPerPass: 2 });
+    const job = instance.start("p", { photos, audio: SOUND });
+    const seen: number[] = [];
+    const watch = setInterval(() => seen.push(job.progress), 1);
+    const outcome = await job.done;
+    clearInterval(watch);
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+
+    const passes = planPasses(planSlideshow(4, 5), 2);
+    const lines = readFileSync(log, "utf8").trim().split("\n");
+    const calls = lines.filter((line) => line.startsWith("-hide_banner"));
+    expect(calls).toHaveLength(passes.length + 1);
+    passes.forEach((pass, n) => {
+      expect(calls[n]).toContain(`-frames:v ${pass.plan.frames} `);
+      expect(calls[n]).toEndWith(`/pass-${n + 1}.mp4`);
+      // Video only: the sound goes in at the join.
+      expect(calls[n]).not.toContain("/sound");
+    });
+    expect(calls[passes.length]).toContain("-f concat -protocol_whitelist file -i ");
+    expect(calls[passes.length]).toContain("-c:a copy");
+    expect(lines.slice(-4)).toEqual(["ffconcat version 1.0", "file pass-1.mp4", "file pass-2.mp4", "file pass-3.mp4"]);
+    expect(readdirSync(dirname(outcome.path))).toEqual(["video.mp4"]);
+    expect(job.progress).toBe(1);
+    expect(seen.every((value, n) => n === 0 || value >= seen[n - 1])).toBe(true);
   });
 });
 
@@ -217,6 +268,28 @@ describe.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))("createRenderer c
     instance.delivered("t1");
     expect(existsSync(dirname(outcome.path))).toBe(false);
     expect(instance.size()).toBe(0);
+  });
+
+  test("en pasadas de una foto sale el mismo video: todo el sonido, 24 fps y solo el MP4 al final", async () => {
+    const tmp = work();
+    const { doFetch } = server(files);
+    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, photosPerPass: 1 });
+    const job = instance.start("passes", { photos: [...photos, photos[0]], audio: SOUND });
+    const seen: number[] = [];
+    const watch = setInterval(() => seen.push(job.progress), 5);
+    const outcome = await job.done;
+    clearInterval(watch);
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(job.progress).toBe(1);
+    expect(seen.every((value, n) => n === 0 || value >= seen[n - 1])).toBe(true);
+    expect(readdirSync(dirname(outcome.path))).toEqual(["video.mp4"]);
+    const info = probe(outcome.path);
+    expect(info.streams.find((s) => s.codec_type === "video")).toMatchObject({
+      codec_name: "h264", width: 1080, height: 1440, r_frame_rate: "24/1", nb_read_frames: "72",
+    });
+    expect(info.streams.find((s) => s.codec_type === "audio")).toMatchObject({ codec_name: "aac" });
+    expect(Math.abs(Number(info.format.duration) - 3)).toBeLessThan(0.1);
   });
 
   test("un sonido en MP3 pasa a AAC dentro del MP4", async () => {

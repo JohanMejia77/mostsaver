@@ -235,3 +235,79 @@ export function slideshowArgs(
     files.output,
   ];
 }
+
+/** One ffmpeg run over part of the video: the photos it reads and its share of the plan. */
+export interface SlideshowPass {
+  /** The post's photos it reads, by index; after the first run, the first one only slides out. */
+  photos: number[];
+  /** Its part of the plan: its frames, a hold per photo it reads (0 for the one sliding out), the slide. */
+  plan: SlideshowPlan;
+}
+
+/**
+ * The video cut into runs of `perPass` photos each: ffmpeg decodes every
+ * input of a run at once (about 11 MB a photo at 1080p), so a 35-photo post
+ * made in one run held some 490 MB. A run after the first opens with the
+ * slide out of the previous run's last photo, so the runs, one after another,
+ * have exactly the frames of the whole video. When every photo fits in one
+ * run, that run is the whole plan.
+ */
+export function planPasses(plan: SlideshowPlan, perPass: number): SlideshowPass[] {
+  const count = plan.holds.length;
+  const size = Math.max(1, Math.floor(perPass));
+  const passes: SlideshowPass[] = [];
+  for (let first = 0; first < count; first += size) {
+    const last = Math.min(count, first + size) - 1;
+    const lead = first > 0 && plan.slide > 0 ? 1 : 0;
+    const photos = Array.from({ length: last - first + 1 + lead }, (_, n) => first - lead + n);
+    const holds = photos.map((photo, n) => (n < lead ? 0 : plan.holds[photo]));
+    const slides = plan.slide > 0 ? (photos.length - 1) * plan.slide : 0;
+    passes.push({ photos, plan: { frames: holds.reduce((sum, hold) => sum + hold, 0) + slides, holds, slide: plan.slide } });
+  }
+  return passes;
+}
+
+/** The runs' videos, listed by name in an ffconcat file in their folder, and the post's sound. */
+export interface JoinFiles {
+  list: string;
+  audio?: { path: string; aac: boolean };
+  output: string;
+}
+
+/** The ffconcat file for `joinArgs`: the runs' videos by name, in order, in the list's own folder. */
+export function joinList(names: string[]): string {
+  return ["ffconcat version 1.0", ...names.map((name) => `file ${name}`), ""].join("\n");
+}
+
+/**
+ * ffmpeg's arguments to put the runs' videos one after another without
+ * encoding them again (each run opens with a keyframe), under the sound,
+ * copied when it is AAC or turned into AAC, with `+faststart`. Local files
+ * only, and the concat demuxer's safe mode: plain names in the list's folder.
+ */
+export function joinArgs(files: JoinFiles): string[] {
+  const input = (path: string) => ["-protocol_whitelist", "file", "-i", path];
+  return [
+    "-hide_banner",
+    "-nostdin",
+    "-loglevel",
+    "error",
+    "-nostats",
+    "-f",
+    "concat",
+    ...input(files.list),
+    ...(files.audio ? input(files.audio.path) : []),
+    "-map",
+    "0:v",
+    ...(files.audio ? ["-map", "1:a:0"] : []),
+    "-c:v",
+    "copy",
+    ...(files.audio ? (files.audio.aac ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "192k"]) : []),
+    "-movflags",
+    "+faststart",
+    "-f",
+    "mp4",
+    "-y",
+    files.output,
+  ];
+}

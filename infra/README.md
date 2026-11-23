@@ -165,6 +165,15 @@ hecho, y el video en cuanto se descarga entero, o a los 10 minutos si nadie lo
 descarga. Mientras tanto la página muestra el avance (`?prepare=1` en el túnel
 devuelve una línea JSON cada medio segundo).
 
+Con más de 4 fotos, ffmpeg hace el video en pasadas de 4 (`PHOTOS_PER_PASS` en
+`services/ytdlp/src/render.ts`): cada pasada después de la primera abre con el
+deslizamiento desde la última foto de la anterior, de modo que, puestas una
+tras otra sin volver a codificarlas, dan los mismos fotogramas que una sola
+pasada, y el sonido entra al unirlas. La duración del sonido se mide
+decodificándolo, no por la que anuncia el archivo: la de un MP3 incluye el
+retardo de su codificador en FFmpeg 7.1 (y no en 8.0), lo que añadía un
+fotograma.
+
 Coste: a 24 fps cada video cuesta menos de la mitad que a 60 fps; con 30–50 s de
 sonido, unos pocos segundos (las medidas están en
 `docs/superpowers/specs/2026-11-20-tiktok-video-de-fotos-design.md`).
@@ -257,7 +266,7 @@ de cada contenedor, sin la caché de archivos):
 | `proxy` (Caddy) | 16 MB | 19 MB | 128 MB |
 | `web` | 45 MB | 64 MB con `check:tools`; 124 MB con 96 peticiones a la vez | 256 MB |
 | `cobalt` | 47 MB | 55 MB | 512 MB |
-| `ytdlp` | 6–10 MB | 150 MB con `check:tools`; un video de 35 fotos, 520 MB | 1,5 GB |
+| `ytdlp` | 6–10 MB | 120 MB con `check:tools`; cada video de fotos, unos 110 MB aunque tenga 35 | 1,5 GB |
 | `watchtower` | 5 MB | — | 64 MB |
 
 Qué la mantiene baja (antes → ahora):
@@ -271,16 +280,19 @@ Qué la mantiene baja (antes → ahora):
 - `cobalt`: los mismos parámetros de V8, en `NODE_OPTIONS`. En reposo,
   70 → 47 MB; tras una ráfaga, 107 → 55 MB.
 - `ytdlp`: Bun con `--smol` (14 → 10 MB) y yt-dlp descomprimido con su bytecode
-  ya compilado: cada proceso, 64 → 43 MB, y arranca 0,6 s antes. Antes de
-  hacer el video de una publicación de fotos, mide el sonido y las fotos con
-  ffprobe de cuatro en cuatro, no todas a la vez: con 35 fotos, 190 → 50 MB.
+  ya compilado: cada proceso, 64 → 43 MB, y arranca 0,6 s antes.
+- El video de una publicación de fotos: ffmpeg tiene en memoria todas las
+  fotos que lee de una vez (unos 12 MB cada una a 1080p), así que el servicio
+  lo hace en pasadas de 4 fotos y las une sin volver a codificarlas (ver
+  [El video de la publicación](#el-video-de-la-publicación)). Con 35 fotos, el
+  máximo de TikTok, 490 → 110 MB, en unos 7 s en lugar de 6. Antes, mide el
+  sonido y las fotos con ffprobe de cuatro en cuatro, no todas a la vez:
+  190 → 50 MB.
 - Caddy fija su `GOMEMLIMIT` al 90 % de su tope por su cuenta.
 - Los healthchecks usan `bash` en lugar de arrancar Node.js o Bun cada 30 s.
 
-Lo que más memoria pide es el video de una publicación de fotos: ffmpeg tiene
-todas las fotos en memoria mientras lo hace (unos 250 MB con 11 fotos y 520 MB
-con 35, el máximo de TikTok). `SLIDESHOW_RENDERS` (2 por defecto) limita
-cuántos se hacen a la vez; con 1, el peor caso baja a la mitad.
+`SLIDESHOW_RENDERS` (2 por defecto) limita cuántos videos de fotos se hacen a
+la vez, y con ello lo que más memoria pide en `ytdlp`: unos 110 MB cada uno.
 
 Para ver el consumo, `docker stats` (su columna de memoria incluye archivos que
 el kernel guarda en caché para el contenedor y que devuelve cuando falta

@@ -2,7 +2,17 @@ import { rmSync } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { isImage, openCdnFile } from "./relay";
-import { MAX_VIDEO_SECONDS, type PhotoSize, planLayout, planSlideshow, slideshowArgs, videoSeconds } from "./slideshow";
+import {
+  MAX_VIDEO_SECONDS,
+  type PhotoSize,
+  joinArgs,
+  joinList,
+  planLayout,
+  planPasses,
+  planSlideshow,
+  slideshowArgs,
+  videoSeconds,
+} from "./slideshow";
 import type { createSlots } from "./slots";
 
 /** What a photo post's video is made of: its photos and its sound, on TikTok's file servers. */
@@ -42,6 +52,8 @@ export interface RendererOptions {
   maxAudioBytes: number;
   /** ffmpeg's encoder threads. */
   threads: number;
+  /** Photos ffmpeg reads in one run (PHOTOS_PER_PASS by default); a post with more is made in several. */
+  photosPerPass?: number;
   fetch?: typeof fetch;
   /** One line per failure, by reason (console.error by default). */
   log?: (line: string) => void;
@@ -53,6 +65,14 @@ const PARALLEL_DOWNLOADS = 4;
  * about 10 MB of its own, so a 35-photo post probed all at once took 191 MB.
  */
 export const PARALLEL_PROBES = 4;
+/**
+ * Photos per ffmpeg run. ffmpeg holds every photo of a run in memory (about
+ * 12 MB each at 1080p), so a post with more photos is made in several runs
+ * and joined (slideshow.ts, planPasses). A 35-photo post took 490 MB in one
+ * run and 111 MB in runs of 4, in 6.5 s instead of 5.9 s; runs of 2 saved
+ * 24 MB more for 20 % more time.
+ */
+export const PHOTOS_PER_PASS = 4;
 const PROBE_MS = 15_000;
 
 type Job = {
@@ -106,18 +126,29 @@ async function fetchTo(
   if (size === 0) throw new Failure(`render: ${kind} empty`);
 }
 
-/** The sound's length in seconds and whether it is AAC, read by ffprobe; null when it cannot be read. */
+/**
+ * The sound's length in seconds and whether it is AAC, read by ffprobe; null
+ * when it cannot be read. The length is what decoding gives (every frame's
+ * samples over the sample rate), not the file's stated duration: an MP3's
+ * counts its encoder delay and padding in FFmpeg 7.1 and not in 8.0 (a 2 s
+ * sound read 2.04 s, one frame too many), while decoding drops them in both.
+ * A 10-minute MP3 decodes in under half a second.
+ */
 async function probeSound(ffprobe: string, path: string): Promise<{ seconds: number; aac: boolean } | null> {
   const proc = Bun.spawn(
     [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-select_streams", "a:0",
-      "-show_entries", "format=duration:stream=codec_name", "-of", "json", path],
+      "-show_entries", "stream=codec_name,sample_rate:frame=nb_samples", "-of", "json", path],
     { stdin: "ignore", stdout: "pipe", stderr: "ignore", timeout: PROBE_MS, killSignal: "SIGKILL" },
   );
   const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
   if (code !== 0) return null;
   try {
-    const data = JSON.parse(text) as { format?: { duration?: string }; streams?: { codec_name?: string }[] };
-    const seconds = Number(data.format?.duration);
+    const data = JSON.parse(text) as {
+      streams?: { codec_name?: string; sample_rate?: string }[];
+      frames?: { nb_samples?: number }[];
+    };
+    const samples = (data.frames ?? []).reduce((sum, frame) => sum + (Number(frame.nb_samples) || 0), 0);
+    const seconds = samples / Number(data.streams?.[0]?.sample_rate);
     const codec = data.streams?.[0]?.codec_name;
     if (!codec || !(seconds > 0)) return null;
     return { seconds, aac: codec === "aac" };
@@ -245,34 +276,62 @@ export function createRenderer(options: RendererOptions) {
       // The video takes the photos' own shape, up to 1080p: no black bars.
       const layout = planLayout(sizes as PhotoSize[]);
       const output = join(dir, "video.mp4");
-      const args = slideshowArgs(
-        plan,
-        layout,
-        { photos, audio: audio && sound ? { path: audio, aac: sound.aac } : undefined, output },
-        { threads: options.threads },
-      );
-      const command = options.nice ? [options.nice, "-n", "10", options.ffmpeg, ...args] : [options.ffmpeg, ...args];
-      const proc = Bun.spawn(command, { stdin: "ignore", stdout: "pipe", stderr: "ignore" });
-      const stop = () => proc.kill("SIGKILL");
-      controller.signal.addEventListener("abort", stop, { once: true });
-      // ffmpeg's -progress lines: "frame=1234" says how far the video has got.
-      let pending = "";
-      const progress = (proc.stdout as ReadableStream<Uint8Array>).getReader();
-      for (;;) {
-        const { done, value: chunk } = await progress.read();
-        if (done) break;
-        pending += new TextDecoder().decode(chunk);
-        const lines = pending.split("\n");
-        pending = lines.pop() ?? "";
-        for (const line of lines) {
-          const frame = /^frame=(\d+)/.exec(line.trim());
-          if (frame) job.progress = 0.1 + 0.9 * Math.min(1, Number(frame[1]) / plan.frames);
+      const soundFile = audio && sound ? { path: audio, aac: sound.aac } : undefined;
+
+      /** Runs ffmpeg (below the site with `nice`) until the render's time runs out; "frame=N" lines go to `onFrame`. */
+      const ffmpeg = async (args: string[], onFrame: (frame: number) => void = () => {}) => {
+        if (controller.signal.aborted) throw new Failure("render: timed out");
+        const command = options.nice ? [options.nice, "-n", "10", options.ffmpeg, ...args] : [options.ffmpeg, ...args];
+        const proc = Bun.spawn(command, { stdin: "ignore", stdout: "pipe", stderr: "ignore" });
+        const stop = () => proc.kill("SIGKILL");
+        controller.signal.addEventListener("abort", stop, { once: true });
+        // ffmpeg's -progress lines: "frame=1234" says how far the video has got.
+        let pending = "";
+        const progress = (proc.stdout as ReadableStream<Uint8Array>).getReader();
+        for (;;) {
+          const { done, value: chunk } = await progress.read();
+          if (done) break;
+          pending += new TextDecoder().decode(chunk);
+          const lines = pending.split("\n");
+          pending = lines.pop() ?? "";
+          for (const line of lines) {
+            const frame = /^frame=(\d+)/.exec(line.trim());
+            if (frame) onFrame(Number(frame[1]));
+          }
         }
+        const code = await proc.exited;
+        controller.signal.removeEventListener("abort", stop);
+        if (timedOut) throw new Failure("render: timed out");
+        if (code !== 0) throw new Failure("render: ffmpeg failed");
+      };
+      const reached = (frames: number) => {
+        job.progress = 0.1 + 0.9 * Math.min(1, frames / plan.frames);
+      };
+
+      const passes = planPasses(plan, options.photosPerPass ?? PHOTOS_PER_PASS);
+      if (passes.length === 1) {
+        await ffmpeg(slideshowArgs(plan, layout, { photos, audio: soundFile, output }, { threads: options.threads }), reached);
+      } else {
+        // A few photos per run, then the runs joined under the sound without encoding them again.
+        const names: string[] = [];
+        let made = 0;
+        for (const pass of passes) {
+          const name = `pass-${names.length + 1}.mp4`;
+          const args = slideshowArgs(
+            pass.plan,
+            { ...layout, fit: pass.photos.map((photo) => layout.fit[photo]) },
+            { photos: pass.photos.map((photo) => photos[photo]), output: join(dir, name) },
+            { threads: options.threads },
+          );
+          await ffmpeg(args, (frame) => reached(made + frame));
+          made += pass.plan.frames;
+          names.push(name);
+        }
+        const list = join(dir, "passes.ffconcat");
+        await Bun.write(list, joinList(names));
+        await ffmpeg(joinArgs({ list, audio: soundFile, output }));
+        await Promise.all([list, ...names.map((name) => join(dir, name))].map((path) => rm(path, { force: true })));
       }
-      const code = await proc.exited;
-      controller.signal.removeEventListener("abort", stop);
-      if (timedOut) throw new Failure("render: timed out");
-      if (code !== 0) throw new Failure("render: ffmpeg failed");
 
       await Promise.all([...photos, ...(audio ? [audio] : [])].map((path) => rm(path, { force: true })));
       const { size } = await stat(output);
