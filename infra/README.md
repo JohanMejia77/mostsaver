@@ -232,9 +232,54 @@ funcionar, apaga las herramientas con
 `DISABLED_TOOLS=tiktok-video,tiktok-photo,tiktok-story` mientras sale una
 versión nueva.
 
-La misma imagen trae ffmpeg desde los paquetes de Debian. Para recoger sus
-parches de seguridad, reconstrúyela sin caché:
-`docker compose build --no-cache ytdlp && docker compose up -d ytdlp`.
+## Actualizar FFmpeg
+
+La imagen de `ytdlp` compila FFmpeg 7.1.5 desde su código fuente con solo lo
+que el servicio lee, filtra y escribe, más lo que usan sus pruebas. Enlaza 7
+bibliotecas en lugar de las 212 del paquete de Debian, así que cada `ffmpeg` o
+`ffprobe` usa ~1 MB propio en lugar de 10, sin cargar 45 MB de bibliotecas
+compartidas, y la imagen pesa 410 MB en lugar de 976. Lee también muchos menos
+formatos de archivos que llegan de internet. Compilarlo lleva unos 30 s con 8
+núcleos, solo la primera vez o al cambiar su versión; en un VPS de 2 núcleos,
+unos minutos.
+
+x264, LAME y zlib siguen llegando de Debian. Para recoger sus parches de
+seguridad, reconstruye sin caché:
+
+```bash
+docker compose build --no-cache ytdlp && docker compose up -d ytdlp
+```
+
+Los parches de FFmpeg, en cambio, llegan como versiones nuevas de la rama 7.1
+(https://ffmpeg.org/download.html y https://ffmpeg.org/security.html). Para
+pasar a una:
+
+1. Descarga el `.tar.xz` de la versión y su firma (`.asc`) de
+   https://ffmpeg.org/releases/, y verifícala con la clave de publicación de
+   FFmpeg (https://ffmpeg.org/ffmpeg-devel.asc, huella
+   `FCF9 86EA 15E6 E293 A564 4F10 B432 2F04 D676 58D8`):
+   `gpg --import ffmpeg-devel.asc && gpg --verify ffmpeg-X.tar.xz.asc ffmpeg-X.tar.xz`.
+2. Calcula su SHA-256 (`shasum -a 256 ffmpeg-X.tar.xz`) y cambia en
+   `services/ytdlp/Dockerfile` la versión de la URL y el `--checksum=sha256:`.
+3. Reconstruye ese servicio (en `infra/`), pasa sus pruebas dentro de la
+   imagen (desde la raíz del repositorio; usan el ffmpeg real) y comprueba los
+   enlaces:
+
+   ```bash
+   docker compose up -d --build ytdlp
+   ```
+
+   ```bash
+   docker run --rm -v "$PWD/services/ytdlp:/work" -w /work --entrypoint bun infra-ytdlp test src/render.test.ts src/slideshow.test.ts src/relay.test.ts src/plugin.test.ts
+   ```
+
+   ```bash
+   CHECK_BASE_URL=https://tu-dominio.com bun run check:tools
+   ```
+
+Lo que no está en las listas `--enable-…` del `configure` de ese Dockerfile,
+este FFmpeg no lo lee ni lo escribe: si el servicio necesita un formato nuevo
+(otro tipo de foto, por ejemplo), añádelo ahí.
 
 ## Comprobar el estado
 
@@ -266,7 +311,7 @@ de cada contenedor, sin la caché de archivos):
 | `proxy` (Caddy) | 16 MB | 19 MB | 128 MB |
 | `web` | 45 MB | 64 MB con `check:tools`; 124 MB con 96 peticiones a la vez | 256 MB |
 | `cobalt` | 47 MB | 55 MB | 512 MB |
-| `ytdlp` | 6–10 MB | 120 MB con `check:tools`; cada video de fotos, unos 110 MB aunque tenga 35 | 1,5 GB |
+| `ytdlp` | 6–10 MB | 110 MB con `check:tools`; cada video de fotos, unos 100 MB aunque tenga 35 | 1,5 GB |
 | `watchtower` | 5 MB | — | 64 MB |
 
 Qué la mantiene baja (antes → ahora):
@@ -281,18 +326,20 @@ Qué la mantiene baja (antes → ahora):
   70 → 47 MB; tras una ráfaga, 107 → 55 MB.
 - `ytdlp`: Bun con `--smol` (14 → 10 MB) y yt-dlp descomprimido con su bytecode
   ya compilado: cada proceso, 64 → 43 MB, y arranca 0,6 s antes.
+- ffmpeg compilado con solo lo que usa el servicio (ver
+  [Actualizar FFmpeg](#actualizar-ffmpeg)): cada `ffmpeg` o `ffprobe` pasa de
+  10 MB propios más 45 MB de bibliotecas compartidas a ~1 MB.
 - El video de una publicación de fotos: ffmpeg tiene en memoria todas las
   fotos que lee de una vez (unos 12 MB cada una a 1080p), así que el servicio
   lo hace en pasadas de 4 fotos y las une sin volver a codificarlas (ver
   [El video de la publicación](#el-video-de-la-publicación)). Con 35 fotos, el
-  máximo de TikTok, 490 → 110 MB, en unos 7 s en lugar de 6. Antes, mide el
-  sonido y las fotos con ffprobe de cuatro en cuatro, no todas a la vez:
-  190 → 50 MB.
+  máximo de TikTok, 490 → 100 MB, en unos 6 s. Antes, mide el sonido y las
+  fotos con ffprobe de cuatro en cuatro, no todas a la vez: 190 → 20 MB.
 - Caddy fija su `GOMEMLIMIT` al 90 % de su tope por su cuenta.
 - Los healthchecks usan `bash` en lugar de arrancar Node.js o Bun cada 30 s.
 
 `SLIDESHOW_RENDERS` (2 por defecto) limita cuántos videos de fotos se hacen a
-la vez, y con ello lo que más memoria pide en `ytdlp`: unos 110 MB cada uno.
+la vez, y con ello lo que más memoria pide en `ytdlp`: unos 100 MB cada uno.
 
 Para ver el consumo, `docker stats` (su columna de memoria incluye archivos que
 el kernel guarda en caché para el contenedor y que devuelve cuando falta

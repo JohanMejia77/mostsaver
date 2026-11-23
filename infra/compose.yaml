@@ -117,7 +117,7 @@ services:
     # once (4 yt-dlp resolves, 8 downloads: yt-dlp for videos, ffmpeg for
     # sounds, and 2 ffmpeg making photo posts' videos). Photos are relayed
     # without a process. Measured: the server 10 MB, each yt-dlp up to 43 MB,
-    # each photo post's video about 110 MB (made 4 photos at a time).
+    # each photo post's video about 100 MB (made 4 photos at a time).
     cap_drop:
       - ALL
     security_opt:
