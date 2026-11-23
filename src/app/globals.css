@@ -226,6 +226,18 @@
     min-height: calc(var(--hm, var(--h, 1)) * 100lvh);
   }
 }
+/* Below 1024px sections stack and grow with their content, so a block that
+   follows a section or a growing hero, and the closing, keeps above it only
+   the foot the one before leaves (--padb), not a second band of section top.
+   The first section of a page keeps its full top, clear of the fixed header,
+   and so does the section after a hero that fills the screen. */
+@media (max-width: 1023px) {
+  .section ~ .section,
+  .hero--grow ~ .section,
+  .closing {
+    padding-top: var(--padb);
+  }
+}
 
 .hero {
   position: relative;
@@ -260,13 +272,14 @@
   height: auto;
   grid-template-rows: auto;
 }
-/* Below 1024px the landing's hero is at least one screen and grows with what it
-   holds, so a short phone scrolls to the network tiles instead of clipping
-   them; the second row takes what the words leave. The next section brings
-   its own top space, so the hero keeps none at its foot. */
+/* Below 1024px a growing hero (the landing's, a network's) is at least one
+   screen and grows with what it holds, so a short phone scrolls to its tiles
+   instead of clipping them; the second row takes what the words leave. It
+   keeps a section's foot below them, so its ground never ends flush with the
+   last tile, and the block after it opens with only a foot of its own. */
 @media (max-width: 1023px) {
   .hero--grow {
-    --hero-bottom: 0px;
+    --hero-bottom: var(--padb);
     height: auto;
     min-height: 100svh;
   }

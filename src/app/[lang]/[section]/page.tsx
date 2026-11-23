@@ -76,7 +76,7 @@ function Hub({ lang, dict, network }: { lang: Locale; dict: Dictionary; network:
           { name: network.name, url: absoluteUrl(networkPath(lang, network.id)) },
         ])}
       />
-      <section className="hero" data-enter aria-labelledby="hub-h">
+      <section className="hero hero--grow" data-enter aria-labelledby="hub-h">
         <div className="hero__bg" aria-hidden="true" />
         <div className="wrap grid content-start gap-10">
           <div className="grid max-w-3xl gap-4" data-rise>
@@ -113,7 +113,7 @@ function Legal({ lang, dict, page }: { lang: Locale; dict: Dictionary; page: Leg
   const email = process.env.NEXT_PUBLIC_LEGAL_EMAIL;
   return (
     <PageShell locale={lang} dict={dict} alternateHref={legalPath(other, page)} closeHref={`/${lang}`}>
-      <section className="section" aria-labelledby="legal-h" style={{ ["--hm" as string]: 2 }}>
+      <section className="section" aria-labelledby="legal-h">
         <div className="wrap grid gap-10 lg:grid-cols-12 lg:gap-6">
           <div className="grid content-start gap-3 lg:col-span-5">
             <h1 id="legal-h" className="t-display">

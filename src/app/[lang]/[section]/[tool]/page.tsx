@@ -105,7 +105,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
 
       <HowTo network={network.id} networkName={network.name} kind={tool.kind} steps={content.steps} dict={dict} />
 
-      <section className="section" id="faq" style={{ ["--hm" as string]: 2 }} aria-labelledby="faq-h">
+      <section className="section" id="faq" aria-labelledby="faq-h">
         <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-6">
           <div className="grid content-start gap-10 lg:col-span-5">
             <h2 id="faq-h" className="t-h2">
