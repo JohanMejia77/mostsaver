@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver：{networks}下载器",
+    "metaDescription": "下载{networks}的视频、照片和 Reels。完全免费、没有水印、无需注册账号，在手机浏览器里直接使用，无需安装任何应用。"
+  },
+  "common": {
+    "home": "首页",
+    "skipToContent": "跳到正文",
+    "languageLabel": "语言",
+    "breadcrumbLabel": "面包屑导航",
+    "notFoundTitle": "找不到页面",
+    "notFoundBody": "你要找的页面不存在或尚未开放。",
+    "notFoundBack": "返回全部工具",
+    "menuOpen": "打开菜单",
+    "menuClose": "关闭菜单",
+    "navLabel": "社交平台"
+  },
+  "close": {
+    "title": "粘贴链接，留下文件。",
+    "button": "粘贴链接"
+  },
+  "landing": {
+    "h1": "保存你在社交媒体上看到的内容",
+    "h1Highlight": "社交媒体",
+    "networksLabel": "或选择一个平台",
+    "lead": "粘贴{networks}的链接，下载视频或照片。免费、无需账号，手机上直接完成。",
+    "inputLabel": "粘贴任意链接",
+    "inputPlaceholder": "粘贴{networksOr}的链接",
+    "inputSubmit": "继续",
+    "inputHint": "我们会为你打开合适的工具。",
+    "toolsTitle": "按平台分类的工具",
+    "faqTitle": "常见问题",
+    "faq": [
+      {
+        "q": "MostSaver 免费吗？",
+        "a": "免费。无需注册，保存的文件数量没有上限，也不用安装应用。"
+      },
+      {
+        "q": "需要登录我的账号吗？",
+        "a": "完全不需要。MostSaver 只处理公开链接，所以不需要你的账号或密码。"
+      },
+      {
+        "q": "你们会保留链接或文件吗？",
+        "a": "不会。链接只用于找到文件，不会保存；文件经过我们的服务器传到你的设备，不会被存储。"
+      },
+      {
+        "q": "iPhone 和 Android 都能用吗？",
+        "a": "都能用。网站优先为手机设计：在 Safari 或 Chrome 中粘贴链接，下载就会在浏览器中开始。"
+      },
+      {
+        "q": "我可以下载任何内容吗？",
+        "a": "只能下载公开内容，使用方式由你负责。请尊重创作者的权利，转发前先征得同意。"
+      }
+    ],
+    "subline": "{networks}的视频、照片和 Reels。",
+    "statement": "无水印。免注册。",
+    "facts": [
+      {
+        "title": "免费",
+        "body": "无需注册，没有下载上限，也不用安装应用。"
+      },
+      {
+        "title": "无需账号",
+        "body": "只用公开链接：从不使用你的社交账号。"
+      },
+      {
+        "title": "不留存",
+        "body": "链接不保存，文件直接送到你手里。"
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "TikTok 下载器",
+      "hubLead": "无水印视频、带完整音频的图集，以及仍在有效期内的公开快拍。选择与你的链接匹配的工具。",
+      "metaTitle": "TikTok 下载：视频、照片和音频 | MostSaver",
+      "metaDescription": "MostSaver 的全部 TikTok 工具：无水印视频、图集照片及其 MP3 音频，以及仍在有效期内的公开快拍。完全免费，无需安装应用，也无需账号。"
+    },
+    "instagram": {
+      "hubTitle": "Instagram 下载器",
+      "hubLead": "公开账号的照片、完整轮播帖和 Reels。选择你想保存的内容。",
+      "metaTitle": "Instagram 下载：照片和 Reels | MostSaver",
+      "metaDescription": "MostSaver 的 Instagram 工具：完整或部分下载公开账号的照片和轮播帖，并把 Reels 保存为带声音的 MP4。完全免费，无需登录 Instagram。"
+    },
+    "facebook": {
+      "hubTitle": "Facebook 下载器",
+      "hubLead": "以平台提供的格式保存 Facebook 公开视频和 Reels。",
+      "metaTitle": "Facebook 下载：视频和 Reels | MostSaver",
+      "metaDescription": "MostSaver 的 Facebook 工具：把公开视频和 Reels 下载为 MP4，有高清版本就给高清。也支持 fb.watch 短链接。完全免费，无需账号。"
+    },
+    "x": {
+      "hubTitle": "X（Twitter）下载器",
+      "hubLead": "从 X 的公开帖子中保存视频和 GIF。",
+      "metaTitle": "X（Twitter）下载器 | MostSaver",
+      "metaDescription": "MostSaver 的 X（原 Twitter）工具：直接通过帖子链接，把公开帖子里的视频和 GIF 保存为 MP4 或 GIF 文件。完全免费，无需注册账号。"
+    }
+  },
+  "hub": {
+    "toolsTitle": "选择工具"
+  },
+  "toolPage": {
+    "howTitle": "如何下载",
+    "supportsTitle": "支持的内容",
+    "limitsTitle": "不支持的内容",
+    "moreFromNetwork": "更多 {network} 工具",
+    "otherNetworks": "其他平台",
+    "faqTitle": "关于此工具的问题",
+    "stepTitles": [
+      "复制链接",
+      "粘贴到这里",
+      "保存文件"
+    ],
+    "copyLink": "复制链接",
+    "share": "分享"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "视频",
+      "navName": "TikTok 视频",
+      "cardBlurb": "无水印，与 TikTok 提供的一致",
+      "metaTitle": "TikTok 视频无水印下载 | MostSaver",
+      "metaDescription": "无水印下载 TikTok 视频。粘贴链接，即可获得 TikTok 提供的原始 MP4 文件，不会二次压缩，画质不变。完全免费，无需应用和账号。",
+      "h1": "无水印下载 TikTok 视频",
+      "lead": "粘贴 TikTok 链接，把视频保存为没有水印和标志的 MP4，与 TikTok 提供的完全一致。",
+      "steps": [
+        "在 TikTok 中点按“分享”，再点“复制链接”。",
+        "把链接粘贴到上方输入框，点按“下载”。",
+        "把 MP4 保存到手机或电脑。"
+      ],
+      "supports": [
+        "公开的 TikTok 视频，包括 vm.tiktok.com 短链接",
+        "无水印的 MP4 文件",
+        "视频中的原始声音"
+      ],
+      "limits": [
+        "私密视频或私密账号的视频",
+        "直播"
+      ],
+      "faq": [
+        {
+          "q": "视频画质会下降吗？",
+          "a": "不会。MostSaver 直接交付 TikTok 提供的文件，不重新编码，分辨率和清晰度与应用内一致。"
+        },
+        {
+          "q": "为什么没有水印？",
+          "a": "TikTok 为每个公开视频保留一份干净的副本，只在通过自身保存按钮导出的副本上加标志。MostSaver 获取的是干净副本。"
+        },
+        {
+          "q": "能下载私密账号的视频吗？",
+          "a": "不能。只能下载任何人无需登录即可打开的视频。如果账号是私密的或视频已删除，会显示相应提示。"
+        },
+        {
+          "q": "在 iPhone 上视频保存在哪里？",
+          "a": "Safari 会把它放在“文件”应用的“下载”文件夹中。在那里点按“分享”和“存储视频”，即可移到“照片”。"
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "照片",
+      "navName": "TikTok 照片",
+      "cardBlurb": "合成带完整音频的视频，或逐张保存",
+      "metaTitle": "TikTok 图集转视频、照片和音频 | MostSaver",
+      "metaDescription": "把 TikTok 图集合成带完整音频的 MP4 视频，或逐张保存照片并把音频单独存为 MP3。完全免费、没有水印，无需安装应用，也无需账号。",
+      "h1": "下载 TikTok 照片和图集",
+      "lead": "粘贴 TikTok 图片帖链接，可下载成配上完整音频的 MP4 视频，也可逐张保存无水印图片，并把音频存为 MP3。",
+      "steps": [
+        "在 TikTok 中打开图片帖，通过“分享”复制链接。",
+        "粘贴到这里并点按“下载”，查看全部照片。",
+        "下载带声音的视频，或单独选择照片和音频。"
+      ],
+      "supports": [
+        "公开账号的图片帖和图集",
+        "把全部照片配上完整音频的 MP4 视频（沿用照片比例，最高 1080p，24 帧/秒）",
+        "每张无水印图片，可逐张或一次全部下载",
+        "完整的原始音频（MP3）"
+      ],
+      "limits": [
+        "私密账号的帖子",
+        "有年龄限制的帖子（TikTok 仅向已登录用户显示）"
+      ],
+      "faq": [
+        {
+          "q": "能把照片和音乐合成一个视频吗？",
+          "a": "能，这就是主要的下载方式：“下载视频”按钮会把所有照片配上完整音频合成一个 MP4。音频时长平均分配给每张照片，每张照片横向滑入下一张。"
+        },
+        {
+          "q": "为什么视频要过几秒才开始下载？",
+          "a": "因为视频是在那一刻用照片和音频现场生成的。按钮会显示进度，完成后自动开始下载。"
+        },
+        {
+          "q": "音频是整首歌还是片段？",
+          "a": "只要 TikTok 提供，就是帖子附带的完整原始音频，而不只是图集里播放的那几秒。"
+        },
+        {
+          "q": "可以只选部分照片吗？",
+          "a": "单独下载照片时可以：一开始全部已勾选，取消不想要的再下载其余的。视频始终包含全部照片。"
+        },
+        {
+          "q": "照片是什么格式？",
+          "a": "JPEG：与 TikTok 为该帖保存的图片相同，没有从应用中保存时添加的标志。"
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "快拍",
+      "navName": "TikTok 快拍",
+      "cardBlurb": "趁还在时保存公开快拍",
+      "metaTitle": "下载 TikTok 快拍 | MostSaver",
+      "metaDescription": "在 24 小时后消失之前，下载公开账号的 TikTok 快拍。粘贴快拍链接，把视频或照片保存下来。完全免费、匿名使用，无需注册账号。",
+      "h1": "下载 TikTok 快拍",
+      "lead": "趁公开账号的 TikTok 快拍还在，用快拍“分享”按钮里的链接，把它保存为视频或照片。",
+      "steps": [
+        "在 TikTok 中打开快拍，点按“分享”并复制链接。",
+        "把链接粘贴到这里，点按“下载”。",
+        "在过期前保存快拍。"
+      ],
+      "supports": [
+        "公开账号中仍在有效期的快拍",
+        "视频和照片快拍"
+      ],
+      "limits": [
+        "超过 24 小时或已删除的快拍",
+        "私密账号或仅好友可见的快拍"
+      ],
+      "faq": [
+        {
+          "q": "下载快拍会用到我的账号吗？",
+          "a": "不会。MostSaver 从不要求登录，你的账号与下载毫无关系。"
+        },
+        {
+          "q": "我有多长时间保存快拍？",
+          "a": "只要快拍还在，通常是发布后 24 小时。之后链接对所有人都会失效。"
+        },
+        {
+          "q": "能下载私密账号的快拍吗？",
+          "a": "不能。只能下载公开账号的快拍。"
+        },
+        {
+          "q": "快拍链接为什么无效？",
+          "a": "通常是快拍已过期或被作者删除。如果在应用里还能看到，请重新复制链接。"
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "视频和 Reels",
+      "navName": "Facebook 视频",
+      "cardBlurb": "公开视频和 Reels，有高清就给高清",
+      "metaTitle": "下载 Facebook 视频和 Reels | MostSaver",
+      "metaDescription": "把 Facebook 公开视频和 Reels 下载为 MP4，Facebook 提供高清时即为高清画质。支持 fb.watch 短链接和分享链接。完全免费，无需登录。",
+      "h1": "下载 Facebook 视频和 Reels",
+      "lead": "粘贴 Facebook 公开视频或 Reels 的链接（包括 fb.watch 短链接），保存为 MP4 文件。",
+      "steps": [
+        "在 Facebook 中点按视频或 Reels 的“分享”，选择“复制链接”。",
+        "把链接粘贴到这里，点按“下载”。",
+        "把 MP4 保存到你的设备。"
+      ],
+      "supports": [
+        "主页和个人资料的公开视频",
+        "Facebook Reels",
+        "fb.watch 短链接和分享链接"
+      ],
+      "limits": [
+        "私密小组或仅好友可见的视频",
+        "仍在直播中的视频"
+      ],
+      "faq": [
+        {
+          "q": "能下载私密小组里的视频吗？",
+          "a": "不能。如果需要登录才能观看，MostSaver 也无法访问。"
+        },
+        {
+          "q": "视频是高清的吗？",
+          "a": "如果 Facebook 保存了公开视频的高清版本，你得到的就是高清版。有些旧视频只有标准画质。"
+        },
+        {
+          "q": "fb.watch 链接可以用吗？",
+          "a": "可以。直接粘贴 fb.watch 链接，MostSaver 会追踪到原始视频。"
+        },
+        {
+          "q": "支持 Reels 吗？",
+          "a": "支持，Facebook Reels 和普通视频一样，下载为带声音的 MP4。"
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "快拍",
+      "navName": "Facebook 快拍",
+      "cardBlurb": "在过期前保存公开快拍",
+      "metaTitle": "下载 Facebook 快拍 | MostSaver",
+      "metaDescription": "在 Facebook 公开快拍消失之前，把它保存为视频或照片。粘贴快拍链接，几秒钟即可下载，完全免费，也无需登录你的 Facebook 账号。",
+      "h1": "下载 Facebook 快拍",
+      "lead": "在 24 小时结束前，把作者公开分享的 Facebook 快拍下载为视频或图片。",
+      "steps": [
+        "在 Facebook 中打开快拍，从地址栏或“分享”菜单复制链接。",
+        "粘贴到这里，点按“下载”。",
+        "保存你想留下的每一段快拍。"
+      ],
+      "supports": [
+        "主页和个人资料公开分享的快拍",
+        "视频和照片快拍"
+      ],
+      "limits": [
+        "仅好友或自定义列表可见的快拍",
+        "已过期或已删除的快拍"
+      ],
+      "faq": [
+        {
+          "q": "能下载哪些 Facebook 快拍？",
+          "a": "只有受众设为“公开”的快拍。仅好友可见的快拍仍是私密的。"
+        },
+        {
+          "q": "能一次下载快拍的所有片段吗？",
+          "a": "快拍有多个片段时会以列表显示，你可以保存其中一段或全部。"
+        },
+        {
+          "q": "会用到我的 Facebook 账号吗？",
+          "a": "不会。你从不在 MostSaver 登录，所以没有任何内容与你的账号关联。"
+        },
+        {
+          "q": "在手机上怎么复制快拍链接？",
+          "a": "打开快拍，点按三个点或“分享”，选择“复制链接”。在电脑上从地址栏复制即可。"
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "照片和轮播帖",
+      "navName": "Instagram 照片",
+      "cardBlurb": "单张照片、整个轮播帖或只选你要的",
+      "metaTitle": "下载 Instagram 照片和轮播帖 | MostSaver",
+      "metaDescription": "以原尺寸下载 Instagram 照片。直接通过帖子链接，保存整个轮播帖，或只保存你选中的那几张图片。完全免费，无需登录 Instagram。",
+      "h1": "下载 Instagram 照片和轮播帖",
+      "lead": "粘贴 Instagram 帖子链接，以 Instagram 存储的尺寸下载照片，无论是单张还是完整轮播帖。",
+      "steps": [
+        "点按帖子下方的分享图标，选择“复制链接”。",
+        "把链接粘贴到这里，点按“下载”。",
+        "下载整个轮播帖，或只勾选想要的照片。"
+      ],
+      "supports": [
+        "单张照片的帖子",
+        "包含照片和视频的轮播帖",
+        "从轮播帖中挑选特定图片"
+      ],
+      "limits": [
+        "私密账号的帖子",
+        "头像和精选"
+      ],
+      "faq": [
+        {
+          "q": "能只下载轮播帖中的一张照片吗？",
+          "a": "能。粘贴链接后会显示轮播帖中的每一项，取消勾选不想要的即可。"
+        },
+        {
+          "q": "照片有多大？",
+          "a": "Instagram 为该帖保存的最大版本，通常宽 1080 像素，没有裁切，也没有应用界面。"
+        },
+        {
+          "q": "轮播帖里的视频怎么处理？",
+          "a": "它们与照片显示在同一列表中，和你选中的其他项目一起下载为 MP4。"
+        },
+        {
+          "q": "支持私密账号的帖子吗？",
+          "a": "不支持。MostSaver 只能获取无需关注账号、任何人都能打开的帖子。"
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels 和视频",
+      "navName": "Instagram Reels",
+      "cardBlurb": "带声音的 Reels 和视频帖",
+      "metaTitle": "下载 Instagram Reels 为 MP4 | MostSaver",
+      "metaDescription": "把 Instagram Reels 和视频帖下载为带声音的 MP4，画质是 Instagram 提供的最佳版本。粘贴链接即可保存。完全免费，无需登录账号。",
+      "h1": "下载 Instagram Reels 和视频",
+      "lead": "粘贴 Instagram Reels 或视频链接，下载带音频的 MP4，可离线观看或存入相册。",
+      "steps": [
+        "点按 Reels 上的纸飞机或三个点，选择“复制链接”。",
+        "把链接粘贴到这里，点按“下载”。",
+        "准备好后保存 MP4。"
+      ],
+      "supports": [
+        "公开账号的 Reels",
+        "视频帖和旧的 IGTV 链接",
+        "MP4 中的 Reels 音频"
+      ],
+      "limits": [
+        "私密账号的 Reels",
+        "直播"
+      ],
+      "faq": [
+        {
+          "q": "Reels 会保留音乐吗？",
+          "a": "会。MP4 中的音频与 Instagram 上播放的完全一样，包括音乐。"
+        },
+        {
+          "q": "下载的 Reels 有水印吗？",
+          "a": "Instagram 不会在其提供的 Reels 上加水印，所以你得到的文件也没有。"
+        },
+        {
+          "q": "需要关注该账号吗？",
+          "a": "不需要，但账号必须是公开的。私密账号的 Reels 无法下载。"
+        },
+        {
+          "q": "能只保存 Reels 的音频吗？",
+          "a": "此页面暂不支持。你会得到完整视频，任何视频编辑器或播放器都能提取其中的声音。"
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "快拍",
+      "navName": "Instagram 快拍",
+      "cardBlurb": "公开快拍，照片或视频",
+      "metaTitle": "下载 Instagram 快拍 | MostSaver",
+      "metaDescription": "趁公开账号的 Instagram 快拍还在，把它下载为视频或照片。只需粘贴快拍链接即可保存到手机或电脑，完全免费，任何地方都无需登录。",
+      "h1": "下载 Instagram 快拍",
+      "lead": "趁公开 Instagram 账号的快拍还在，用该快拍的链接把照片或视频保存下来。",
+      "steps": [
+        "打开快拍，点按三个点，选择“复制链接”。",
+        "把链接粘贴到这里，点按“下载”。",
+        "把快拍保存到你的设备。"
+      ],
+      "supports": [
+        "公开账号中仍在有效期的快拍",
+        "照片和视频快拍"
+      ],
+      "limits": [
+        "私密账号或“密友”快拍",
+        "精选和已过期的快拍"
+      ],
+      "faq": [
+        {
+          "q": "能下载“密友”快拍吗？",
+          "a": "不能。只有选定的人能看到，所以不是公开内容。"
+        },
+        {
+          "q": "需要 Instagram 账号吗？",
+          "a": "不需要。你不用登录任何地方，只要有快拍的链接就行。"
+        },
+        {
+          "q": "旧的快拍链接为什么无效？",
+          "a": "快拍会在 24 小时后过期，除非作者把它存为精选。过期后，链接就不再指向文件。"
+        },
+        {
+          "q": "能一次下载某个主页的全部快拍吗？",
+          "a": "暂时不能。每个快拍都通过它自己的链接下载。"
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "视频",
+      "navName": "X 视频",
+      "cardBlurb": "公开帖子里的视频和 GIF",
+      "metaTitle": "Twitter 视频下载：X 视频存为 MP4 | MostSaver",
+      "metaDescription": "从 X（原 Twitter）的公开帖子下载视频和 GIF。粘贴帖子链接，有多个视频时选择想要的，然后保存 MP4。完全免费，无需注册账号。",
+      "h1": "下载 X（Twitter）视频",
+      "lead": "粘贴 X（原 Twitter）公开帖子的链接，保存其中的视频或 GIF。帖子有多个视频时，由你选择要哪些。",
+      "steps": [
+        "在帖子上点按“分享”，再点“复制链接”。",
+        "把链接粘贴到这里，点按“下载”。",
+        "如果帖子有多个视频，选择后保存。"
+      ],
+      "supports": [
+        "x.com 和 twitter.com 公开帖子中的视频",
+        "GIF，保存为 GIF 文件",
+        "包含多个视频的帖子"
+      ],
+      "limits": [
+        "受保护账号的帖子",
+        "Spaces 和直播"
+      ],
+      "faq": [
+        {
+          "q": "twitter.com 链接还能用吗？",
+          "a": "能。twitter.com 和 x.com 的链接处理方式相同。"
+        },
+        {
+          "q": "GIF 怎么处理？",
+          "a": "X 把 GIF 存为短视频；MostSaver 会把它们还原成可以随处分享的 GIF 文件。"
+        },
+        {
+          "q": "帖子有多个视频，我会得到哪个？",
+          "a": "所有视频都会列出来，由你选择要保存哪些。"
+        },
+        {
+          "q": "能从受保护账号下载吗？",
+          "a": "不能。受保护账号的帖子只有获批准的关注者才能看到。"
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "要下载的链接",
+    "placeholder": "在此粘贴链接",
+    "paste": "粘贴",
+    "submit": "下载",
+    "loading": "正在查找文件…",
+    "refreshing": "正在刷新链接…",
+    "readyTitle": "可以下载了",
+    "download": "下载",
+    "downloadSelected": "下载所选（{count}）",
+    "selectAll": "全选",
+    "selectNone": "清除选择",
+    "audio": "下载音频（MP3）",
+    "video": "下载视频（MP4）",
+    "videoHint": "所有照片合成一个视频，配上完整音频。",
+    "videoHintSilent": "所有照片合成一个视频，每张几秒。",
+    "videoHintSingle": "把照片做成视频，配上完整音频。",
+    "videoPreparing": "正在准备视频…{percent}%",
+    "videoStatusPreparing": "正在准备视频，下载会自动开始。",
+    "videoStarted": "视频已准备好，下载已开始。",
+    "videoFailed": "无法准备视频，请重试。",
+    "videoBusy": "现在有很多视频正在准备，请一分钟后再试。",
+    "item": "第 {n} 项",
+    "multiHint": "浏览器可能会请求允许下载多个文件。",
+    "startOver": "下载其他内容",
+    "suggestion": "这个链接更适合“{tool}”。",
+    "goTo": "前往“{tool}”",
+    "thumbnail": "缩略图",
+    "thumbnailLoading": "正在加载缩略图…",
+    "types": {
+      "video": "视频",
+      "photo": "照片",
+      "gif": "GIF",
+      "audio": "音频"
+    },
+    "errors": {
+      "invalid_url": "这看起来不是可用的链接。请粘贴应用“分享”按钮中的完整链接。",
+      "wrong_network": "这个链接来自其他平台。",
+      "private_or_gone": "无法访问该内容，可能是私密、已删除或已过期。",
+      "rate_limited": "短时间内请求过多，请等一分钟再试。",
+      "engine_down": "下载服务暂时没有响应，请几分钟后再试。",
+      "tool_disabled": "此工具暂时不可用，我们正在处理。",
+      "unsupported": "这类链接暂时无法在这里下载。"
+    }
+  },
+  "legal": {
+    "updated": "最后更新：2026 年 11 月 20 日",
+    "contact": "联系：{email}",
+    "terms": {
+      "title": "使用条款",
+      "metaTitle": "使用条款 | MostSaver",
+      "metaDescription": "MostSaver 使用条款：说明这个工具能做什么、你对所下载的视频和照片应负的责任、我们与各平台的关系，以及如何要求我们停止处理某个链接。",
+      "sections": [
+        {
+          "title": "MostSaver 做什么",
+          "body": "MostSaver 找到 TikTok、Instagram、Facebook 或 X 公开链接背后的文件，让你下载。它不托管、不存储，也不发布任何内容。"
+        },
+        {
+          "title": "你的责任",
+          "body": "你只能下载公开内容，并对其使用方式负责。许多视频和照片受版权保护：请仅供个人使用，转发前先征求作者同意。"
+        },
+        {
+          "title": "无关联",
+          "body": "MostSaver 与 TikTok、Instagram、Facebook、Meta 或 X 没有关联，也未获得它们的认可或支持。其名称和标志归各自所有者所有。"
+        },
+        {
+          "title": "可用性",
+          "body": "本服务按现状提供，不作任何保证。各平台会改变运作方式，某个工具可能会暂时无法使用。"
+        },
+        {
+          "title": "删除请求",
+          "body": "如果你拥有某项内容，希望 MostSaver 停止处理其链接，请联系我们，我们会处理你的请求。"
+        }
+      ]
+    },
+    "privacy": {
+      "title": "隐私政策",
+      "metaTitle": "隐私政策 | MostSaver",
+      "metaDescription": "MostSaver 如何处理你的数据：没有账号，没有跟踪 Cookie、广告或统计分析，不保存你粘贴的链接，也不在服务器上保存你下载的任何文件。",
+      "sections": [
+        {
+          "title": "我们不收集的内容",
+          "body": "没有账号、跟踪 Cookie、统计分析或广告。我们从不索取你的社交账号登录信息。"
+        },
+        {
+          "title": "你粘贴的链接",
+          "body": "链接只用于查找你请求的文件，不会保存，也不会写入我们的日志。你在首页粘贴链接时，浏览器会短暂保留它以打开合适的工具，工具读取后立即删除。"
+        },
+        {
+          "title": "文件",
+          "body": "文件经我们的服务器传到你的设备，不会被存储。为 TikTok 图集生成视频时，照片和音频在服务器内存中处理，视频下载完成后立即删除，最迟 10 分钟后删除。"
+        },
+        {
+          "title": "技术数据",
+          "body": "为防止滥用，你的 IP 地址会在内存中保留一分钟以统计请求次数，不会被存储或共享。"
+        },
+        {
+          "title": "变更",
+          "body": "如本政策有变，新版本将连同日期发布在此页面。"
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "工具",
+    "legalTitle": "法律信息",
+    "languageTitle": "语言",
+    "terms": "条款",
+    "privacy": "隐私",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "产品名称和标志是其各自所有者的商标。",
+    "disclaimer": "MostSaver 与 TikTok、Instagram、Facebook 或 X 无关联。请仅下载公开内容，并尊重作者的权利。"
+  }
+}

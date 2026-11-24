@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: pobieranie z {networks}",
+    "metaDescription": "Pobieraj filmy, zdjęcia i rolki z {networks}. Za darmo, bez znaku wodnego i bez konta, prosto z telefonu."
+  },
+  "common": {
+    "home": "Strona główna",
+    "skipToContent": "Przejdź do treści",
+    "languageLabel": "Język",
+    "breadcrumbLabel": "Ścieżka nawigacji",
+    "notFoundTitle": "Nie znaleziono strony",
+    "notFoundBody": "Strona, której szukasz, nie istnieje lub nie jest jeszcze dostępna.",
+    "notFoundBack": "Wróć do wszystkich narzędzi",
+    "menuOpen": "Otwórz menu",
+    "menuClose": "Zamknij menu",
+    "navLabel": "Serwisy"
+  },
+  "close": {
+    "title": "Wklej link. Zachowaj plik.",
+    "button": "Wklej link"
+  },
+  "landing": {
+    "h1": "Zapisuj to, co widzisz w mediach społecznościowych",
+    "h1Highlight": "mediach społecznościowych",
+    "networksLabel": "Albo wybierz serwis",
+    "lead": "Wklej link z {networks} i pobierz film albo zdjęcia. Za darmo, bez konta, prosto z telefonu.",
+    "inputLabel": "Wklej dowolny link",
+    "inputPlaceholder": "Wklej link z {networksOr}",
+    "inputSubmit": "Dalej",
+    "inputHint": "Otworzymy dla ciebie właściwe narzędzie.",
+    "toolsTitle": "Narzędzia według serwisu",
+    "faqTitle": "Częste pytania",
+    "faq": [
+      {
+        "q": "Czy MostSaver jest darmowy?",
+        "a": "Tak. Bez rejestracji, bez limitu plików i bez aplikacji do instalowania."
+      },
+      {
+        "q": "Czy muszę logować się na swoje konta?",
+        "a": "Nigdy. MostSaver działa tylko z publicznymi linkami, więc nie potrzebuje twojego konta ani hasła."
+      },
+      {
+        "q": "Czy przechowujecie linki lub pliki?",
+        "a": "Nie. Link służy tylko do znalezienia pliku i nie jest zapisywany, a pliki przechodzą przez nasz serwer do twojego urządzenia bez przechowywania."
+      },
+      {
+        "q": "Czy działa na iPhonie i Androidzie?",
+        "a": "Tak. Strona jest projektowana najpierw z myślą o telefonie: wklej link w Safari lub Chrome, a pobieranie ruszy w przeglądarce."
+      },
+      {
+        "q": "Czy mogę pobrać wszystko, co chcę?",
+        "a": "Tylko treści publiczne, a za ich użycie odpowiadasz ty. Szanuj prawa autorów i pytaj o zgodę przed ponowną publikacją."
+      }
+    ],
+    "subline": "Filmy, zdjęcia i rolki z {networks}.",
+    "statement": "Bez znaku wodnego. Bez rejestracji.",
+    "facts": [
+      {
+        "title": "Za darmo",
+        "body": "Bez rejestracji, bez limitu pobrań i bez aplikacji do instalowania."
+      },
+      {
+        "title": "Bez konta",
+        "body": "Tylko publiczne linki: twoje konta społecznościowe nigdy nie biorą w tym udziału."
+      },
+      {
+        "title": "Nic nie zostaje",
+        "body": "Linki nie są zapisywane, a pliki trafiają prosto do ciebie."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Pobieranie z TikToka",
+      "hubLead": "Filmy bez znaku wodnego, pokazy zdjęć z pełnym dźwiękiem i publiczne relacje, dopóki są dostępne. Wybierz narzędzie pasujące do linku.",
+      "metaTitle": "Pobieranie z TikToka: filmy, zdjęcia i audio | MostSaver",
+      "metaDescription": "Wszystkie narzędzia MostSaver do TikToka: filmy bez znaku wodnego, zdjęcia z pokazów z dźwiękiem w MP3 i publiczne relacje. Za darmo, bez aplikacji i konta."
+    },
+    "instagram": {
+      "hubTitle": "Pobieranie z Instagrama",
+      "hubLead": "Zdjęcia, całe karuzele i rolki z kont publicznych. Wybierz, co chcesz zachować.",
+      "metaTitle": "Pobieranie z Instagrama: zdjęcia i rolki | MostSaver",
+      "metaDescription": "Narzędzia MostSaver do Instagrama: pobieraj zdjęcia i karuzele w całości lub częściowo oraz rolki jako MP4 z dźwiękiem. Za darmo i bez logowania."
+    },
+    "facebook": {
+      "hubTitle": "Pobieranie z Facebooka",
+      "hubLead": "Publiczne filmy i rolki z Facebooka, w formacie, jaki udostępnia serwis.",
+      "metaTitle": "Pobieranie z Facebooka: filmy i rolki | MostSaver",
+      "metaDescription": "Narzędzia MostSaver do Facebooka: pobieraj publiczne filmy i rolki jako MP4, w HD, jeśli jest dostępne. Działa też z linkami fb.watch. Za darmo, bez konta."
+    },
+    "x": {
+      "hubTitle": "Pobieranie z X (Twittera)",
+      "hubLead": "Filmy i GIF-y z publicznych postów na X.",
+      "metaTitle": "Pobieranie z X (Twittera) | MostSaver",
+      "metaDescription": "Narzędzia MostSaver do X, dawniej Twittera: pobieraj filmy i GIF-y z publicznych postów jako MP4 lub GIF, prosto z linku do posta. Za darmo, bez konta."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Wybierz narzędzie"
+  },
+  "toolPage": {
+    "howTitle": "Jak pobrać",
+    "supportsTitle": "Co działa",
+    "limitsTitle": "Co nie działa",
+    "moreFromNetwork": "Więcej z {network}",
+    "otherNetworks": "Inne serwisy",
+    "faqTitle": "Pytania o to narzędzie",
+    "stepTitles": [
+      "Skopiuj link",
+      "Wklej go tutaj",
+      "Zapisz plik"
+    ],
+    "copyLink": "Kopiuj link",
+    "share": "Udostępnij"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Filmy",
+      "navName": "Filmy z TikToka",
+      "cardBlurb": "Bez znaku wodnego, tak jak udostępnia je TikTok",
+      "metaTitle": "Pobierz film z TikToka bez znaku wodnego | MostSaver",
+      "metaDescription": "Pobieraj filmy z TikToka bez znaku wodnego. Wklej link i odbierz MP4, który udostępnia TikTok, bez ponownej kompresji. Za darmo, bez aplikacji i konta.",
+      "h1": "Pobieraj filmy z TikToka bez znaku wodnego",
+      "lead": "Wklej link z TikToka i zapisz film jako MP4 bez znaku wodnego ani logo, dokładnie tak, jak udostępnia go TikTok.",
+      "steps": [
+        "W TikToku stuknij Udostępnij, a potem Kopiuj link.",
+        "Wklej link w pole powyżej i stuknij Pobierz.",
+        "Zapisz MP4 na telefonie lub komputerze."
+      ],
+      "supports": [
+        "Publiczne filmy z TikToka, także krótkie linki vm.tiktok.com",
+        "Pliki MP4 bez znaku wodnego",
+        "Oryginalny dźwięk w filmie"
+      ],
+      "limits": [
+        "Filmy prywatne lub z kont prywatnych",
+        "Transmisje na żywo"
+      ],
+      "faq": [
+        {
+          "q": "Czy film traci na jakości?",
+          "a": "Nie. MostSaver przekazuje ci plik udostępniany przez TikToka bez ponownego kodowania, więc rozdzielczość i ostrość są takie jak w aplikacji."
+        },
+        {
+          "q": "Dlaczego nie ma znaku wodnego?",
+          "a": "TikTok przechowuje czystą kopię każdego publicznego filmu i dodaje logo tylko do kopii eksportowanej własnym przyciskiem zapisu. MostSaver pobiera czystą kopię."
+        },
+        {
+          "q": "Czy mogę pobrać film z prywatnego konta?",
+          "a": "Nie. Tylko filmy, które każdy może otworzyć bez logowania. Jeśli konto jest prywatne albo film usunięto, zobaczysz komunikat."
+        },
+        {
+          "q": "Gdzie trafia film na iPhonie?",
+          "a": "Safari zapisuje go w folderze Pobrane w aplikacji Pliki. Stamtąd stuknij Udostępnij i Zachowaj wideo, by przenieść go do Zdjęć."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Zdjęcia",
+      "navName": "Zdjęcia z TikToka",
+      "cardBlurb": "Jako film z pełnym dźwiękiem albo zdjęcie po zdjęciu",
+      "metaTitle": "Pokaz zdjęć z TikToka jako film, zdjęcia i audio | MostSaver",
+      "metaDescription": "Zamień pokaz zdjęć z TikToka w film MP4 z pełnym dźwiękiem albo zapisz każde zdjęcie i dźwięk jako MP3. Za darmo, bez znaku wodnego i bez konta.",
+      "h1": "Pobieraj zdjęcia i pokazy zdjęć z TikToka",
+      "lead": "Wklej link do posta ze zdjęciami z TikToka, by pobrać go jako film MP4 z pełnym dźwiękiem, albo zapisz każdy obraz bez znaku wodnego i dźwięk jako MP3.",
+      "steps": [
+        "Otwórz post ze zdjęciami w TikToku i skopiuj link przez Udostępnij.",
+        "Wklej go tutaj i stuknij Pobierz, by zobaczyć wszystkie zdjęcia.",
+        "Pobierz film z dźwiękiem albo wybierz pojedyncze zdjęcia i dźwięk."
+      ],
+      "supports": [
+        "Posty ze zdjęciami i pokazy z kont publicznych",
+        "Film MP4 ze wszystkimi zdjęciami na pełnym dźwięku, w kształcie zdjęć (do 1080p) w 24 kl./s",
+        "Każdy obraz bez znaku wodnego, pojedynczo lub wszystkie naraz",
+        "Pełny oryginalny dźwięk jako MP3"
+      ],
+      "limits": [
+        "Posty z kont prywatnych",
+        "Posty z ograniczeniem wiekowym, które TikTok pokazuje tylko po zalogowaniu"
+      ],
+      "faq": [
+        {
+          "q": "Czy mogę mieć zdjęcia i muzykę w jednym filmie?",
+          "a": "Tak, to główne pobieranie: przycisk Pobierz film łączy wszystkie zdjęcia w jeden MP4 na pełnym dźwięku. Długość dźwięku dzieli się równo między zdjęcia, a każde przesuwa się w bok do następnego."
+        },
+        {
+          "q": "Dlaczego pobieranie filmu startuje po kilku sekundach?",
+          "a": "Bo film powstaje w tej chwili ze zdjęć i dźwięku. Przycisk pokazuje postęp, a pobieranie rusza samo po zakończeniu."
+        },
+        {
+          "q": "Czy dźwięk to cała piosenka, czy tylko fragment?",
+          "a": "To pełny oryginalny dźwięk dołączony do posta, a nie tylko sekundy z pokazu, o ile TikTok go udostępnia."
+        },
+        {
+          "q": "Czy mogę wybrać tylko niektóre zdjęcia?",
+          "a": "Tak, przy pojedynczych zdjęciach: na początku wszystkie są zaznaczone; odznacz niechciane i pobierz resztę. Film zawsze zawiera wszystkie zdjęcia."
+        },
+        {
+          "q": "W jakim formacie są zdjęcia?",
+          "a": "JPEG: te same obrazy, które TikTok przechowuje dla posta, bez logo dodawanego przy zapisie z aplikacji."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Relacje",
+      "navName": "Relacje z TikToka",
+      "cardBlurb": "Publiczne relacje, dopóki trwają",
+      "metaTitle": "Pobierz relację z TikToka | MostSaver",
+      "metaDescription": "Pobieraj relacje z TikToka z kont publicznych, zanim znikną po 24 godzinach. Wklej link do relacji i zapisz film albo zdjęcie. Za darmo i anonimowo.",
+      "h1": "Pobieraj relacje z TikToka",
+      "lead": "Zapisz relację z TikToka z konta publicznego, póki jest dostępna, jako film lub zdjęcie, korzystając z linku z przycisku Udostępnij relacji.",
+      "steps": [
+        "Otwórz relację w TikToku, stuknij Udostępnij i skopiuj link.",
+        "Wklej link tutaj i stuknij Pobierz.",
+        "Zapisz relację, zanim wygaśnie."
+      ],
+      "supports": [
+        "Relacje z kont publicznych, które są jeszcze dostępne",
+        "Relacje wideo i zdjęciowe"
+      ],
+      "limits": [
+        "Relacje starsze niż 24 godziny lub już usunięte",
+        "Relacje z kont prywatnych lub tylko dla znajomych"
+      ],
+      "faq": [
+        {
+          "q": "Czy moje konto służy do pobrania relacji?",
+          "a": "Nie. MostSaver nigdy nie prosi o logowanie, więc twoje konto nie bierze udziału w pobieraniu."
+        },
+        {
+          "q": "Ile mam czasu, by zapisać relację?",
+          "a": "Dopóki relacja jest dostępna, zwykle 24 godziny od publikacji. Potem link przestaje działać dla wszystkich."
+        },
+        {
+          "q": "Czy mogę pobrać relację z prywatnego konta?",
+          "a": "Nie. Pobrać można tylko relacje z kont publicznych."
+        },
+        {
+          "q": "Dlaczego link do relacji nie działa?",
+          "a": "Zwykle dlatego, że relacja wygasła albo autor ją usunął. Jeśli nadal widzisz ją w aplikacji, skopiuj link jeszcze raz."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Filmy i rolki",
+      "navName": "Filmy z Facebooka",
+      "cardBlurb": "Publiczne filmy i rolki, w HD, gdy jest dostępne",
+      "metaTitle": "Pobierz filmy i rolki z Facebooka | MostSaver",
+      "metaDescription": "Pobieraj publiczne filmy i rolki z Facebooka jako MP4, w HD, gdy Facebook je oferuje. Działa z linkami fb.watch i udostępnionymi. Za darmo, bez logowania.",
+      "h1": "Pobieraj filmy i rolki z Facebooka",
+      "lead": "Wklej link do publicznego filmu lub rolki z Facebooka, także krótki link fb.watch, i zapisz go jako plik MP4.",
+      "steps": [
+        "Na Facebooku stuknij Udostępnij przy filmie lub rolce i wybierz Kopiuj link.",
+        "Wklej link tutaj i stuknij Pobierz.",
+        "Zapisz MP4 na swoim urządzeniu."
+      ],
+      "supports": [
+        "Publiczne filmy ze stron i profili",
+        "Rolki z Facebooka",
+        "Krótkie linki fb.watch i linki udostępniania"
+      ],
+      "limits": [
+        "Filmy w grupach prywatnych lub tylko dla znajomych",
+        "Filmy na żywo w trakcie transmisji"
+      ],
+      "faq": [
+        {
+          "q": "Czy mogę pobrać film z prywatnej grupy?",
+          "a": "Nie. Jeśli trzeba być zalogowanym, żeby go obejrzeć, MostSaver też do niego nie dotrze."
+        },
+        {
+          "q": "Czy film będzie w HD?",
+          "a": "Gdy Facebook przechowuje wersję HD publicznego filmu, dostajesz właśnie ją. Niektóre starsze filmy istnieją tylko w standardowej jakości."
+        },
+        {
+          "q": "Czy linki fb.watch działają?",
+          "a": "Tak. Wklej link fb.watch bez zmian, a MostSaver dotrze do oryginalnego filmu."
+        },
+        {
+          "q": "Czy działa z rolkami?",
+          "a": "Tak, rolki z Facebooka pobiera się tak samo jak zwykłe filmy, jako MP4 z dźwiękiem."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Relacje",
+      "navName": "Relacje z Facebooka",
+      "cardBlurb": "Publiczne relacje, zanim wygasną",
+      "metaTitle": "Pobierz relację z Facebooka | MostSaver",
+      "metaDescription": "Zapisuj publiczne relacje z Facebooka jako film lub zdjęcie, zanim znikną. Wklej link do relacji i pobierz ją w kilka sekund, bez logowania na konto.",
+      "h1": "Pobieraj relacje z Facebooka",
+      "lead": "Pobierz relację z Facebooka, którą autor udostępnił publicznie, jako film lub obraz, zanim minie 24 godziny.",
+      "steps": [
+        "Otwórz relację na Facebooku i skopiuj link z paska adresu lub menu Udostępnij.",
+        "Wklej go tutaj i stuknij Pobierz.",
+        "Zapisz każdą część relacji, którą chcesz zachować."
+      ],
+      "supports": [
+        "Relacje udostępnione publicznie przez strony i profile",
+        "Relacje wideo i zdjęciowe"
+      ],
+      "limits": [
+        "Relacje tylko dla znajomych lub własnych list",
+        "Relacje wygasłe lub usunięte"
+      ],
+      "faq": [
+        {
+          "q": "Które relacje z Facebooka mogę pobrać?",
+          "a": "Tylko te, których odbiorcy ustawieni są na Publiczne. Relacje widoczne tylko dla znajomych pozostają prywatne."
+        },
+        {
+          "q": "Czy mogę pobrać wszystkie części relacji naraz?",
+          "a": "Gdy relacja ma kilka części, pojawiają się na liście, by zapisać jedną albo wszystkie."
+        },
+        {
+          "q": "Czy używane jest moje konto na Facebooku?",
+          "a": "Nie. Nigdy nie logujesz się w MostSaver, więc nic nie jest powiązane z twoim kontem."
+        },
+        {
+          "q": "Jak skopiować link do relacji na telefonie?",
+          "a": "Otwórz relację, stuknij trzy kropki lub Udostępnij i wybierz Kopiuj link. Na komputerze skopiuj go z paska adresu."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Zdjęcia i karuzele",
+      "navName": "Zdjęcia z Instagrama",
+      "cardBlurb": "Pojedyncze zdjęcia, całe karuzele lub tylko wybrane",
+      "metaTitle": "Pobierz zdjęcia i karuzele z Instagrama | MostSaver",
+      "metaDescription": "Pobieraj zdjęcia z Instagrama w pełnym rozmiarze. Zapisz całą karuzelę albo tylko wybrane obrazy, prosto z linku do posta. Za darmo, bez logowania.",
+      "h1": "Pobieraj zdjęcia i karuzele z Instagrama",
+      "lead": "Wklej link do posta na Instagramie, by pobrać zdjęcia w rozmiarze, w jakim przechowuje je Instagram, czy to jeden obraz, czy cała karuzela.",
+      "steps": [
+        "Stuknij ikonę udostępniania pod postem i wybierz Kopiuj link.",
+        "Wklej link tutaj i stuknij Pobierz.",
+        "Pobierz całą karuzelę albo zaznacz tylko wybrane zdjęcia."
+      ],
+      "supports": [
+        "Posty z jednym zdjęciem",
+        "Karuzele ze zdjęciami i filmami",
+        "Wybór konkretnych obrazów z karuzeli"
+      ],
+      "limits": [
+        "Posty z kont prywatnych",
+        "Zdjęcia profilowe i wyróżnienia"
+      ],
+      "faq": [
+        {
+          "q": "Czy mogę pobrać tylko jedno zdjęcie z karuzeli?",
+          "a": "Tak. Po wklejeniu linku widzisz każdy element karuzeli; odznacz te, których nie chcesz."
+        },
+        {
+          "q": "Jak duże są zdjęcia?",
+          "a": "To największa wersja, jaką Instagram przechowuje dla posta, zwykle 1080 pikseli szerokości, bez kadrowania i interfejsu aplikacji."
+        },
+        {
+          "q": "Co z filmami w karuzeli?",
+          "a": "Pojawiają się na tej samej liście co zdjęcia i pobierają się jako MP4 razem z innymi zaznaczonymi elementami."
+        },
+        {
+          "q": "Czy działa z postami z kont prywatnych?",
+          "a": "Nie. MostSaver dociera tylko do postów, które każdy może otworzyć bez obserwowania konta."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Rolki i filmy",
+      "navName": "Rolki z Instagrama",
+      "cardBlurb": "Rolki i posty wideo z dźwiękiem",
+      "metaTitle": "Pobierz rolki z Instagrama jako MP4 | MostSaver",
+      "metaDescription": "Pobieraj rolki i posty wideo z Instagrama jako MP4 z dźwiękiem, w najlepszej jakości, jaką daje Instagram. Wklej link i zapisz. Za darmo i bez logowania.",
+      "h1": "Pobieraj rolki i filmy z Instagrama",
+      "lead": "Wklej link do rolki lub filmu z Instagrama i pobierz MP4 z dźwiękiem, gotowy do oglądania offline lub do zachowania w galerii.",
+      "steps": [
+        "Stuknij papierowy samolot lub trzy kropki przy rolce i wybierz Kopiuj link.",
+        "Wklej link tutaj i stuknij Pobierz.",
+        "Zapisz MP4, gdy będzie gotowy."
+      ],
+      "supports": [
+        "Rolki z kont publicznych",
+        "Posty wideo i stare linki IGTV",
+        "Dźwięk rolki w pliku MP4"
+      ],
+      "limits": [
+        "Rolki z kont prywatnych",
+        "Transmisje na żywo"
+      ],
+      "faq": [
+        {
+          "q": "Czy rolka zachowuje muzykę?",
+          "a": "Tak. MP4 zawiera dźwięk dokładnie taki, jak na Instagramie, razem z muzyką."
+        },
+        {
+          "q": "Czy rolka pobiera się bez znaku wodnego?",
+          "a": "Instagram nie dodaje znaku wodnego do udostępnianych rolek, więc twój plik też go nie ma."
+        },
+        {
+          "q": "Czy muszę obserwować konto?",
+          "a": "Nie, ale konto musi być publiczne. Rolek z kont prywatnych nie da się pobrać."
+        },
+        {
+          "q": "Czy mogę zapisać sam dźwięk z rolki?",
+          "a": "Na tej stronie jeszcze nie. Dostajesz cały film, a każdy edytor lub odtwarzacz wideo potrafi wyodrębnić z niego dźwięk."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Relacje",
+      "navName": "Relacje z Instagrama",
+      "cardBlurb": "Publiczne relacje, zdjęcie lub film",
+      "metaTitle": "Pobierz relację z Instagrama | MostSaver",
+      "metaDescription": "Pobieraj relacje z Instagrama z kont publicznych jako film lub zdjęcie, dopóki są dostępne. Wklej link do relacji i zapisz ją bez żadnego logowania.",
+      "h1": "Pobieraj relacje z Instagrama",
+      "lead": "Zapisz relację z publicznego konta na Instagramie, zdjęcie lub film, póki jest dostępna, korzystając z linku do tej relacji.",
+      "steps": [
+        "Otwórz relację, stuknij trzy kropki i wybierz Kopiuj link.",
+        "Wklej link tutaj i stuknij Pobierz.",
+        "Zapisz relację na swoim urządzeniu."
+      ],
+      "supports": [
+        "Relacje z kont publicznych, które są jeszcze dostępne",
+        "Relacje zdjęciowe i wideo"
+      ],
+      "limits": [
+        "Relacje z kont prywatnych lub dla Bliskich znajomych",
+        "Wyróżnienia i wygasłe relacje"
+      ],
+      "faq": [
+        {
+          "q": "Czy mogę pobrać relacje dla Bliskich znajomych?",
+          "a": "Nie. Widzi je tylko wybrana lista osób, więc nie są publiczne."
+        },
+        {
+          "q": "Czy potrzebuję konta na Instagramie?",
+          "a": "Nie. Nigdzie się nie logujesz; wystarczy link do relacji."
+        },
+        {
+          "q": "Dlaczego stary link do relacji nie działa?",
+          "a": "Relacje wygasają po 24 godzinach, chyba że autor zapisze je jako wyróżnienie. Po wygaśnięciu link nie prowadzi już do pliku."
+        },
+        {
+          "q": "Czy mogę pobrać wszystkie relacje z profilu naraz?",
+          "a": "Na razie nie. Każdą relację pobiera się z jej własnego linku."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Filmy",
+      "navName": "Filmy z X",
+      "cardBlurb": "Filmy i GIF-y z publicznych postów",
+      "metaTitle": "Pobierz film z Twittera: filmy z X jako MP4 | MostSaver",
+      "metaDescription": "Pobieraj filmy i GIF-y z publicznych postów na X, dawniej Twitterze. Wklej link do posta, wybierz film, jeśli jest ich kilka, i zapisz MP4. Za darmo.",
+      "h1": "Pobieraj filmy z X (Twittera)",
+      "lead": "Wklej link do publicznego posta na X, dawniej Twitterze, i zapisz jego film lub GIF. Gdy post ma kilka filmów, sam wybierasz które.",
+      "steps": [
+        "Przy poście stuknij Udostępnij, a potem Kopiuj link.",
+        "Wklej link tutaj i stuknij Pobierz.",
+        "Wybierz film, jeśli post ma ich więcej, i zapisz go."
+      ],
+      "supports": [
+        "Filmy w publicznych postach z x.com i twitter.com",
+        "GIF-y, zapisywane jako pliki GIF",
+        "Posty z kilkoma filmami"
+      ],
+      "limits": [
+        "Posty z kont chronionych",
+        "Spaces i transmisje na żywo"
+      ],
+      "faq": [
+        {
+          "q": "Czy linki twitter.com nadal działają?",
+          "a": "Tak. Linki z twitter.com i x.com są obsługiwane tak samo."
+        },
+        {
+          "q": "Co z GIF-ami?",
+          "a": "X przechowuje GIF-y jako krótkie filmy; MostSaver zamienia je z powrotem w plik GIF, który udostępnisz wszędzie."
+        },
+        {
+          "q": "Post ma kilka filmów. Który dostanę?",
+          "a": "Widzisz je wszystkie na liście i wybierasz, które zapisać."
+        },
+        {
+          "q": "Czy mogę pobrać z chronionego konta?",
+          "a": "Nie. Posty z kont chronionych widzą tylko zatwierdzeni obserwujący."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Link do pobrania",
+    "placeholder": "Wklej link tutaj",
+    "paste": "Wklej",
+    "submit": "Pobierz",
+    "loading": "Szukam pliku…",
+    "refreshing": "Odświeżam link…",
+    "readyTitle": "Gotowe do pobrania",
+    "download": "Pobierz",
+    "downloadSelected": "Pobierz zaznaczone ({count})",
+    "selectAll": "Zaznacz wszystko",
+    "selectNone": "Wyczyść zaznaczenie",
+    "audio": "Pobierz dźwięk (MP3)",
+    "video": "Pobierz film (MP4)",
+    "videoHint": "Wszystkie zdjęcia w jednym filmie, na pełnym dźwięku.",
+    "videoHintSilent": "Wszystkie zdjęcia w jednym filmie, po kilka sekund każde.",
+    "videoHintSingle": "Zdjęcie jako film, na pełnym dźwięku.",
+    "videoPreparing": "Przygotowuję film… {percent}%",
+    "videoStatusPreparing": "Przygotowuję film. Pobieranie ruszy samo.",
+    "videoStarted": "Film jest gotowy i pobieranie się zaczęło.",
+    "videoFailed": "Nie udało się przygotować filmu. Spróbuj ponownie.",
+    "videoBusy": "Teraz przygotowujemy mnóstwo filmów. Spróbuj ponownie za minutę.",
+    "item": "Element {n}",
+    "multiHint": "Przeglądarka może poprosić o zgodę na pobranie kilku plików.",
+    "startOver": "Pobierz coś innego",
+    "suggestion": "Ten link lepiej pasuje do: {tool}.",
+    "goTo": "Przejdź do: {tool}",
+    "thumbnail": "Miniatura",
+    "thumbnailLoading": "Ładuję miniaturę…",
+    "types": {
+      "video": "Film",
+      "photo": "Zdjęcie",
+      "gif": "GIF",
+      "audio": "Dźwięk"
+    },
+    "errors": {
+      "invalid_url": "To nie wygląda na link, którego możemy użyć. Wklej pełny link z przycisku Udostępnij w aplikacji.",
+      "wrong_network": "Ten link pochodzi z innego serwisu.",
+      "private_or_gone": "Nie udało się dotrzeć do tej treści. Może być prywatna, usunięta lub wygasła.",
+      "rate_limited": "Za dużo żądań w krótkim czasie. Odczekaj minutę i spróbuj ponownie.",
+      "engine_down": "Usługa pobierania teraz nie odpowiada. Spróbuj za kilka minut.",
+      "tool_disabled": "To narzędzie jest chwilowo niedostępne. Pracujemy nad tym.",
+      "unsupported": "Tego rodzaju linku nie da się tu jeszcze pobrać."
+    }
+  },
+  "legal": {
+    "updated": "Ostatnia aktualizacja: 20 listopada 2026",
+    "contact": "Kontakt: {email}",
+    "terms": {
+      "title": "Warunki korzystania",
+      "metaTitle": "Warunki korzystania | MostSaver",
+      "metaDescription": "Warunki korzystania z MostSaver: co robi narzędzie, twoja odpowiedzialność za pobierane treści i jak poprosić nas o zaprzestanie przetwarzania linku.",
+      "sections": [
+        {
+          "title": "Co robi MostSaver",
+          "body": "MostSaver znajduje plik za publicznym linkiem z TikToka, Instagrama, Facebooka lub X i pozwala go pobrać. Nie hostuje, nie przechowuje ani nie publikuje treści."
+        },
+        {
+          "title": "Twoja odpowiedzialność",
+          "body": "Możesz pobierać tylko treści publiczne i odpowiadasz za to, jak ich używasz. Wiele filmów i zdjęć chroni prawo autorskie: zachowaj je do użytku osobistego i zapytaj autora przed ponowną publikacją."
+        },
+        {
+          "title": "Brak powiązań",
+          "body": "MostSaver nie jest powiązany z TikTokiem, Instagramem, Facebookiem, Metą ani X, ani przez nie wspierany. Ich nazwy i loga należą do właścicieli."
+        },
+        {
+          "title": "Dostępność",
+          "body": "Usługa jest świadczona w obecnej postaci, bez gwarancji. Serwisy zmieniają sposób działania i narzędzie może przez jakiś czas nie działać."
+        },
+        {
+          "title": "Prośby o usunięcie",
+          "body": "Jeśli jesteś właścicielem treści i chcesz, by MostSaver przestał przetwarzać jej link, napisz do nas, a zajmiemy się twoją prośbą."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Polityka prywatności",
+      "metaTitle": "Polityka prywatności | MostSaver",
+      "metaDescription": "Jak MostSaver traktuje twoje dane: bez kont, bez śledzących ciasteczek i analityki, bez przechowywania wklejanych linków ani pobieranych plików.",
+      "sections": [
+        {
+          "title": "Czego nie zbieramy",
+          "body": "Nie ma kont, śledzących ciasteczek, analityki ani reklam. Nigdy nie prosimy o dane logowania do mediów społecznościowych."
+        },
+        {
+          "title": "Linki, które wklejasz",
+          "body": "Link służy tylko do znalezienia pliku, o który prosisz. Nie jest zapisywany ani wpisywany do naszych logów. Gdy wklejasz link na stronie głównej, przeglądarka trzyma go przez chwilę, by otworzyć właściwe narzędzie, i usuwa go, gdy tylko narzędzie go odczyta."
+        },
+        {
+          "title": "Pliki",
+          "body": "Pliki przechodzą przez nasz serwer do twojego urządzenia i nie są przechowywane. Aby stworzyć film z pokazu zdjęć z TikToka, zdjęcia i dźwięk są przetwarzane w pamięci serwera i usuwane, gdy tylko film zostanie pobrany, najpóźniej po 10 minutach."
+        },
+        {
+          "title": "Dane techniczne",
+          "body": "Aby chronić usługę przed nadużyciami, twój adres IP jest trzymany w pamięci przez minutę, by liczyć żądania. Nie jest przechowywany ani udostępniany."
+        },
+        {
+          "title": "Zmiany",
+          "body": "Jeśli ta polityka się zmieni, nowa wersja zostanie opublikowana na tej stronie wraz z datą."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Narzędzia",
+    "legalTitle": "Informacje prawne",
+    "languageTitle": "Język",
+    "terms": "Warunki",
+    "privacy": "Prywatność",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Nazwy i loga produktów są znakami towarowymi ich właścicieli.",
+    "disclaimer": "MostSaver nie jest powiązany z TikTokiem, Instagramem, Facebookiem ani X. Pobieraj tylko treści publiczne i szanuj prawa ich autorów."
+  }
+}

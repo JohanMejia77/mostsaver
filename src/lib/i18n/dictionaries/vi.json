@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: tải xuống từ {networks}",
+    "metaDescription": "Tải video, ảnh và reels từ {networks}. Miễn phí, không logo chìm và không cần tài khoản, ngay trên điện thoại của bạn."
+  },
+  "common": {
+    "home": "Trang chủ",
+    "skipToContent": "Chuyển đến nội dung",
+    "languageLabel": "Ngôn ngữ",
+    "breadcrumbLabel": "Đường dẫn điều hướng",
+    "notFoundTitle": "Không tìm thấy trang",
+    "notFoundBody": "Trang bạn tìm không tồn tại hoặc chưa khả dụng.",
+    "notFoundBack": "Quay lại tất cả công cụ",
+    "menuOpen": "Mở menu",
+    "menuClose": "Đóng menu",
+    "navLabel": "Mạng xã hội"
+  },
+  "close": {
+    "title": "Dán liên kết. Giữ lại tệp.",
+    "button": "Dán liên kết"
+  },
+  "landing": {
+    "h1": "Lưu những gì bạn thấy trên mạng xã hội",
+    "h1Highlight": "mạng xã hội",
+    "networksLabel": "Hoặc chọn một mạng",
+    "lead": "Dán liên kết từ {networks} rồi tải video hoặc ảnh. Miễn phí, không cần tài khoản, ngay trên điện thoại.",
+    "inputLabel": "Dán liên kết bất kỳ",
+    "inputPlaceholder": "Dán liên kết từ {networksOr}",
+    "inputSubmit": "Tiếp tục",
+    "inputHint": "Chúng tôi sẽ mở đúng công cụ cho bạn.",
+    "toolsTitle": "Công cụ theo mạng",
+    "faqTitle": "Câu hỏi thường gặp",
+    "faq": [
+      {
+        "q": "MostSaver có miễn phí không?",
+        "a": "Có. Không cần đăng ký, không giới hạn số tệp và không phải cài ứng dụng."
+      },
+      {
+        "q": "Tôi có phải đăng nhập tài khoản không?",
+        "a": "Không bao giờ. MostSaver chỉ làm việc với liên kết công khai, nên không cần tài khoản hay mật khẩu của bạn."
+      },
+      {
+        "q": "Các bạn có lưu liên kết hay tệp không?",
+        "a": "Không. Liên kết chỉ dùng để tìm tệp và không được lưu, còn tệp đi qua máy chủ của chúng tôi đến thiết bị của bạn mà không bị lưu trữ."
+      },
+      {
+        "q": "Có dùng được trên iPhone và Android không?",
+        "a": "Có. Trang web được thiết kế cho điện thoại trước tiên: dán liên kết vào Safari hoặc Chrome và quá trình tải bắt đầu ngay trong trình duyệt."
+      },
+      {
+        "q": "Tôi có thể tải bất cứ thứ gì không?",
+        "a": "Chỉ nội dung công khai, và bạn chịu trách nhiệm về cách sử dụng. Hãy tôn trọng quyền của tác giả và xin phép trước khi đăng lại."
+      }
+    ],
+    "subline": "Video, ảnh và reels từ {networks}.",
+    "statement": "Không logo chìm. Không đăng ký.",
+    "facts": [
+      {
+        "title": "Miễn phí",
+        "body": "Không đăng ký, không giới hạn lượt tải và không phải cài ứng dụng."
+      },
+      {
+        "title": "Không tài khoản",
+        "body": "Chỉ liên kết công khai: tài khoản mạng xã hội của bạn không bao giờ được dùng."
+      },
+      {
+        "title": "Không lưu gì",
+        "body": "Liên kết không được lưu và tệp đến thẳng tay bạn."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Trình tải TikTok",
+      "hubLead": "Video không logo chìm, trình chiếu ảnh kèm âm thanh đầy đủ và story công khai khi còn tồn tại. Chọn công cụ hợp với liên kết của bạn.",
+      "metaTitle": "Tải TikTok: video, ảnh và âm thanh | MostSaver",
+      "metaDescription": "Mọi công cụ MostSaver cho TikTok: video không logo chìm, ảnh trình chiếu kèm âm thanh MP3 và story công khai. Miễn phí, không cần ứng dụng hay tài khoản."
+    },
+    "instagram": {
+      "hubTitle": "Trình tải Instagram",
+      "hubLead": "Ảnh, toàn bộ bài nhiều ảnh và reels từ tài khoản công khai. Chọn thứ bạn muốn giữ.",
+      "metaTitle": "Tải Instagram: ảnh và reels | MostSaver",
+      "metaDescription": "Công cụ MostSaver cho Instagram: tải ảnh và bài nhiều ảnh trọn vẹn hoặc từng phần, cùng reels dạng MP4 có âm thanh. Miễn phí, không cần đăng nhập."
+    },
+    "facebook": {
+      "hubTitle": "Trình tải Facebook",
+      "hubLead": "Video và reels công khai trên Facebook, theo định dạng mạng này cung cấp.",
+      "metaTitle": "Tải Facebook: video và reels | MostSaver",
+      "metaDescription": "Công cụ MostSaver cho Facebook: tải video và reels công khai dạng MP4, chất lượng HD nếu có. Dùng được cả liên kết fb.watch. Miễn phí, không cần tài khoản."
+    },
+    "x": {
+      "hubTitle": "Trình tải X (Twitter)",
+      "hubLead": "Video và GIF từ bài đăng công khai trên X.",
+      "metaTitle": "Tải X (Twitter) | MostSaver",
+      "metaDescription": "Công cụ MostSaver cho X, trước đây là Twitter: tải video và GIF từ bài đăng công khai dạng MP4 hoặc GIF, ngay từ liên kết bài đăng. Miễn phí, không tài khoản."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Chọn một công cụ"
+  },
+  "toolPage": {
+    "howTitle": "Cách tải xuống",
+    "supportsTitle": "Những gì hoạt động",
+    "limitsTitle": "Những gì không hoạt động",
+    "moreFromNetwork": "Thêm từ {network}",
+    "otherNetworks": "Mạng khác",
+    "faqTitle": "Câu hỏi về công cụ này",
+    "stepTitles": [
+      "Sao chép liên kết",
+      "Dán vào đây",
+      "Lưu tệp"
+    ],
+    "copyLink": "Sao chép liên kết",
+    "share": "Chia sẻ"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Video",
+      "navName": "Video TikTok",
+      "cardBlurb": "Không logo chìm, đúng như TikTok cung cấp",
+      "metaTitle": "Tải video TikTok không logo chìm | MostSaver",
+      "metaDescription": "Tải video TikTok không logo chìm. Dán liên kết và nhận tệp MP4 mà TikTok cung cấp, không nén lại. Miễn phí, không cần ứng dụng và không cần tài khoản.",
+      "h1": "Tải video TikTok không logo chìm",
+      "lead": "Dán liên kết TikTok và lưu video dạng MP4 không có logo chìm hay biểu tượng đè lên, đúng như TikTok cung cấp.",
+      "steps": [
+        "Trong TikTok, chạm Chia sẻ rồi Sao chép liên kết.",
+        "Dán liên kết vào ô phía trên và chạm Tải xuống.",
+        "Lưu tệp MP4 vào điện thoại hoặc máy tính."
+      ],
+      "supports": [
+        "Video TikTok công khai, kể cả liên kết rút gọn vm.tiktok.com",
+        "Tệp MP4 không logo chìm",
+        "Âm thanh gốc trong video"
+      ],
+      "limits": [
+        "Video riêng tư hoặc từ tài khoản riêng tư",
+        "Phát trực tiếp"
+      ],
+      "faq": [
+        {
+          "q": "Video có bị giảm chất lượng không?",
+          "a": "Không. MostSaver đưa bạn tệp mà TikTok phục vụ mà không mã hóa lại, nên độ phân giải và độ nét giống như trong ứng dụng."
+        },
+        {
+          "q": "Tại sao không có logo chìm?",
+          "a": "TikTok giữ một bản sạch của mỗi video công khai và chỉ chèn logo vào bản được xuất bằng nút lưu của chính ứng dụng. MostSaver lấy bản sạch đó."
+        },
+        {
+          "q": "Tôi có tải được video từ tài khoản riêng tư không?",
+          "a": "Không. Chỉ những video ai cũng mở được mà không cần đăng nhập. Nếu tài khoản riêng tư hoặc video đã bị xóa, bạn sẽ thấy thông báo."
+        },
+        {
+          "q": "Trên iPhone, video được lưu ở đâu?",
+          "a": "Safari đặt video vào thư mục Tải về trong ứng dụng Tệp. Từ đó, chạm Chia sẻ rồi Lưu video để chuyển sang Ảnh."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Ảnh",
+      "navName": "Ảnh TikTok",
+      "cardBlurb": "Thành video với âm thanh đầy đủ, hoặc từng ảnh",
+      "metaTitle": "Trình chiếu TikTok thành video, ảnh và âm thanh | MostSaver",
+      "metaDescription": "Biến trình chiếu ảnh TikTok thành video MP4 có âm thanh đầy đủ, hoặc lưu từng ảnh và âm thanh dạng MP3. Miễn phí, không logo chìm và không tài khoản.",
+      "h1": "Tải ảnh và trình chiếu TikTok",
+      "lead": "Dán liên kết bài đăng ảnh TikTok để tải dưới dạng video MP4 trên nền âm thanh đầy đủ, hoặc lưu từng ảnh không logo chìm và âm thanh dạng MP3.",
+      "steps": [
+        "Mở bài đăng ảnh trong TikTok và sao chép liên kết từ Chia sẻ.",
+        "Dán vào đây và chạm Tải xuống để xem tất cả ảnh.",
+        "Tải video có âm thanh, hoặc chọn từng ảnh và âm thanh."
+      ],
+      "supports": [
+        "Bài đăng ảnh và trình chiếu từ tài khoản công khai",
+        "Video MP4 chứa mọi ảnh trên nền âm thanh đầy đủ, theo khung hình của ảnh (tối đa 1080p) ở 24 fps",
+        "Từng ảnh không logo chìm, lần lượt hoặc tất cả cùng lúc",
+        "Toàn bộ âm thanh gốc dạng MP3"
+      ],
+      "limits": [
+        "Bài đăng từ tài khoản riêng tư",
+        "Bài đăng giới hạn độ tuổi, TikTok chỉ hiển thị khi đã đăng nhập"
+      ],
+      "faq": [
+        {
+          "q": "Tôi có thể có ảnh và nhạc trong cùng một video không?",
+          "a": "Có, đó là lượt tải chính: nút Tải video gom mọi ảnh vào một tệp MP4 trên nền âm thanh đầy đủ. Thời lượng âm thanh được chia đều cho các ảnh, và mỗi ảnh trượt ngang sang ảnh kế tiếp."
+        },
+        {
+          "q": "Sao video mất vài giây mới bắt đầu tải?",
+          "a": "Vì video được tạo ngay lúc đó từ ảnh và âm thanh. Nút sẽ hiện tiến độ, và việc tải tự bắt đầu khi xong."
+        },
+        {
+          "q": "Âm thanh là cả bài hát hay chỉ một đoạn?",
+          "a": "Đó là toàn bộ âm thanh gốc gắn với bài đăng, không chỉ vài giây trong trình chiếu, miễn là TikTok cung cấp."
+        },
+        {
+          "q": "Tôi có thể chỉ chọn vài ảnh không?",
+          "a": "Có, với ảnh lẻ: ban đầu tất cả đều được chọn; bỏ chọn những ảnh bạn không muốn rồi tải phần còn lại. Video luôn có đủ mọi ảnh."
+        },
+        {
+          "q": "Ảnh ở định dạng gì?",
+          "a": "JPEG: chính những ảnh TikTok lưu cho bài đăng, không có logo được thêm khi lưu từ ứng dụng."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Story",
+      "navName": "Story TikTok",
+      "cardBlurb": "Story công khai khi còn tồn tại",
+      "metaTitle": "Tải story TikTok | MostSaver",
+      "metaDescription": "Tải story TikTok từ tài khoản công khai trước khi biến mất sau 24 giờ. Dán liên kết story và lưu video hoặc ảnh. Miễn phí và ẩn danh, không cần đăng ký.",
+      "h1": "Tải story TikTok",
+      "lead": "Lưu story TikTok của tài khoản công khai khi còn hiển thị, dưới dạng video hoặc ảnh, bằng liên kết từ nút Chia sẻ của story.",
+      "steps": [
+        "Mở story trong TikTok, chạm Chia sẻ và sao chép liên kết.",
+        "Dán liên kết vào đây và chạm Tải xuống.",
+        "Lưu story trước khi hết hạn."
+      ],
+      "supports": [
+        "Story của tài khoản công khai vẫn còn hiển thị",
+        "Story video và ảnh"
+      ],
+      "limits": [
+        "Story quá 24 giờ hoặc đã bị gỡ",
+        "Story của tài khoản riêng tư hoặc chỉ dành cho bạn bè"
+      ],
+      "faq": [
+        {
+          "q": "Tài khoản của tôi có được dùng để tải story không?",
+          "a": "Không. MostSaver không bao giờ yêu cầu đăng nhập, nên tài khoản của bạn không tham gia vào việc tải."
+        },
+        {
+          "q": "Tôi có bao lâu để lưu một story?",
+          "a": "Chừng nào story còn hiển thị, thường là 24 giờ sau khi đăng. Sau đó liên kết ngừng hoạt động với tất cả mọi người."
+        },
+        {
+          "q": "Tôi có tải được story từ tài khoản riêng tư không?",
+          "a": "Không. Chỉ tải được story của tài khoản công khai."
+        },
+        {
+          "q": "Tại sao liên kết story bị lỗi?",
+          "a": "Thường là vì story đã hết hạn hoặc tác giả đã xóa. Nếu bạn vẫn thấy nó trong ứng dụng, hãy sao chép lại liên kết."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Video và reels",
+      "navName": "Video Facebook",
+      "cardBlurb": "Video và reels công khai, HD nếu có",
+      "metaTitle": "Tải video và reels Facebook | MostSaver",
+      "metaDescription": "Tải video và reels Facebook công khai dạng MP4, chất lượng HD khi Facebook cung cấp. Dùng được với liên kết fb.watch và liên kết chia sẻ. Miễn phí.",
+      "h1": "Tải video và reels Facebook",
+      "lead": "Dán liên kết video hoặc reels Facebook công khai, kể cả liên kết rút gọn fb.watch, rồi lưu thành tệp MP4.",
+      "steps": [
+        "Trong Facebook, chạm Chia sẻ ở video hoặc reels và chọn Sao chép liên kết.",
+        "Dán liên kết vào đây và chạm Tải xuống.",
+        "Lưu tệp MP4 vào thiết bị của bạn."
+      ],
+      "supports": [
+        "Video công khai từ trang và trang cá nhân",
+        "Reels Facebook",
+        "Liên kết rút gọn fb.watch và liên kết chia sẻ"
+      ],
+      "limits": [
+        "Video trong nhóm riêng tư hoặc chỉ dành cho bạn bè",
+        "Video trực tiếp khi vẫn đang phát"
+      ],
+      "faq": [
+        {
+          "q": "Tôi có tải được video từ nhóm riêng tư không?",
+          "a": "Không. Nếu bạn phải đăng nhập mới xem được, MostSaver cũng không truy cập được."
+        },
+        {
+          "q": "Video có ở chất lượng HD không?",
+          "a": "Khi Facebook lưu bản HD của một video công khai, bạn sẽ nhận bản đó. Một số video cũ chỉ có chất lượng tiêu chuẩn."
+        },
+        {
+          "q": "Liên kết fb.watch có dùng được không?",
+          "a": "Có. Dán nguyên liên kết fb.watch và MostSaver sẽ theo nó đến video gốc."
+        },
+        {
+          "q": "Có dùng được với reels không?",
+          "a": "Có, reels Facebook được tải giống video thường, dạng MP4 có âm thanh."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Story",
+      "navName": "Story Facebook",
+      "cardBlurb": "Story công khai, trước khi hết hạn",
+      "metaTitle": "Tải story Facebook | MostSaver",
+      "metaDescription": "Lưu story Facebook công khai dạng video hoặc ảnh trước khi biến mất. Dán liên kết story và tải trong vài giây, không cần đăng nhập tài khoản của bạn.",
+      "h1": "Tải story Facebook",
+      "lead": "Tải story Facebook mà tác giả đã chia sẻ công khai, dưới dạng video hoặc hình ảnh, trước khi hết 24 giờ.",
+      "steps": [
+        "Mở story trên Facebook và sao chép liên kết từ thanh địa chỉ hoặc menu Chia sẻ.",
+        "Dán vào đây và chạm Tải xuống.",
+        "Lưu từng phần của story mà bạn muốn giữ."
+      ],
+      "supports": [
+        "Story được trang và trang cá nhân chia sẻ công khai",
+        "Story video và ảnh"
+      ],
+      "limits": [
+        "Story chỉ dành cho bạn bè hoặc danh sách tùy chỉnh",
+        "Story đã hết hạn hoặc bị xóa"
+      ],
+      "faq": [
+        {
+          "q": "Tôi có thể tải những story Facebook nào?",
+          "a": "Chỉ những story có đối tượng là Công khai. Story chỉ bạn bè xem được vẫn là riêng tư."
+        },
+        {
+          "q": "Tôi có tải được mọi phần của story cùng lúc không?",
+          "a": "Khi story có nhiều phần, chúng hiện trong một danh sách để bạn lưu một phần hoặc tất cả."
+        },
+        {
+          "q": "Tài khoản Facebook của tôi có được dùng không?",
+          "a": "Không. Bạn không bao giờ đăng nhập trên MostSaver, nên không có gì liên kết với tài khoản của bạn."
+        },
+        {
+          "q": "Làm sao sao chép liên kết story trên điện thoại?",
+          "a": "Mở story, chạm dấu ba chấm hoặc Chia sẻ và chọn Sao chép liên kết. Trên máy tính, hãy sao chép từ thanh địa chỉ."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Ảnh và bài nhiều ảnh",
+      "navName": "Ảnh Instagram",
+      "cardBlurb": "Ảnh lẻ, cả bài nhiều ảnh hoặc chỉ ảnh bạn chọn",
+      "metaTitle": "Tải ảnh và bài nhiều ảnh Instagram | MostSaver",
+      "metaDescription": "Tải ảnh Instagram ở kích thước đầy đủ. Lưu cả bài nhiều ảnh hoặc chỉ những ảnh bạn chọn, ngay từ liên kết bài đăng. Miễn phí, không cần đăng nhập.",
+      "h1": "Tải ảnh và bài nhiều ảnh Instagram",
+      "lead": "Dán liên kết bài đăng Instagram để tải ảnh ở kích thước Instagram lưu trữ, dù là một ảnh hay cả bài nhiều ảnh.",
+      "steps": [
+        "Chạm biểu tượng chia sẻ dưới bài đăng và chọn Sao chép liên kết.",
+        "Dán liên kết vào đây và chạm Tải xuống.",
+        "Tải cả bài nhiều ảnh hoặc chỉ đánh dấu những ảnh bạn muốn."
+      ],
+      "supports": [
+        "Bài đăng một ảnh",
+        "Bài nhiều ảnh gồm cả ảnh và video",
+        "Chọn ảnh cụ thể trong bài nhiều ảnh"
+      ],
+      "limits": [
+        "Bài đăng từ tài khoản riêng tư",
+        "Ảnh đại diện và tin nổi bật"
+      ],
+      "faq": [
+        {
+          "q": "Tôi có thể tải chỉ một ảnh trong bài nhiều ảnh không?",
+          "a": "Có. Sau khi dán liên kết, bạn thấy từng mục trong bài; bỏ chọn những mục bạn không muốn."
+        },
+        {
+          "q": "Ảnh có kích thước bao nhiêu?",
+          "a": "Bản lớn nhất Instagram lưu cho bài đăng, thường rộng 1080 điểm ảnh, không bị cắt và không có giao diện ứng dụng."
+        },
+        {
+          "q": "Video trong bài nhiều ảnh thì sao?",
+          "a": "Chúng hiện trong cùng danh sách với ảnh và được tải dạng MP4 cùng các mục khác bạn chọn."
+        },
+        {
+          "q": "Có dùng được với bài đăng của tài khoản riêng tư không?",
+          "a": "Không. MostSaver chỉ truy cập được bài đăng mà ai cũng mở được mà không cần theo dõi tài khoản."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels và video",
+      "navName": "Reels Instagram",
+      "cardBlurb": "Reels và bài đăng video kèm âm thanh",
+      "metaTitle": "Tải reels Instagram dạng MP4 | MostSaver",
+      "metaDescription": "Tải reels và bài đăng video Instagram dạng MP4 có âm thanh, ở chất lượng tốt nhất Instagram cung cấp. Dán liên kết và lưu lại. Miễn phí, không đăng nhập.",
+      "h1": "Tải reels và video Instagram",
+      "lead": "Dán liên kết reels hoặc video Instagram và tải tệp MP4 kèm âm thanh, sẵn sàng xem ngoại tuyến hoặc lưu vào thư viện.",
+      "steps": [
+        "Chạm biểu tượng máy bay giấy hoặc dấu ba chấm ở reels và chọn Sao chép liên kết.",
+        "Dán liên kết vào đây và chạm Tải xuống.",
+        "Lưu tệp MP4 khi đã sẵn sàng."
+      ],
+      "supports": [
+        "Reels từ tài khoản công khai",
+        "Bài đăng video và liên kết IGTV cũ",
+        "Âm thanh của reels trong tệp MP4"
+      ],
+      "limits": [
+        "Reels từ tài khoản riêng tư",
+        "Phát trực tiếp"
+      ],
+      "faq": [
+        {
+          "q": "Reels có giữ nguyên nhạc không?",
+          "a": "Có. Tệp MP4 chứa âm thanh đúng như khi phát trên Instagram, gồm cả nhạc."
+        },
+        {
+          "q": "Reels có được tải mà không có logo chìm không?",
+          "a": "Instagram không chèn logo chìm vào reels mà họ phục vụ, nên tệp bạn nhận cũng không có."
+        },
+        {
+          "q": "Tôi có phải theo dõi tài khoản không?",
+          "a": "Không, nhưng tài khoản phải công khai. Reels từ tài khoản riêng tư không tải được."
+        },
+        {
+          "q": "Tôi có thể chỉ lưu âm thanh của reels không?",
+          "a": "Trang này chưa hỗ trợ. Bạn nhận toàn bộ video, và trình chỉnh sửa hay trình phát video nào cũng tách được âm thanh."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Story",
+      "navName": "Story Instagram",
+      "cardBlurb": "Story công khai, ảnh hoặc video",
+      "metaTitle": "Tải story Instagram | MostSaver",
+      "metaDescription": "Tải story Instagram từ tài khoản công khai dạng video hoặc ảnh khi còn hiển thị. Dán liên kết story và lưu lại mà không cần đăng nhập ở bất kỳ đâu.",
+      "h1": "Tải story Instagram",
+      "lead": "Lưu story từ tài khoản Instagram công khai, ảnh hoặc video, khi còn khả dụng, bằng liên kết của story đó.",
+      "steps": [
+        "Mở story, chạm dấu ba chấm và chọn Sao chép liên kết.",
+        "Dán liên kết vào đây và chạm Tải xuống.",
+        "Lưu story vào thiết bị của bạn."
+      ],
+      "supports": [
+        "Story của tài khoản công khai vẫn còn hiển thị",
+        "Story ảnh và video"
+      ],
+      "limits": [
+        "Story của tài khoản riêng tư hoặc Bạn thân",
+        "Tin nổi bật và story đã hết hạn"
+      ],
+      "faq": [
+        {
+          "q": "Tôi có tải được story dành cho Bạn thân không?",
+          "a": "Không. Chỉ một danh sách người được chọn mới xem được, nên chúng không công khai."
+        },
+        {
+          "q": "Tôi có cần tài khoản Instagram không?",
+          "a": "Không. Bạn không đăng nhập ở đâu cả; chỉ cần liên kết của story."
+        },
+        {
+          "q": "Tại sao liên kết story cũ không hoạt động?",
+          "a": "Story hết hạn sau 24 giờ trừ khi tác giả lưu thành tin nổi bật. Khi đã hết hạn, liên kết không còn dẫn đến tệp."
+        },
+        {
+          "q": "Tôi có tải được mọi story của một trang cá nhân cùng lúc không?",
+          "a": "Hiện tại thì chưa. Mỗi story được tải từ liên kết riêng của nó."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Video",
+      "navName": "Video X",
+      "cardBlurb": "Video và GIF từ bài đăng công khai",
+      "metaTitle": "Tải video Twitter: video X dạng MP4 | MostSaver",
+      "metaDescription": "Tải video và GIF từ bài đăng công khai trên X, trước đây là Twitter. Dán liên kết, chọn video nếu có nhiều video rồi lưu tệp MP4. Miễn phí, không tài khoản.",
+      "h1": "Tải video từ X (Twitter)",
+      "lead": "Dán liên kết bài đăng công khai trên X, trước đây là Twitter, và lưu video hoặc GIF. Khi bài có nhiều video, bạn tự chọn video nào.",
+      "steps": [
+        "Ở bài đăng, chạm Chia sẻ rồi Sao chép liên kết.",
+        "Dán liên kết vào đây và chạm Tải xuống.",
+        "Chọn video nếu bài đăng có nhiều video, rồi lưu lại."
+      ],
+      "supports": [
+        "Video trong bài đăng công khai từ x.com và twitter.com",
+        "GIF, lưu thành tệp GIF",
+        "Bài đăng có nhiều video"
+      ],
+      "limits": [
+        "Bài đăng từ tài khoản được bảo vệ",
+        "Spaces và phát trực tiếp"
+      ],
+      "faq": [
+        {
+          "q": "Liên kết twitter.com có còn dùng được không?",
+          "a": "Có. Liên kết từ twitter.com và x.com được xử lý như nhau."
+        },
+        {
+          "q": "GIF thì sao?",
+          "a": "X lưu GIF dưới dạng video ngắn; MostSaver chuyển chúng trở lại thành tệp GIF để bạn chia sẻ ở bất kỳ đâu."
+        },
+        {
+          "q": "Bài đăng có nhiều video. Tôi nhận video nào?",
+          "a": "Bạn thấy tất cả trong một danh sách và chọn những video muốn lưu."
+        },
+        {
+          "q": "Tôi có tải được từ tài khoản được bảo vệ không?",
+          "a": "Không. Bài đăng của tài khoản được bảo vệ chỉ người theo dõi được chấp thuận mới xem được."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Liên kết cần tải",
+    "placeholder": "Dán liên kết vào đây",
+    "paste": "Dán",
+    "submit": "Tải xuống",
+    "loading": "Đang tìm tệp…",
+    "refreshing": "Đang làm mới liên kết…",
+    "readyTitle": "Sẵn sàng tải xuống",
+    "download": "Tải xuống",
+    "downloadSelected": "Tải mục đã chọn ({count})",
+    "selectAll": "Chọn tất cả",
+    "selectNone": "Bỏ chọn",
+    "audio": "Tải âm thanh (MP3)",
+    "video": "Tải video (MP4)",
+    "videoHint": "Mọi ảnh trong một video, trên nền âm thanh đầy đủ.",
+    "videoHintSilent": "Mọi ảnh trong một video, mỗi ảnh vài giây.",
+    "videoHintSingle": "Ảnh thành video, trên nền âm thanh đầy đủ.",
+    "videoPreparing": "Đang chuẩn bị video… {percent}%",
+    "videoStatusPreparing": "Đang chuẩn bị video. Việc tải sẽ tự bắt đầu.",
+    "videoStarted": "Video đã sẵn sàng và bắt đầu tải.",
+    "videoFailed": "Không thể chuẩn bị video. Hãy thử lại.",
+    "videoBusy": "Hiện có rất nhiều video đang được chuẩn bị. Hãy thử lại sau một phút.",
+    "item": "Mục {n}",
+    "multiHint": "Trình duyệt có thể xin phép để tải nhiều tệp.",
+    "startOver": "Tải cái khác",
+    "suggestion": "Liên kết này hợp hơn với {tool}.",
+    "goTo": "Đến {tool}",
+    "thumbnail": "Hình thu nhỏ",
+    "thumbnailLoading": "Đang tải hình thu nhỏ…",
+    "types": {
+      "video": "Video",
+      "photo": "Ảnh",
+      "gif": "GIF",
+      "audio": "Âm thanh"
+    },
+    "errors": {
+      "invalid_url": "Đây có vẻ không phải liên kết chúng tôi dùng được. Hãy dán liên kết đầy đủ từ nút Chia sẻ của ứng dụng.",
+      "wrong_network": "Liên kết này thuộc mạng khác.",
+      "private_or_gone": "Không truy cập được nội dung này. Có thể nó riêng tư, đã bị xóa hoặc đã hết hạn.",
+      "rate_limited": "Quá nhiều yêu cầu trong thời gian ngắn. Đợi một phút rồi thử lại.",
+      "engine_down": "Dịch vụ tải xuống hiện không phản hồi. Hãy thử lại sau vài phút.",
+      "tool_disabled": "Công cụ này tạm thời không khả dụng. Chúng tôi đang xử lý.",
+      "unsupported": "Loại liên kết này chưa tải được ở đây."
+    }
+  },
+  "legal": {
+    "updated": "Cập nhật lần cuối: 20 tháng 11 năm 2026",
+    "contact": "Liên hệ: {email}",
+    "terms": {
+      "title": "Điều khoản sử dụng",
+      "metaTitle": "Điều khoản sử dụng | MostSaver",
+      "metaDescription": "Điều khoản sử dụng MostSaver: công cụ làm gì, trách nhiệm của bạn với nội dung tải xuống và cách yêu cầu chúng tôi ngừng xử lý một liên kết.",
+      "sections": [
+        {
+          "title": "MostSaver làm gì",
+          "body": "MostSaver tìm tệp phía sau một liên kết công khai từ TikTok, Instagram, Facebook hoặc X và cho phép bạn tải về. Dịch vụ không lưu trữ, không đăng tải và không xuất bản nội dung."
+        },
+        {
+          "title": "Trách nhiệm của bạn",
+          "body": "Bạn chỉ được tải nội dung công khai và chịu trách nhiệm về cách sử dụng. Nhiều video và ảnh được bảo vệ bản quyền: hãy giữ để dùng cá nhân và hỏi tác giả trước khi đăng lại."
+        },
+        {
+          "title": "Không liên kết",
+          "body": "MostSaver không liên kết, không được bảo trợ hay kết nối với TikTok, Instagram, Facebook, Meta hoặc X. Tên và logo của họ thuộc về chủ sở hữu."
+        },
+        {
+          "title": "Tính khả dụng",
+          "body": "Dịch vụ được cung cấp nguyên trạng, không có bảo đảm. Các mạng thay đổi cách hoạt động, và một công cụ có thể ngừng hoạt động một thời gian."
+        },
+        {
+          "title": "Yêu cầu gỡ bỏ",
+          "body": "Nếu bạn sở hữu một nội dung và muốn MostSaver ngừng xử lý liên kết của nó, hãy viết cho chúng tôi và chúng tôi sẽ xử lý yêu cầu của bạn."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Chính sách quyền riêng tư",
+      "metaTitle": "Chính sách quyền riêng tư | MostSaver",
+      "metaDescription": "Cách MostSaver xử lý dữ liệu của bạn: không tài khoản, không cookie theo dõi hay phân tích, và không lưu liên kết bạn dán hay tệp bạn tải xuống.",
+      "sections": [
+        {
+          "title": "Những gì chúng tôi không thu thập",
+          "body": "Không có tài khoản, cookie theo dõi, phân tích hay quảng cáo. Chúng tôi không bao giờ hỏi thông tin đăng nhập mạng xã hội của bạn."
+        },
+        {
+          "title": "Liên kết bạn dán",
+          "body": "Liên kết chỉ dùng để tìm tệp bạn yêu cầu. Nó không được lưu và không được ghi vào nhật ký của chúng tôi. Khi bạn dán liên kết ở trang chủ, trình duyệt giữ nó trong chốc lát để mở đúng công cụ và xóa ngay khi công cụ đã đọc."
+        },
+        {
+          "title": "Tệp",
+          "body": "Tệp đi qua máy chủ của chúng tôi đến thiết bị của bạn và không được lưu trữ. Để tạo video từ trình chiếu TikTok, ảnh và âm thanh được xử lý trong bộ nhớ máy chủ và bị xóa ngay khi video được tải xong, hoặc chậm nhất sau 10 phút."
+        },
+        {
+          "title": "Dữ liệu kỹ thuật",
+          "body": "Để bảo vệ dịch vụ khỏi lạm dụng, địa chỉ IP của bạn được giữ trong bộ nhớ một phút để đếm số yêu cầu. Nó không được lưu trữ hay chia sẻ."
+        },
+        {
+          "title": "Thay đổi",
+          "body": "Nếu chính sách này thay đổi, phiên bản mới sẽ được đăng trên trang này kèm ngày cập nhật."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Công cụ",
+    "legalTitle": "Pháp lý",
+    "languageTitle": "Ngôn ngữ",
+    "terms": "Điều khoản",
+    "privacy": "Quyền riêng tư",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Tên sản phẩm và logo là nhãn hiệu của chủ sở hữu.",
+    "disclaimer": "MostSaver không liên kết với TikTok, Instagram, Facebook hay X. Chỉ tải nội dung công khai và tôn trọng quyền của tác giả."
+  }
+}

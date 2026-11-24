@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import sitemap from "@/app/sitemap";
 import en from "@/lib/i18n/dictionaries/en.json";
 import es from "@/lib/i18n/dictionaries/es.json";
-import { getTool } from "@/lib/tools/registry";
+import { LOCALES, getTool, perLocale, toolPath } from "@/lib/tools/registry";
 import { alternatesFor } from "./alternates";
 import { breadcrumbLd, faqLd, serializeJsonLd, webApplicationLd } from "./jsonld";
 import { toolMetadata } from "./metadata";
@@ -26,11 +26,13 @@ describe("siteUrl", () => {
 describe("alternatesFor", () => {
   test("x-default apunta al inglés y canonical al idioma actual", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "https://mostsaver.example";
-    const a = alternatesFor({ es: "/es/x/descargar-videos", en: "/en/x/video-downloader" }, "es");
+    const a = alternatesFor(perLocale((l) => toolPath(l, getTool("x-video"))), "es");
     expect(a.canonical).toBe("https://mostsaver.example/es/x/descargar-videos");
-    expect(a.languages).toEqual({
+    expect(Object.keys(a.languages)).toHaveLength(31);
+    expect(a.languages).toMatchObject({
       es: "https://mostsaver.example/es/x/descargar-videos",
       en: "https://mostsaver.example/en/x/video-downloader",
+      "zh-TW": "https://mostsaver.example/zh-TW/x/video-downloader",
       "x-default": "https://mostsaver.example/en/x/video-downloader",
     });
   });
@@ -82,6 +84,7 @@ describe("toolMetadata", () => {
     expect(meta.description).toBe(es.tools["tiktok-video"].metaDescription);
     expect(meta.alternates?.canonical).toBe("https://mostsaver.example/es/tiktok/descargar-videos");
     expect(meta.openGraph).toMatchObject({ url: "https://mostsaver.example/es/tiktok/descargar-videos", locale: "es_ES" });
+    expect((meta.openGraph as { alternateLocale: string[] }).alternateLocale).toHaveLength(29);
     expect(meta.twitter).toMatchObject({ card: "summary_large_image" });
     expect(toolMetadata("en", tool, en).alternates?.canonical).toBe("https://mostsaver.example/en/tiktok/video-downloader");
   });
@@ -93,10 +96,11 @@ describe("sitemap", () => {
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
     // Of the story tools, only TikTok's is published.
-    expect(urls.filter((u) => u.includes("historias") || u.includes("story"))).toEqual([
-      "https://mostsaver.example/es/tiktok/descargar-historias",
-      "https://mostsaver.example/en/tiktok/story-downloader",
-    ]);
+    const stories = urls.filter((u) => u.includes("historias") || u.includes("story"));
+    expect(stories).toHaveLength(30);
+    expect(stories.every((u) => u.includes("/tiktok/"))).toBe(true);
+    expect(stories).toContain("https://mostsaver.example/es/tiktok/descargar-historias");
+    expect(stories).toContain("https://mostsaver.example/ja/tiktok/story-downloader");
     expect(urls).not.toContain("https://mostsaver.example/es/x");
     expect(urls).not.toContain("https://mostsaver.example/es/facebook");
     expect(urls).toContain("https://mostsaver.example/es");
@@ -105,10 +109,10 @@ describe("sitemap", () => {
     expect(urls).toContain("https://mostsaver.example/es/tiktok/descargar-fotos");
     expect(urls).toContain("https://mostsaver.example/en/tiktok");
     expect(urls).toContain("https://mostsaver.example/es/terminos");
-    // 2 landings + 4 hubs (Instagram, TikTok) + 14 tools + 4 legal pages
-    expect(entries).toHaveLength(24);
+    // per language: 1 landing + 2 hubs (Instagram, TikTok) + 7 tools + 2 legal pages
+    expect(entries).toHaveLength(12 * 30);
     for (const entry of entries) {
-      expect(Object.keys(entry.alternates?.languages ?? {}).sort()).toEqual(["en", "es", "x-default"]);
+      expect(Object.keys(entry.alternates?.languages ?? {}).sort()).toEqual([...LOCALES, "x-default"].sort());
     }
   });
 });

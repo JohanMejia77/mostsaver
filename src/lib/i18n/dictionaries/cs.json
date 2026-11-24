@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: stahování z {networks}",
+    "metaDescription": "Stahujte videa, fotky a reels z {networks}. Zdarma, bez vodoznaku a bez účtu, přímo z telefonu a bez instalace aplikace."
+  },
+  "common": {
+    "home": "Domů",
+    "skipToContent": "Přejít na obsah",
+    "languageLabel": "Jazyk",
+    "breadcrumbLabel": "Drobečková navigace",
+    "notFoundTitle": "Stránka nenalezena",
+    "notFoundBody": "Stránka, kterou hledáte, neexistuje nebo ještě není dostupná.",
+    "notFoundBack": "Zpět na všechny nástroje",
+    "menuOpen": "Otevřít menu",
+    "menuClose": "Zavřít menu",
+    "navLabel": "Sítě"
+  },
+  "close": {
+    "title": "Vložte odkaz. Nechte si soubor.",
+    "button": "Vložit odkaz"
+  },
+  "landing": {
+    "h1": "Uložte si, co vidíte na sociálních sítích",
+    "h1Highlight": "sociálních sítích",
+    "networksLabel": "Nebo vyberte síť",
+    "lead": "Vložte odkaz z {networks} a stáhněte video nebo fotky. Zdarma, bez účtu, přímo z telefonu.",
+    "inputLabel": "Vložte libovolný odkaz",
+    "inputPlaceholder": "Vložte odkaz z {networksOr}",
+    "inputSubmit": "Pokračovat",
+    "inputHint": "Otevřeme vám správný nástroj.",
+    "toolsTitle": "Nástroje podle sítě",
+    "faqTitle": "Časté dotazy",
+    "faq": [
+      {
+        "q": "Je MostSaver zdarma?",
+        "a": "Ano. Žádná registrace, žádný limit počtu souborů a žádná aplikace k instalaci."
+      },
+      {
+        "q": "Musím se přihlásit ke svým účtům?",
+        "a": "Nikdy. MostSaver pracuje jen s veřejnými odkazy, takže nepotřebuje váš účet ani heslo."
+      },
+      {
+        "q": "Uchováváte odkazy nebo soubory?",
+        "a": "Ne. Odkaz slouží jen k nalezení souboru a neukládá se. Soubory procházejí naším serverem do vašeho zařízení, aniž by se ukládaly."
+      },
+      {
+        "q": "Funguje to na iPhonu a Androidu?",
+        "a": "Ano. Web je navržený především pro telefon: vložte odkaz v Safari nebo Chromu a stahování začne v prohlížeči."
+      },
+      {
+        "q": "Můžu stáhnout cokoli chci?",
+        "a": "Jen veřejný obsah a za jeho použití odpovídáte vy. Respektujte práva autorů a před dalším zveřejněním je požádejte o svolení."
+      }
+    ],
+    "subline": "Videa, fotky a reels z {networks}.",
+    "statement": "Bez vodoznaku. Bez registrace.",
+    "facts": [
+      {
+        "title": "Zdarma",
+        "body": "Žádná registrace, žádný limit stahování a žádná aplikace k instalaci."
+      },
+      {
+        "title": "Bez účtu",
+        "body": "Jen veřejné odkazy: vaše účty na sociálních sítích se nikdy nepoužijí."
+      },
+      {
+        "title": "Nic neuchováváme",
+        "body": "Odkazy se neukládají a soubory jdou rovnou k vám."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Stahování z TikToku",
+      "hubLead": "Videa bez vodoznaku, fotoprezentace s celým zvukem a veřejné příběhy, dokud vydrží. Vyberte nástroj, který odpovídá vašemu odkazu.",
+      "metaTitle": "Stahování z TikToku: videa, fotky a zvuk | MostSaver",
+      "metaDescription": "Všechny nástroje MostSaver pro TikTok: videa bez vodoznaku, fotky z prezentací se zvukem v MP3 a veřejné příběhy. Zdarma, bez aplikace a bez účtu."
+    },
+    "instagram": {
+      "hubTitle": "Stahování z Instagramu",
+      "hubLead": "Fotky, celé karusely a reels z veřejných účtů. Vyberte, co si chcete nechat.",
+      "metaTitle": "Stahování z Instagramu: fotky a reels | MostSaver",
+      "metaDescription": "Nástroje MostSaver pro Instagram: stahujte fotky a karusely celé nebo po částech a reels jako MP4 se zvukem. Zdarma a bez přihlášení k Instagramu."
+    },
+    "facebook": {
+      "hubTitle": "Stahování z Facebooku",
+      "hubLead": "Veřejná videa a reels z Facebooku ve formátu, který síť poskytuje.",
+      "metaTitle": "Stahování z Facebooku: videa a reels | MostSaver",
+      "metaDescription": "Nástroje MostSaver pro Facebook: stahujte veřejná videa a reels jako MP4, v HD, pokud existuje. Funguje i s odkazy fb.watch. Zdarma a bez účtu."
+    },
+    "x": {
+      "hubTitle": "Stahování z X (Twitteru)",
+      "hubLead": "Videa a GIFy z veřejných příspěvků na X.",
+      "metaTitle": "Stahování z X (Twitteru) | MostSaver",
+      "metaDescription": "Nástroje MostSaver pro X, dříve Twitter: stahujte videa a GIFy z veřejných příspěvků jako MP4 nebo GIF, přímo z odkazu na příspěvek. Zdarma, bez účtu."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Vyberte nástroj"
+  },
+  "toolPage": {
+    "howTitle": "Jak stahovat",
+    "supportsTitle": "Co funguje",
+    "limitsTitle": "Co nefunguje",
+    "moreFromNetwork": "Další z {network}",
+    "otherNetworks": "Další sítě",
+    "faqTitle": "Dotazy k tomuto nástroji",
+    "stepTitles": [
+      "Zkopírujte odkaz",
+      "Vložte ho sem",
+      "Uložte soubor"
+    ],
+    "copyLink": "Kopírovat odkaz",
+    "share": "Sdílet"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Videa",
+      "navName": "Videa z TikToku",
+      "cardBlurb": "Bez vodoznaku, tak jak je TikTok poskytuje",
+      "metaTitle": "Stáhnout video z TikToku bez vodoznaku | MostSaver",
+      "metaDescription": "Stahujte videa z TikToku bez vodoznaku. Vložte odkaz a získejte MP4, které poskytuje TikTok, bez nové komprese. Zdarma, bez aplikace a bez účtu.",
+      "h1": "Stahujte videa z TikToku bez vodoznaku",
+      "lead": "Vložte odkaz z TikToku a uložte video jako MP4 bez vodoznaku a loga, přesně tak, jak ho TikTok poskytuje.",
+      "steps": [
+        "V TikToku klepněte na Sdílet a pak na Kopírovat odkaz.",
+        "Vložte odkaz do pole nahoře a klepněte na Stáhnout.",
+        "Uložte MP4 do telefonu nebo počítače."
+      ],
+      "supports": [
+        "Veřejná videa z TikToku, včetně krátkých odkazů vm.tiktok.com",
+        "Soubory MP4 bez vodoznaku",
+        "Původní zvuk ve videu"
+      ],
+      "limits": [
+        "Soukromá videa nebo videa ze soukromých účtů",
+        "Živé přenosy"
+      ],
+      "faq": [
+        {
+          "q": "Ztratí video kvalitu?",
+          "a": "Ne. MostSaver vám předá soubor, který TikTok poskytuje, bez překódování, takže rozlišení i ostrost odpovídají tomu, co vidíte v aplikaci."
+        },
+        {
+          "q": "Proč tam není vodoznak?",
+          "a": "TikTok uchovává čistou kopii každého veřejného videa a logo přidává jen do kopie, kterou exportuje vlastní tlačítko pro uložení. MostSaver stáhne čistou kopii."
+        },
+        {
+          "q": "Můžu stáhnout video ze soukromého účtu?",
+          "a": "Ne. Jen videa, která kdokoli otevře bez přihlášení. Pokud je účet soukromý nebo bylo video smazáno, zobrazí se zpráva."
+        },
+        {
+          "q": "Kam se video uloží na iPhonu?",
+          "a": "Safari ho uloží do složky Stažené v aplikaci Soubory. Odtud klepněte na Sdílet a Uložit video a přesuňte ho do Fotek."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Fotky",
+      "navName": "Fotky z TikToku",
+      "cardBlurb": "Jako video s celým zvukem, nebo fotku po fotce",
+      "metaTitle": "Prezentace z TikToku jako video, fotky a zvuk | MostSaver",
+      "metaDescription": "Udělejte z fotoprezentace na TikToku video MP4 s celým zvukem, nebo si uložte každou fotku a zvuk jako MP3. Zdarma, bez vodoznaku a bez účtu.",
+      "h1": "Stahujte fotky a fotoprezentace z TikToku",
+      "lead": "Vložte odkaz na fotopříspěvek z TikToku a stáhněte ho jako video MP4 s celým zvukem, nebo si uložte každý obrázek bez vodoznaku a zvuk jako MP3.",
+      "steps": [
+        "Otevřete fotopříspěvek v TikToku a zkopírujte odkaz přes Sdílet.",
+        "Vložte ho sem a klepnutím na Stáhnout zobrazíte všechny fotky.",
+        "Stáhněte video se zvukem, nebo vyberte jednotlivé fotky a zvuk."
+      ],
+      "supports": [
+        "Fotopříspěvky a prezentace z veřejných účtů",
+        "Video MP4 se všemi fotkami na celém zvuku, ve tvaru fotek (až 1080p) při 24 snímcích/s",
+        "Každý obrázek bez vodoznaku, jednotlivě nebo všechny najednou",
+        "Celý původní zvuk jako MP3"
+      ],
+      "limits": [
+        "Příspěvky ze soukromých účtů",
+        "Příspěvky s věkovým omezením, které TikTok ukazuje jen přihlášeným"
+      ],
+      "faq": [
+        {
+          "q": "Můžu mít fotky a hudbu v jednom videu?",
+          "a": "Ano, je to hlavní stahování: tlačítko Stáhnout video spojí všechny fotky do jednoho MP4 na celém zvuku. Délka zvuku se rovnoměrně rozdělí mezi fotky a každá se posune do strany k další."
+        },
+        {
+          "q": "Proč stahování videa začne až po pár sekundách?",
+          "a": "Protože se video vytváří právě v tu chvíli z fotek a zvuku. Tlačítko ukazuje postup a stahování začne samo, jakmile je hotovo."
+        },
+        {
+          "q": "Je zvuk celá písnička, nebo jen úryvek?",
+          "a": "Je to celý původní zvuk připojený k příspěvku, ne jen sekundy z prezentace, pokud ho TikTok zpřístupní."
+        },
+        {
+          "q": "Můžu vybrat jen některé fotky?",
+          "a": "Ano, u jednotlivých fotek: na začátku jsou všechny označené; zrušte označení u těch, které nechcete, a stáhněte zbytek. Video vždy obsahuje všechny fotky."
+        },
+        {
+          "q": "V jakém formátu jsou fotky?",
+          "a": "JPEG: stejné obrázky, které TikTok k příspěvku ukládá, bez loga, které přidává při ukládání z aplikace."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Příběhy",
+      "navName": "Příběhy z TikToku",
+      "cardBlurb": "Veřejné příběhy, dokud vydrží",
+      "metaTitle": "Stáhnout příběh z TikToku | MostSaver",
+      "metaDescription": "Stahujte příběhy z TikToku z veřejných účtů, než po 24 hodinách zmizí. Vložte odkaz na příběh a uložte video nebo fotku. Zdarma a anonymně.",
+      "h1": "Stahujte příběhy z TikToku",
+      "lead": "Uložte si příběh z TikToku z veřejného účtu, dokud je dostupný, jako video nebo fotku, pomocí odkazu z tlačítka Sdílet u příběhu.",
+      "steps": [
+        "Otevřete příběh v TikToku, klepněte na Sdílet a zkopírujte odkaz.",
+        "Vložte odkaz sem a klepněte na Stáhnout.",
+        "Uložte příběh, než vyprší."
+      ],
+      "supports": [
+        "Příběhy z veřejných účtů, které jsou stále dostupné",
+        "Video i foto příběhy"
+      ],
+      "limits": [
+        "Příběhy starší než 24 hodin nebo už odstraněné",
+        "Příběhy ze soukromých účtů nebo jen pro přátele"
+      ],
+      "faq": [
+        {
+          "q": "Používá se ke stažení příběhu můj účet?",
+          "a": "Ne. MostSaver nikdy nechce přihlášení, takže váš účet při stahování nehraje žádnou roli."
+        },
+        {
+          "q": "Kolik mám času na uložení příběhu?",
+          "a": "Dokud je příběh dostupný, obvykle 24 hodin od zveřejnění. Potom odkaz přestane fungovat všem."
+        },
+        {
+          "q": "Můžu stáhnout příběh ze soukromého účtu?",
+          "a": "Ne. Stáhnout jdou jen příběhy z veřejných účtů."
+        },
+        {
+          "q": "Proč odkaz na příběh nefunguje?",
+          "a": "Obvykle proto, že příběh vypršel nebo ho autor smazal. Pokud ho v aplikaci pořád vidíte, zkopírujte odkaz znovu."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Videa a reels",
+      "navName": "Videa z Facebooku",
+      "cardBlurb": "Veřejná videa a reels, v HD, když je k dispozici",
+      "metaTitle": "Stáhnout videa a reels z Facebooku | MostSaver",
+      "metaDescription": "Stahujte veřejná videa a reels z Facebooku jako MP4, v HD, když ho Facebook nabízí. Funguje s odkazy fb.watch i sdílenými. Zdarma a bez přihlášení.",
+      "h1": "Stahujte videa a reels z Facebooku",
+      "lead": "Vložte odkaz na veřejné video nebo reel z Facebooku, včetně krátkých odkazů fb.watch, a uložte ho jako soubor MP4.",
+      "steps": [
+        "Na Facebooku klepněte u videa nebo reelu na Sdílet a zvolte Kopírovat odkaz.",
+        "Vložte odkaz sem a klepněte na Stáhnout.",
+        "Uložte MP4 do svého zařízení."
+      ],
+      "supports": [
+        "Veřejná videa ze stránek a profilů",
+        "Reels z Facebooku",
+        "Krátké odkazy fb.watch a odkazy pro sdílení"
+      ],
+      "limits": [
+        "Videa v soukromých skupinách nebo jen pro přátele",
+        "Živá videa, dokud ještě běží"
+      ],
+      "faq": [
+        {
+          "q": "Můžu stáhnout video ze soukromé skupiny?",
+          "a": "Ne. Pokud ho můžete sledovat jen po přihlášení, MostSaver se k němu také nedostane."
+        },
+        {
+          "q": "Bude video v HD?",
+          "a": "Pokud Facebook uchovává HD verzi veřejného videa, dostanete právě ji. Některá starší videa existují jen ve standardní kvalitě."
+        },
+        {
+          "q": "Fungují odkazy fb.watch?",
+          "a": "Ano. Vložte odkaz fb.watch tak, jak je, a MostSaver ho sleduje až k původnímu videu."
+        },
+        {
+          "q": "Funguje to s reels?",
+          "a": "Ano, reels z Facebooku se stahují stejně jako běžná videa, jako MP4 se zvukem."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Příběhy",
+      "navName": "Příběhy z Facebooku",
+      "cardBlurb": "Veřejné příběhy, než vyprší",
+      "metaTitle": "Stáhnout příběh z Facebooku | MostSaver",
+      "metaDescription": "Uložte si veřejné příběhy z Facebooku jako video nebo fotku, než zmizí. Vložte odkaz na příběh a stáhněte ho během pár sekund, bez přihlášení k účtu.",
+      "h1": "Stahujte příběhy z Facebooku",
+      "lead": "Stáhněte příběh z Facebooku, který autor sdílel veřejně, jako video nebo obrázek, než uplyne 24 hodin.",
+      "steps": [
+        "Otevřete příběh na Facebooku a zkopírujte odkaz z adresního řádku nebo nabídky Sdílet.",
+        "Vložte ho sem a klepněte na Stáhnout.",
+        "Uložte každou část příběhu, kterou si chcete nechat."
+      ],
+      "supports": [
+        "Příběhy veřejně sdílené stránkami a profily",
+        "Video i foto příběhy"
+      ],
+      "limits": [
+        "Příběhy jen pro přátele nebo vlastní seznamy",
+        "Vypršené nebo smazané příběhy"
+      ],
+      "faq": [
+        {
+          "q": "Které příběhy z Facebooku můžu stáhnout?",
+          "a": "Jen příběhy s publikem nastaveným na Veřejné. Příběhy viditelné jen přátelům zůstávají soukromé."
+        },
+        {
+          "q": "Můžu stáhnout všechny části příběhu najednou?",
+          "a": "Když má příběh víc částí, zobrazí se v seznamu, abyste si mohli uložit jednu nebo všechny."
+        },
+        {
+          "q": "Používá se můj účet na Facebooku?",
+          "a": "Ne. Na MostSaver se nikdy nepřihlašujete, takže nic není propojené s vaším účtem."
+        },
+        {
+          "q": "Jak zkopíruji odkaz na příběh v telefonu?",
+          "a": "Otevřete příběh, klepněte na tři tečky nebo Sdílet a zvolte Kopírovat odkaz. Na počítači ho zkopírujete z adresního řádku."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Fotky a karusely",
+      "navName": "Fotky z Instagramu",
+      "cardBlurb": "Jednotlivé fotky, celé karusely nebo jen vybrané",
+      "metaTitle": "Stáhnout fotky a karusely z Instagramu | MostSaver",
+      "metaDescription": "Stahujte fotky z Instagramu v plné velikosti. Uložte celý karusel nebo jen vybrané obrázky, přímo z odkazu na příspěvek. Zdarma a bez přihlášení.",
+      "h1": "Stahujte fotky a karusely z Instagramu",
+      "lead": "Vložte odkaz na příspěvek z Instagramu a stáhněte jeho fotky ve velikosti, v jaké je Instagram uchovává, ať jde o jeden obrázek nebo celý karusel.",
+      "steps": [
+        "Klepněte na ikonu sdílení pod příspěvkem a zvolte Kopírovat odkaz.",
+        "Vložte odkaz sem a klepněte na Stáhnout.",
+        "Stáhněte celý karusel nebo označte jen fotky, které chcete."
+      ],
+      "supports": [
+        "Příspěvky s jednou fotkou",
+        "Karusely s fotkami a videi",
+        "Výběr konkrétních obrázků z karuselu"
+      ],
+      "limits": [
+        "Příspěvky ze soukromých účtů",
+        "Profilové fotky a výběry"
+      ],
+      "faq": [
+        {
+          "q": "Můžu stáhnout jen jednu fotku z karuselu?",
+          "a": "Ano. Po vložení odkazu uvidíte každou položku karuselu; zrušte označení u těch, které nechcete."
+        },
+        {
+          "q": "Jak velké jsou fotky?",
+          "a": "Největší verze, kterou Instagram pro příspěvek uchovává, obvykle 1080 pixelů na šířku, bez ořezu a rozhraní aplikace."
+        },
+        {
+          "q": "Co se stane s videi v karuselu?",
+          "a": "Objeví se ve stejném seznamu jako fotky a stáhnou se jako MP4 spolu s dalšími vybranými položkami."
+        },
+        {
+          "q": "Funguje to s příspěvky ze soukromých účtů?",
+          "a": "Ne. MostSaver se dostane jen k příspěvkům, které kdokoli otevře bez sledování účtu."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels a videa",
+      "navName": "Reels z Instagramu",
+      "cardBlurb": "Reels a videopříspěvky se zvukem",
+      "metaTitle": "Stáhnout reels z Instagramu jako MP4 | MostSaver",
+      "metaDescription": "Stahujte reels a videopříspěvky z Instagramu jako MP4 se zvukem, v nejlepší kvalitě, jakou Instagram nabízí. Vložte odkaz a uložte. Zdarma, bez přihlášení.",
+      "h1": "Stahujte reels a videa z Instagramu",
+      "lead": "Vložte odkaz na reel nebo video z Instagramu a stáhněte MP4 se zvukem, připravené ke sledování offline nebo do galerie.",
+      "steps": [
+        "Klepněte u reelu na papírové letadlo nebo tři tečky a zvolte Kopírovat odkaz.",
+        "Vložte odkaz sem a klepněte na Stáhnout.",
+        "Uložte MP4, jakmile bude připravené."
+      ],
+      "supports": [
+        "Reels z veřejných účtů",
+        "Videopříspěvky a staré odkazy IGTV",
+        "Zvuk reelu uvnitř MP4"
+      ],
+      "limits": [
+        "Reels ze soukromých účtů",
+        "Živá vysílání"
+      ],
+      "faq": [
+        {
+          "q": "Zůstane v reelu hudba?",
+          "a": "Ano. MP4 obsahuje zvuk přesně tak, jak hraje na Instagramu, včetně hudby."
+        },
+        {
+          "q": "Stáhne se reel bez vodoznaku?",
+          "a": "Instagram na reels, které poskytuje, vodoznak nedává, takže ho váš soubor nemá."
+        },
+        {
+          "q": "Musím účet sledovat?",
+          "a": "Ne, ale účet musí být veřejný. Reels ze soukromých účtů stáhnout nejdou."
+        },
+        {
+          "q": "Můžu si uložit jen zvuk z reelu?",
+          "a": "Na této stránce zatím ne. Dostanete celé video a zvuk z něj vytáhne jakýkoli videoeditor nebo přehrávač."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Příběhy",
+      "navName": "Příběhy z Instagramu",
+      "cardBlurb": "Veřejné příběhy, fotka nebo video",
+      "metaTitle": "Stáhnout příběh z Instagramu | MostSaver",
+      "metaDescription": "Stahujte příběhy z Instagramu z veřejných účtů jako video nebo fotku, dokud jsou dostupné. Vložte odkaz na příběh a uložte ho úplně bez přihlášení.",
+      "h1": "Stahujte příběhy z Instagramu",
+      "lead": "Uložte si příběh z veřejného účtu na Instagramu, fotku nebo video, dokud je dostupný, pomocí odkazu na ten příběh.",
+      "steps": [
+        "Otevřete příběh, klepněte na tři tečky a zvolte Kopírovat odkaz.",
+        "Vložte odkaz sem a klepněte na Stáhnout.",
+        "Uložte příběh do svého zařízení."
+      ],
+      "supports": [
+        "Příběhy z veřejných účtů, které jsou stále dostupné",
+        "Foto i video příběhy"
+      ],
+      "limits": [
+        "Příběhy ze soukromých účtů nebo pro Blízké přátele",
+        "Výběry a vypršené příběhy"
+      ],
+      "faq": [
+        {
+          "q": "Můžu stáhnout příběhy pro Blízké přátele?",
+          "a": "Ne. Vidí je jen vybraný seznam lidí, takže nejsou veřejné."
+        },
+        {
+          "q": "Potřebuji účet na Instagramu?",
+          "a": "Ne. Nikam se nepřihlašujete; stačí vám odkaz na příběh."
+        },
+        {
+          "q": "Proč nefunguje starý odkaz na příběh?",
+          "a": "Příběhy vyprší po 24 hodinách, pokud je autor neuloží do výběru. Po vypršení už odkaz k souboru nevede."
+        },
+        {
+          "q": "Můžu stáhnout všechny příběhy z profilu najednou?",
+          "a": "Zatím ne. Každý příběh se stahuje z vlastního odkazu."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Videa",
+      "navName": "Videa z X",
+      "cardBlurb": "Videa a GIFy z veřejných příspěvků",
+      "metaTitle": "Stáhnout video z Twitteru: videa z X jako MP4 | MostSaver",
+      "metaDescription": "Stahujte videa a GIFy z veřejných příspěvků na X, dříve Twitteru. Vložte odkaz, vyberte video, pokud jich je víc, a uložte MP4. Zdarma a bez účtu.",
+      "h1": "Stahujte videa z X (Twitteru)",
+      "lead": "Vložte odkaz na veřejný příspěvek na X, dříve Twitteru, a uložte jeho video nebo GIF. Když má příspěvek víc videí, vyberete si, která.",
+      "steps": [
+        "U příspěvku klepněte na Sdílet a pak na Kopírovat odkaz.",
+        "Vložte odkaz sem a klepněte na Stáhnout.",
+        "Vyberte video, pokud jich příspěvek má víc, a uložte ho."
+      ],
+      "supports": [
+        "Videa ve veřejných příspěvcích z x.com a twitter.com",
+        "GIFy, uložené jako soubory GIF",
+        "Příspěvky s více videi"
+      ],
+      "limits": [
+        "Příspěvky z chráněných účtů",
+        "Spaces a živá vysílání"
+      ],
+      "faq": [
+        {
+          "q": "Fungují ještě odkazy twitter.com?",
+          "a": "Ano. Odkazy z twitter.com i x.com se zpracují stejně."
+        },
+        {
+          "q": "Co se stane s GIFy?",
+          "a": "X ukládá GIFy jako krátká videa; MostSaver z nich znovu udělá soubor GIF, který můžete sdílet kdekoli."
+        },
+        {
+          "q": "Příspěvek má víc videí. Které dostanu?",
+          "a": "Uvidíte je všechna v seznamu a vyberete, která uložit."
+        },
+        {
+          "q": "Můžu stahovat z chráněného účtu?",
+          "a": "Ne. Příspěvky z chráněných účtů vidí jen schválení sledující."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Odkaz ke stažení",
+    "placeholder": "Sem vložte odkaz",
+    "paste": "Vložit",
+    "submit": "Stáhnout",
+    "loading": "Hledám soubor…",
+    "refreshing": "Obnovuji odkaz…",
+    "readyTitle": "Připraveno ke stažení",
+    "download": "Stáhnout",
+    "downloadSelected": "Stáhnout vybrané ({count})",
+    "selectAll": "Vybrat vše",
+    "selectNone": "Zrušit výběr",
+    "audio": "Stáhnout zvuk (MP3)",
+    "video": "Stáhnout video (MP4)",
+    "videoHint": "Všechny fotky v jednom videu, na celém zvuku.",
+    "videoHintSilent": "Všechny fotky v jednom videu, každá na pár sekund.",
+    "videoHintSingle": "Fotka jako video, na celém zvuku.",
+    "videoPreparing": "Připravuji video… {percent} %",
+    "videoStatusPreparing": "Připravuji video. Stahování začne samo.",
+    "videoStarted": "Video je připravené a stahování začalo.",
+    "videoFailed": "Video se nepodařilo připravit. Zkuste to znovu.",
+    "videoBusy": "Právě se připravuje spousta videí. Zkuste to znovu za minutu.",
+    "item": "Položka {n}",
+    "multiHint": "Prohlížeč se může zeptat na povolení stáhnout více souborů.",
+    "startOver": "Stáhnout něco dalšího",
+    "suggestion": "Tento odkaz se lépe hodí pro: {tool}.",
+    "goTo": "Přejít na: {tool}",
+    "thumbnail": "Náhled",
+    "thumbnailLoading": "Načítám náhled…",
+    "types": {
+      "video": "Video",
+      "photo": "Fotka",
+      "gif": "GIF",
+      "audio": "Zvuk"
+    },
+    "errors": {
+      "invalid_url": "Tohle nevypadá jako použitelný odkaz. Vložte celý odkaz z tlačítka Sdílet v aplikaci.",
+      "wrong_network": "Tento odkaz je z jiné sítě.",
+      "private_or_gone": "K tomuto obsahu se nepodařilo dostat. Může být soukromý, smazaný nebo vypršelý.",
+      "rate_limited": "Příliš mnoho požadavků v krátké době. Počkejte minutu a zkuste to znovu.",
+      "engine_down": "Služba stahování teď neodpovídá. Zkuste to znovu za pár minut.",
+      "tool_disabled": "Tento nástroj je dočasně nedostupný. Pracujeme na tom.",
+      "unsupported": "Tento druh odkazu tu zatím stáhnout nejde."
+    }
+  },
+  "legal": {
+    "updated": "Naposledy aktualizováno: 20. listopadu 2026",
+    "contact": "Kontakt: {email}",
+    "terms": {
+      "title": "Podmínky užívání",
+      "metaTitle": "Podmínky užívání | MostSaver",
+      "metaDescription": "Podmínky užívání MostSaver: co nástroj dělá, vaše odpovědnost za stažený obsah a jak nás požádat, abychom přestali zpracovávat určitý odkaz.",
+      "sections": [
+        {
+          "title": "Co MostSaver dělá",
+          "body": "MostSaver najde soubor za veřejným odkazem z TikToku, Instagramu, Facebooku nebo X a umožní vám ho stáhnout. Obsah nehostuje, neukládá ani nezveřejňuje."
+        },
+        {
+          "title": "Vaše odpovědnost",
+          "body": "Stahovat můžete jen veřejný obsah a za jeho použití odpovídáte vy. Mnoho videí a fotek chrání autorské právo: ponechte si je pro osobní potřebu a před dalším zveřejněním požádejte autora."
+        },
+        {
+          "title": "Žádné propojení",
+          "body": "MostSaver není spojen s TikTokem, Instagramem, Facebookem, Metou ani X a není jimi podporován. Jejich názvy a loga patří jejich vlastníkům."
+        },
+        {
+          "title": "Dostupnost",
+          "body": "Služba je poskytována tak, jak je, bez záruk. Sítě mění své fungování a nástroj může na čas přestat fungovat."
+        },
+        {
+          "title": "Žádosti o odstranění",
+          "body": "Pokud vlastníte obsah a chcete, aby MostSaver přestal zpracovávat jeho odkaz, napište nám a vaši žádost vyřídíme."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Zásady ochrany soukromí",
+      "metaTitle": "Zásady ochrany soukromí | MostSaver",
+      "metaDescription": "Jak MostSaver nakládá s vašimi daty: žádné účty, žádné sledovací cookies ani analytika a žádné ukládání vložených odkazů ani stažených souborů.",
+      "sections": [
+        {
+          "title": "Co neshromažďujeme",
+          "body": "Nejsou tu účty, sledovací cookies, analytika ani reklamy. Nikdy nechceme vaše přihlašovací údaje k sociálním sítím."
+        },
+        {
+          "title": "Odkazy, které vkládáte",
+          "body": "Odkaz slouží jen k nalezení souboru, o který žádáte. Neukládá se ani nezapisuje do našich logů. Když vložíte odkaz na hlavní stránce, prohlížeč si ho na chvíli podrží, aby otevřel správný nástroj, a smaže ho, jakmile ho nástroj přečte."
+        },
+        {
+          "title": "Soubory",
+          "body": "Soubory procházejí naším serverem do vašeho zařízení a neukládají se. Pro vytvoření videa z fotoprezentace na TikToku se fotky a zvuk zpracují v paměti serveru a smažou se hned po stažení videa, nejpozději za 10 minut."
+        },
+        {
+          "title": "Technické údaje",
+          "body": "Kvůli ochraně služby před zneužitím se vaše IP adresa drží jednu minutu v paměti, aby se počítaly požadavky. Neukládá se ani nesdílí."
+        },
+        {
+          "title": "Změny",
+          "body": "Pokud se tyto zásady změní, nová verze bude zveřejněna na této stránce s datem."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Nástroje",
+    "legalTitle": "Právní informace",
+    "languageTitle": "Jazyk",
+    "terms": "Podmínky",
+    "privacy": "Soukromí",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Názvy a loga produktů jsou ochranné známky jejich vlastníků.",
+    "disclaimer": "MostSaver není spojen s TikTokem, Instagramem, Facebookem ani X. Stahujte jen veřejný obsah a respektujte práva jeho autorů."
+  }
+}

@@ -81,7 +81,7 @@ export function UniversalInput({
       <label htmlFor={inputId} className="text-sm font-medium text-ink-soft">
         {labels.inputLabel}
       </label>
-      <div className="field-glass flex h-14 items-center rounded-full pl-5 pr-1.5 focus-within:border-[color-mix(in_oklab,var(--accent-to)_80%,white)] focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent-to)_25%,transparent)]">
+      <div className="field-glass flex h-14 items-center rounded-full ps-5 pe-1.5 focus-within:border-[color-mix(in_oklab,var(--accent-to)_80%,white)] focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent-to)_25%,transparent)]">
         <input
           ref={inputRef}
           id={inputId}

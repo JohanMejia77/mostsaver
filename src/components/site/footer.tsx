@@ -4,6 +4,7 @@ import type { Dictionary } from "@/lib/i18n/types";
 import type { NavNetwork } from "@/lib/site/nav";
 import { LEGAL_PAGES, legalPath } from "@/lib/tools/registry";
 import type { Locale } from "@/lib/tools/types";
+import { LanguageMenu } from "./language-menu";
 import { NetworkIcon } from "./network-icon";
 
 const YEAR = process.env.BUILD_YEAR ?? "2026";
@@ -16,19 +17,19 @@ export function SiteFooter({
   locale,
   dict,
   networks,
-  alternateHref,
+  paths,
   closeHref,
   style,
 }: {
   locale: Locale;
   dict: Dictionary;
   networks: NavNetwork[];
-  alternateHref: string;
+  /** The same page in every language. */
+  paths: Record<Locale, string>;
   /** Where the close's button goes: the page's own input. */
   closeHref: string;
   style?: CSSProperties;
 }) {
-  const other: Locale = locale === "es" ? "en" : "es";
   return (
     <footer className="closing section" style={style} aria-labelledby="close-h">
       <div className="wrap grid h-full content-between gap-16">
@@ -76,14 +77,13 @@ export function SiteFooter({
             </div>
             <div>
               <p className="mb-2 text-sm font-medium text-ink">{dict.footer.languageTitle}</p>
-              <a
-                href={alternateHref}
-                hrefLang={other}
-                lang={other}
-                className="m-link m-link--bare flex min-h-11 items-center text-sm text-ink-soft"
-              >
-                {dict.common.otherLanguageName}
-              </a>
+              <LanguageMenu
+                id="lang-menu-foot"
+                locale={locale}
+                paths={paths}
+                label={dict.footer.languageTitle}
+                closeLabel={dict.common.menuClose}
+              />
             </div>
           </div>
           <div className="grid gap-2 border-t border-[var(--line)] pt-6 text-[13px] leading-5 text-muted-ink lg:grid-cols-12 lg:gap-6">

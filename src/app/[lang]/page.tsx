@@ -13,8 +13,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { navNetworks } from "@/lib/site/nav";
 import { withNetworks } from "@/lib/site/networks-copy";
 import { absoluteUrl } from "@/lib/seo/site";
-import { NETWORKS, liveTools, toolPath } from "@/lib/tools/registry";
-import type { Locale } from "@/lib/tools/types";
+import { NETWORKS, liveTools, perLocale, toolPath } from "@/lib/tools/registry";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -24,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
     locale: lang,
     title: withNetworks(dict.site.metaTitle, lang),
     description: withNetworks(dict.site.metaDescription, lang),
-    paths: { es: "/es", en: "/en" },
+    paths: perLocale((l) => `/${l}`),
     siteName: dict.site.name,
   });
 }
@@ -46,7 +45,6 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
-  const other: Locale = lang === "es" ? "en" : "es";
   const tools = NETWORKS.flatMap((network) =>
     liveTools(network.id).map((tool) => ({ tool, network })),
   );
@@ -54,7 +52,7 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
   const networks = navNetworks(lang, dict);
 
   return (
-    <PageShell locale={lang} dict={dict} alternateHref={`/${other}`} closeHref="#paste">
+    <PageShell locale={lang} dict={dict} paths={perLocale((l) => `/${l}`)} closeHref="#paste">
       <JsonLd
         data={[
           websiteLd({ name: dict.site.name, description: withNetworks(dict.site.metaDescription, lang), url: absoluteUrl(`/${lang}`), locale: lang }),

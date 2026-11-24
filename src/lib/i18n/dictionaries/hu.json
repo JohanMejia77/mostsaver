@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: letöltő – {networks}",
+    "metaDescription": "Tölts le videókat, fotókat és reelseket innen: {networks}. Ingyen, vízjel és fiók nélkül, közvetlenül a telefonodról."
+  },
+  "common": {
+    "home": "Főoldal",
+    "skipToContent": "Ugrás a tartalomhoz",
+    "languageLabel": "Nyelv",
+    "breadcrumbLabel": "Morzsamenü",
+    "notFoundTitle": "Az oldal nem található",
+    "notFoundBody": "A keresett oldal nem létezik, vagy még nem érhető el.",
+    "notFoundBack": "Vissza az összes eszközhöz",
+    "menuOpen": "Menü megnyitása",
+    "menuClose": "Menü bezárása",
+    "navLabel": "Hálózatok"
+  },
+  "close": {
+    "title": "Illeszd be a linket. Tartsd meg a fájlt.",
+    "button": "Link beillesztése"
+  },
+  "landing": {
+    "h1": "Mentsd el, amit a közösségi médiában látsz",
+    "h1Highlight": "közösségi médiában",
+    "networksLabel": "Vagy válassz hálózatot",
+    "lead": "Illessz be egy linket innen: {networks}, és töltsd le a videót vagy a fotókat. Ingyen, fiók nélkül, a telefonodról.",
+    "inputLabel": "Illessz be bármilyen linket",
+    "inputPlaceholder": "Link innen: {networksOr}",
+    "inputSubmit": "Tovább",
+    "inputHint": "Megnyitjuk a megfelelő eszközt.",
+    "toolsTitle": "Eszközök hálózatonként",
+    "faqTitle": "Gyakori kérdések",
+    "faq": [
+      {
+        "q": "Ingyenes a MostSaver?",
+        "a": "Igen. Nincs regisztráció, nincs korlát a fájlok számára, és nem kell alkalmazást telepíteni."
+      },
+      {
+        "q": "Be kell jelentkeznem a fiókjaimba?",
+        "a": "Soha. A MostSaver csak nyilvános linkekkel működik, így nincs szüksége a fiókodra vagy a jelszavadra."
+      },
+      {
+        "q": "Megőrzitek a linkeket vagy a fájlokat?",
+        "a": "Nem. A link csak a fájl megtalálására szolgál, és nem mentjük el. A fájlok a szerverünkön át jutnak el az eszközödre, tárolás nélkül."
+      },
+      {
+        "q": "Működik iPhone-on és Androidon?",
+        "a": "Igen. Az oldal elsősorban telefonra készült: illeszd be a linket Safariban vagy Chrome-ban, és a letöltés a böngészőben indul."
+      },
+      {
+        "q": "Bármit letölthetek?",
+        "a": "Csak nyilvános tartalmat, és a felhasználásáért te felelsz. Tiszteld a szerzők jogait, és kérj engedélyt, mielőtt újra közzéteszed."
+      }
+    ],
+    "subline": "Videók, fotók és reelsek innen: {networks}.",
+    "statement": "Vízjel nélkül. Regisztráció nélkül.",
+    "facts": [
+      {
+        "title": "Ingyenes",
+        "body": "Nincs regisztráció, nincs letöltési korlát, nem kell alkalmazást telepíteni."
+      },
+      {
+        "title": "Fiók nélkül",
+        "body": "Csak nyilvános linkek: a közösségimédia-fiókjaidat soha nem használjuk."
+      },
+      {
+        "title": "Semmit nem őrzünk",
+        "body": "A linkeket nem mentjük, a fájlok egyenesen hozzád jutnak."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "TikTok-letöltők",
+      "hubLead": "Videók vízjel nélkül, fotós diavetítések a teljes hanggal és nyilvános történetek, amíg elérhetők. Válaszd a linkedhez illő eszközt.",
+      "metaTitle": "TikTok-letöltő: videók, fotók és hang | MostSaver",
+      "metaDescription": "A MostSaver összes TikTok-eszköze: videók vízjel nélkül, diavetítések fotói a hanggal MP3-ban és nyilvános történetek. Ingyen, app és fiók nélkül."
+    },
+    "instagram": {
+      "hubTitle": "Instagram-letöltők",
+      "hubLead": "Fotók, teljes körhinták és reelsek nyilvános fiókokból. Válaszd ki, mit szeretnél megtartani.",
+      "metaTitle": "Instagram-letöltő: fotók és reelsek | MostSaver",
+      "metaDescription": "A MostSaver Instagram-eszközei: tölts le fotókat és körhintákat egészben vagy részben, a reelseket pedig MP4-ben hanggal. Ingyen, bejelentkezés nélkül."
+    },
+    "facebook": {
+      "hubTitle": "Facebook-letöltők",
+      "hubLead": "Nyilvános Facebook-videók és reelsek abban a formátumban, ahogy a hálózat adja.",
+      "metaTitle": "Facebook-letöltő: videók és reelsek | MostSaver",
+      "metaDescription": "A MostSaver Facebook-eszközei: tölts le nyilvános videókat és reelseket MP4-ben, HD-ben, ha van. fb.watch linkekkel is működik. Ingyen és fiók nélkül."
+    },
+    "x": {
+      "hubTitle": "X (Twitter) letöltők",
+      "hubLead": "Videók és GIF-ek nyilvános X-bejegyzésekből.",
+      "metaTitle": "X (Twitter) letöltő | MostSaver",
+      "metaDescription": "A MostSaver eszközei az X-hez, a korábbi Twitterhez: videók és GIF-ek nyilvános bejegyzésekből MP4-ben vagy GIF-ként, a bejegyzés linkjéből. Ingyen."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Válassz eszközt"
+  },
+  "toolPage": {
+    "howTitle": "Így tölthetsz le",
+    "supportsTitle": "Ami működik",
+    "limitsTitle": "Ami nem működik",
+    "moreFromNetwork": "Még több: {network}",
+    "otherNetworks": "Más hálózatok",
+    "faqTitle": "Kérdések erről az eszközről",
+    "stepTitles": [
+      "Másold a linket",
+      "Illeszd be ide",
+      "Mentsd a fájlt"
+    ],
+    "copyLink": "Link másolása",
+    "share": "Megosztás"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Videók",
+      "navName": "TikTok-videók",
+      "cardBlurb": "Vízjel nélkül, ahogy a TikTok adja",
+      "metaTitle": "TikTok-videó letöltése vízjel nélkül | MostSaver",
+      "metaDescription": "Tölts le TikTok-videókat vízjel nélkül. Illeszd be a linket, és megkapod a TikTok által adott MP4-et, újratömörítés nélkül. Ingyen, app és fiók nélkül.",
+      "h1": "TikTok-videók letöltése vízjel nélkül",
+      "lead": "Illessz be egy TikTok-linket, és mentsd a videót MP4-ként vízjel és logó nélkül, pontosan úgy, ahogy a TikTok adja.",
+      "steps": [
+        "A TikTokban koppints a Megosztás, majd a Link másolása gombra.",
+        "Illeszd be a linket a fenti mezőbe, és koppints a Letöltés gombra.",
+        "Mentsd az MP4-et a telefonodra vagy a gépedre."
+      ],
+      "supports": [
+        "Nyilvános TikTok-videók, a vm.tiktok.com rövid linkjeit is beleértve",
+        "MP4-fájlok vízjel nélkül",
+        "Az eredeti hang a videóban"
+      ],
+      "limits": [
+        "Privát videók vagy privát fiókok videói",
+        "Élő adások"
+      ],
+      "faq": [
+        {
+          "q": "Romlik a videó minősége?",
+          "a": "Nem. A MostSaver újrakódolás nélkül adja át a TikTok által kiszolgált fájlt, így a felbontás és az élesség ugyanaz, mint az appban."
+        },
+        {
+          "q": "Miért nincs rajta vízjel?",
+          "a": "A TikTok minden nyilvános videóról tiszta másolatot tárol, és a logót csak a saját mentés gombja által exportált másolatra teszi rá. A MostSaver a tiszta másolatot hozza el."
+        },
+        {
+          "q": "Letölthetek videót privát fiókból?",
+          "a": "Nem. Csak olyan videót, amelyet bárki megnyithat bejelentkezés nélkül. Ha a fiók privát vagy a videót törölték, erről üzenetet látsz."
+        },
+        {
+          "q": "Hová kerül a videó iPhone-on?",
+          "a": "A Safari a Fájlok app Letöltések mappájába teszi. Onnan koppints a Megosztás, majd a Videó mentése gombra, hogy a Fotókba kerüljön."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Fotók",
+      "navName": "TikTok-fotók",
+      "cardBlurb": "Videóként a teljes hanggal, vagy fotónként",
+      "metaTitle": "TikTok-diavetítés videóként, fotók és hang | MostSaver",
+      "metaDescription": "Alakíts egy TikTok-diavetítést MP4-videóvá a teljes hanggal, vagy mentsd az egyes fotókat és a hangot MP3-ként. Ingyen, vízjel és fiók nélkül.",
+      "h1": "TikTok-fotók és diavetítések letöltése",
+      "lead": "Illeszd be egy TikTok-fotóbejegyzés linkjét, és töltsd le MP4-videóként a teljes hanggal, vagy mentsd az egyes képeket vízjel nélkül és a hangot MP3-ként.",
+      "steps": [
+        "Nyisd meg a fotóbejegyzést a TikTokban, és másold a linket a Megosztásból.",
+        "Illeszd be ide, és koppints a Letöltésre, hogy lásd az összes fotót.",
+        "Töltsd le a videót hanggal, vagy válassz egyes fotókat és a hangot."
+      ],
+      "supports": [
+        "Fotóbejegyzések és diavetítések nyilvános fiókokból",
+        "MP4-videó az összes fotóval a teljes hangra, a fotók arányában (legfeljebb 1080p), 24 fps-sel",
+        "Minden kép vízjel nélkül, egyenként vagy egyszerre",
+        "A teljes eredeti hang MP3-ként"
+      ],
+      "limits": [
+        "Privát fiókok bejegyzései",
+        "Korhatáros bejegyzések, amelyeket a TikTok csak bejelentkezve mutat"
+      ],
+      "faq": [
+        {
+          "q": "Megkaphatom a fotókat és a zenét egy videóban?",
+          "a": "Igen, ez a fő letöltés: a Videó letöltése gomb az összes fotót egy MP4-be teszi a teljes hangra. A hang hossza egyenlően oszlik el a fotók között, és mindegyik oldalra csúszva vált a következőre."
+        },
+        {
+          "q": "Miért indul pár másodperc múlva a videó letöltése?",
+          "a": "Mert abban a pillanatban készül a fotókból és a hangból. A gomb mutatja, hol tart, és a letöltés magától indul, amikor kész."
+        },
+        {
+          "q": "A hang a teljes dal vagy csak a részlet?",
+          "a": "A bejegyzéshez tartozó teljes eredeti hang, nem csak a diavetítésben hallható másodpercek, amikor a TikTok elérhetővé teszi."
+        },
+        {
+          "q": "Kiválaszthatok csak néhány fotót?",
+          "a": "Igen, az egyes fotóknál: kezdetben mind be van jelölve; vedd ki a pipát, amelyiket nem kéred, és töltsd le a többit. A videóban mindig minden fotó benne van."
+        },
+        {
+          "q": "Milyen formátumúak a fotók?",
+          "a": "JPEG: ugyanazok a képek, amelyeket a TikTok a bejegyzéshez tárol, az appból mentéskor rákerülő logó nélkül."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Történetek",
+      "navName": "TikTok-történetek",
+      "cardBlurb": "Nyilvános történetek, amíg tartanak",
+      "metaTitle": "TikTok-történet letöltése | MostSaver",
+      "metaDescription": "Tölts le TikTok-történeteket nyilvános fiókokból, mielőtt 24 óra után eltűnnek. Illeszd be a történet linkjét, és mentsd a videót vagy fotót. Ingyen.",
+      "h1": "TikTok-történetek letöltése",
+      "lead": "Mentsd el egy nyilvános fiók TikTok-történetét, amíg elérhető, videóként vagy fotóként, a történet Megosztás gombjából kapott linkkel.",
+      "steps": [
+        "Nyisd meg a történetet a TikTokban, koppints a Megosztásra, és másold a linket.",
+        "Illeszd be ide a linket, és koppints a Letöltésre.",
+        "Mentsd a történetet, mielőtt lejár."
+      ],
+      "supports": [
+        "Nyilvános fiókok még elérhető történetei",
+        "Videós és fotós történetek"
+      ],
+      "limits": [
+        "24 óránál régebbi vagy már eltávolított történetek",
+        "Privát fiókok vagy csak barátoknak szóló történetek"
+      ],
+      "faq": [
+        {
+          "q": "A fiókommal töltöd le a történetet?",
+          "a": "Nem. A MostSaver soha nem kér bejelentkezést, így a fiókodnak nincs szerepe a letöltésben."
+        },
+        {
+          "q": "Mennyi időm van menteni egy történetet?",
+          "a": "Amíg a történet elérhető, általában a közzétételtől számított 24 óráig. Utána a link senkinek sem működik."
+        },
+        {
+          "q": "Letölthetek történetet privát fiókból?",
+          "a": "Nem. Csak nyilvános fiókok történetei tölthetők le."
+        },
+        {
+          "q": "Miért nem működik egy történet linkje?",
+          "a": "Általában azért, mert a történet lejárt, vagy a szerző törölte. Ha az appban még látod, másold ki újra a linket."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Videók és reelsek",
+      "navName": "Facebook-videók",
+      "cardBlurb": "Nyilvános videók és reelsek, HD-ben, ha van",
+      "metaTitle": "Facebook-videók és reelsek letöltése | MostSaver",
+      "metaDescription": "Tölts le nyilvános Facebook-videókat és reelseket MP4-ben, HD-ben, ha a Facebook kínálja. fb.watch és megosztott linkekkel is megy. Ingyen, belépés nélkül.",
+      "h1": "Facebook-videók és reelsek letöltése",
+      "lead": "Illeszd be egy nyilvános Facebook-videó vagy reels linkjét, akár fb.watch rövid linket is, és mentsd MP4-fájlként.",
+      "steps": [
+        "A Facebookban koppints a videó vagy reels Megosztás gombjára, és válaszd a Link másolását.",
+        "Illeszd be ide a linket, és koppints a Letöltésre.",
+        "Mentsd az MP4-et az eszközödre."
+      ],
+      "supports": [
+        "Oldalak és profilok nyilvános videói",
+        "Facebook-reelsek",
+        "fb.watch rövid linkek és megosztási linkek"
+      ],
+      "limits": [
+        "Privát csoportok vagy csak barátoknak szóló videók",
+        "Élő videók, amíg még tart az adás"
+      ],
+      "faq": [
+        {
+          "q": "Letölthetek videót privát csoportból?",
+          "a": "Nem. Ha be kell jelentkezned a megnézéséhez, a MostSaver sem éri el."
+        },
+        {
+          "q": "HD lesz a videó?",
+          "a": "Ha a Facebook tárolja egy nyilvános videó HD-változatát, azt kapod. Néhány régebbi videó csak normál minőségben létezik."
+        },
+        {
+          "q": "Működnek az fb.watch linkek?",
+          "a": "Igen. Illeszd be az fb.watch linket úgy, ahogy van, és a MostSaver követi az eredeti videóig."
+        },
+        {
+          "q": "Reelsekkel is működik?",
+          "a": "Igen, a Facebook-reelsek ugyanúgy tölthetők le, mint a sima videók, MP4-ben hanggal."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Történetek",
+      "navName": "Facebook-történetek",
+      "cardBlurb": "Nyilvános történetek, mielőtt lejárnak",
+      "metaTitle": "Facebook-történet letöltése | MostSaver",
+      "metaDescription": "Mentsd el a nyilvános Facebook-történeteket videóként vagy fotóként, mielőtt eltűnnek. Illeszd be a linket, és töltsd le másodpercek alatt, belépés nélkül.",
+      "h1": "Facebook-történetek letöltése",
+      "lead": "Tölts le egy Facebook-történetet, amelyet a szerzője nyilvánosan osztott meg, videóként vagy képként, mielőtt letelik a 24 óra.",
+      "steps": [
+        "Nyisd meg a történetet a Facebookon, és másold a linket a címsorból vagy a Megosztás menüből.",
+        "Illeszd be ide, és koppints a Letöltésre.",
+        "Mentsd a történet minden részét, amelyet meg akarsz tartani."
+      ],
+      "supports": [
+        "Oldalak és profilok nyilvánosan megosztott történetei",
+        "Videós és fotós történetek"
+      ],
+      "limits": [
+        "Csak barátoknak vagy egyéni listáknak szóló történetek",
+        "Lejárt vagy törölt történetek"
+      ],
+      "faq": [
+        {
+          "q": "Mely Facebook-történeteket tölthetem le?",
+          "a": "Csak azokat, amelyek közönsége Nyilvános. A csak barátoknak látható történetek privátok maradnak."
+        },
+        {
+          "q": "Letölthetem egy történet összes részét egyszerre?",
+          "a": "Ha egy történet több részből áll, listában jelennek meg, így egyet vagy mindet mentheted."
+        },
+        {
+          "q": "Használjátok a Facebook-fiókomat?",
+          "a": "Nem. A MostSaveren soha nem jelentkezel be, így semmi sem kapcsolódik a fiókodhoz."
+        },
+        {
+          "q": "Hogyan másolom egy történet linkjét telefonon?",
+          "a": "Nyisd meg a történetet, koppints a három pontra vagy a Megosztásra, és válaszd a Link másolását. Számítógépen a címsorból másolhatod."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Fotók és körhinták",
+      "navName": "Instagram-fotók",
+      "cardBlurb": "Egyes fotók, teljes körhinták vagy csak a kiválasztottak",
+      "metaTitle": "Instagram-fotók és körhinták letöltése | MostSaver",
+      "metaDescription": "Tölts le Instagram-fotókat teljes méretben. Mentsd a teljes körhintát vagy csak a kiválasztott képeket, a bejegyzés linkjéből. Ingyen, bejelentkezés nélkül.",
+      "h1": "Instagram-fotók és körhinták letöltése",
+      "lead": "Illeszd be egy Instagram-bejegyzés linkjét, és töltsd le a fotóit abban a méretben, ahogy az Instagram tárolja, legyen az egy kép vagy egy teljes körhinta.",
+      "steps": [
+        "Koppints a bejegyzés alatti megosztás ikonra, és válaszd a Link másolását.",
+        "Illeszd be ide a linket, és koppints a Letöltésre.",
+        "Töltsd le az egész körhintát, vagy jelöld be csak a kívánt fotókat."
+      ],
+      "supports": [
+        "Egyfotós bejegyzések",
+        "Fotókat és videókat vegyítő körhinták",
+        "Egyes képek kiválasztása egy körhintából"
+      ],
+      "limits": [
+        "Privát fiókok bejegyzései",
+        "Profilképek és kiemelések"
+      ],
+      "faq": [
+        {
+          "q": "Letölthetek csak egy fotót egy körhintából?",
+          "a": "Igen. A link beillesztése után látod a körhinta minden elemét; vedd ki a pipát, amelyiket nem kéred."
+        },
+        {
+          "q": "Mekkorák a fotók?",
+          "a": "Az a legnagyobb változat, amelyet az Instagram a bejegyzéshez tárol, általában 1080 pixel széles, vágás és appfelület nélkül."
+        },
+        {
+          "q": "Mi lesz a körhintában lévő videókkal?",
+          "a": "Ugyanabban a listában jelennek meg, mint a fotók, és MP4-ként töltődnek le a többi kiválasztott elemmel együtt."
+        },
+        {
+          "q": "Működik privát fiókok bejegyzéseivel?",
+          "a": "Nem. A MostSaver csak olyan bejegyzéseket ér el, amelyeket bárki megnyithat a fiók követése nélkül."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reelsek és videók",
+      "navName": "Instagram-reelsek",
+      "cardBlurb": "Reelsek és videós bejegyzések hanggal",
+      "metaTitle": "Instagram-reelsek letöltése MP4-ben | MostSaver",
+      "metaDescription": "Tölts le Instagram-reelseket és videós bejegyzéseket MP4-ben hanggal, a legjobb minőségben, amit az Instagram kínál. Illeszd be a linket és mentsd. Ingyen.",
+      "h1": "Instagram-reelsek és videók letöltése",
+      "lead": "Illeszd be egy Instagram-reels vagy -videó linkjét, és töltsd le az MP4-et hanggal, offline nézésre vagy a galériádba.",
+      "steps": [
+        "Koppints a reels papírrepülőjére vagy a három pontra, és válaszd a Link másolását.",
+        "Illeszd be ide a linket, és koppints a Letöltésre.",
+        "Mentsd az MP4-et, amikor elkészült."
+      ],
+      "supports": [
+        "Nyilvános fiókok reelsei",
+        "Videós bejegyzések és régi IGTV-linkek",
+        "A reels hangja az MP4-ben"
+      ],
+      "limits": [
+        "Privát fiókok reelsei",
+        "Élő közvetítések"
+      ],
+      "faq": [
+        {
+          "q": "Megmarad a reels zenéje?",
+          "a": "Igen. Az MP4 pontosan úgy tartalmazza a hangot, ahogy az Instagramon szól, a zenével együtt."
+        },
+        {
+          "q": "Vízjel nélkül töltődik le a reels?",
+          "a": "Az Instagram nem tesz vízjelet az általa kiszolgált reelsekre, így a fájlodon sincs."
+        },
+        {
+          "q": "Követnem kell a fiókot?",
+          "a": "Nem, de a fióknak nyilvánosnak kell lennie. Privát fiókok reelsei nem tölthetők le."
+        },
+        {
+          "q": "Menthetem csak egy reels hangját?",
+          "a": "Ezen az oldalon még nem. A teljes videót kapod meg, és bármely videószerkesztő vagy lejátszó ki tudja nyerni belőle a hangot."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Történetek",
+      "navName": "Instagram-történetek",
+      "cardBlurb": "Nyilvános történetek, fotó vagy videó",
+      "metaTitle": "Instagram-történet letöltése | MostSaver",
+      "metaDescription": "Tölts le Instagram-történeteket nyilvános fiókokból videóként vagy fotóként, amíg elérhetők. Illeszd be a történet linkjét, és mentsd belépés nélkül.",
+      "h1": "Instagram-történetek letöltése",
+      "lead": "Mentsd el egy nyilvános Instagram-fiók történetét, fotót vagy videót, amíg még elérhető, az adott történet linkjével.",
+      "steps": [
+        "Nyisd meg a történetet, koppints a három pontra, és válaszd a Link másolását.",
+        "Illeszd be ide a linket, és koppints a Letöltésre.",
+        "Mentsd a történetet az eszközödre."
+      ],
+      "supports": [
+        "Nyilvános fiókok még elérhető történetei",
+        "Fotós és videós történetek"
+      ],
+      "limits": [
+        "Privát fiókok vagy a Közeli barátok történetei",
+        "Kiemelések és lejárt történetek"
+      ],
+      "faq": [
+        {
+          "q": "Letölthetem a Közeli barátoknak szóló történeteket?",
+          "a": "Nem. Csak egy kiválasztott lista láthatja őket, tehát nem nyilvánosak."
+        },
+        {
+          "q": "Kell Instagram-fiók?",
+          "a": "Nem. Sehová nem jelentkezel be; csak a történet linkjére van szükséged."
+        },
+        {
+          "q": "Miért nem működik egy régi történetlink?",
+          "a": "A történetek 24 óra után lejárnak, hacsak a szerző nem menti őket kiemelésként. Lejárat után a link már nem vezet a fájlhoz."
+        },
+        {
+          "q": "Letölthetem egy profil összes történetét egyszerre?",
+          "a": "Egyelőre nem. Minden történet a saját linkjéről tölthető le."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Videók",
+      "navName": "X-videók",
+      "cardBlurb": "Videók és GIF-ek nyilvános bejegyzésekből",
+      "metaTitle": "Twitter-videó letöltése: X-videók MP4-ben | MostSaver",
+      "metaDescription": "Tölts le videókat és GIF-eket nyilvános bejegyzésekből az X-en, a korábbi Twitteren. Illeszd be a linket, válaszd ki a videót, és mentsd az MP4-et.",
+      "h1": "Videók letöltése az X-ről (Twitter)",
+      "lead": "Illeszd be egy nyilvános X-bejegyzés linkjét (korábban Twitter), és mentsd a videóját vagy GIF-jét. Ha egy bejegyzésben több videó van, te választasz.",
+      "steps": [
+        "A bejegyzésnél koppints a Megosztásra, majd a Link másolására.",
+        "Illeszd be ide a linket, és koppints a Letöltésre.",
+        "Válaszd ki a videót, ha több is van, és mentsd."
+      ],
+      "supports": [
+        "Videók x.com és twitter.com nyilvános bejegyzéseiben",
+        "GIF-ek, GIF-fájlként mentve",
+        "Több videót tartalmazó bejegyzések"
+      ],
+      "limits": [
+        "Védett fiókok bejegyzései",
+        "Spaces és élő közvetítések"
+      ],
+      "faq": [
+        {
+          "q": "Működnek még a twitter.com linkek?",
+          "a": "Igen. A twitter.com és az x.com linkjeit ugyanúgy kezeljük."
+        },
+        {
+          "q": "Mi a helyzet a GIF-ekkel?",
+          "a": "Az X rövid videóként tárolja a GIF-eket; a MostSaver visszaalakítja őket GIF-fájllá, amelyet bárhol megoszthatsz."
+        },
+        {
+          "q": "A bejegyzésben több videó van. Melyiket kapom?",
+          "a": "Mindet látod egy listában, és kiválasztod, melyeket mented."
+        },
+        {
+          "q": "Letölthetek védett fiókból?",
+          "a": "Nem. A védett fiókok bejegyzéseit csak a jóváhagyott követők látják."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Letöltendő link",
+    "placeholder": "Illeszd be ide a linket",
+    "paste": "Beillesztés",
+    "submit": "Letöltés",
+    "loading": "Fájl keresése…",
+    "refreshing": "Link frissítése…",
+    "readyTitle": "Letöltésre kész",
+    "download": "Letöltés",
+    "downloadSelected": "Kijelöltek letöltése ({count})",
+    "selectAll": "Összes kijelölése",
+    "selectNone": "Kijelölés törlése",
+    "audio": "Hang letöltése (MP3)",
+    "video": "Videó letöltése (MP4)",
+    "videoHint": "Minden fotó egy videóban, a teljes hangra.",
+    "videoHintSilent": "Minden fotó egy videóban, mindegyik pár másodpercig.",
+    "videoHintSingle": "A fotó videóként, a teljes hangra.",
+    "videoPreparing": "Videó előkészítése… {percent}%",
+    "videoStatusPreparing": "A videó készül. A letöltés magától indul.",
+    "videoStarted": "A videó kész, a letöltés elindult.",
+    "videoFailed": "Nem sikerült elkészíteni a videót. Próbáld újra.",
+    "videoBusy": "Most sok videó készül egyszerre. Próbáld újra egy perc múlva.",
+    "item": "{n}. elem",
+    "multiHint": "A böngésző engedélyt kérhet több fájl letöltéséhez.",
+    "startOver": "Másik letöltése",
+    "suggestion": "Ez a link jobban illik ehhez: {tool}.",
+    "goTo": "Ugrás ide: {tool}",
+    "thumbnail": "Bélyegkép",
+    "thumbnailLoading": "Bélyegkép betöltése…",
+    "types": {
+      "video": "Videó",
+      "photo": "Fotó",
+      "gif": "GIF",
+      "audio": "Hang"
+    },
+    "errors": {
+      "invalid_url": "Ez nem tűnik használható linknek. Illeszd be a teljes linket az app Megosztás gombjából.",
+      "wrong_network": "Ez a link egy másik hálózatról származik.",
+      "private_or_gone": "Nem értük el ezt a tartalmat. Lehet, hogy privát, törölt vagy lejárt.",
+      "rate_limited": "Túl sok kérés rövid idő alatt. Várj egy percet, és próbáld újra.",
+      "engine_down": "A letöltési szolgáltatás most nem válaszol. Próbáld újra pár perc múlva.",
+      "tool_disabled": "Ez az eszköz átmenetileg nem érhető el. Dolgozunk rajta.",
+      "unsupported": "Ilyen típusú link itt még nem tölthető le."
+    }
+  },
+  "legal": {
+    "updated": "Utolsó frissítés: 2026. november 20.",
+    "contact": "Kapcsolat: {email}",
+    "terms": {
+      "title": "Felhasználási feltételek",
+      "metaTitle": "Felhasználási feltételek | MostSaver",
+      "metaDescription": "A MostSaver használatának feltételei: mit csinál az eszköz, a te felelősséged a letöltött tartalomért, és hogyan kérheted egy link kezelésének leállítását.",
+      "sections": [
+        {
+          "title": "Mit csinál a MostSaver",
+          "body": "A MostSaver megkeresi a fájlt egy nyilvános TikTok-, Instagram-, Facebook- vagy X-link mögött, és lehetővé teszi a letöltését. Nem tárol, nem hosztol és nem tesz közzé tartalmat."
+        },
+        {
+          "title": "A te felelősséged",
+          "body": "Csak nyilvános tartalmat tölthetsz le, és a felhasználásáért te felelsz. Sok videót és fotót szerzői jog véd: tartsd meg őket személyes használatra, és kérdezd meg a szerzőt, mielőtt újra közzéteszed."
+        },
+        {
+          "title": "Nincs kapcsolat",
+          "body": "A MostSaver nem áll kapcsolatban a TikTokkal, az Instagrammal, a Facebookkal, a Metával vagy az X-szel, és azok nem támogatják. Neveik és logóik a tulajdonosaikéi."
+        },
+        {
+          "title": "Elérhetőség",
+          "body": "A szolgáltatás jelenlegi formájában, garancia nélkül érhető el. A hálózatok változtatnak a működésükön, és egy eszköz egy ideig leállhat."
+        },
+        {
+          "title": "Eltávolítási kérések",
+          "body": "Ha egy tartalom a tiéd, és szeretnéd, hogy a MostSaver ne kezelje tovább a linkjét, írj nekünk, és foglalkozunk a kéréseddel."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Adatvédelmi irányelvek",
+      "metaTitle": "Adatvédelmi irányelvek | MostSaver",
+      "metaDescription": "Hogyan kezeli a MostSaver az adataidat: nincs fiók, nincs követő süti vagy analitika, és nem tároljuk a beillesztett linkeket és a letöltött fájlokat.",
+      "sections": [
+        {
+          "title": "Amit nem gyűjtünk",
+          "body": "Nincsenek fiókok, követő sütik, analitika vagy hirdetések. Soha nem kérjük a közösségimédia-belépési adataidat."
+        },
+        {
+          "title": "A beillesztett linkek",
+          "body": "A link csak a kért fájl megtalálására szolgál. Nem mentjük, és nem kerül a naplóinkba. Ha a főoldalon illesztesz be linket, a böngésződ egy pillanatig megőrzi, hogy megnyissa a megfelelő eszközt, és törli, amint az eszköz beolvasta."
+        },
+        {
+          "title": "Fájlok",
+          "body": "A fájlok a szerverünkön át jutnak az eszközödre, és nem tároljuk őket. Egy TikTok-diavetítés videójához a fotókat és a hangot a szerver memóriájában dolgozzuk fel, és töröljük, amint a videó letöltődött, de legkésőbb 10 perc után."
+        },
+        {
+          "title": "Technikai adatok",
+          "body": "A visszaélések elleni védelem miatt az IP-címed egy percig a memóriában marad a kérések számlálásához. Nem tároljuk és nem osztjuk meg."
+        },
+        {
+          "title": "Változások",
+          "body": "Ha ezek az irányelvek változnak, az új változatot dátummal együtt ezen az oldalon tesszük közzé."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Eszközök",
+    "legalTitle": "Jogi információk",
+    "languageTitle": "Nyelv",
+    "terms": "Feltételek",
+    "privacy": "Adatvédelem",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "A termékek nevei és logói a tulajdonosaik védjegyei.",
+    "disclaimer": "A MostSaver nem áll kapcsolatban a TikTokkal, az Instagrammal, a Facebookkal vagy az X-szel. Csak nyilvános tartalmat tölts le, és tiszteld a szerzők jogait."
+  }
+}

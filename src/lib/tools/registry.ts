@@ -1,15 +1,26 @@
-import type {
-  LegalPage,
-  Locale,
-  Network,
-  NetworkId,
-  Tool,
-  ToolId,
+import {
+  LOCALES,
+  type LegalPage,
+  type Locale,
+  type LocalizedSlug,
+  type Network,
+  type NetworkId,
+  type Tool,
+  type ToolId,
 } from "./types";
 
 export type * from "./types";
+export { LOCALES };
 
-export const LOCALES: readonly Locale[] = ["es", "en"];
+/** The slug for a language: its own, or the English one. */
+export function slugFor(slug: LocalizedSlug, locale: Locale): string {
+  return slug[locale] ?? slug.en;
+}
+
+/** One value per language, e.g. a page's path in every language. */
+export function perLocale<T>(fn: (locale: Locale) => T): Record<Locale, T> {
+  return Object.fromEntries(LOCALES.map((locale) => [locale, fn(locale)])) as Record<Locale, T>;
+}
 
 /** Display order: TikTok, Instagram, Facebook, X. */
 export const NETWORKS: Network[] = [
@@ -186,7 +197,7 @@ export function networkHasHub(network: NetworkId): boolean {
 }
 
 export function toolPath(locale: Locale, tool: Tool): string {
-  return `/${locale}/${tool.network}/${tool.slug[locale]}`;
+  return `/${locale}/${tool.network}/${slugFor(tool.slug, locale)}`;
 }
 
 export function networkPath(locale: Locale, network: NetworkId): string {
@@ -194,7 +205,7 @@ export function networkPath(locale: Locale, network: NetworkId): string {
 }
 
 export function legalPath(locale: Locale, page: LegalPage): string {
-  return `/${locale}/${page.slug[locale]}`;
+  return `/${locale}/${slugFor(page.slug, locale)}`;
 }
 
 /** Live tool for a localized URL, or undefined (hidden tools have no page). */
@@ -204,7 +215,7 @@ export function findTool(
   slug: string,
 ): Tool | undefined {
   return liveTools().find(
-    (t) => t.network === section && t.slug[locale] === slug,
+    (t) => t.network === section && slugFor(t.slug, locale) === slug,
   );
 }
 
@@ -217,7 +228,7 @@ export function resolveSection(
   | undefined {
   const network = NETWORKS.find((n) => n.id === section);
   if (network) return { type: "network", network };
-  const page = LEGAL_PAGES.find((p) => p.slug[locale] === section);
+  const page = LEGAL_PAGES.find((p) => slugFor(p.slug, locale) === section);
   if (page) return { type: "legal", page };
   return undefined;
 }

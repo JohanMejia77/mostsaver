@@ -1,23 +1,23 @@
 import type { Dictionary } from "@/lib/i18n/types";
 import type { NavNetwork } from "@/lib/site/nav";
 import type { Locale, NetworkId } from "@/lib/tools/types";
+import { LanguageMenu } from "./language-menu";
 import { MobileMenu } from "./mobile-menu";
 
 export function SiteHeader({
   locale,
   dict,
   networks,
-  alternateHref,
+  paths,
   current,
 }: {
   locale: Locale;
   dict: Dictionary;
   networks: NavNetwork[];
-  /** The same page in the other language. */
-  alternateHref: string;
+  /** The same page in every language. */
+  paths: Record<Locale, string>;
   current?: NetworkId;
 }) {
-  const other: Locale = locale === "es" ? "en" : "es";
   return (
     <header className="nav fixed inset-x-0 top-0 z-10 h-[var(--nav)] border-b border-[var(--line)] bg-surface">
       <div className="wrap flex h-full items-center justify-between gap-6">
@@ -37,14 +37,14 @@ export function SiteHeader({
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a
-            href={alternateHref}
-            hrefLang={other}
-            lang={other}
-            className="m-link m-link--bare flex min-h-11 items-center px-2 text-[15px] font-medium text-ink-soft"
-          >
-            {dict.common.otherLanguageName}
-          </a>
+          <LanguageMenu
+            id="lang-menu-top"
+            locale={locale}
+            paths={paths}
+            label={dict.common.languageLabel}
+            closeLabel={dict.common.menuClose}
+            compact
+          />
           <MobileMenu
             networks={networks}
             labels={{ open: dict.common.menuOpen, close: dict.common.menuClose, nav: dict.common.navLabel }}

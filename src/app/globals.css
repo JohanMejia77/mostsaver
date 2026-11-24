@@ -546,6 +546,9 @@
   background: rgb(255 255 255 / 0.3);
   transform-origin: left;
   scale: var(--progress, 0) 1;
+}
+[dir="rtl"] .progress-fill {
+  transform-origin: right;
   transition: opacity 240ms var(--ease);
 }
 .progress-fill[data-ended] {
@@ -672,4 +675,30 @@ html:not([data-motion="off"]) .btn {
   *::after {
     scroll-behavior: auto !important;
   }
+}
+
+/* The language menu: a native popover in the top layer, centred like a sheet,
+   with every language in two or three columns. No motion. */
+.lang-menu {
+  width: min(100vw - 2rem, 36rem);
+  max-height: min(100svh - 2rem, 40rem);
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  color: var(--on-surface);
+  padding: 1.25rem;
+  box-shadow: 0 32px 80px -32px rgb(74 58 128 / 0.45);
+}
+.lang-menu::backdrop {
+  background: rgb(30 20 60 / 0.35);
+}
+
+/* Scripts whose letters join or sit on a shared line (Arabic, Persian,
+   Devanagari, Thai) and CJK break under the Latin headlines' negative
+   tracking, so they keep their natural spacing. */
+:is(:lang(ar), :lang(fa), :lang(hi), :lang(th), :lang(ja), :lang(ko), :lang(zh)) :where(*) {
+  letter-spacing: normal;
 }

@@ -18,6 +18,9 @@ describe("isKnownPath", () => {
     "/es/facebook",
     "/es/terminos",
     "/en/privacy",
+    "/ja/tiktok/video-downloader",
+    "/zh-TW/instagram/reels-downloader",
+    "/ar/terms",
     "/es/instagram/descargar-reels",
     "/en/instagram/reels-downloader",
     "/es/opengraph-image",
@@ -37,7 +40,8 @@ describe("isKnownPath", () => {
     "/es/tiktok/video-downloader",
     "/es/instagram/descargar-reels/extra",
     "/es/instagram/descargar-reels/opengraph-image/x",
-    "/fr",
+    "/xx",
+    "/zh-cn",
   ])("no conoce %s", (path) => {
     expect(isKnownPath(parts(path))).toBe(false);
   });

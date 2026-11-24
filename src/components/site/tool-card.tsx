@@ -23,7 +23,7 @@ export function ToolCard({
       </span>
       <span className="t-h3 flex items-center justify-between gap-3">
         {title}
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="m-arrow shrink-0">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="m-arrow shrink-0 rtl:-scale-x-100">
           <path className="m-arrow__stem" d="M5 12h13" />
           <path className="m-arrow__head" d="m13 6 6 6-6 6" />
         </svg>

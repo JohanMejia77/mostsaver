@@ -18,7 +18,9 @@ import {
   liveTools,
   networkHasHub,
   networkPath,
+  perLocale,
   resolveSection,
+  slugFor,
   toolPath,
 } from "@/lib/tools/registry";
 import type { LegalPage, Locale, Network } from "@/lib/tools/types";
@@ -27,7 +29,7 @@ export function generateStaticParams({ params }: { params: { lang: string } }) {
   const lang = isLocale(params.lang) ? params.lang : "en";
   return [
     ...NETWORKS.filter((n) => networkHasHub(n.id)).map((n) => ({ section: n.id })),
-    ...LEGAL_PAGES.map((page) => ({ section: page.slug[lang] })),
+    ...LEGAL_PAGES.map((page) => ({ section: slugFor(page.slug, lang) })),
   ];
 }
 
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[section]"
       locale: lang,
       title: content.metaTitle,
       description: content.metaDescription,
-      paths: { es: networkPath("es", resolved.network.id), en: networkPath("en", resolved.network.id) },
+      paths: perLocale((l) => networkPath(l, resolved.network.id)),
       siteName: dict.site.name,
     });
   }
@@ -52,20 +54,19 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[section]"
     locale: lang,
     title: content.metaTitle,
     description: content.metaDescription,
-    paths: { es: legalPath("es", resolved.page), en: legalPath("en", resolved.page) },
+    paths: perLocale((l) => legalPath(l, resolved.page)),
     siteName: dict.site.name,
   });
 }
 
 function Hub({ lang, dict, network }: { lang: Locale; dict: Dictionary; network: Network }) {
   const content = dict.networks[network.id];
-  const other: Locale = lang === "es" ? "en" : "es";
   const tools = liveTools(network.id);
   return (
     <PageShell
       locale={lang}
       dict={dict}
-      alternateHref={networkPath(other, network.id)}
+      paths={perLocale((l) => networkPath(l, network.id))}
       closeHref={toolPath(lang, tools[0])}
       network={network.id}
       theme={network.theme}
@@ -109,10 +110,9 @@ function Hub({ lang, dict, network }: { lang: Locale; dict: Dictionary; network:
 
 function Legal({ lang, dict, page }: { lang: Locale; dict: Dictionary; page: LegalPage }) {
   const content = page.id === "terms" ? dict.legal.terms : dict.legal.privacy;
-  const other: Locale = lang === "es" ? "en" : "es";
   const email = process.env.NEXT_PUBLIC_LEGAL_EMAIL;
   return (
-    <PageShell locale={lang} dict={dict} alternateHref={legalPath(other, page)} closeHref={`/${lang}`}>
+    <PageShell locale={lang} dict={dict} paths={perLocale((l) => legalPath(l, page))} closeHref={`/${lang}`}>
       <section className="section" aria-labelledby="legal-h">
         <div className="wrap grid gap-10 lg:grid-cols-12 lg:gap-6">
           <div className="grid content-start gap-3 lg:col-span-5">

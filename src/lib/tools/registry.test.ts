@@ -11,6 +11,7 @@ import {
   networkHasHub,
   networkPath,
   resolveSection,
+  slugFor,
   toolPath,
 } from "./registry";
 
@@ -78,13 +79,13 @@ describe("registry", () => {
     for (const locale of LOCALES) {
       for (const network of NETWORKS) {
         const slugs = TOOLS.filter((t) => t.network === network.id).map(
-          (t) => t.slug[locale],
+          (t) => slugFor(t.slug, locale),
         );
         expect(new Set(slugs).size).toBe(slugs.length);
       }
       const sections = [
         ...NETWORKS.map((n) => n.id as string),
-        ...LEGAL_PAGES.map((p) => p.slug[locale]),
+        ...LEGAL_PAGES.map((p) => slugFor(p.slug, locale)),
       ];
       expect(new Set(sections).size).toBe(sections.length);
     }

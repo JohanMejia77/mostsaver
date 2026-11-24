@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: downloader voor {networks}",
+    "metaDescription": "Download video's, foto's en reels van {networks}. Gratis, zonder watermerk en zonder account, direct vanaf je telefoon."
+  },
+  "common": {
+    "home": "Home",
+    "skipToContent": "Naar de inhoud",
+    "languageLabel": "Taal",
+    "breadcrumbLabel": "Kruimelpad",
+    "notFoundTitle": "Pagina niet gevonden",
+    "notFoundBody": "De pagina die je zoekt bestaat niet of is nog niet beschikbaar.",
+    "notFoundBack": "Terug naar alle tools",
+    "menuOpen": "Menu openen",
+    "menuClose": "Menu sluiten",
+    "navLabel": "Netwerken"
+  },
+  "close": {
+    "title": "Plak de link. Houd het bestand.",
+    "button": "Plak een link"
+  },
+  "landing": {
+    "h1": "Bewaar wat je op sociale media ziet",
+    "h1Highlight": "sociale media",
+    "networksLabel": "Of kies een netwerk",
+    "lead": "Plak een link van {networks} en download de video of de foto's. Gratis, zonder account, gewoon vanaf je telefoon.",
+    "inputLabel": "Plak een willekeurige link",
+    "inputPlaceholder": "Plak een link van {networksOr}",
+    "inputSubmit": "Doorgaan",
+    "inputHint": "Wij openen de juiste tool voor je.",
+    "toolsTitle": "Tools per netwerk",
+    "faqTitle": "Veelgestelde vragen",
+    "faq": [
+      {
+        "q": "Is MostSaver gratis?",
+        "a": "Ja. Je hoeft je niet te registreren, er is geen limiet op het aantal bestanden en er is geen app om te installeren."
+      },
+      {
+        "q": "Moet ik inloggen op mijn accounts?",
+        "a": "Nooit. MostSaver werkt alleen met openbare links, dus het heeft je account en wachtwoord niet nodig."
+      },
+      {
+        "q": "Bewaren jullie de links of bestanden?",
+        "a": "Nee. Een link wordt alleen gebruikt om het bestand te vinden en wordt niet opgeslagen. Bestanden gaan via onze server naar je apparaat zonder bewaard te worden."
+      },
+      {
+        "q": "Werkt het op iPhone en Android?",
+        "a": "Ja. De site is eerst voor de telefoon ontworpen: plak de link in Safari of Chrome en de download start in de browser."
+      },
+      {
+        "q": "Mag ik alles downloaden wat ik wil?",
+        "a": "Alleen openbare content, en jij bent verantwoordelijk voor hoe je die gebruikt. Respecteer de rechten van makers en vraag toestemming voor je iets opnieuw plaatst."
+      }
+    ],
+    "subline": "Video's, foto's en reels van {networks}.",
+    "statement": "Geen watermerk. Geen registratie.",
+    "facts": [
+      {
+        "title": "Gratis",
+        "body": "Geen registratie, geen downloadlimiet en geen app om te installeren."
+      },
+      {
+        "title": "Geen account",
+        "body": "Alleen openbare links: je socialemedia-accounts komen er nooit aan te pas."
+      },
+      {
+        "title": "Niets bewaard",
+        "body": "Links worden niet opgeslagen en bestanden gaan rechtstreeks naar jou."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "TikTok-downloaders",
+      "hubLead": "Video's zonder watermerk, fotoslideshows met hun volledige geluid en openbare stories zolang ze bestaan. Kies de tool die bij je link past.",
+      "metaTitle": "TikTok-downloader: video's, foto's en audio | MostSaver",
+      "metaDescription": "Alle MostSaver-tools voor TikTok: video's zonder watermerk, slideshowfoto's met hun geluid als MP3 en openbare stories. Gratis, zonder app of account."
+    },
+    "instagram": {
+      "hubTitle": "Instagram-downloaders",
+      "hubLead": "Foto's, volledige carrousels en reels van openbare accounts. Kies wat je wilt bewaren.",
+      "metaTitle": "Instagram-downloader: foto's en reels | MostSaver",
+      "metaDescription": "MostSaver-tools voor Instagram: download foto's en carrousels geheel of gedeeltelijk, en reels als MP4 met geluid. Gratis en zonder in te loggen."
+    },
+    "facebook": {
+      "hubTitle": "Facebook-downloaders",
+      "hubLead": "Openbare video's en reels van Facebook, in het formaat dat het netwerk levert.",
+      "metaTitle": "Facebook-downloader: video's en reels | MostSaver",
+      "metaDescription": "MostSaver-tools voor Facebook: download openbare video's en reels als MP4, in HD als die bestaat. Werkt ook met fb.watch-links. Gratis en zonder account."
+    },
+    "x": {
+      "hubTitle": "X (Twitter)-downloaders",
+      "hubLead": "Video's en GIF's uit openbare posts op X.",
+      "metaTitle": "X (Twitter)-downloader | MostSaver",
+      "metaDescription": "MostSaver-tools voor X, voorheen Twitter: download video's en GIF's uit openbare posts als MP4 of GIF, direct via de postlink. Gratis, geen account nodig."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Kies een tool"
+  },
+  "toolPage": {
+    "howTitle": "Zo download je",
+    "supportsTitle": "Wat werkt",
+    "limitsTitle": "Wat niet werkt",
+    "moreFromNetwork": "Meer van {network}",
+    "otherNetworks": "Andere netwerken",
+    "faqTitle": "Vragen over deze tool",
+    "stepTitles": [
+      "Kopieer de link",
+      "Plak hem hier",
+      "Sla het bestand op"
+    ],
+    "copyLink": "Link kopiëren",
+    "share": "Delen"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Video's",
+      "navName": "TikTok-video's",
+      "cardBlurb": "Zonder watermerk, zoals TikTok ze levert",
+      "metaTitle": "TikTok-video downloaden zonder watermerk | MostSaver",
+      "metaDescription": "Download TikTok-video's zonder watermerk. Plak de link en krijg de MP4 die TikTok levert, zonder hercompressie. Gratis, zonder app en zonder account.",
+      "h1": "TikTok-video's downloaden zonder watermerk",
+      "lead": "Plak een TikTok-link en sla de video op als MP4 zonder watermerk of logo erop, precies zoals TikTok hem levert.",
+      "steps": [
+        "Tik in TikTok op Delen en daarna op Link kopiëren.",
+        "Plak de link in het veld hierboven en tik op Downloaden.",
+        "Sla de MP4 op je telefoon of computer op."
+      ],
+      "supports": [
+        "Openbare TikTok-video's, ook korte links van vm.tiktok.com",
+        "MP4-bestanden zonder watermerk",
+        "Het originele geluid in de video"
+      ],
+      "limits": [
+        "Privévideo's of video's van privéaccounts",
+        "Livestreams"
+      ],
+      "faq": [
+        {
+          "q": "Gaat de video achteruit in kwaliteit?",
+          "a": "Nee. MostSaver geeft je het bestand dat TikTok levert zonder het opnieuw te coderen, dus resolutie en scherpte zijn gelijk aan wat je in de app ziet."
+        },
+        {
+          "q": "Waarom is er geen watermerk?",
+          "a": "TikTok bewaart van elke openbare video een schone kopie en voegt het logo alleen toe aan de kopie die de eigen opslaan-knop exporteert. MostSaver haalt de schone kopie op."
+        },
+        {
+          "q": "Kan ik een video van een privéaccount downloaden?",
+          "a": "Nee. Alleen video's die iedereen zonder in te loggen kan openen. Is het account privé of de video verwijderd, dan zie je een melding."
+        },
+        {
+          "q": "Waar komt de video op een iPhone terecht?",
+          "a": "Safari zet hem in de map Downloads van de app Bestanden. Tik daar op Delen en Bewaar video om hem naar Foto's te verplaatsen."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Foto's",
+      "navName": "TikTok-foto's",
+      "cardBlurb": "Als video met het volledige geluid, of foto voor foto",
+      "metaTitle": "TikTok-slideshow naar video, foto's en audio | MostSaver",
+      "metaDescription": "Maak van een TikTok-fotoslideshow een MP4-video met het volledige geluid, of bewaar elke foto en de audio als MP3. Gratis, zonder watermerk of account.",
+      "h1": "TikTok-foto's en slideshows downloaden",
+      "lead": "Plak de link van een TikTok-fotopost om hem te downloaden als MP4-video met het volledige geluid, of bewaar elke afbeelding zonder watermerk en de audio als MP3.",
+      "steps": [
+        "Open de fotopost in TikTok en kopieer de link via Delen.",
+        "Plak hem hier en tik op Downloaden om alle foto's te zien.",
+        "Download de video met geluid, of kies losse foto's en de audio."
+      ],
+      "supports": [
+        "Fotoposts en slideshows van openbare accounts",
+        "Een MP4-video met alle foto's op het volledige geluid, in de vorm van de foto's (tot 1080p) op 24 fps",
+        "Elke afbeelding zonder watermerk, één voor één of allemaal tegelijk",
+        "Het volledige originele geluid als MP3"
+      ],
+      "limits": [
+        "Posts van privéaccounts",
+        "Posts met leeftijdsgrens, die TikTok alleen ingelogd toont"
+      ],
+      "faq": [
+        {
+          "q": "Kan ik de foto's en de muziek in één video krijgen?",
+          "a": "Ja, dat is de hoofddownload: de knop Video downloaden zet alle foto's in één MP4 op het volledige geluid. De lengte van de audio wordt gelijk over de foto's verdeeld, en elke foto schuift opzij naar de volgende."
+        },
+        {
+          "q": "Waarom duurt het even voor de video begint te downloaden?",
+          "a": "Omdat hij op dat moment uit de foto's en het geluid wordt gemaakt. De knop laat zien hoe ver hij is, en de download start vanzelf als hij klaar is."
+        },
+        {
+          "q": "Is de audio het hele nummer of alleen het fragment?",
+          "a": "Het is het volledige originele geluid bij de post, niet alleen de seconden uit de slideshow, wanneer TikTok het beschikbaar maakt."
+        },
+        {
+          "q": "Kan ik maar een paar foto's kiezen?",
+          "a": "Ja, bij losse foto's: alle foto's staan eerst aangevinkt; vink uit wat je niet wilt en download de rest. De video bevat altijd alle foto's."
+        },
+        {
+          "q": "In welk formaat zijn de foto's?",
+          "a": "JPEG: dezelfde afbeeldingen die TikTok voor de post bewaart, zonder het logo dat TikTok toevoegt als je vanuit de app opslaat."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Stories",
+      "navName": "TikTok-stories",
+      "cardBlurb": "Openbare stories zolang ze er zijn",
+      "metaTitle": "TikTok-stories downloaden | MostSaver",
+      "metaDescription": "Download TikTok-stories van openbare accounts voordat ze na 24 uur verdwijnen. Plak de storylink en bewaar de video of foto. Gratis en anoniem.",
+      "h1": "TikTok-stories downloaden",
+      "lead": "Bewaar een TikTok-story van een openbaar account zolang hij online staat, als video of foto, met de link uit de Delen-knop van de story.",
+      "steps": [
+        "Open de story in TikTok, tik op Delen en kopieer de link.",
+        "Plak de link hier en tik op Downloaden.",
+        "Bewaar de story voordat hij verloopt."
+      ],
+      "supports": [
+        "Stories van openbare accounts die nog online staan",
+        "Video- en fotostories"
+      ],
+      "limits": [
+        "Stories ouder dan 24 uur of al verwijderd",
+        "Stories van privéaccounts of alleen voor vrienden"
+      ],
+      "faq": [
+        {
+          "q": "Wordt mijn account gebruikt om de story te downloaden?",
+          "a": "Nee. MostSaver vraagt je nooit om in te loggen, dus je account speelt geen rol bij de download."
+        },
+        {
+          "q": "Hoe lang heb ik om een story te bewaren?",
+          "a": "Zolang de story online staat, meestal 24 uur na plaatsing. Daarna werkt de link voor niemand meer."
+        },
+        {
+          "q": "Kan ik een story van een privéaccount downloaden?",
+          "a": "Nee. Alleen stories van openbare accounts kunnen worden gedownload."
+        },
+        {
+          "q": "Waarom werkt een storylink niet?",
+          "a": "Meestal omdat de story verlopen is of de maker hem heeft verwijderd. Zie je hem nog in de app, kopieer de link dan opnieuw."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Video's en reels",
+      "navName": "Facebook-video's",
+      "cardBlurb": "Openbare video's en reels, in HD als dat er is",
+      "metaTitle": "Facebook-video's en reels downloaden | MostSaver",
+      "metaDescription": "Download openbare Facebook-video's en reels als MP4, in HD als Facebook dat aanbiedt. Werkt met fb.watch-links en deellinks. Gratis, zonder in te loggen.",
+      "h1": "Facebook-video's en reels downloaden",
+      "lead": "Plak de link van een openbare Facebook-video of -reel, ook korte fb.watch-links, en sla hem op als MP4-bestand.",
+      "steps": [
+        "Tik in Facebook bij de video of reel op Delen en kies Link kopiëren.",
+        "Plak de link hier en tik op Downloaden.",
+        "Sla de MP4 op je apparaat op."
+      ],
+      "supports": [
+        "Openbare video's van pagina's en profielen",
+        "Facebook-reels",
+        "Korte fb.watch-links en deellinks"
+      ],
+      "limits": [
+        "Video's in privégroepen of alleen voor vrienden",
+        "Livevideo's zolang ze nog worden uitgezonden"
+      ],
+      "faq": [
+        {
+          "q": "Kan ik een video uit een privégroep downloaden?",
+          "a": "Nee. Als je ingelogd moet zijn om hem te bekijken, kan MostSaver er ook niet bij."
+        },
+        {
+          "q": "Is de video in HD?",
+          "a": "Als Facebook een HD-versie van een openbare video bewaart, krijg je die. Sommige oudere video's bestaan alleen in standaardkwaliteit."
+        },
+        {
+          "q": "Werken fb.watch-links?",
+          "a": "Ja. Plak de fb.watch-link zoals hij is en MostSaver volgt hem naar de originele video."
+        },
+        {
+          "q": "Werkt het met reels?",
+          "a": "Ja, Facebook-reels download je net als gewone video's, als MP4 met geluid."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Stories",
+      "navName": "Facebook-stories",
+      "cardBlurb": "Openbare stories, voordat ze verlopen",
+      "metaTitle": "Facebook-stories downloaden | MostSaver",
+      "metaDescription": "Bewaar openbare Facebook-stories als video of foto voordat ze verdwijnen. Plak de storylink en download hem in seconden, zonder in te loggen op je account.",
+      "h1": "Facebook-stories downloaden",
+      "lead": "Download een Facebook-story die de maker openbaar heeft gedeeld, als video of afbeelding, voordat de 24 uur om zijn.",
+      "steps": [
+        "Open de story op Facebook en kopieer de link uit de adresbalk of het menu Delen.",
+        "Plak hem hier en tik op Downloaden.",
+        "Bewaar elk deel van de story dat je wilt houden."
+      ],
+      "supports": [
+        "Stories die pagina's en profielen openbaar delen",
+        "Video- en fotostories"
+      ],
+      "limits": [
+        "Stories alleen voor vrienden of aangepaste lijsten",
+        "Verlopen of verwijderde stories"
+      ],
+      "faq": [
+        {
+          "q": "Welke Facebook-stories kan ik downloaden?",
+          "a": "Alleen stories waarvan het publiek op Openbaar staat. Stories die alleen vrienden zien, blijven privé."
+        },
+        {
+          "q": "Kan ik alle delen van een story tegelijk downloaden?",
+          "a": "Heeft een story meerdere delen, dan verschijnen ze in een lijst zodat je er één of allemaal kunt bewaren."
+        },
+        {
+          "q": "Wordt mijn Facebook-account gebruikt?",
+          "a": "Nee. Je logt nooit in op MostSaver, dus niets is aan je account gekoppeld."
+        },
+        {
+          "q": "Hoe kopieer ik een storylink op mijn telefoon?",
+          "a": "Open de story, tik op de drie puntjes of Delen en kies Link kopiëren. Op een computer kopieer je hem uit de adresbalk."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Foto's en carrousels",
+      "navName": "Instagram-foto's",
+      "cardBlurb": "Losse foto's, hele carrousels of alleen wat je kiest",
+      "metaTitle": "Instagram-foto's en carrousels downloaden | MostSaver",
+      "metaDescription": "Download Instagram-foto's op volledig formaat. Bewaar een hele carrousel of alleen de afbeeldingen die je kiest, via de postlink. Gratis, zonder in te loggen.",
+      "h1": "Instagram-foto's en carrousels downloaden",
+      "lead": "Plak de link van een Instagram-post om de foto's te downloaden op het formaat waarin Instagram ze bewaart, of het nu één afbeelding is of een hele carrousel.",
+      "steps": [
+        "Tik onder de post op het deelicoon en kies Link kopiëren.",
+        "Plak de link hier en tik op Downloaden.",
+        "Download de hele carrousel of vink alleen de gewenste foto's aan."
+      ],
+      "supports": [
+        "Posts met één foto",
+        "Carrousels met foto's en video's",
+        "Bepaalde afbeeldingen uit een carrousel kiezen"
+      ],
+      "limits": [
+        "Posts van privéaccounts",
+        "Profielfoto's en hoogtepunten"
+      ],
+      "faq": [
+        {
+          "q": "Kan ik één foto uit een carrousel downloaden?",
+          "a": "Ja. Na het plakken van de link zie je elk item in de carrousel; vink uit wat je niet wilt."
+        },
+        {
+          "q": "Hoe groot zijn de foto's?",
+          "a": "De grootste versie die Instagram voor de post bewaart, meestal 1080 pixels breed, zonder bijsnijding of app-interface eromheen."
+        },
+        {
+          "q": "Wat gebeurt er met video's in een carrousel?",
+          "a": "Ze staan in dezelfde lijst als de foto's en worden als MP4 gedownload samen met de andere items die je kiest."
+        },
+        {
+          "q": "Werkt het met posts van privéaccounts?",
+          "a": "Nee. MostSaver kan alleen posts bereiken die iedereen kan openen zonder het account te volgen."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels en video's",
+      "navName": "Instagram-reels",
+      "cardBlurb": "Reels en videoposts met hun geluid",
+      "metaTitle": "Instagram-reels downloaden als MP4 | MostSaver",
+      "metaDescription": "Download Instagram-reels en videoposts als MP4 met geluid, in de beste kwaliteit die Instagram biedt. Plak de link en sla hem op. Gratis, zonder in te loggen.",
+      "h1": "Instagram-reels en video's downloaden",
+      "lead": "Plak een reel- of videolink van Instagram en download de MP4 met het geluid, klaar om offline te bekijken of in je galerij te bewaren.",
+      "steps": [
+        "Tik bij de reel op het papieren vliegtuigje of de drie puntjes en kies Link kopiëren.",
+        "Plak de link hier en tik op Downloaden.",
+        "Sla de MP4 op zodra hij klaar is."
+      ],
+      "supports": [
+        "Reels van openbare accounts",
+        "Videoposts en oude IGTV-links",
+        "Het geluid van de reel in de MP4"
+      ],
+      "limits": [
+        "Reels van privéaccounts",
+        "Liveuitzendingen"
+      ],
+      "faq": [
+        {
+          "q": "Houdt de reel zijn muziek?",
+          "a": "Ja. De MP4 bevat het geluid precies zoals het op Instagram speelt, muziek inbegrepen."
+        },
+        {
+          "q": "Wordt de reel zonder watermerk gedownload?",
+          "a": "Instagram zet geen watermerk op de reels die het levert, dus jouw bestand heeft er ook geen."
+        },
+        {
+          "q": "Moet ik het account volgen?",
+          "a": "Nee, maar het account moet openbaar zijn. Reels van privéaccounts kun je niet downloaden."
+        },
+        {
+          "q": "Kan ik alleen het geluid van een reel bewaren?",
+          "a": "Nog niet op deze pagina. Je krijgt de hele video, en elke video-editor of speler kan het geluid eruit halen."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Stories",
+      "navName": "Instagram-stories",
+      "cardBlurb": "Openbare stories, foto of video",
+      "metaTitle": "Instagram-stories downloaden | MostSaver",
+      "metaDescription": "Download Instagram-stories van openbare accounts als video of foto zolang ze online staan. Plak de storylink en bewaar hem zonder ergens in te loggen.",
+      "h1": "Instagram-stories downloaden",
+      "lead": "Bewaar een story van een openbaar Instagram-account, foto of video, zolang die nog beschikbaar is, met de link naar die story.",
+      "steps": [
+        "Open de story, tik op de drie puntjes en kies Link kopiëren.",
+        "Plak de link hier en tik op Downloaden.",
+        "Sla de story op je apparaat op."
+      ],
+      "supports": [
+        "Stories van openbare accounts die nog online staan",
+        "Foto- en videostories"
+      ],
+      "limits": [
+        "Stories van privéaccounts of Goede vrienden",
+        "Hoogtepunten en verlopen stories"
+      ],
+      "faq": [
+        {
+          "q": "Kan ik stories voor Goede vrienden downloaden?",
+          "a": "Nee. Alleen een gekozen lijst mensen kan ze zien, dus ze zijn niet openbaar."
+        },
+        {
+          "q": "Heb ik een Instagram-account nodig?",
+          "a": "Nee. Je logt nergens in; je hebt alleen de link naar de story nodig."
+        },
+        {
+          "q": "Waarom werkt een oude storylink niet?",
+          "a": "Stories verlopen na 24 uur, tenzij de maker ze als hoogtepunt bewaart. Daarna leidt de link niet meer naar het bestand."
+        },
+        {
+          "q": "Kan ik alle stories van een profiel tegelijk downloaden?",
+          "a": "Voorlopig niet. Elke story download je via zijn eigen link."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Video's",
+      "navName": "X-video's",
+      "cardBlurb": "Video's en GIF's uit openbare posts",
+      "metaTitle": "Twitter-video downloaden: X-video's als MP4 | MostSaver",
+      "metaDescription": "Download video's en GIF's uit openbare posts op X, voorheen Twitter. Plak de postlink, kies de video als er meerdere zijn en bewaar de MP4. Gratis.",
+      "h1": "Video's van X (Twitter) downloaden",
+      "lead": "Plak de link van een openbare post op X, voorheen Twitter, en bewaar de video of GIF. Heeft een post meerdere video's, dan kies jij welke.",
+      "steps": [
+        "Tik bij de post op Delen en daarna op Link kopiëren.",
+        "Plak de link hier en tik op Downloaden.",
+        "Kies de video als de post er meer dan één heeft, en sla hem op."
+      ],
+      "supports": [
+        "Video's in openbare posts van x.com en twitter.com",
+        "GIF's, opgeslagen als GIF-bestanden",
+        "Posts met meerdere video's"
+      ],
+      "limits": [
+        "Posts van beschermde accounts",
+        "Spaces en liveuitzendingen"
+      ],
+      "faq": [
+        {
+          "q": "Werken twitter.com-links nog?",
+          "a": "Ja. Links van twitter.com en x.com worden op dezelfde manier verwerkt."
+        },
+        {
+          "q": "Wat gebeurt er met GIF's?",
+          "a": "X bewaart GIF's als korte video's; MostSaver maakt er weer een GIF-bestand van dat je overal kunt delen."
+        },
+        {
+          "q": "De post heeft meerdere video's. Welke krijg ik?",
+          "a": "Je ziet ze allemaal in een lijst en kiest welke je bewaart."
+        },
+        {
+          "q": "Kan ik van een beschermd account downloaden?",
+          "a": "Nee. Posts van beschermde accounts zijn alleen zichtbaar voor goedgekeurde volgers."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Link om te downloaden",
+    "placeholder": "Plak de link hier",
+    "paste": "Plakken",
+    "submit": "Downloaden",
+    "loading": "Bestand zoeken…",
+    "refreshing": "Link vernieuwen…",
+    "readyTitle": "Klaar om te downloaden",
+    "download": "Downloaden",
+    "downloadSelected": "Selectie downloaden ({count})",
+    "selectAll": "Alles selecteren",
+    "selectNone": "Selectie wissen",
+    "audio": "Audio downloaden (MP3)",
+    "video": "Video downloaden (MP4)",
+    "videoHint": "Alle foto's in één video, op het volledige geluid.",
+    "videoHintSilent": "Alle foto's in één video, elk een paar seconden.",
+    "videoHintSingle": "De foto als video, op het volledige geluid.",
+    "videoPreparing": "Video voorbereiden… {percent}%",
+    "videoStatusPreparing": "De video wordt voorbereid. De download start vanzelf.",
+    "videoStarted": "De video is klaar en de download is begonnen.",
+    "videoFailed": "We konden de video niet voorbereiden. Probeer het opnieuw.",
+    "videoBusy": "Er worden nu veel video's voorbereid. Probeer het over een minuut opnieuw.",
+    "item": "Item {n}",
+    "multiHint": "Je browser kan om toestemming vragen om meerdere bestanden te downloaden.",
+    "startOver": "Iets anders downloaden",
+    "suggestion": "Deze link past beter bij {tool}.",
+    "goTo": "Naar {tool}",
+    "thumbnail": "Miniatuur",
+    "thumbnailLoading": "Miniatuur laden…",
+    "types": {
+      "video": "Video",
+      "photo": "Foto",
+      "gif": "GIF",
+      "audio": "Audio"
+    },
+    "errors": {
+      "invalid_url": "Dit lijkt geen bruikbare link. Plak de volledige link uit de Delen-knop van de app.",
+      "wrong_network": "Die link komt van een ander netwerk.",
+      "private_or_gone": "We konden die content niet bereiken. Misschien is hij privé, verwijderd of verlopen.",
+      "rate_limited": "Te veel verzoeken in korte tijd. Wacht een minuut en probeer het opnieuw.",
+      "engine_down": "De downloaddienst reageert nu niet. Probeer het over een paar minuten opnieuw.",
+      "tool_disabled": "Deze tool is tijdelijk niet beschikbaar. We werken eraan.",
+      "unsupported": "Dit soort link kan hier nog niet worden gedownload."
+    }
+  },
+  "legal": {
+    "updated": "Laatst bijgewerkt: 20 november 2026",
+    "contact": "Contact: {email}",
+    "terms": {
+      "title": "Gebruiksvoorwaarden",
+      "metaTitle": "Gebruiksvoorwaarden | MostSaver",
+      "metaDescription": "De voorwaarden voor MostSaver: wat de tool doet, jouw verantwoordelijkheid voor wat je downloadt en hoe je ons vraagt een link niet meer te verwerken.",
+      "sections": [
+        {
+          "title": "Wat MostSaver doet",
+          "body": "MostSaver zoekt het bestand achter een openbare link van TikTok, Instagram, Facebook of X en laat je het downloaden. Het host, bewaart of publiceert geen content."
+        },
+        {
+          "title": "Jouw verantwoordelijkheid",
+          "body": "Je mag alleen openbare content downloaden en bent verantwoordelijk voor hoe je die gebruikt. Veel video's en foto's zijn auteursrechtelijk beschermd: houd ze voor persoonlijk gebruik en vraag de maker voor je ze opnieuw plaatst."
+        },
+        {
+          "title": "Geen band",
+          "body": "MostSaver is niet verbonden aan, gesteund door of gelieerd aan TikTok, Instagram, Facebook, Meta of X. Hun namen en logo's zijn van hun eigenaren."
+        },
+        {
+          "title": "Beschikbaarheid",
+          "body": "De dienst wordt geleverd zoals hij is, zonder garanties. Netwerken veranderen hoe ze werken, en een tool kan een tijdje niet werken."
+        },
+        {
+          "title": "Verwijderverzoeken",
+          "body": "Ben je eigenaar van content en wil je dat MostSaver de link ervan niet meer verwerkt, schrijf ons dan en we behandelen je verzoek."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacybeleid",
+      "metaTitle": "Privacybeleid | MostSaver",
+      "metaDescription": "Hoe MostSaver met je gegevens omgaat: geen accounts, geen trackingcookies of statistieken en geen opslag van links die je plakt of bestanden die je downloadt.",
+      "sections": [
+        {
+          "title": "Wat we niet verzamelen",
+          "body": "Er zijn geen accounts, trackingcookies, statistieken of advertenties. We vragen nooit om je inloggegevens van sociale media."
+        },
+        {
+          "title": "De links die je plakt",
+          "body": "Een link wordt alleen gebruikt om het gevraagde bestand te vinden. Hij wordt niet opgeslagen en niet in onze logs geschreven. Plak je een link op de homepage, dan bewaart je browser hem even om de juiste tool te openen en wist hem zodra die tool hem leest."
+        },
+        {
+          "title": "Bestanden",
+          "body": "Bestanden gaan via onze server naar je apparaat en worden niet opgeslagen. Voor de video van een TikTok-slideshow worden de foto's en het geluid in het geheugen van de server verwerkt en gewist zodra de video gedownload is, of uiterlijk na 10 minuten."
+        },
+        {
+          "title": "Technische gegevens",
+          "body": "Om de dienst tegen misbruik te beschermen, blijft je IP-adres één minuut in het geheugen om verzoeken te tellen. Het wordt niet opgeslagen of gedeeld."
+        },
+        {
+          "title": "Wijzigingen",
+          "body": "Verandert dit beleid, dan wordt de nieuwe versie met datum op deze pagina gepubliceerd."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Tools",
+    "legalTitle": "Juridisch",
+    "languageTitle": "Taal",
+    "terms": "Voorwaarden",
+    "privacy": "Privacy",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Productnamen en logo's zijn handelsmerken van hun eigenaren.",
+    "disclaimer": "MostSaver is niet verbonden aan TikTok, Instagram, Facebook of X. Download alleen openbare content en respecteer de rechten van de makers."
+  }
+}

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import type { Dictionary } from "@/lib/i18n/types";
-import { toolPath } from "@/lib/tools/registry";
+import { LOCALE_INFO } from "@/lib/i18n/locales";
+import { LOCALES, perLocale, toolPath } from "@/lib/tools/registry";
 import type { Locale, Tool } from "@/lib/tools/types";
 import { alternatesFor } from "./alternates";
-
-const OG_LOCALE: Record<Locale, string> = { es: "es_ES", en: "en_US" };
 
 /** Title, description, canonical, hreflang, Open Graph and the large card for one page. */
 export function pageMetadata(input: {
@@ -15,7 +14,6 @@ export function pageMetadata(input: {
   siteName: string;
 }): Metadata {
   const alternates = alternatesFor(input.paths, input.locale);
-  const other: Locale = input.locale === "es" ? "en" : "es";
   return {
     title: { absolute: input.title },
     description: input.description,
@@ -26,8 +24,8 @@ export function pageMetadata(input: {
       title: input.title,
       description: input.description,
       siteName: input.siteName,
-      locale: OG_LOCALE[input.locale],
-      alternateLocale: [OG_LOCALE[other]],
+      locale: LOCALE_INFO[input.locale].og,
+      alternateLocale: LOCALES.filter((l) => l !== input.locale).map((l) => LOCALE_INFO[l].og),
     },
     twitter: {
       card: "summary_large_image",
@@ -43,7 +41,7 @@ export function toolMetadata(locale: Locale, tool: Tool, dict: Dictionary): Meta
     locale,
     title: content.metaTitle,
     description: content.metaDescription,
-    paths: { es: toolPath("es", tool), en: toolPath("en", tool) },
+    paths: perLocale((l) => toolPath(l, tool)),
     siteName: dict.site.name,
   });
 }

@@ -1,4 +1,17 @@
-export type Locale = "es" | "en";
+/** Every site language; the order is the language menu's. */
+export const LOCALES = [
+  "en", "vi", "ar", "cs", "de", "es", "fr", "hi", "id", "it",
+  "ja", "ko", "pl", "pt", "ro", "ru", "th", "tr", "uk", "zh-CN",
+  "zh-TW", "ms", "hu", "nl", "el", "he", "fa", "nb", "sv", "fi",
+] as const;
+
+export type Locale = (typeof LOCALES)[number];
+
+/**
+ * A URL slug per language. English and Spanish have their own; every other
+ * language uses the English slug unless it names one.
+ */
+export type LocalizedSlug = { en: string; es: string } & Partial<Record<Locale, string>>;
 
 export type NetworkId = "tiktok" | "facebook" | "instagram" | "x";
 
@@ -44,10 +57,10 @@ export interface Tool {
   kind: ToolKind;
   engine: EngineId;
   status: ToolStatus;
-  slug: Record<Locale, string>;
+  slug: LocalizedSlug;
 }
 
 export interface LegalPage {
   id: "terms" | "privacy";
-  slug: Record<Locale, string>;
+  slug: LocalizedSlug;
 }

@@ -285,7 +285,7 @@ export function PickerResult({
             <li key={item.url} className="grid gap-2">
               <label className={`${TILE} cursor-pointer`}>
                 <ItemPicture item={item} name={name} labels={labels} />
-                <span className="absolute left-0 top-0 flex size-11 items-center justify-center">
+                <span className="absolute start-0 top-0 flex size-11 items-center justify-center">
                   <input
                     type="checkbox"
                     checked={isSelected}
@@ -345,7 +345,7 @@ function ItemPicture({ item, name, labels }: { item: PickerItem; name: string; l
         </span>
       )}
       {item.type !== "photo" ? (
-        <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[12px] font-medium text-white">
+        <span className="absolute bottom-2 end-2 rounded-full bg-black/55 px-2 py-0.5 text-[12px] font-medium text-white">
           {labels.types[item.type]}
         </span>
       ) : null}

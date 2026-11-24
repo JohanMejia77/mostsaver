@@ -14,7 +14,7 @@ import { SiteHeader } from "./header";
 export function PageShell({
   locale,
   dict,
-  alternateHref,
+  paths,
   closeHref,
   network,
   theme,
@@ -22,7 +22,8 @@ export function PageShell({
 }: {
   locale: Locale;
   dict: Dictionary;
-  alternateHref: string;
+  /** The current page in every language, for the language menu. */
+  paths: Record<Locale, string>;
   closeHref: string;
   network?: NetworkId;
   theme?: NetworkTheme;
@@ -36,7 +37,7 @@ export function PageShell({
         locale={locale}
         dict={dict}
         networks={networks}
-        alternateHref={alternateHref}
+        paths={paths}
         current={network}
       />
       <main id="main" tabIndex={-1} style={style} className="outline-none">
@@ -46,7 +47,7 @@ export function PageShell({
         locale={locale}
         dict={dict}
         networks={networks}
-        alternateHref={alternateHref}
+        paths={paths}
         closeHref={closeHref}
         style={style}
       />

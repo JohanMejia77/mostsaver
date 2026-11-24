@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: descărcare de pe {networks}",
+    "metaDescription": "Descarcă videoclipuri, poze și reels de pe {networks}. Gratuit, fără filigran și fără cont, direct de pe telefon."
+  },
+  "common": {
+    "home": "Acasă",
+    "skipToContent": "Sari la conținut",
+    "languageLabel": "Limbă",
+    "breadcrumbLabel": "Cale de navigare",
+    "notFoundTitle": "Pagina nu a fost găsită",
+    "notFoundBody": "Pagina pe care o cauți nu există sau nu este încă disponibilă.",
+    "notFoundBack": "Înapoi la toate instrumentele",
+    "menuOpen": "Deschide meniul",
+    "menuClose": "Închide meniul",
+    "navLabel": "Rețele"
+  },
+  "close": {
+    "title": "Lipește linkul. Păstrează fișierul.",
+    "button": "Lipește un link"
+  },
+  "landing": {
+    "h1": "Salvează ce vezi pe rețelele sociale",
+    "h1Highlight": "rețelele sociale",
+    "networksLabel": "Sau alege o rețea",
+    "lead": "Lipește un link de pe {networks} și descarcă videoclipul sau pozele. Gratuit, fără cont, direct de pe telefon.",
+    "inputLabel": "Lipește orice link",
+    "inputPlaceholder": "Lipește un link de pe {networksOr}",
+    "inputSubmit": "Continuă",
+    "inputHint": "Deschidem noi instrumentul potrivit.",
+    "toolsTitle": "Instrumente pe rețele",
+    "faqTitle": "Întrebări frecvente",
+    "faq": [
+      {
+        "q": "Este MostSaver gratuit?",
+        "a": "Da. Fără înregistrare, fără limită de fișiere și fără aplicație de instalat."
+      },
+      {
+        "q": "Trebuie să mă conectez la conturile mele?",
+        "a": "Niciodată. MostSaver lucrează doar cu linkuri publice, așa că nu are nevoie de contul sau de parola ta."
+      },
+      {
+        "q": "Păstrați linkurile sau fișierele?",
+        "a": "Nu. Linkul este folosit doar ca să găsim fișierul și nu se salvează, iar fișierele trec prin serverul nostru spre dispozitivul tău fără să fie stocate."
+      },
+      {
+        "q": "Merge pe iPhone și Android?",
+        "a": "Da. Site-ul e gândit întâi pentru telefon: lipește linkul în Safari sau Chrome și descărcarea pornește în browser."
+      },
+      {
+        "q": "Pot descărca orice vreau?",
+        "a": "Doar conținut public, iar tu răspunzi de felul în care îl folosești. Respectă drepturile autorilor și cere permisiunea înainte să republici."
+      }
+    ],
+    "subline": "Videoclipuri, poze și reels de pe {networks}.",
+    "statement": "Fără filigran. Fără înregistrare.",
+    "facts": [
+      {
+        "title": "Gratuit",
+        "body": "Fără înregistrare, fără limită de descărcări și fără aplicație de instalat."
+      },
+      {
+        "title": "Fără cont",
+        "body": "Doar linkuri publice: conturile tale de pe rețelele sociale nu sunt folosite niciodată."
+      },
+      {
+        "title": "Nimic păstrat",
+        "body": "Linkurile nu se salvează, iar fișierele ajung direct la tine."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Descărcare de pe TikTok",
+      "hubLead": "Videoclipuri fără filigran, prezentări foto cu sunetul complet și povești publice cât timp există. Alege instrumentul potrivit pentru linkul tău.",
+      "metaTitle": "Descărcare TikTok: videoclipuri, poze și audio | MostSaver",
+      "metaDescription": "Toate instrumentele MostSaver pentru TikTok: videoclipuri fără filigran, poze din prezentări cu sunetul în MP3 și povești publice. Gratuit, fără aplicație."
+    },
+    "instagram": {
+      "hubTitle": "Descărcare de pe Instagram",
+      "hubLead": "Poze, carusele întregi și reels din conturi publice. Alege ce vrei să păstrezi.",
+      "metaTitle": "Descărcare Instagram: poze și reels | MostSaver",
+      "metaDescription": "Instrumente MostSaver pentru Instagram: descarcă poze și carusele întregi sau parțial, și reels ca MP4 cu sunet. Gratuit și fără conectare la Instagram."
+    },
+    "facebook": {
+      "hubTitle": "Descărcare de pe Facebook",
+      "hubLead": "Videoclipuri și reels publice de pe Facebook, în formatul oferit de rețea.",
+      "metaTitle": "Descărcare Facebook: videoclipuri și reels | MostSaver",
+      "metaDescription": "Instrumente MostSaver pentru Facebook: descarcă videoclipuri și reels publice ca MP4, în HD când există. Merge și cu linkuri fb.watch. Gratuit și fără cont."
+    },
+    "x": {
+      "hubTitle": "Descărcare de pe X (Twitter)",
+      "hubLead": "Videoclipuri și GIF-uri din postări publice pe X.",
+      "metaTitle": "Descărcare X (Twitter) | MostSaver",
+      "metaDescription": "Instrumente MostSaver pentru X, fostul Twitter: descarcă videoclipuri și GIF-uri din postări publice ca MP4 sau GIF, direct din link. Gratuit, fără cont."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Alege un instrument"
+  },
+  "toolPage": {
+    "howTitle": "Cum descarci",
+    "supportsTitle": "Ce funcționează",
+    "limitsTitle": "Ce nu funcționează",
+    "moreFromNetwork": "Mai multe de pe {network}",
+    "otherNetworks": "Alte rețele",
+    "faqTitle": "Întrebări despre acest instrument",
+    "stepTitles": [
+      "Copiază linkul",
+      "Lipește-l aici",
+      "Salvează fișierul"
+    ],
+    "copyLink": "Copiază linkul",
+    "share": "Distribuie"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Videoclipuri",
+      "navName": "Videoclipuri TikTok",
+      "cardBlurb": "Fără filigran, exact cum le oferă TikTok",
+      "metaTitle": "Descarcă video TikTok fără filigran | MostSaver",
+      "metaDescription": "Descarcă videoclipuri TikTok fără filigran. Lipește linkul și primește MP4-ul oferit de TikTok, fără recomprimare. Gratuit, fără aplicație și fără cont.",
+      "h1": "Descarcă videoclipuri TikTok fără filigran",
+      "lead": "Lipește un link TikTok și salvează videoclipul ca MP4 fără filigran sau logo deasupra, exact cum îl livrează TikTok.",
+      "steps": [
+        "În TikTok, atinge Distribuie, apoi Copiază linkul.",
+        "Lipește linkul în câmpul de mai sus și atinge Descarcă.",
+        "Salvează MP4-ul pe telefon sau calculator."
+      ],
+      "supports": [
+        "Videoclipuri TikTok publice, inclusiv linkuri scurte vm.tiktok.com",
+        "Fișiere MP4 fără filigran",
+        "Sunetul original din videoclip"
+      ],
+      "limits": [
+        "Videoclipuri private sau din conturi private",
+        "Transmisiuni live"
+      ],
+      "faq": [
+        {
+          "q": "Pierde videoclipul din calitate?",
+          "a": "Nu. MostSaver îți dă fișierul pe care îl servește TikTok fără să-l recodeze, deci rezoluția și claritatea sunt cele din aplicație."
+        },
+        {
+          "q": "De ce nu are filigran?",
+          "a": "TikTok păstrează o copie curată a fiecărui videoclip public și adaugă logoul doar la copia exportată de propriul buton de salvare. MostSaver ia copia curată."
+        },
+        {
+          "q": "Pot descărca un videoclip dintr-un cont privat?",
+          "a": "Nu. Doar videoclipuri pe care oricine le poate deschide fără conectare. Dacă contul e privat sau videoclipul a fost șters, vei vedea un mesaj."
+        },
+        {
+          "q": "Unde ajunge videoclipul pe iPhone?",
+          "a": "Safari îl pune în dosarul Descărcări din aplicația Fișiere. De acolo atinge Partajează și Salvează videoclipul ca să-l muți în Poze."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Poze",
+      "navName": "Poze TikTok",
+      "cardBlurb": "Ca video cu sunetul complet sau poză cu poză",
+      "metaTitle": "Prezentare TikTok în video, poze și audio | MostSaver",
+      "metaDescription": "Transformă o prezentare foto TikTok într-un video MP4 cu sunetul complet sau salvează fiecare poză și sunetul ca MP3. Gratuit, fără filigran și fără cont.",
+      "h1": "Descarcă poze și prezentări de pe TikTok",
+      "lead": "Lipește linkul unei postări foto TikTok ca s-o descarci ca video MP4 peste sunetul complet sau salvează fiecare imagine fără filigran și sunetul ca MP3.",
+      "steps": [
+        "Deschide postarea foto în TikTok și copiază linkul din Distribuie.",
+        "Lipește-l aici și atinge Descarcă ca să vezi toate pozele.",
+        "Descarcă videoul cu sunet sau alege poze separate și sunetul."
+      ],
+      "supports": [
+        "Postări foto și prezentări din conturi publice",
+        "Un video MP4 cu toate pozele peste sunetul complet, în forma pozelor (până la 1080p) la 24 fps",
+        "Fiecare imagine fără filigran, una câte una sau toate odată",
+        "Sunetul original complet ca MP3"
+      ],
+      "limits": [
+        "Postări din conturi private",
+        "Postări cu restricție de vârstă, pe care TikTok le arată doar utilizatorilor conectați"
+      ],
+      "faq": [
+        {
+          "q": "Pot avea pozele și muzica într-un singur video?",
+          "a": "Da, e descărcarea principală: butonul Descarcă video pune toate pozele într-un MP4 peste sunetul complet. Durata sunetului se împarte egal între poze, iar fiecare alunecă lateral în următoarea."
+        },
+        {
+          "q": "De ce durează câteva secunde până pornește videoul?",
+          "a": "Pentru că este creat chiar atunci din poze și sunet. Butonul arată progresul, iar descărcarea pornește singură când e gata."
+        },
+        {
+          "q": "Sunetul e toată melodia sau doar fragmentul?",
+          "a": "Este sunetul original complet atașat postării, nu doar secundele din prezentare, ori de câte ori TikTok îl pune la dispoziție."
+        },
+        {
+          "q": "Pot alege doar unele poze?",
+          "a": "Da, pentru pozele separate: toate sunt bifate la început; debifează-le pe cele pe care nu le vrei și descarcă restul. Videoul conține mereu toate pozele."
+        },
+        {
+          "q": "În ce format sunt pozele?",
+          "a": "JPEG: aceleași imagini pe care TikTok le păstrează pentru postare, fără logoul adăugat când salvezi din aplicație."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Povești",
+      "navName": "Povești TikTok",
+      "cardBlurb": "Povești publice cât timp durează",
+      "metaTitle": "Descarcă povești TikTok | MostSaver",
+      "metaDescription": "Descarcă povești TikTok din conturi publice înainte să dispară după 24 de ore. Lipește linkul poveștii și salvează videoul sau poza. Gratuit și anonim.",
+      "h1": "Descarcă povești de pe TikTok",
+      "lead": "Salvează o poveste TikTok dintr-un cont public cât timp e încă online, ca video sau poză, folosind linkul din butonul Distribuie al poveștii.",
+      "steps": [
+        "Deschide povestea în TikTok, atinge Distribuie și copiază linkul.",
+        "Lipește linkul aici și atinge Descarcă.",
+        "Salvează povestea înainte să expire."
+      ],
+      "supports": [
+        "Povești din conturi publice încă active",
+        "Povești video și foto"
+      ],
+      "limits": [
+        "Povești mai vechi de 24 de ore sau deja șterse",
+        "Povești din conturi private sau doar pentru prieteni"
+      ],
+      "faq": [
+        {
+          "q": "Este folosit contul meu ca să descarc povestea?",
+          "a": "Nu. MostSaver nu-ți cere niciodată să te conectezi, deci contul tău nu are niciun rol în descărcare."
+        },
+        {
+          "q": "Cât timp am ca să salvez o poveste?",
+          "a": "Cât timp povestea e online, de obicei 24 de ore de la publicare. După aceea linkul nu mai merge pentru nimeni."
+        },
+        {
+          "q": "Pot descărca povestea unui cont privat?",
+          "a": "Nu. Se pot descărca doar poveștile din conturi publice."
+        },
+        {
+          "q": "De ce nu merge linkul unei povești?",
+          "a": "De obicei pentru că povestea a expirat sau autorul a șters-o. Dacă o mai vezi în aplicație, copiază din nou linkul."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Videoclipuri și reels",
+      "navName": "Videoclipuri Facebook",
+      "cardBlurb": "Videoclipuri și reels publice, în HD când există",
+      "metaTitle": "Descarcă videoclipuri și reels Facebook | MostSaver",
+      "metaDescription": "Descarcă videoclipuri și reels publice de pe Facebook ca MP4, în HD când Facebook îl oferă. Merge cu linkuri fb.watch și distribuite. Gratuit, fără conectare.",
+      "h1": "Descarcă videoclipuri și reels de pe Facebook",
+      "lead": "Lipește linkul unui videoclip sau reel public de pe Facebook, inclusiv linkuri scurte fb.watch, și salvează-l ca fișier MP4.",
+      "steps": [
+        "În Facebook, atinge Distribuie la videoclip sau reel și alege Copiază linkul.",
+        "Lipește linkul aici și atinge Descarcă.",
+        "Salvează MP4-ul pe dispozitiv."
+      ],
+      "supports": [
+        "Videoclipuri publice de pe pagini și profiluri",
+        "Reels Facebook",
+        "Linkuri scurte fb.watch și linkuri de distribuire"
+      ],
+      "limits": [
+        "Videoclipuri din grupuri private sau doar pentru prieteni",
+        "Videoclipuri live cât timp încă se transmit"
+      ],
+      "faq": [
+        {
+          "q": "Pot descărca un videoclip dintr-un grup privat?",
+          "a": "Nu. Dacă trebuie să fii conectat ca să-l vezi, nici MostSaver nu ajunge la el."
+        },
+        {
+          "q": "Videoclipul va fi în HD?",
+          "a": "Când Facebook păstrează o versiune HD a unui videoclip public, pe aceea o primești. Unele videoclipuri vechi există doar în calitate standard."
+        },
+        {
+          "q": "Merg linkurile fb.watch?",
+          "a": "Da. Lipește linkul fb.watch așa cum e, iar MostSaver îl urmează până la videoclipul original."
+        },
+        {
+          "q": "Merge cu reels?",
+          "a": "Da, reels de pe Facebook se descarcă la fel ca videoclipurile obișnuite, ca MP4 cu sunet."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Povești",
+      "navName": "Povești Facebook",
+      "cardBlurb": "Povești publice, înainte să expire",
+      "metaTitle": "Descarcă povești Facebook | MostSaver",
+      "metaDescription": "Salvează poveștile publice de pe Facebook ca video sau poză înainte să dispară. Lipește linkul poveștii și descarc-o în câteva secunde, fără conectare.",
+      "h1": "Descarcă povești de pe Facebook",
+      "lead": "Descarcă o poveste Facebook pe care autorul a distribuit-o public, ca video sau imagine, înainte să treacă cele 24 de ore.",
+      "steps": [
+        "Deschide povestea pe Facebook și copiază linkul din bara de adrese sau din meniul Distribuie.",
+        "Lipește-l aici și atinge Descarcă.",
+        "Salvează fiecare parte a poveștii pe care vrei s-o păstrezi."
+      ],
+      "supports": [
+        "Povești distribuite public de pagini și profiluri",
+        "Povești video și foto"
+      ],
+      "limits": [
+        "Povești doar pentru prieteni sau liste personalizate",
+        "Povești expirate sau șterse"
+      ],
+      "faq": [
+        {
+          "q": "Ce povești de pe Facebook pot descărca?",
+          "a": "Doar poveștile cu publicul setat pe Public. Cele vizibile doar prietenilor rămân private."
+        },
+        {
+          "q": "Pot descărca toate părțile unei povești odată?",
+          "a": "Când o poveste are mai multe părți, apar într-o listă ca să salvezi una sau pe toate."
+        },
+        {
+          "q": "Este folosit contul meu de Facebook?",
+          "a": "Nu. Nu te conectezi niciodată pe MostSaver, deci nimic nu e legat de contul tău."
+        },
+        {
+          "q": "Cum copiez linkul unei povești pe telefon?",
+          "a": "Deschide povestea, atinge cele trei puncte sau Distribuie și alege Copiază linkul. Pe calculator îl copiezi din bara de adrese."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Poze și carusele",
+      "navName": "Poze Instagram",
+      "cardBlurb": "Poze separate, carusele întregi sau doar cele alese",
+      "metaTitle": "Descarcă poze și carusele Instagram | MostSaver",
+      "metaDescription": "Descarcă poze de pe Instagram la dimensiune completă. Salvează un carusel întreg sau doar imaginile alese, direct din linkul postării. Gratuit, fără conectare.",
+      "h1": "Descarcă poze și carusele de pe Instagram",
+      "lead": "Lipește linkul unei postări Instagram ca să-i descarci pozele la dimensiunea în care le păstrează Instagram, fie o singură imagine, fie un carusel întreg.",
+      "steps": [
+        "Atinge pictograma de distribuire de sub postare și alege Copiază linkul.",
+        "Lipește linkul aici și atinge Descarcă.",
+        "Descarcă tot caruselul sau bifează doar pozele dorite."
+      ],
+      "supports": [
+        "Postări cu o singură poză",
+        "Carusele cu poze și videoclipuri",
+        "Alegerea anumitor imagini dintr-un carusel"
+      ],
+      "limits": [
+        "Postări din conturi private",
+        "Poze de profil și evidențieri"
+      ],
+      "faq": [
+        {
+          "q": "Pot descărca doar o poză dintr-un carusel?",
+          "a": "Da. După ce lipești linkul vezi fiecare element din carusel; debifează-le pe cele pe care nu le vrei."
+        },
+        {
+          "q": "Ce dimensiune au pozele?",
+          "a": "Cea mai mare versiune pe care Instagram o păstrează pentru postare, de obicei lată de 1080 de pixeli, fără decupaje sau interfață."
+        },
+        {
+          "q": "Ce se întâmplă cu videoclipurile dintr-un carusel?",
+          "a": "Apar în aceeași listă cu pozele și se descarcă ca MP4 împreună cu celelalte elemente selectate."
+        },
+        {
+          "q": "Merge cu postări din conturi private?",
+          "a": "Nu. MostSaver ajunge doar la postările pe care oricine le poate deschide fără să urmărească contul."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels și videoclipuri",
+      "navName": "Reels Instagram",
+      "cardBlurb": "Reels și postări video cu sunetul lor",
+      "metaTitle": "Descarcă reels Instagram ca MP4 | MostSaver",
+      "metaDescription": "Descarcă reels și postări video de pe Instagram ca MP4 cu sunet, în cea mai bună calitate oferită de Instagram. Lipește linkul și salvează. Gratuit.",
+      "h1": "Descarcă reels și videoclipuri de pe Instagram",
+      "lead": "Lipește linkul unui reel sau videoclip de pe Instagram și descarcă MP4-ul cu sunet, gata de văzut offline sau de păstrat în galerie.",
+      "steps": [
+        "Atinge avionul de hârtie sau cele trei puncte ale reelului și alege Copiază linkul.",
+        "Lipește linkul aici și atinge Descarcă.",
+        "Salvează MP4-ul când e gata."
+      ],
+      "supports": [
+        "Reels din conturi publice",
+        "Postări video și linkuri IGTV vechi",
+        "Sunetul reelului în MP4"
+      ],
+      "limits": [
+        "Reels din conturi private",
+        "Transmisiuni live"
+      ],
+      "faq": [
+        {
+          "q": "Reelul își păstrează muzica?",
+          "a": "Da. MP4-ul include sunetul exact cum se aude pe Instagram, cu tot cu muzică."
+        },
+        {
+          "q": "Reelul se descarcă fără filigran?",
+          "a": "Instagram nu pune filigran pe reels pe care le servește, deci fișierul tău nu are niciunul."
+        },
+        {
+          "q": "Trebuie să urmăresc contul?",
+          "a": "Nu, dar contul trebuie să fie public. Reels din conturi private nu se pot descărca."
+        },
+        {
+          "q": "Pot salva doar sunetul unui reel?",
+          "a": "Nu încă pe această pagină. Primești videoclipul complet, iar orice editor sau player video poate extrage sunetul."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Povești",
+      "navName": "Povești Instagram",
+      "cardBlurb": "Povești publice, poză sau video",
+      "metaTitle": "Descarcă povești Instagram | MostSaver",
+      "metaDescription": "Descarcă povești Instagram din conturi publice ca video sau poză cât timp sunt online. Lipește linkul poveștii și salveaz-o fără să te conectezi nicăieri.",
+      "h1": "Descarcă povești de pe Instagram",
+      "lead": "Salvează o poveste dintr-un cont Instagram public, poză sau video, cât timp e disponibilă, folosind linkul acelei povești.",
+      "steps": [
+        "Deschide povestea, atinge cele trei puncte și alege Copiază linkul.",
+        "Lipește linkul aici și atinge Descarcă.",
+        "Salvează povestea pe dispozitiv."
+      ],
+      "supports": [
+        "Povești din conturi publice încă active",
+        "Povești foto și video"
+      ],
+      "limits": [
+        "Povești din conturi private sau pentru Prieteni apropiați",
+        "Evidențieri și povești expirate"
+      ],
+      "faq": [
+        {
+          "q": "Pot descărca povești pentru Prieteni apropiați?",
+          "a": "Nu. Doar o listă aleasă de persoane le poate vedea, deci nu sunt publice."
+        },
+        {
+          "q": "Am nevoie de un cont Instagram?",
+          "a": "Nu. Nu te conectezi nicăieri; îți trebuie doar linkul poveștii."
+        },
+        {
+          "q": "De ce nu merge un link vechi de poveste?",
+          "a": "Poveștile expiră după 24 de ore, dacă autorul nu le salvează ca evidențiere. După expirare, linkul nu mai duce la fișier."
+        },
+        {
+          "q": "Pot descărca toate poveștile unui profil odată?",
+          "a": "Deocamdată nu. Fiecare poveste se descarcă din propriul link."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Videoclipuri",
+      "navName": "Videoclipuri X",
+      "cardBlurb": "Videoclipuri și GIF-uri din postări publice",
+      "metaTitle": "Descarcă video Twitter: videoclipuri X în MP4 | MostSaver",
+      "metaDescription": "Descarcă videoclipuri și GIF-uri din postări publice pe X, fostul Twitter. Lipește linkul, alege videoclipul dacă sunt mai multe și salvează MP4-ul.",
+      "h1": "Descarcă videoclipuri de pe X (Twitter)",
+      "lead": "Lipește linkul unei postări publice pe X, fostul Twitter, și salvează videoclipul sau GIF-ul. Când o postare are mai multe videoclipuri, alegi tu care.",
+      "steps": [
+        "La postare, atinge Distribuie, apoi Copiază linkul.",
+        "Lipește linkul aici și atinge Descarcă.",
+        "Alege videoclipul dacă postarea are mai multe și salvează-l."
+      ],
+      "supports": [
+        "Videoclipuri din postări publice de pe x.com și twitter.com",
+        "GIF-uri, salvate ca fișiere GIF",
+        "Postări cu mai multe videoclipuri"
+      ],
+      "limits": [
+        "Postări din conturi protejate",
+        "Spaces și transmisiuni live"
+      ],
+      "faq": [
+        {
+          "q": "Mai merg linkurile twitter.com?",
+          "a": "Da. Linkurile de pe twitter.com și x.com sunt tratate la fel."
+        },
+        {
+          "q": "Ce se întâmplă cu GIF-urile?",
+          "a": "X păstrează GIF-urile ca videoclipuri scurte; MostSaver le transformă înapoi într-un fișier GIF pe care îl poți distribui oriunde."
+        },
+        {
+          "q": "Postarea are mai multe videoclipuri. Pe care îl primesc?",
+          "a": "Le vezi pe toate într-o listă și alegi pe care să le salvezi."
+        },
+        {
+          "q": "Pot descărca dintr-un cont protejat?",
+          "a": "Nu. Postările din conturi protejate sunt vizibile doar urmăritorilor aprobați."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Link de descărcat",
+    "placeholder": "Lipește linkul aici",
+    "paste": "Lipește",
+    "submit": "Descarcă",
+    "loading": "Caut fișierul…",
+    "refreshing": "Reîmprospătez linkul…",
+    "readyTitle": "Gata de descărcat",
+    "download": "Descarcă",
+    "downloadSelected": "Descarcă selecția ({count})",
+    "selectAll": "Selectează tot",
+    "selectNone": "Golește selecția",
+    "audio": "Descarcă audio (MP3)",
+    "video": "Descarcă video (MP4)",
+    "videoHint": "Toate pozele într-un video, peste sunetul complet.",
+    "videoHintSilent": "Toate pozele într-un video, câteva secunde fiecare.",
+    "videoHintSingle": "Poza ca video, peste sunetul complet.",
+    "videoPreparing": "Pregătesc videoul… {percent}%",
+    "videoStatusPreparing": "Pregătesc videoul. Descărcarea va porni singură.",
+    "videoStarted": "Videoul e gata și descărcarea a început.",
+    "videoFailed": "Nu am putut pregăti videoul. Încearcă din nou.",
+    "videoBusy": "Se pregătesc multe videouri acum. Încearcă din nou peste un minut.",
+    "item": "Element {n}",
+    "multiHint": "Browserul poate cere permisiunea de a descărca mai multe fișiere.",
+    "startOver": "Descarcă altceva",
+    "suggestion": "Acest link se potrivește mai bine cu {tool}.",
+    "goTo": "Mergi la {tool}",
+    "thumbnail": "Miniatură",
+    "thumbnailLoading": "Se încarcă miniatura…",
+    "types": {
+      "video": "Video",
+      "photo": "Poză",
+      "gif": "GIF",
+      "audio": "Audio"
+    },
+    "errors": {
+      "invalid_url": "Nu pare un link pe care îl putem folosi. Lipește linkul complet din butonul Distribuie al aplicației.",
+      "wrong_network": "Acest link este de pe altă rețea.",
+      "private_or_gone": "Nu am putut ajunge la acel conținut. Poate fi privat, șters sau expirat.",
+      "rate_limited": "Prea multe cereri într-un timp scurt. Așteaptă un minut și încearcă din nou.",
+      "engine_down": "Serviciul de descărcare nu răspunde acum. Încearcă din nou peste câteva minute.",
+      "tool_disabled": "Acest instrument e temporar indisponibil. Lucrăm la el.",
+      "unsupported": "Acest tip de link nu poate fi încă descărcat aici."
+    }
+  },
+  "legal": {
+    "updated": "Ultima actualizare: 20 noiembrie 2026",
+    "contact": "Contact: {email}",
+    "terms": {
+      "title": "Termeni de utilizare",
+      "metaTitle": "Termeni de utilizare | MostSaver",
+      "metaDescription": "Termenii de folosire MostSaver: ce face instrumentul, responsabilitatea ta pentru conținutul descărcat și cum ne ceri să nu mai procesăm un link.",
+      "sections": [
+        {
+          "title": "Ce face MostSaver",
+          "body": "MostSaver găsește fișierul din spatele unui link public de pe TikTok, Instagram, Facebook sau X și te lasă să-l descarci. Nu găzduiește, nu stochează și nu publică conținut."
+        },
+        {
+          "title": "Responsabilitatea ta",
+          "body": "Poți descărca doar conținut public și răspunzi de felul în care îl folosești. Multe videoclipuri și poze sunt protejate de drepturi de autor: păstrează-le pentru uz personal și cere acordul autorului înainte să le republici."
+        },
+        {
+          "title": "Nicio afiliere",
+          "body": "MostSaver nu este afiliat, susținut sau legat de TikTok, Instagram, Facebook, Meta sau X. Numele și siglele lor aparțin proprietarilor."
+        },
+        {
+          "title": "Disponibilitate",
+          "body": "Serviciul este oferit așa cum este, fără garanții. Rețelele își schimbă funcționarea, iar un instrument poate înceta să meargă o vreme."
+        },
+        {
+          "title": "Cereri de eliminare",
+          "body": "Dacă deții un conținut și vrei ca MostSaver să nu-i mai proceseze linkul, scrie-ne și ne ocupăm de cererea ta."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Politica de confidențialitate",
+      "metaTitle": "Politica de confidențialitate | MostSaver",
+      "metaDescription": "Cum tratează MostSaver datele tale: fără conturi, fără cookie-uri de urmărire sau statistici și fără stocarea linkurilor lipite sau a fișierelor descărcate.",
+      "sections": [
+        {
+          "title": "Ce nu colectăm",
+          "body": "Nu există conturi, cookie-uri de urmărire, statistici sau reclame. Nu îți cerem niciodată datele de conectare la rețelele sociale."
+        },
+        {
+          "title": "Linkurile pe care le lipești",
+          "body": "Un link e folosit doar ca să găsim fișierul cerut. Nu se salvează și nu se scrie în jurnalele noastre. Când lipești un link pe pagina principală, browserul îl ține o clipă ca să deschidă instrumentul potrivit și îl șterge imediat ce instrumentul îl citește."
+        },
+        {
+          "title": "Fișiere",
+          "body": "Fișierele trec prin serverul nostru spre dispozitivul tău și nu sunt stocate. Pentru videoul unei prezentări TikTok, pozele și sunetul sunt procesate în memoria serverului și șterse imediat ce videoul e descărcat, sau după cel mult 10 minute."
+        },
+        {
+          "title": "Date tehnice",
+          "body": "Ca să protejăm serviciul de abuz, adresa ta IP e ținută în memorie un minut pentru a număra cererile. Nu e stocată și nici partajată."
+        },
+        {
+          "title": "Modificări",
+          "body": "Dacă această politică se schimbă, noua versiune va fi publicată pe această pagină cu data ei."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Instrumente",
+    "legalTitle": "Legal",
+    "languageTitle": "Limbă",
+    "terms": "Termeni",
+    "privacy": "Confidențialitate",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Numele și siglele produselor sunt mărci ale proprietarilor lor.",
+    "disclaimer": "MostSaver nu este afiliat cu TikTok, Instagram, Facebook sau X. Descarcă doar conținut public și respectă drepturile autorilor."
+  }
+}

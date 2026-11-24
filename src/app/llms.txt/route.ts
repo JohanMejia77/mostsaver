@@ -11,7 +11,7 @@ export function GET() {
     "",
     `> ${withNetworks(en.site.metaDescription, "en")}`,
     "",
-    "MostSaver is a free web tool. It downloads public content only, needs no account and keeps neither the links nor the files. Every tool exists in English and Spanish.",
+    "MostSaver is a free web tool. It downloads public content only, needs no account and keeps neither the links nor the files. Every page exists in 30 languages; the URL starts with the language code (/en, /es, /fr, /ja…).",
     "",
     "## Tools (English)",
     ...liveTools().map(

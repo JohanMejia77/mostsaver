@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: lataaja – {networks}",
+    "metaDescription": "Lataa videoita, kuvia ja reelsejä palveluista {networks}. Ilmainen, ilman vesileimaa ja ilman tiliä, suoraan puhelimesta."
+  },
+  "common": {
+    "home": "Etusivu",
+    "skipToContent": "Siirry sisältöön",
+    "languageLabel": "Kieli",
+    "breadcrumbLabel": "Murupolku",
+    "notFoundTitle": "Sivua ei löytynyt",
+    "notFoundBody": "Etsimääsi sivua ei ole olemassa tai se ei ole vielä saatavilla.",
+    "notFoundBack": "Takaisin kaikkiin työkaluihin",
+    "menuOpen": "Avaa valikko",
+    "menuClose": "Sulje valikko",
+    "navLabel": "Palvelut"
+  },
+  "close": {
+    "title": "Liitä linkki. Pidä tiedosto.",
+    "button": "Liitä linkki"
+  },
+  "landing": {
+    "h1": "Tallenna, mitä näet somessa",
+    "h1Highlight": "somessa",
+    "networksLabel": "Tai valitse palvelu",
+    "lead": "Liitä linkki palvelusta {networks} ja lataa video tai kuvat. Ilmainen, ilman tiliä, suoraan puhelimesta.",
+    "inputLabel": "Liitä mikä tahansa linkki",
+    "inputPlaceholder": "Liitä linkki: {networksOr}",
+    "inputSubmit": "Jatka",
+    "inputHint": "Avaamme sinulle oikean työkalun.",
+    "toolsTitle": "Työkalut palveluittain",
+    "faqTitle": "Usein kysyttyä",
+    "faq": [
+      {
+        "q": "Onko MostSaver ilmainen?",
+        "a": "Kyllä. Ei rekisteröitymistä, ei rajaa tiedostojen määrälle eikä asennettavaa sovellusta."
+      },
+      {
+        "q": "Pitääkö minun kirjautua tileilleni?",
+        "a": "Ei koskaan. MostSaver toimii vain julkisilla linkeillä, joten se ei tarvitse tiliäsi eikä salasanaasi."
+      },
+      {
+        "q": "Säilytättekö linkit tai tiedostot?",
+        "a": "Emme. Linkkiä käytetään vain tiedoston löytämiseen eikä sitä tallenneta, ja tiedostot kulkevat palvelimemme kautta laitteellesi tallentumatta."
+      },
+      {
+        "q": "Toimiiko se iPhonella ja Androidilla?",
+        "a": "Kyllä. Sivusto on tehty ensisijaisesti puhelimelle: liitä linkki Safariin tai Chromeen, niin lataus alkaa selaimessa."
+      },
+      {
+        "q": "Saanko ladata mitä tahansa?",
+        "a": "Vain julkista sisältöä, ja olet itse vastuussa sen käytöstä. Kunnioita tekijöiden oikeuksia ja pyydä lupa ennen uudelleenjulkaisua."
+      }
+    ],
+    "subline": "Videot, kuvat ja reelsit palveluista {networks}.",
+    "statement": "Ei vesileimaa. Ei rekisteröitymistä.",
+    "facts": [
+      {
+        "title": "Ilmainen",
+        "body": "Ei rekisteröitymistä, ei latausrajaa eikä asennettavaa sovellusta."
+      },
+      {
+        "title": "Ei tiliä",
+        "body": "Vain julkisia linkkejä: somen tilejäsi ei käytetä koskaan."
+      },
+      {
+        "title": "Mitään ei säilytetä",
+        "body": "Linkkejä ei tallenneta, ja tiedostot tulevat suoraan sinulle."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "TikTok-lataajat",
+      "hubLead": "Videot ilman vesileimaa, kuvadiaesitykset koko äänellä ja julkiset tarinat niin kauan kuin ne ovat näkyvissä. Valitse linkkiisi sopiva työkalu.",
+      "metaTitle": "TikTok-lataaja: videot, kuvat ja ääni | MostSaver",
+      "metaDescription": "Kaikki MostSaverin TikTok-työkalut: videot ilman vesileimaa, diaesitysten kuvat äänen kanssa MP3:na ja julkiset tarinat. Ilmainen, ei sovellusta, ei tiliä."
+    },
+    "instagram": {
+      "hubTitle": "Instagram-lataajat",
+      "hubLead": "Kuvat, kokonaiset karusellit ja reelsit julkisilta tileiltä. Valitse, mitä haluat pitää.",
+      "metaTitle": "Instagram-lataaja: kuvat ja reelsit | MostSaver",
+      "metaDescription": "MostSaverin Instagram-työkalut: lataa kuvia ja karuselleja kokonaan tai osittain sekä reelsejä MP4-muodossa äänen kanssa. Ilmainen, ei kirjautumista."
+    },
+    "facebook": {
+      "hubTitle": "Facebook-lataajat",
+      "hubLead": "Julkiset Facebook-videot ja -reelsit siinä muodossa kuin palvelu ne antaa.",
+      "metaTitle": "Facebook-lataaja: videot ja reelsit | MostSaver",
+      "metaDescription": "MostSaverin Facebook-työkalut: lataa julkisia videoita ja reelsejä MP4-muodossa, HD-laatuisina jos sellainen on. Toimii myös fb.watch-linkeillä. Ilmainen."
+    },
+    "x": {
+      "hubTitle": "X (Twitter) -lataajat",
+      "hubLead": "Videot ja GIF-kuvat julkisista X-julkaisuista.",
+      "metaTitle": "X (Twitter) -lataaja | MostSaver",
+      "metaDescription": "MostSaverin työkalut X:lle, entiselle Twitterille: lataa videoita ja GIF-kuvia julkisista julkaisuista MP4- tai GIF-muodossa suoraan linkistä. Ilmainen."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Valitse työkalu"
+  },
+  "toolPage": {
+    "howTitle": "Näin lataat",
+    "supportsTitle": "Mikä toimii",
+    "limitsTitle": "Mikä ei toimi",
+    "moreFromNetwork": "Lisää: {network}",
+    "otherNetworks": "Muut palvelut",
+    "faqTitle": "Kysymyksiä tästä työkalusta",
+    "stepTitles": [
+      "Kopioi linkki",
+      "Liitä se tähän",
+      "Tallenna tiedosto"
+    ],
+    "copyLink": "Kopioi linkki",
+    "share": "Jaa"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Videot",
+      "navName": "TikTok-videot",
+      "cardBlurb": "Ilman vesileimaa, juuri kuten TikTok ne antaa",
+      "metaTitle": "Lataa TikTok-video ilman vesileimaa | MostSaver",
+      "metaDescription": "Lataa TikTok-videoita ilman vesileimaa. Liitä linkki ja saat TikTokin antaman MP4-tiedoston ilman uudelleenpakkausta. Ilmainen, ei sovellusta eikä tiliä.",
+      "h1": "Lataa TikTok-videoita ilman vesileimaa",
+      "lead": "Liitä TikTok-linkki ja tallenna video MP4-tiedostoksi ilman vesileimaa tai logoa, juuri sellaisena kuin TikTok sen antaa.",
+      "steps": [
+        "Napauta TikTokissa Jaa ja sitten Kopioi linkki.",
+        "Liitä linkki yllä olevaan kenttään ja napauta Lataa.",
+        "Tallenna MP4 puhelimeen tai tietokoneelle."
+      ],
+      "supports": [
+        "Julkiset TikTok-videot, myös vm.tiktok.com-lyhytlinkit",
+        "MP4-tiedostot ilman vesileimaa",
+        "Videon alkuperäinen ääni"
+      ],
+      "limits": [
+        "Yksityiset videot tai yksityisten tilien videot",
+        "Livelähetykset"
+      ],
+      "faq": [
+        {
+          "q": "Heikkeneekö videon laatu?",
+          "a": "Ei. MostSaver antaa sinulle TikTokin tarjoaman tiedoston koodaamatta sitä uudelleen, joten tarkkuus ja terävyys ovat samat kuin sovelluksessa."
+        },
+        {
+          "q": "Miksi vesileimaa ei ole?",
+          "a": "TikTok säilyttää jokaisesta julkisesta videosta puhtaan kopion ja lisää logon vain kopioon, jonka sen oma tallennuspainike vie. MostSaver hakee puhtaan kopion."
+        },
+        {
+          "q": "Voinko ladata videon yksityiseltä tililtä?",
+          "a": "Et. Vain videoita, jotka kuka tahansa voi avata kirjautumatta. Jos tili on yksityinen tai video poistettu, näet siitä viestin."
+        },
+        {
+          "q": "Minne video menee iPhonessa?",
+          "a": "Safari tallentaa sen Tiedostot-apin Lataukset-kansioon. Napauta siellä Jaa ja Tallenna video siirtääksesi sen Kuviin."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Kuvat",
+      "navName": "TikTok-kuvat",
+      "cardBlurb": "Videona koko äänellä tai kuva kerrallaan",
+      "metaTitle": "TikTok-diaesitys videoksi, kuviksi ja ääneksi | MostSaver",
+      "metaDescription": "Tee TikTok-kuvadiaesityksestä MP4-video koko äänellä tai tallenna jokainen kuva ja ääni MP3:na. Ilmainen, ilman vesileimaa ja ilman tiliä.",
+      "h1": "Lataa TikTok-kuvia ja diaesityksiä",
+      "lead": "Liitä TikTok-kuvajulkaisun linkki ja lataa se MP4-videona koko äänen päälle, tai tallenna jokainen kuva ilman vesileimaa ja ääni MP3:na.",
+      "steps": [
+        "Avaa kuvajulkaisu TikTokissa ja kopioi linkki Jaa-valikosta.",
+        "Liitä se tähän ja napauta Lataa nähdäksesi kaikki kuvat.",
+        "Lataa video äänen kanssa tai valitse yksittäisiä kuvia ja ääni."
+      ],
+      "supports": [
+        "Julkisten tilien kuvajulkaisut ja diaesitykset",
+        "MP4-video, jossa kaikki kuvat koko äänen päällä, kuvien muodossa (enintään 1080p) 24 fps:llä",
+        "Jokainen kuva ilman vesileimaa, yksitellen tai kaikki kerralla",
+        "Koko alkuperäinen ääni MP3:na"
+      ],
+      "limits": [
+        "Yksityisten tilien julkaisut",
+        "Ikärajoitetut julkaisut, jotka TikTok näyttää vain kirjautuneille"
+      ],
+      "faq": [
+        {
+          "q": "Saanko kuvat ja musiikin samaan videoon?",
+          "a": "Kyllä, se on päälataus: Lataa video -painike kokoaa kaikki kuvat yhdeksi MP4:ksi koko äänen päälle. Äänen kesto jaetaan tasan kuvien kesken, ja jokainen kuva liukuu sivuttain seuraavaan."
+        },
+        {
+          "q": "Miksi videon lataus alkaa vasta muutaman sekunnin päästä?",
+          "a": "Koska video tehdään juuri silloin kuvista ja äänestä. Painike näyttää edistymisen, ja lataus alkaa itsestään, kun video on valmis."
+        },
+        {
+          "q": "Onko ääni koko kappale vai vain pätkä?",
+          "a": "Se on julkaisuun liitetty koko alkuperäinen ääni, ei vain diaesityksessä kuuluvat sekunnit, aina kun TikTok tuo sen saataville."
+        },
+        {
+          "q": "Voinko valita vain osan kuvista?",
+          "a": "Kyllä, yksittäisissä kuvissa: kaikki ovat aluksi valittuina; poista valinta niistä, joita et halua, ja lataa loput. Videossa ovat aina kaikki kuvat."
+        },
+        {
+          "q": "Missä muodossa kuvat ovat?",
+          "a": "JPEG: samat kuvat, jotka TikTok tallentaa julkaisulle, ilman logoa, jonka TikTok lisää tallennettaessa sovelluksesta."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Tarinat",
+      "navName": "TikTok-tarinat",
+      "cardBlurb": "Julkiset tarinat niin kauan kuin ne kestävät",
+      "metaTitle": "Lataa TikTok-tarinoita | MostSaver",
+      "metaDescription": "Lataa julkisten tilien TikTok-tarinoita ennen kuin ne katoavat 24 tunnin jälkeen. Liitä tarinan linkki ja tallenna video tai kuva. Ilmainen ja anonyymi.",
+      "h1": "Lataa TikTok-tarinoita",
+      "lead": "Tallenna julkisen tilin TikTok-tarina, kun se on vielä näkyvissä, videona tai kuvana tarinan Jaa-painikkeen linkillä.",
+      "steps": [
+        "Avaa tarina TikTokissa, napauta Jaa ja kopioi linkki.",
+        "Liitä linkki tähän ja napauta Lataa.",
+        "Tallenna tarina ennen kuin se vanhenee."
+      ],
+      "supports": [
+        "Julkisten tilien tarinat, jotka ovat yhä näkyvissä",
+        "Video- ja kuvatarinat"
+      ],
+      "limits": [
+        "Yli 24 tuntia vanhat tai jo poistetut tarinat",
+        "Yksityisten tilien tai vain kavereille jaetut tarinat"
+      ],
+      "faq": [
+        {
+          "q": "Käytetäänkö tiliäni tarinan lataamiseen?",
+          "a": "Ei. MostSaver ei koskaan pyydä kirjautumaan, joten tililläsi ei ole mitään roolia latauksessa."
+        },
+        {
+          "q": "Kuinka kauan minulla on aikaa tallentaa tarina?",
+          "a": "Niin kauan kuin tarina on näkyvissä, yleensä 24 tuntia julkaisusta. Sen jälkeen linkki lakkaa toimimasta kaikilta."
+        },
+        {
+          "q": "Voinko ladata tarinan yksityiseltä tililtä?",
+          "a": "Et. Vain julkisten tilien tarinoita voi ladata."
+        },
+        {
+          "q": "Miksi tarinan linkki ei toimi?",
+          "a": "Yleensä siksi, että tarina on vanhentunut tai tekijä on poistanut sen. Jos näet sen vielä sovelluksessa, kopioi linkki uudelleen."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Videot ja reelsit",
+      "navName": "Facebook-videot",
+      "cardBlurb": "Julkiset videot ja reelsit, HD-laatuisina kun mahdollista",
+      "metaTitle": "Lataa Facebook-videoita ja -reelsejä | MostSaver",
+      "metaDescription": "Lataa julkisia Facebook-videoita ja -reelsejä MP4-muodossa, HD-laatuisina kun Facebook tarjoaa sitä. Toimii fb.watch- ja jakolinkeillä. Ilmainen.",
+      "h1": "Lataa Facebook-videoita ja -reelsejä",
+      "lead": "Liitä julkisen Facebook-videon tai -reelsin linkki, myös fb.watch-lyhytlinkki, ja tallenna se MP4-tiedostoksi.",
+      "steps": [
+        "Napauta Facebookissa videon tai reelsin kohdalla Jaa ja valitse Kopioi linkki.",
+        "Liitä linkki tähän ja napauta Lataa.",
+        "Tallenna MP4 laitteellesi."
+      ],
+      "supports": [
+        "Sivujen ja profiilien julkiset videot",
+        "Facebook-reelsit",
+        "fb.watch-lyhytlinkit ja jakolinkit"
+      ],
+      "limits": [
+        "Yksityisten ryhmien tai vain kavereille jaetut videot",
+        "Livevideot lähetyksen aikana"
+      ],
+      "faq": [
+        {
+          "q": "Voinko ladata videon yksityisestä ryhmästä?",
+          "a": "Et. Jos sen katsominen vaatii kirjautumista, MostSaver ei myöskään pääse siihen."
+        },
+        {
+          "q": "Onko video HD-laatuinen?",
+          "a": "Kun Facebook säilyttää julkisesta videosta HD-version, saat sen. Jotkin vanhemmat videot ovat olemassa vain peruslaatuisina."
+        },
+        {
+          "q": "Toimivatko fb.watch-linkit?",
+          "a": "Kyllä. Liitä fb.watch-linkki sellaisenaan, niin MostSaver seuraa sitä alkuperäiseen videoon."
+        },
+        {
+          "q": "Toimiiko se reelseillä?",
+          "a": "Kyllä, Facebook-reelsit latautuvat kuten tavalliset videot, MP4-muodossa äänen kanssa."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Tarinat",
+      "navName": "Facebook-tarinat",
+      "cardBlurb": "Julkiset tarinat ennen kuin ne vanhenevat",
+      "metaTitle": "Lataa Facebook-tarinoita | MostSaver",
+      "metaDescription": "Tallenna julkisia Facebook-tarinoita videona tai kuvana ennen kuin ne katoavat. Liitä tarinan linkki ja lataa se sekunneissa kirjautumatta tilillesi.",
+      "h1": "Lataa Facebook-tarinoita",
+      "lead": "Lataa Facebook-tarina, jonka tekijä on jakanut julkisesti, videona tai kuvana ennen kuin 24 tuntia on kulunut.",
+      "steps": [
+        "Avaa tarina Facebookissa ja kopioi linkki osoiteriviltä tai Jaa-valikosta.",
+        "Liitä se tähän ja napauta Lataa.",
+        "Tallenna jokainen tarinan osa, jonka haluat pitää."
+      ],
+      "supports": [
+        "Sivujen ja profiilien julkisesti jakamat tarinat",
+        "Video- ja kuvatarinat"
+      ],
+      "limits": [
+        "Vain kavereille tai mukautetuille listoille jaetut tarinat",
+        "Vanhentuneet tai poistetut tarinat"
+      ],
+      "faq": [
+        {
+          "q": "Mitä Facebook-tarinoita voin ladata?",
+          "a": "Vain tarinoita, joiden yleisöksi on asetettu Julkinen. Vain kavereille näkyvät tarinat pysyvät yksityisinä."
+        },
+        {
+          "q": "Voinko ladata tarinan kaikki osat kerralla?",
+          "a": "Kun tarinassa on useita osia, ne näkyvät listana, josta voit tallentaa yhden tai kaikki."
+        },
+        {
+          "q": "Käytetäänkö Facebook-tiliäni?",
+          "a": "Ei. Et kirjaudu MostSaveriin koskaan, joten mitään ei liitetä tiliisi."
+        },
+        {
+          "q": "Miten kopioin tarinan linkin puhelimella?",
+          "a": "Avaa tarina, napauta kolmea pistettä tai Jaa ja valitse Kopioi linkki. Tietokoneella kopioit sen osoiteriviltä."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Kuvat ja karusellit",
+      "navName": "Instagram-kuvat",
+      "cardBlurb": "Yksittäiset kuvat, kokonaiset karusellit tai vain valitut",
+      "metaTitle": "Lataa Instagram-kuvia ja -karuselleja | MostSaver",
+      "metaDescription": "Lataa Instagram-kuvia täysikokoisina. Tallenna koko karuselli tai vain valitsemasi kuvat suoraan julkaisun linkistä. Ilmainen, kirjautumista ei tarvita.",
+      "h1": "Lataa Instagram-kuvia ja -karuselleja",
+      "lead": "Liitä Instagram-julkaisun linkki ja lataa sen kuvat siinä koossa kuin Instagram ne säilyttää, oli kyseessä yksi kuva tai koko karuselli.",
+      "steps": [
+        "Napauta julkaisun alla olevaa jakokuvaketta ja valitse Kopioi linkki.",
+        "Liitä linkki tähän ja napauta Lataa.",
+        "Lataa koko karuselli tai valitse vain haluamasi kuvat."
+      ],
+      "supports": [
+        "Yhden kuvan julkaisut",
+        "Karusellit, joissa on kuvia ja videoita",
+        "Tiettyjen kuvien valitseminen karusellista"
+      ],
+      "limits": [
+        "Yksityisten tilien julkaisut",
+        "Profiilikuvat ja kohokohdat"
+      ],
+      "faq": [
+        {
+          "q": "Voinko ladata vain yhden kuvan karusellista?",
+          "a": "Kyllä. Kun olet liittänyt linkin, näet karusellin jokaisen kohteen; poista valinta niistä, joita et halua."
+        },
+        {
+          "q": "Minkä kokoisia kuvat ovat?",
+          "a": "Suurin versio, jonka Instagram säilyttää julkaisulle, yleensä 1080 pikseliä leveä, ilman rajausta tai sovelluksen käyttöliittymää."
+        },
+        {
+          "q": "Mitä karusellin videoille tapahtuu?",
+          "a": "Ne näkyvät samassa listassa kuin kuvat ja latautuvat MP4-muodossa muiden valitsemiesi kohteiden kanssa."
+        },
+        {
+          "q": "Toimiiko se yksityisten tilien julkaisuilla?",
+          "a": "Ei. MostSaver pääsee vain julkaisuihin, jotka kuka tahansa voi avata tiliä seuraamatta."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reelsit ja videot",
+      "navName": "Instagram-reelsit",
+      "cardBlurb": "Reelsit ja videojulkaisut äänen kanssa",
+      "metaTitle": "Lataa Instagram-reelsejä MP4-muodossa | MostSaver",
+      "metaDescription": "Lataa Instagram-reelsejä ja videojulkaisuja MP4-muodossa äänen kanssa parhaassa laadussa, jota Instagram tarjoaa. Liitä linkki ja tallenna. Ilmainen.",
+      "h1": "Lataa Instagram-reelsejä ja -videoita",
+      "lead": "Liitä Instagram-reelsin tai -videon linkki ja lataa MP4 äänen kanssa, valmiina katsottavaksi offline-tilassa tai säilytettäväksi galleriassa.",
+      "steps": [
+        "Napauta reelsin paperilennokkia tai kolmea pistettä ja valitse Kopioi linkki.",
+        "Liitä linkki tähän ja napauta Lataa.",
+        "Tallenna MP4, kun se on valmis."
+      ],
+      "supports": [
+        "Julkisten tilien reelsit",
+        "Videojulkaisut ja vanhat IGTV-linkit",
+        "Reelsin ääni MP4-tiedostossa"
+      ],
+      "limits": [
+        "Yksityisten tilien reelsit",
+        "Livelähetykset"
+      ],
+      "faq": [
+        {
+          "q": "Säilyykö reelsin musiikki?",
+          "a": "Kyllä. MP4 sisältää äänen juuri sellaisena kuin se soi Instagramissa, musiikki mukaan lukien."
+        },
+        {
+          "q": "Latautuuko reels ilman vesileimaa?",
+          "a": "Instagram ei lisää vesileimaa tarjoamiinsa reelseihin, joten saamassasi tiedostossa ei ole sellaista."
+        },
+        {
+          "q": "Pitääkö minun seurata tiliä?",
+          "a": "Ei, mutta tilin on oltava julkinen. Yksityisten tilien reelsejä ei voi ladata."
+        },
+        {
+          "q": "Voinko tallentaa vain reelsin äänen?",
+          "a": "Ei vielä tällä sivulla. Saat koko videon, ja mikä tahansa videonmuokkain tai soitin osaa erottaa siitä äänen."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Tarinat",
+      "navName": "Instagram-tarinat",
+      "cardBlurb": "Julkiset tarinat, kuva tai video",
+      "metaTitle": "Lataa Instagram-tarinoita | MostSaver",
+      "metaDescription": "Lataa julkisten tilien Instagram-tarinoita videona tai kuvana, kun ne ovat näkyvissä. Liitä tarinan linkki ja tallenna se kirjautumatta mihinkään.",
+      "h1": "Lataa Instagram-tarinoita",
+      "lead": "Tallenna julkisen Instagram-tilin tarina, kuva tai video, kun se on vielä saatavilla, kyseisen tarinan linkillä.",
+      "steps": [
+        "Avaa tarina, napauta kolmea pistettä ja valitse Kopioi linkki.",
+        "Liitä linkki tähän ja napauta Lataa.",
+        "Tallenna tarina laitteellesi."
+      ],
+      "supports": [
+        "Julkisten tilien tarinat, jotka ovat yhä näkyvissä",
+        "Kuva- ja videotarinat"
+      ],
+      "limits": [
+        "Yksityisten tilien tai Lähimpien ystävien tarinat",
+        "Kohokohdat ja vanhentuneet tarinat"
+      ],
+      "faq": [
+        {
+          "q": "Voinko ladata Lähimmille ystäville jaettuja tarinoita?",
+          "a": "Et. Ne näkee vain valittu joukko ihmisiä, joten ne eivät ole julkisia."
+        },
+        {
+          "q": "Tarvitsenko Instagram-tilin?",
+          "a": "Et. Et kirjaudu minnekään; tarvitset vain tarinan linkin."
+        },
+        {
+          "q": "Miksi vanha tarinalinkki ei toimi?",
+          "a": "Tarinat vanhenevat 24 tunnin jälkeen, ellei tekijä tallenna niitä kohokohdaksi. Vanhenemisen jälkeen linkki ei enää johda tiedostoon."
+        },
+        {
+          "q": "Voinko ladata profiilin kaikki tarinat kerralla?",
+          "a": "Toistaiseksi et. Jokainen tarina ladataan omasta linkistään."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Videot",
+      "navName": "X-videot",
+      "cardBlurb": "Videot ja GIF-kuvat julkisista julkaisuista",
+      "metaTitle": "Lataa Twitter-video: X-videot MP4-muodossa | MostSaver",
+      "metaDescription": "Lataa videoita ja GIF-kuvia julkisista julkaisuista X:ssä, entisessä Twitterissä. Liitä linkki, valitse video jos niitä on useita, ja tallenna MP4.",
+      "h1": "Lataa videoita X:stä (Twitter)",
+      "lead": "Liitä julkisen X-julkaisun (entinen Twitter) linkki ja tallenna sen video tai GIF. Kun julkaisussa on useita videoita, valitset itse.",
+      "steps": [
+        "Napauta julkaisun kohdalla Jaa ja sitten Kopioi linkki.",
+        "Liitä linkki tähän ja napauta Lataa.",
+        "Valitse video, jos niitä on useampi, ja tallenna se."
+      ],
+      "supports": [
+        "Videot x.com- ja twitter.com-sivustojen julkisissa julkaisuissa",
+        "GIF-kuvat GIF-tiedostoina",
+        "Julkaisut, joissa on useita videoita"
+      ],
+      "limits": [
+        "Suojattujen tilien julkaisut",
+        "Spaces ja livelähetykset"
+      ],
+      "faq": [
+        {
+          "q": "Toimivatko twitter.com-linkit yhä?",
+          "a": "Kyllä. twitter.com- ja x.com-linkit käsitellään samalla tavalla."
+        },
+        {
+          "q": "Mitä GIF-kuville tapahtuu?",
+          "a": "X tallentaa GIF-kuvat lyhyinä videoina; MostSaver muuttaa ne takaisin GIF-tiedostoksi, jonka voit jakaa missä tahansa."
+        },
+        {
+          "q": "Julkaisussa on useita videoita. Minkä saan?",
+          "a": "Näet ne kaikki listassa ja valitset, mitkä tallennat."
+        },
+        {
+          "q": "Voinko ladata suojatulta tililtä?",
+          "a": "Et. Suojattujen tilien julkaisut näkyvät vain hyväksytyille seuraajille."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Ladattava linkki",
+    "placeholder": "Liitä linkki tähän",
+    "paste": "Liitä",
+    "submit": "Lataa",
+    "loading": "Etsitään tiedostoa…",
+    "refreshing": "Päivitetään linkkiä…",
+    "readyTitle": "Valmis ladattavaksi",
+    "download": "Lataa",
+    "downloadSelected": "Lataa valitut ({count})",
+    "selectAll": "Valitse kaikki",
+    "selectNone": "Tyhjennä valinta",
+    "audio": "Lataa ääni (MP3)",
+    "video": "Lataa video (MP4)",
+    "videoHint": "Kaikki kuvat yhdessä videossa koko äänen päällä.",
+    "videoHintSilent": "Kaikki kuvat yhdessä videossa, kukin muutaman sekunnin.",
+    "videoHintSingle": "Kuva videona koko äänen päällä.",
+    "videoPreparing": "Valmistellaan videota… {percent} %",
+    "videoStatusPreparing": "Videota valmistellaan. Lataus alkaa itsestään.",
+    "videoStarted": "Video on valmis ja lataus on alkanut.",
+    "videoFailed": "Videon valmistelu epäonnistui. Yritä uudelleen.",
+    "videoBusy": "Juuri nyt valmistellaan paljon videoita. Yritä uudelleen minuutin kuluttua.",
+    "item": "Kohde {n}",
+    "multiHint": "Selain voi pyytää lupaa useiden tiedostojen lataamiseen.",
+    "startOver": "Lataa jotain muuta",
+    "suggestion": "Tämä linkki sopii paremmin työkaluun {tool}.",
+    "goTo": "Siirry: {tool}",
+    "thumbnail": "Pikkukuva",
+    "thumbnailLoading": "Ladataan pikkukuvaa…",
+    "types": {
+      "video": "Video",
+      "photo": "Kuva",
+      "gif": "GIF",
+      "audio": "Ääni"
+    },
+    "errors": {
+      "invalid_url": "Tämä ei näytä linkiltä, jota voimme käyttää. Liitä koko linkki sovelluksen Jaa-painikkeesta.",
+      "wrong_network": "Linkki on toisesta palvelusta.",
+      "private_or_gone": "Emme päässeet sisältöön. Se voi olla yksityinen, poistettu tai vanhentunut.",
+      "rate_limited": "Liian monta pyyntöä lyhyessä ajassa. Odota minuutti ja yritä uudelleen.",
+      "engine_down": "Latauspalvelu ei vastaa juuri nyt. Yritä uudelleen muutaman minuutin päästä.",
+      "tool_disabled": "Tämä työkalu ei ole tilapäisesti käytettävissä. Työskentelemme asian parissa.",
+      "unsupported": "Tämäntyyppistä linkkiä ei voi vielä ladata täällä."
+    }
+  },
+  "legal": {
+    "updated": "Päivitetty viimeksi: 20. marraskuuta 2026",
+    "contact": "Yhteystiedot: {email}",
+    "terms": {
+      "title": "Käyttöehdot",
+      "metaTitle": "Käyttöehdot | MostSaver",
+      "metaDescription": "MostSaverin käyttöehdot: mitä työkalu tekee, vastuusi lataamastasi sisällöstä ja miten voit pyytää meitä lopettamaan linkin käsittelyn.",
+      "sections": [
+        {
+          "title": "Mitä MostSaver tekee",
+          "body": "MostSaver löytää tiedoston TikTokin, Instagramin, Facebookin tai X:n julkisen linkin takaa ja antaa sinun ladata sen. Se ei isännöi, tallenna eikä julkaise sisältöä."
+        },
+        {
+          "title": "Sinun vastuusi",
+          "body": "Voit ladata vain julkista sisältöä, ja olet vastuussa sen käytöstä. Monet videot ja kuvat ovat tekijänoikeuden suojaamia: pidä ne henkilökohtaisessa käytössä ja kysy tekijältä ennen uudelleenjulkaisua."
+        },
+        {
+          "title": "Ei yhteyttä",
+          "body": "MostSaver ei ole sidoksissa TikTokiin, Instagramiin, Facebookiin, Metaan tai X:ään, eivätkä ne tue sitä. Niiden nimet ja logot kuuluvat omistajilleen."
+        },
+        {
+          "title": "Saatavuus",
+          "body": "Palvelu tarjotaan sellaisenaan ilman takuita. Palvelut muuttavat toimintaansa, ja työkalu voi lakata toimimasta joksikin aikaa."
+        },
+        {
+          "title": "Poistopyynnöt",
+          "body": "Jos omistat sisällön ja haluat, että MostSaver lopettaa sen linkin käsittelyn, kirjoita meille, niin hoidamme pyyntösi."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Tietosuojakäytäntö",
+      "metaTitle": "Tietosuojakäytäntö | MostSaver",
+      "metaDescription": "Miten MostSaver käsittelee tietojasi: ei tilejä, ei seurantaevästeitä tai analytiikkaa, eikä liittämiesi linkkien tai lataamiesi tiedostojen tallennusta.",
+      "sections": [
+        {
+          "title": "Mitä emme kerää",
+          "body": "Tilejä, seurantaevästeitä, analytiikkaa tai mainoksia ei ole. Emme koskaan pyydä somepalvelujesi kirjautumistietoja."
+        },
+        {
+          "title": "Liittämäsi linkit",
+          "body": "Linkkiä käytetään vain pyytämäsi tiedoston löytämiseen. Sitä ei tallenneta eikä kirjata lokeihimme. Kun liität linkin etusivulle, selaimesi pitää sen hetken avatakseen oikean työkalun ja poistaa sen heti, kun työkalu on lukenut sen."
+        },
+        {
+          "title": "Tiedostot",
+          "body": "Tiedostot kulkevat palvelimemme kautta laitteellesi eikä niitä tallenneta. TikTok-diaesityksen videota varten kuvat ja ääni käsitellään palvelimen muistissa ja poistetaan heti, kun video on ladattu, tai viimeistään 10 minuutin kuluttua."
+        },
+        {
+          "title": "Tekniset tiedot",
+          "body": "Väärinkäytösten estämiseksi IP-osoitteesi pidetään muistissa minuutin ajan pyyntöjen laskemista varten. Sitä ei tallenneta eikä jaeta."
+        },
+        {
+          "title": "Muutokset",
+          "body": "Jos tämä käytäntö muuttuu, uusi versio julkaistaan tällä sivulla päivämäärineen."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Työkalut",
+    "legalTitle": "Oikeudelliset tiedot",
+    "languageTitle": "Kieli",
+    "terms": "Käyttöehdot",
+    "privacy": "Tietosuoja",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Tuotenimet ja logot ovat omistajiensa tavaramerkkejä.",
+    "disclaimer": "MostSaver ei ole sidoksissa TikTokiin, Instagramiin, Facebookiin tai X:ään. Lataa vain julkista sisältöä ja kunnioita tekijöiden oikeuksia."
+  }
+}

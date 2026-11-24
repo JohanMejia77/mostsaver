@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: nedladdare för {networks}",
+    "metaDescription": "Ladda ner videor, foton och reels från {networks}. Gratis, utan vattenstämpel och utan konto, direkt från mobilen."
+  },
+  "common": {
+    "home": "Hem",
+    "skipToContent": "Hoppa till innehållet",
+    "languageLabel": "Språk",
+    "breadcrumbLabel": "Brödsmulor",
+    "notFoundTitle": "Sidan hittades inte",
+    "notFoundBody": "Sidan du letar efter finns inte eller är inte tillgänglig ännu.",
+    "notFoundBack": "Tillbaka till alla verktyg",
+    "menuOpen": "Öppna menyn",
+    "menuClose": "Stäng menyn",
+    "navLabel": "Nätverk"
+  },
+  "close": {
+    "title": "Klistra in länken. Behåll filen.",
+    "button": "Klistra in en länk"
+  },
+  "landing": {
+    "h1": "Spara det du ser i sociala medier",
+    "h1Highlight": "sociala medier",
+    "networksLabel": "Eller välj ett nätverk",
+    "lead": "Klistra in en länk från {networks} och ladda ner videon eller fotona. Gratis, utan konto, direkt från mobilen.",
+    "inputLabel": "Klistra in valfri länk",
+    "inputPlaceholder": "Klistra in en länk från {networksOr}",
+    "inputSubmit": "Fortsätt",
+    "inputHint": "Vi öppnar rätt verktyg åt dig.",
+    "toolsTitle": "Verktyg per nätverk",
+    "faqTitle": "Vanliga frågor",
+    "faq": [
+      {
+        "q": "Är MostSaver gratis?",
+        "a": "Ja. Ingen registrering, ingen gräns för antal filer och ingen app att installera."
+      },
+      {
+        "q": "Måste jag logga in på mina konton?",
+        "a": "Aldrig. MostSaver fungerar bara med offentliga länkar, så det behöver varken ditt konto eller ditt lösenord."
+      },
+      {
+        "q": "Sparar ni länkarna eller filerna?",
+        "a": "Nej. En länk används bara för att hitta filen och sparas inte, och filerna går via vår server till din enhet utan att lagras."
+      },
+      {
+        "q": "Fungerar det på iPhone och Android?",
+        "a": "Ja. Sajten är gjord för mobilen först: klistra in länken i Safari eller Chrome så startar nedladdningen i webbläsaren."
+      },
+      {
+        "q": "Får jag ladda ner vad jag vill?",
+        "a": "Bara offentligt innehåll, och du ansvarar för hur du använder det. Respektera upphovspersonernas rättigheter och be om lov innan du publicerar igen."
+      }
+    ],
+    "subline": "Videor, foton och reels från {networks}.",
+    "statement": "Ingen vattenstämpel. Ingen registrering.",
+    "facts": [
+      {
+        "title": "Gratis",
+        "body": "Ingen registrering, ingen nedladdningsgräns och ingen app att installera."
+      },
+      {
+        "title": "Inget konto",
+        "body": "Bara offentliga länkar: dina konton i sociala medier används aldrig."
+      },
+      {
+        "title": "Inget sparas",
+        "body": "Länkar sparas inte och filerna går direkt till dig."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Nedladdare för TikTok",
+      "hubLead": "Videor utan vattenstämpel, fotobildspel med hela ljudet och offentliga stories medan de finns kvar. Välj verktyget som passar din länk.",
+      "metaTitle": "TikTok-nedladdare: videor, foton och ljud | MostSaver",
+      "metaDescription": "Alla MostSaver-verktyg för TikTok: videor utan vattenstämpel, bildspelsfoton med ljudet som MP3 och offentliga stories. Gratis, utan app och utan konto."
+    },
+    "instagram": {
+      "hubTitle": "Nedladdare för Instagram",
+      "hubLead": "Foton, hela karuseller och reels från offentliga konton. Välj vad du vill behålla.",
+      "metaTitle": "Instagram-nedladdare: foton och reels | MostSaver",
+      "metaDescription": "MostSaver-verktyg för Instagram: ladda ner foton och karuseller helt eller delvis, och reels som MP4 med ljud. Gratis och utan att logga in på Instagram."
+    },
+    "facebook": {
+      "hubTitle": "Nedladdare för Facebook",
+      "hubLead": "Offentliga videor och reels från Facebook, i det format nätverket levererar.",
+      "metaTitle": "Facebook-nedladdare: videor och reels | MostSaver",
+      "metaDescription": "MostSaver-verktyg för Facebook: ladda ner offentliga videor och reels som MP4, i HD när det finns. Fungerar även med fb.watch-länkar. Gratis, utan konto."
+    },
+    "x": {
+      "hubTitle": "Nedladdare för X (Twitter)",
+      "hubLead": "Videor och GIF:ar från offentliga inlägg på X.",
+      "metaTitle": "X (Twitter)-nedladdare | MostSaver",
+      "metaDescription": "MostSaver-verktyg för X, tidigare Twitter: ladda ner videor och GIF:ar från offentliga inlägg som MP4 eller GIF, direkt från inläggets länk. Gratis."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Välj ett verktyg"
+  },
+  "toolPage": {
+    "howTitle": "Så laddar du ner",
+    "supportsTitle": "Det här fungerar",
+    "limitsTitle": "Det här fungerar inte",
+    "moreFromNetwork": "Mer från {network}",
+    "otherNetworks": "Andra nätverk",
+    "faqTitle": "Frågor om verktyget",
+    "stepTitles": [
+      "Kopiera länken",
+      "Klistra in den här",
+      "Spara filen"
+    ],
+    "copyLink": "Kopiera länk",
+    "share": "Dela"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Videor",
+      "navName": "TikTok-videor",
+      "cardBlurb": "Utan vattenstämpel, precis som TikTok levererar dem",
+      "metaTitle": "Ladda ner TikTok-video utan vattenstämpel | MostSaver",
+      "metaDescription": "Ladda ner TikTok-videor utan vattenstämpel. Klistra in länken och få MP4:an som TikTok levererar, utan omkomprimering. Gratis, utan app och utan konto.",
+      "h1": "Ladda ner TikTok-videor utan vattenstämpel",
+      "lead": "Klistra in en TikTok-länk och spara videon som MP4 utan vattenstämpel eller logga, precis som TikTok levererar den.",
+      "steps": [
+        "Tryck på Dela och sedan Kopiera länk i TikTok.",
+        "Klistra in länken i fältet ovan och tryck på Ladda ner.",
+        "Spara MP4:an på mobilen eller datorn."
+      ],
+      "supports": [
+        "Offentliga TikTok-videor, även korta länkar från vm.tiktok.com",
+        "MP4-filer utan vattenstämpel",
+        "Originalljudet i videon"
+      ],
+      "limits": [
+        "Privata videor eller videor från privata konton",
+        "Livesändningar"
+      ],
+      "faq": [
+        {
+          "q": "Försämras videons kvalitet?",
+          "a": "Nej. MostSaver ger dig filen som TikTok levererar utan att koda om den, så upplösning och skärpa är desamma som i appen."
+        },
+        {
+          "q": "Varför finns det ingen vattenstämpel?",
+          "a": "TikTok sparar en ren kopia av varje offentlig video och lägger bara till loggan på kopian som appens egen spara-knapp exporterar. MostSaver hämtar den rena kopian."
+        },
+        {
+          "q": "Kan jag ladda ner en video från ett privat konto?",
+          "a": "Nej. Bara videor som vem som helst kan öppna utan att logga in. Är kontot privat eller videon borttagen visas ett meddelande om det."
+        },
+        {
+          "q": "Var hamnar videon på en iPhone?",
+          "a": "Safari lägger den i mappen Hämtade filer i appen Filer. Tryck där på Dela och Spara video för att flytta den till Bilder."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Foton",
+      "navName": "TikTok-foton",
+      "cardBlurb": "Som video med hela ljudet, eller foto för foto",
+      "metaTitle": "TikTok-bildspel som video, foton och ljud | MostSaver",
+      "metaDescription": "Gör ett TikTok-bildspel till en MP4-video med hela ljudet, eller spara varje foto och ljudet som MP3. Gratis, utan vattenstämpel och utan konto.",
+      "h1": "Ladda ner TikTok-foton och bildspel",
+      "lead": "Klistra in länken till ett TikTok-fotoinlägg för att ladda ner det som MP4-video över hela ljudet, eller spara varje bild utan vattenstämpel och ljudet som MP3.",
+      "steps": [
+        "Öppna fotoinlägget i TikTok och kopiera länken via Dela.",
+        "Klistra in den här och tryck på Ladda ner för att se alla foton.",
+        "Ladda ner videon med ljud, eller välj enstaka foton och ljudet."
+      ],
+      "supports": [
+        "Fotoinlägg och bildspel från offentliga konton",
+        "En MP4-video med alla foton över hela ljudet, i fotonas format (upp till 1080p) i 24 fps",
+        "Varje bild utan vattenstämpel, en i taget eller alla på en gång",
+        "Hela originalljudet som MP3"
+      ],
+      "limits": [
+        "Inlägg från privata konton",
+        "Åldersbegränsade inlägg, som TikTok bara visar för inloggade"
+      ],
+      "faq": [
+        {
+          "q": "Kan jag få fotona och musiken i en enda video?",
+          "a": "Ja, det är huvudnedladdningen: knappen Ladda ner video lägger alla foton i en MP4 över hela ljudet. Ljudets längd delas jämnt mellan fotona, och varje foto glider åt sidan in i nästa."
+        },
+        {
+          "q": "Varför tar det några sekunder innan videon börjar laddas ner?",
+          "a": "Eftersom den skapas just då av fotona och ljudet. Knappen visar hur långt den har kommit, och nedladdningen startar av sig själv när den är klar."
+        },
+        {
+          "q": "Är ljudet hela låten eller bara klippet?",
+          "a": "Det är hela originalljudet som hör till inlägget, inte bara sekunderna i bildspelet, när TikTok gör det tillgängligt."
+        },
+        {
+          "q": "Kan jag välja bara några foton?",
+          "a": "Ja, för enstaka foton: alla är markerade från början; avmarkera dem du inte vill ha och ladda ner resten. Videon har alltid alla foton."
+        },
+        {
+          "q": "Vilket format har fotona?",
+          "a": "JPEG: samma bilder som TikTok sparar för inlägget, utan loggan som läggs till när du sparar från appen."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Stories",
+      "navName": "TikTok-stories",
+      "cardBlurb": "Offentliga stories medan de finns",
+      "metaTitle": "Ladda ner TikTok-stories | MostSaver",
+      "metaDescription": "Ladda ner TikTok-stories från offentliga konton innan de försvinner efter 24 timmar. Klistra in länken och spara videon eller fotot. Gratis och anonymt.",
+      "h1": "Ladda ner TikTok-stories",
+      "lead": "Spara en TikTok-story från ett offentligt konto medan den finns kvar, som video eller foto, med länken från storyns Dela-knapp.",
+      "steps": [
+        "Öppna storyn i TikTok, tryck på Dela och kopiera länken.",
+        "Klistra in länken här och tryck på Ladda ner.",
+        "Spara storyn innan den går ut."
+      ],
+      "supports": [
+        "Stories från offentliga konton som fortfarande finns",
+        "Video- och fotostories"
+      ],
+      "limits": [
+        "Stories äldre än 24 timmar eller redan borttagna",
+        "Stories från privata konton eller bara för vänner"
+      ],
+      "faq": [
+        {
+          "q": "Används mitt konto för att ladda ner storyn?",
+          "a": "Nej. MostSaver ber dig aldrig logga in, så ditt konto har ingen roll i nedladdningen."
+        },
+        {
+          "q": "Hur lång tid har jag på mig att spara en story?",
+          "a": "Så länge storyn finns, normalt 24 timmar efter publicering. Sedan slutar länken fungera för alla."
+        },
+        {
+          "q": "Kan jag ladda ner en story från ett privat konto?",
+          "a": "Nej. Bara stories från offentliga konton kan laddas ner."
+        },
+        {
+          "q": "Varför fungerar inte en storylänk?",
+          "a": "Oftast för att storyn har gått ut eller att skaparen tagit bort den. Ser du den fortfarande i appen, kopiera länken igen."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Videor och reels",
+      "navName": "Facebook-videor",
+      "cardBlurb": "Offentliga videor och reels, i HD när det finns",
+      "metaTitle": "Ladda ner Facebook-videor och reels | MostSaver",
+      "metaDescription": "Ladda ner offentliga Facebook-videor och reels som MP4, i HD när Facebook erbjuder det. Fungerar med fb.watch- och delade länkar. Gratis, utan inloggning.",
+      "h1": "Ladda ner Facebook-videor och reels",
+      "lead": "Klistra in länken till en offentlig Facebook-video eller reel, även korta fb.watch-länkar, och spara den som MP4-fil.",
+      "steps": [
+        "Tryck på Dela vid videon eller reelen i Facebook och välj Kopiera länk.",
+        "Klistra in länken här och tryck på Ladda ner.",
+        "Spara MP4:an på din enhet."
+      ],
+      "supports": [
+        "Offentliga videor från sidor och profiler",
+        "Facebook-reels",
+        "Korta fb.watch-länkar och delningslänkar"
+      ],
+      "limits": [
+        "Videor i privata grupper eller bara för vänner",
+        "Livevideor medan de fortfarande sänds"
+      ],
+      "faq": [
+        {
+          "q": "Kan jag ladda ner en video från en privat grupp?",
+          "a": "Nej. Om du måste vara inloggad för att se den kommer MostSaver inte heller åt den."
+        },
+        {
+          "q": "Blir videon i HD?",
+          "a": "När Facebook sparar en HD-version av en offentlig video är det den du får. Vissa äldre videor finns bara i standardkvalitet."
+        },
+        {
+          "q": "Fungerar fb.watch-länkar?",
+          "a": "Ja. Klistra in fb.watch-länken som den är så följer MostSaver den till originalvideon."
+        },
+        {
+          "q": "Fungerar det med reels?",
+          "a": "Ja, Facebook-reels laddas ner på samma sätt som vanliga videor, som MP4 med ljud."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Stories",
+      "navName": "Facebook-stories",
+      "cardBlurb": "Offentliga stories, innan de går ut",
+      "metaTitle": "Ladda ner Facebook-stories | MostSaver",
+      "metaDescription": "Spara offentliga Facebook-stories som video eller foto innan de försvinner. Klistra in storylänken och ladda ner på sekunder, utan att logga in på ditt konto.",
+      "h1": "Ladda ner Facebook-stories",
+      "lead": "Ladda ner en Facebook-story som skaparen delat offentligt, som video eller bild, innan de 24 timmarna har gått.",
+      "steps": [
+        "Öppna storyn på Facebook och kopiera länken från adressfältet eller Dela-menyn.",
+        "Klistra in den här och tryck på Ladda ner.",
+        "Spara varje del av storyn du vill behålla."
+      ],
+      "supports": [
+        "Stories som sidor och profiler delat offentligt",
+        "Video- och fotostories"
+      ],
+      "limits": [
+        "Stories bara för vänner eller anpassade listor",
+        "Utgångna eller borttagna stories"
+      ],
+      "faq": [
+        {
+          "q": "Vilka Facebook-stories kan jag ladda ner?",
+          "a": "Bara stories vars publik är inställd på Offentlig. De som bara vänner ser förblir privata."
+        },
+        {
+          "q": "Kan jag ladda ner alla delar av en story på en gång?",
+          "a": "När en story har flera delar visas de i en lista så att du kan spara en eller alla."
+        },
+        {
+          "q": "Används mitt Facebook-konto?",
+          "a": "Nej. Du loggar aldrig in på MostSaver, så inget är kopplat till ditt konto."
+        },
+        {
+          "q": "Hur kopierar jag en storylänk på mobilen?",
+          "a": "Öppna storyn, tryck på de tre punkterna eller Dela och välj Kopiera länk. På en dator kopierar du den från adressfältet."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Foton och karuseller",
+      "navName": "Instagram-foton",
+      "cardBlurb": "Enskilda foton, hela karuseller eller bara de du väljer",
+      "metaTitle": "Ladda ner Instagram-foton och karuseller | MostSaver",
+      "metaDescription": "Ladda ner Instagram-foton i full storlek. Spara en hel karusell eller bara bilderna du väljer, direkt från inläggets länk. Gratis, ingen inloggning krävs.",
+      "h1": "Ladda ner Instagram-foton och karuseller",
+      "lead": "Klistra in länken till ett Instagram-inlägg för att ladda ner fotona i den storlek Instagram sparar dem, oavsett om det är en bild eller en hel karusell.",
+      "steps": [
+        "Tryck på delningsikonen under inlägget och välj Kopiera länk.",
+        "Klistra in länken här och tryck på Ladda ner.",
+        "Ladda ner hela karusellen eller markera bara de foton du vill ha."
+      ],
+      "supports": [
+        "Inlägg med ett foto",
+        "Karuseller med både foton och videor",
+        "Att välja vissa bilder ur en karusell"
+      ],
+      "limits": [
+        "Inlägg från privata konton",
+        "Profilbilder och höjdpunkter"
+      ],
+      "faq": [
+        {
+          "q": "Kan jag ladda ner bara ett foto ur en karusell?",
+          "a": "Ja. När du klistrat in länken ser du varje del av karusellen; avmarkera dem du inte vill ha."
+        },
+        {
+          "q": "Hur stora är fotona?",
+          "a": "Den största version Instagram sparar för inlägget, oftast 1080 pixlar bred, utan beskärning eller appens gränssnitt."
+        },
+        {
+          "q": "Vad händer med videor i en karusell?",
+          "a": "De visas i samma lista som fotona och laddas ner som MP4 tillsammans med de andra delarna du väljer."
+        },
+        {
+          "q": "Fungerar det med inlägg från privata konton?",
+          "a": "Nej. MostSaver når bara inlägg som vem som helst kan öppna utan att följa kontot."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels och videor",
+      "navName": "Instagram-reels",
+      "cardBlurb": "Reels och videoinlägg med ljud",
+      "metaTitle": "Ladda ner Instagram-reels som MP4 | MostSaver",
+      "metaDescription": "Ladda ner Instagram-reels och videoinlägg som MP4 med ljud, i den bästa kvalitet Instagram erbjuder. Klistra in länken och spara. Gratis, utan inloggning.",
+      "h1": "Ladda ner Instagram-reels och videor",
+      "lead": "Klistra in en reel- eller videolänk från Instagram och ladda ner MP4:an med ljudet, redo att titta på offline eller spara i galleriet.",
+      "steps": [
+        "Tryck på pappersflygplanet eller de tre punkterna vid reelen och välj Kopiera länk.",
+        "Klistra in länken här och tryck på Ladda ner.",
+        "Spara MP4:an när den är klar."
+      ],
+      "supports": [
+        "Reels från offentliga konton",
+        "Videoinlägg och gamla IGTV-länkar",
+        "Reelens ljud i MP4:an"
+      ],
+      "limits": [
+        "Reels från privata konton",
+        "Livesändningar"
+      ],
+      "faq": [
+        {
+          "q": "Behåller reelen sin musik?",
+          "a": "Ja. MP4:an innehåller ljudet precis som det spelas på Instagram, musiken inräknad."
+        },
+        {
+          "q": "Laddas reelen ner utan vattenstämpel?",
+          "a": "Instagram sätter ingen vattenstämpel på de reels den levererar, så din fil har ingen."
+        },
+        {
+          "q": "Måste jag följa kontot?",
+          "a": "Nej, men kontot måste vara offentligt. Reels från privata konton går inte att ladda ner."
+        },
+        {
+          "q": "Kan jag spara bara ljudet från en reel?",
+          "a": "Inte på den här sidan än. Du får hela videon, och vilken videoredigerare eller spelare som helst kan plocka ut ljudet."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Stories",
+      "navName": "Instagram-stories",
+      "cardBlurb": "Offentliga stories, foto eller video",
+      "metaTitle": "Ladda ner Instagram-stories | MostSaver",
+      "metaDescription": "Ladda ner Instagram-stories från offentliga konton som video eller foto medan de finns kvar. Klistra in storylänken och spara den helt utan inloggning.",
+      "h1": "Ladda ner Instagram-stories",
+      "lead": "Spara en story från ett offentligt Instagram-konto, foto eller video, medan den fortfarande finns, med länken till just den storyn.",
+      "steps": [
+        "Öppna storyn, tryck på de tre punkterna och välj Kopiera länk.",
+        "Klistra in länken här och tryck på Ladda ner.",
+        "Spara storyn på din enhet."
+      ],
+      "supports": [
+        "Stories från offentliga konton som fortfarande finns",
+        "Foto- och videostories"
+      ],
+      "limits": [
+        "Stories från privata konton eller Nära vänner",
+        "Höjdpunkter och utgångna stories"
+      ],
+      "faq": [
+        {
+          "q": "Kan jag ladda ner stories för Nära vänner?",
+          "a": "Nej. Bara en utvald lista personer kan se dem, så de är inte offentliga."
+        },
+        {
+          "q": "Behöver jag ett Instagram-konto?",
+          "a": "Nej. Du loggar inte in någonstans; allt du behöver är länken till storyn."
+        },
+        {
+          "q": "Varför fungerar inte en gammal storylänk?",
+          "a": "Stories går ut efter 24 timmar om inte skaparen sparar dem som höjdpunkt. När de har gått ut leder länken inte längre till filen."
+        },
+        {
+          "q": "Kan jag ladda ner alla stories från en profil på en gång?",
+          "a": "Inte just nu. Varje story laddas ner från sin egen länk."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Videor",
+      "navName": "X-videor",
+      "cardBlurb": "Videor och GIF:ar från offentliga inlägg",
+      "metaTitle": "Ladda ner Twitter-video: X-videor som MP4 | MostSaver",
+      "metaDescription": "Ladda ner videor och GIF:ar från offentliga inlägg på X, tidigare Twitter. Klistra in länken, välj videon om det finns flera och spara MP4:an. Gratis.",
+      "h1": "Ladda ner videor från X (Twitter)",
+      "lead": "Klistra in länken till ett offentligt inlägg på X, tidigare Twitter, och spara dess video eller GIF. Har inlägget flera videor väljer du vilka.",
+      "steps": [
+        "Tryck på Dela vid inlägget och sedan Kopiera länk.",
+        "Klistra in länken här och tryck på Ladda ner.",
+        "Välj videon om inlägget har flera, och spara den."
+      ],
+      "supports": [
+        "Videor i offentliga inlägg från x.com och twitter.com",
+        "GIF:ar, sparade som GIF-filer",
+        "Inlägg med flera videor"
+      ],
+      "limits": [
+        "Inlägg från skyddade konton",
+        "Spaces och livesändningar"
+      ],
+      "faq": [
+        {
+          "q": "Fungerar twitter.com-länkar fortfarande?",
+          "a": "Ja. Länkar från twitter.com och x.com hanteras på samma sätt."
+        },
+        {
+          "q": "Vad händer med GIF:ar?",
+          "a": "X sparar GIF:ar som korta videor; MostSaver gör om dem till en GIF-fil som du kan dela var som helst."
+        },
+        {
+          "q": "Inlägget har flera videor. Vilken får jag?",
+          "a": "Du ser alla i en lista och väljer vilka du vill spara."
+        },
+        {
+          "q": "Kan jag ladda ner från ett skyddat konto?",
+          "a": "Nej. Inlägg från skyddade konton syns bara för godkända följare."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Länk att ladda ner",
+    "placeholder": "Klistra in länken här",
+    "paste": "Klistra in",
+    "submit": "Ladda ner",
+    "loading": "Letar efter filen…",
+    "refreshing": "Uppdaterar länken…",
+    "readyTitle": "Klar att ladda ner",
+    "download": "Ladda ner",
+    "downloadSelected": "Ladda ner valda ({count})",
+    "selectAll": "Markera alla",
+    "selectNone": "Rensa markering",
+    "audio": "Ladda ner ljud (MP3)",
+    "video": "Ladda ner video (MP4)",
+    "videoHint": "Alla foton i en video, över hela ljudet.",
+    "videoHintSilent": "Alla foton i en video, några sekunder var.",
+    "videoHintSingle": "Fotot som video, över hela ljudet.",
+    "videoPreparing": "Förbereder videon… {percent} %",
+    "videoStatusPreparing": "Videon förbereds. Nedladdningen startar av sig själv.",
+    "videoStarted": "Videon är klar och nedladdningen har startat.",
+    "videoFailed": "Vi kunde inte förbereda videon. Försök igen.",
+    "videoBusy": "Många videor förbereds just nu. Försök igen om en minut.",
+    "item": "Del {n}",
+    "multiHint": "Webbläsaren kan be om lov att ladda ner flera filer.",
+    "startOver": "Ladda ner något annat",
+    "suggestion": "Den här länken passar bättre för {tool}.",
+    "goTo": "Gå till {tool}",
+    "thumbnail": "Miniatyr",
+    "thumbnailLoading": "Laddar miniatyren…",
+    "types": {
+      "video": "Video",
+      "photo": "Foto",
+      "gif": "GIF",
+      "audio": "Ljud"
+    },
+    "errors": {
+      "invalid_url": "Det där ser inte ut som en länk vi kan använda. Klistra in hela länken från appens Dela-knapp.",
+      "wrong_network": "Länken kommer från ett annat nätverk.",
+      "private_or_gone": "Vi kom inte åt innehållet. Det kan vara privat, borttaget eller utgånget.",
+      "rate_limited": "För många förfrågningar på kort tid. Vänta en minut och försök igen.",
+      "engine_down": "Nedladdningstjänsten svarar inte just nu. Försök igen om några minuter.",
+      "tool_disabled": "Verktyget är tillfälligt otillgängligt. Vi jobbar på det.",
+      "unsupported": "Den här typen av länk kan inte laddas ner här ännu."
+    }
+  },
+  "legal": {
+    "updated": "Senast uppdaterad: 20 november 2026",
+    "contact": "Kontakt: {email}",
+    "terms": {
+      "title": "Användarvillkor",
+      "metaTitle": "Användarvillkor | MostSaver",
+      "metaDescription": "Villkoren för att använda MostSaver: vad verktyget gör, ditt ansvar för innehållet du laddar ner och hur du ber oss sluta behandla en länk.",
+      "sections": [
+        {
+          "title": "Vad MostSaver gör",
+          "body": "MostSaver hittar filen bakom en offentlig länk från TikTok, Instagram, Facebook eller X och låter dig ladda ner den. Tjänsten varken lagrar, hostar eller publicerar innehåll."
+        },
+        {
+          "title": "Ditt ansvar",
+          "body": "Du får bara ladda ner offentligt innehåll och ansvarar för hur du använder det. Många videor och foton är upphovsrättsskyddade: behåll dem för personligt bruk och fråga upphovspersonen innan du publicerar dem igen."
+        },
+        {
+          "title": "Ingen koppling",
+          "body": "MostSaver är inte anslutet till, godkänt av eller kopplat till TikTok, Instagram, Facebook, Meta eller X. Deras namn och logotyper tillhör sina ägare."
+        },
+        {
+          "title": "Tillgänglighet",
+          "body": "Tjänsten tillhandahålls i befintligt skick, utan garantier. Nätverken ändrar hur de fungerar, och ett verktyg kan sluta fungera ett tag."
+        },
+        {
+          "title": "Begäran om borttagning",
+          "body": "Om du äger ett innehåll och vill att MostSaver slutar behandla dess länk, skriv till oss så tar vi hand om din begäran."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Integritetspolicy",
+      "metaTitle": "Integritetspolicy | MostSaver",
+      "metaDescription": "Så hanterar MostSaver dina uppgifter: inga konton, inga spårningscookies eller analyser, och ingen lagring av länkar du klistrar in eller filer du laddar ner.",
+      "sections": [
+        {
+          "title": "Det vi inte samlar in",
+          "body": "Det finns inga konton, spårningscookies, analyser eller annonser. Vi ber aldrig om dina inloggningsuppgifter till sociala medier."
+        },
+        {
+          "title": "Länkarna du klistrar in",
+          "body": "En länk används bara för att hitta filen du bad om. Den sparas inte och skrivs inte till våra loggar. När du klistrar in en länk på startsidan behåller webbläsaren den ett ögonblick för att öppna rätt verktyg och raderar den så fort verktyget läst den."
+        },
+        {
+          "title": "Filer",
+          "body": "Filerna går via vår server till din enhet och lagras inte. För att göra videon av ett TikTok-bildspel behandlas foton och ljud i serverns minne och raderas så fort videon laddats ner, eller efter högst 10 minuter."
+        },
+        {
+          "title": "Tekniska uppgifter",
+          "body": "För att skydda tjänsten mot missbruk hålls din IP-adress i minnet i en minut för att räkna förfrågningar. Den lagras inte och delas inte."
+        },
+        {
+          "title": "Ändringar",
+          "body": "Om policyn ändras publiceras den nya versionen på den här sidan med datum."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Verktyg",
+    "legalTitle": "Juridiskt",
+    "languageTitle": "Språk",
+    "terms": "Villkor",
+    "privacy": "Integritet",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Produktnamn och logotyper är varumärken som tillhör sina ägare.",
+    "disclaimer": "MostSaver är inte kopplat till TikTok, Instagram, Facebook eller X. Ladda bara ner offentligt innehåll och respektera upphovspersonernas rättigheter."
+  }
+}

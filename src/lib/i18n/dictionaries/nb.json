@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: nedlaster for {networks}",
+    "metaDescription": "Last ned videoer, bilder og reels fra {networks}. Gratis, uten vannmerke og uten konto, rett fra mobilen."
+  },
+  "common": {
+    "home": "Hjem",
+    "skipToContent": "Gå til innholdet",
+    "languageLabel": "Språk",
+    "breadcrumbLabel": "Brødsmulesti",
+    "notFoundTitle": "Fant ikke siden",
+    "notFoundBody": "Siden du leter etter finnes ikke eller er ikke tilgjengelig ennå.",
+    "notFoundBack": "Tilbake til alle verktøyene",
+    "menuOpen": "Åpne menyen",
+    "menuClose": "Lukk menyen",
+    "navLabel": "Nettverk"
+  },
+  "close": {
+    "title": "Lim inn lenken. Behold filen.",
+    "button": "Lim inn en lenke"
+  },
+  "landing": {
+    "h1": "Lagre det du ser i sosiale medier",
+    "h1Highlight": "sosiale medier",
+    "networksLabel": "Eller velg et nettverk",
+    "lead": "Lim inn en lenke fra {networks} og last ned videoen eller bildene. Gratis, uten konto, rett fra mobilen.",
+    "inputLabel": "Lim inn hvilken som helst lenke",
+    "inputPlaceholder": "Lim inn en lenke fra {networksOr}",
+    "inputSubmit": "Fortsett",
+    "inputHint": "Vi åpner riktig verktøy for deg.",
+    "toolsTitle": "Verktøy etter nettverk",
+    "faqTitle": "Vanlige spørsmål",
+    "faq": [
+      {
+        "q": "Er MostSaver gratis?",
+        "a": "Ja. Ingen registrering, ingen grense på antall filer og ingen app å installere."
+      },
+      {
+        "q": "Må jeg logge inn på kontoene mine?",
+        "a": "Aldri. MostSaver fungerer bare med offentlige lenker, så det trenger verken kontoen eller passordet ditt."
+      },
+      {
+        "q": "Lagrer dere lenkene eller filene?",
+        "a": "Nei. En lenke brukes bare til å finne filen og lagres ikke, og filene går via serveren vår til enheten din uten å bli lagret."
+      },
+      {
+        "q": "Fungerer det på iPhone og Android?",
+        "a": "Ja. Nettstedet er laget for mobilen først: lim inn lenken i Safari eller Chrome, så starter nedlastingen i nettleseren."
+      },
+      {
+        "q": "Kan jeg laste ned hva jeg vil?",
+        "a": "Bare offentlig innhold, og du er ansvarlig for hvordan du bruker det. Respekter skapernes rettigheter og spør om lov før du deler på nytt."
+      }
+    ],
+    "subline": "Videoer, bilder og reels fra {networks}.",
+    "statement": "Uten vannmerke. Uten registrering.",
+    "facts": [
+      {
+        "title": "Gratis",
+        "body": "Ingen registrering, ingen nedlastingsgrense og ingen app å installere."
+      },
+      {
+        "title": "Uten konto",
+        "body": "Bare offentlige lenker: kontoene dine i sosiale medier blir aldri brukt."
+      },
+      {
+        "title": "Ingenting lagres",
+        "body": "Lenker lagres ikke, og filene går rett til deg."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Nedlastere for TikTok",
+      "hubLead": "Videoer uten vannmerke, bildeserier med hele lyden og offentlige stories så lenge de finnes. Velg verktøyet som passer lenken din.",
+      "metaTitle": "TikTok-nedlaster: videoer, bilder og lyd | MostSaver",
+      "metaDescription": "Alle MostSaver-verktøy for TikTok: videoer uten vannmerke, bilder fra bildeserier med lyden som MP3 og offentlige stories. Gratis, uten app og konto."
+    },
+    "instagram": {
+      "hubTitle": "Nedlastere for Instagram",
+      "hubLead": "Bilder, hele karuseller og reels fra offentlige kontoer. Velg hva du vil beholde.",
+      "metaTitle": "Instagram-nedlaster: bilder og reels | MostSaver",
+      "metaDescription": "MostSaver-verktøy for Instagram: last ned bilder og karuseller helt eller delvis, og reels som MP4 med lyd. Gratis og uten å logge inn på Instagram."
+    },
+    "facebook": {
+      "hubTitle": "Nedlastere for Facebook",
+      "hubLead": "Offentlige videoer og reels fra Facebook, i formatet nettverket leverer.",
+      "metaTitle": "Facebook-nedlaster: videoer og reels | MostSaver",
+      "metaDescription": "MostSaver-verktøy for Facebook: last ned offentlige videoer og reels som MP4, i HD når det finnes. Fungerer også med fb.watch-lenker. Gratis, uten konto."
+    },
+    "x": {
+      "hubTitle": "Nedlastere for X (Twitter)",
+      "hubLead": "Videoer og GIF-er fra offentlige innlegg på X.",
+      "metaTitle": "X (Twitter)-nedlaster | MostSaver",
+      "metaDescription": "MostSaver-verktøy for X, tidligere Twitter: last ned videoer og GIF-er fra offentlige innlegg som MP4 eller GIF, rett fra lenken til innlegget. Gratis."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Velg et verktøy"
+  },
+  "toolPage": {
+    "howTitle": "Slik laster du ned",
+    "supportsTitle": "Dette fungerer",
+    "limitsTitle": "Dette fungerer ikke",
+    "moreFromNetwork": "Mer fra {network}",
+    "otherNetworks": "Andre nettverk",
+    "faqTitle": "Spørsmål om verktøyet",
+    "stepTitles": [
+      "Kopier lenken",
+      "Lim den inn her",
+      "Lagre filen"
+    ],
+    "copyLink": "Kopier lenke",
+    "share": "Del"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Videoer",
+      "navName": "TikTok-videoer",
+      "cardBlurb": "Uten vannmerke, akkurat slik TikTok leverer dem",
+      "metaTitle": "Last ned TikTok-video uten vannmerke | MostSaver",
+      "metaDescription": "Last ned TikTok-videoer uten vannmerke. Lim inn lenken og få MP4-filen TikTok leverer, uten ny komprimering. Gratis, uten app og uten konto.",
+      "h1": "Last ned TikTok-videoer uten vannmerke",
+      "lead": "Lim inn en TikTok-lenke og lagre videoen som MP4 uten vannmerke eller logo, akkurat slik TikTok leverer den.",
+      "steps": [
+        "Trykk på Del og så Kopier lenke i TikTok.",
+        "Lim inn lenken i feltet over og trykk på Last ned.",
+        "Lagre MP4-filen på mobilen eller datamaskinen."
+      ],
+      "supports": [
+        "Offentlige TikTok-videoer, også korte lenker fra vm.tiktok.com",
+        "MP4-filer uten vannmerke",
+        "Originallyden i videoen"
+      ],
+      "limits": [
+        "Private videoer eller videoer fra private kontoer",
+        "Direktesendinger"
+      ],
+      "faq": [
+        {
+          "q": "Mister videoen kvalitet?",
+          "a": "Nei. MostSaver gir deg filen TikTok leverer uten å kode den om, så oppløsning og skarphet er de samme som i appen."
+        },
+        {
+          "q": "Hvorfor er det ikke vannmerke?",
+          "a": "TikTok lagrer en ren kopi av hver offentlige video og legger bare logoen på kopien som appens egen lagreknapp eksporterer. MostSaver henter den rene kopien."
+        },
+        {
+          "q": "Kan jeg laste ned en video fra en privat konto?",
+          "a": "Nei. Bare videoer alle kan åpne uten å logge inn. Er kontoen privat eller videoen slettet, får du en melding om det."
+        },
+        {
+          "q": "Hvor havner videoen på en iPhone?",
+          "a": "Safari legger den i mappen Nedlastinger i Filer-appen. Trykk der på Del og Arkiver video for å flytte den til Bilder."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Bilder",
+      "navName": "TikTok-bilder",
+      "cardBlurb": "Som video med hele lyden, eller bilde for bilde",
+      "metaTitle": "TikTok-bildeserie som video, bilder og lyd | MostSaver",
+      "metaDescription": "Gjør en TikTok-bildeserie om til en MP4-video med hele lyden, eller lagre hvert bilde og lyden som MP3. Gratis, uten vannmerke og uten konto.",
+      "h1": "Last ned TikTok-bilder og bildeserier",
+      "lead": "Lim inn lenken til et TikTok-bildeinnlegg for å laste det ned som MP4-video over hele lyden, eller lagre hvert bilde uten vannmerke og lyden som MP3.",
+      "steps": [
+        "Åpne bildeinnlegget i TikTok og kopier lenken fra Del.",
+        "Lim den inn her og trykk på Last ned for å se alle bildene.",
+        "Last ned videoen med lyd, eller velg enkeltbilder og lyden."
+      ],
+      "supports": [
+        "Bildeinnlegg og bildeserier fra offentlige kontoer",
+        "En MP4-video med alle bildene over hele lyden, i bildenes format (opptil 1080p) i 24 fps",
+        "Hvert bilde uten vannmerke, ett og ett eller alle på én gang",
+        "Hele originallyden som MP3"
+      ],
+      "limits": [
+        "Innlegg fra private kontoer",
+        "Aldersbegrensede innlegg, som TikTok bare viser innloggede"
+      ],
+      "faq": [
+        {
+          "q": "Kan jeg få bildene og musikken i én video?",
+          "a": "Ja, det er hovednedlastingen: knappen Last ned video samler alle bildene i én MP4 over hele lyden. Lengden på lyden fordeles jevnt mellom bildene, og hvert bilde glir sidelengs over i det neste."
+        },
+        {
+          "q": "Hvorfor tar det noen sekunder før videoen begynner å lastes ned?",
+          "a": "Fordi den lages der og da av bildene og lyden. Knappen viser hvor langt den har kommet, og nedlastingen starter av seg selv når den er ferdig."
+        },
+        {
+          "q": "Er lyden hele sangen eller bare klippet?",
+          "a": "Det er hele originallyden som hører til innlegget, ikke bare sekundene i bildeserien, når TikTok gjør den tilgjengelig."
+        },
+        {
+          "q": "Kan jeg velge bare noen av bildene?",
+          "a": "Ja, for enkeltbilder: alle er valgt fra start; fjern haken på dem du ikke vil ha, og last ned resten. Videoen har alltid alle bildene."
+        },
+        {
+          "q": "Hvilket format har bildene?",
+          "a": "JPEG: de samme bildene TikTok lagrer for innlegget, uten logoen som legges til når du lagrer fra appen."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Stories",
+      "navName": "TikTok-stories",
+      "cardBlurb": "Offentlige stories så lenge de varer",
+      "metaTitle": "Last ned TikTok-stories | MostSaver",
+      "metaDescription": "Last ned TikTok-stories fra offentlige kontoer før de forsvinner etter 24 timer. Lim inn lenken og lagre videoen eller bildet. Gratis og anonymt.",
+      "h1": "Last ned TikTok-stories",
+      "lead": "Lagre en TikTok-story fra en offentlig konto mens den fortsatt er ute, som video eller bilde, med lenken fra storyens Del-knapp.",
+      "steps": [
+        "Åpne storyen i TikTok, trykk på Del og kopier lenken.",
+        "Lim inn lenken her og trykk på Last ned.",
+        "Lagre storyen før den utløper."
+      ],
+      "supports": [
+        "Stories fra offentlige kontoer som fortsatt er ute",
+        "Video- og bildestories"
+      ],
+      "limits": [
+        "Stories eldre enn 24 timer eller allerede fjernet",
+        "Stories fra private kontoer eller bare for venner"
+      ],
+      "faq": [
+        {
+          "q": "Brukes kontoen min til å laste ned storyen?",
+          "a": "Nei. MostSaver ber deg aldri logge inn, så kontoen din har ingen rolle i nedlastingen."
+        },
+        {
+          "q": "Hvor lang tid har jeg på å lagre en story?",
+          "a": "Så lenge storyen er ute, vanligvis 24 timer etter at den ble lagt ut. Deretter slutter lenken å virke for alle."
+        },
+        {
+          "q": "Kan jeg laste ned en story fra en privat konto?",
+          "a": "Nei. Bare stories fra offentlige kontoer kan lastes ned."
+        },
+        {
+          "q": "Hvorfor virker ikke en story-lenke?",
+          "a": "Som regel fordi storyen har utløpt eller skaperen har slettet den. Ser du den fortsatt i appen, kopier lenken på nytt."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Videoer og reels",
+      "navName": "Facebook-videoer",
+      "cardBlurb": "Offentlige videoer og reels, i HD når det finnes",
+      "metaTitle": "Last ned Facebook-videoer og reels | MostSaver",
+      "metaDescription": "Last ned offentlige Facebook-videoer og reels som MP4, i HD når Facebook tilbyr det. Fungerer med fb.watch-lenker og delte lenker. Gratis, uten innlogging.",
+      "h1": "Last ned Facebook-videoer og reels",
+      "lead": "Lim inn lenken til en offentlig Facebook-video eller reel, også korte fb.watch-lenker, og lagre den som MP4-fil.",
+      "steps": [
+        "Trykk på Del ved videoen eller reelen i Facebook og velg Kopier lenke.",
+        "Lim inn lenken her og trykk på Last ned.",
+        "Lagre MP4-filen på enheten din."
+      ],
+      "supports": [
+        "Offentlige videoer fra sider og profiler",
+        "Facebook-reels",
+        "Korte fb.watch-lenker og delingslenker"
+      ],
+      "limits": [
+        "Videoer i private grupper eller bare for venner",
+        "Direktevideoer mens de fortsatt sendes"
+      ],
+      "faq": [
+        {
+          "q": "Kan jeg laste ned en video fra en privat gruppe?",
+          "a": "Nei. Må du være logget inn for å se den, når ikke MostSaver den heller."
+        },
+        {
+          "q": "Blir videoen i HD?",
+          "a": "Når Facebook har en HD-versjon av en offentlig video, er det den du får. Noen eldre videoer finnes bare i standardkvalitet."
+        },
+        {
+          "q": "Fungerer fb.watch-lenker?",
+          "a": "Ja. Lim inn fb.watch-lenken som den er, så følger MostSaver den til originalvideoen."
+        },
+        {
+          "q": "Fungerer det med reels?",
+          "a": "Ja, Facebook-reels lastes ned på samme måte som vanlige videoer, som MP4 med lyd."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Stories",
+      "navName": "Facebook-stories",
+      "cardBlurb": "Offentlige stories, før de utløper",
+      "metaTitle": "Last ned Facebook-stories | MostSaver",
+      "metaDescription": "Lagre offentlige Facebook-stories som video eller bilde før de forsvinner. Lim inn lenken til storyen og last den ned på sekunder, uten innlogging.",
+      "h1": "Last ned Facebook-stories",
+      "lead": "Last ned en Facebook-story som skaperen har delt offentlig, som video eller bilde, før de 24 timene er gått.",
+      "steps": [
+        "Åpne storyen på Facebook og kopier lenken fra adressefeltet eller Del-menyen.",
+        "Lim den inn her og trykk på Last ned.",
+        "Lagre hver del av storyen du vil beholde."
+      ],
+      "supports": [
+        "Stories som sider og profiler har delt offentlig",
+        "Video- og bildestories"
+      ],
+      "limits": [
+        "Stories bare for venner eller egne lister",
+        "Utløpte eller slettede stories"
+      ],
+      "faq": [
+        {
+          "q": "Hvilke Facebook-stories kan jeg laste ned?",
+          "a": "Bare stories der publikum er satt til Offentlig. Stories som bare venner ser, forblir private."
+        },
+        {
+          "q": "Kan jeg laste ned alle delene av en story på én gang?",
+          "a": "Når en story har flere deler, vises de i en liste så du kan lagre én eller alle."
+        },
+        {
+          "q": "Brukes Facebook-kontoen min?",
+          "a": "Nei. Du logger aldri inn på MostSaver, så ingenting er knyttet til kontoen din."
+        },
+        {
+          "q": "Hvordan kopierer jeg en story-lenke på mobilen?",
+          "a": "Åpne storyen, trykk på de tre prikkene eller Del og velg Kopier lenke. På en datamaskin kopierer du den fra adressefeltet."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Bilder og karuseller",
+      "navName": "Instagram-bilder",
+      "cardBlurb": "Enkeltbilder, hele karuseller eller bare dem du velger",
+      "metaTitle": "Last ned Instagram-bilder og karuseller | MostSaver",
+      "metaDescription": "Last ned Instagram-bilder i full størrelse. Lagre en hel karusell eller bare bildene du velger, rett fra lenken til innlegget. Gratis, uten innlogging.",
+      "h1": "Last ned Instagram-bilder og karuseller",
+      "lead": "Lim inn lenken til et Instagram-innlegg for å laste ned bildene i størrelsen Instagram lagrer dem i, enten det er ett bilde eller en hel karusell.",
+      "steps": [
+        "Trykk på delingsikonet under innlegget og velg Kopier lenke.",
+        "Lim inn lenken her og trykk på Last ned.",
+        "Last ned hele karusellen eller huk av bare bildene du vil ha."
+      ],
+      "supports": [
+        "Innlegg med ett bilde",
+        "Karuseller med både bilder og videoer",
+        "Å velge bestemte bilder fra en karusell"
+      ],
+      "limits": [
+        "Innlegg fra private kontoer",
+        "Profilbilder og høydepunkter"
+      ],
+      "faq": [
+        {
+          "q": "Kan jeg laste ned bare ett bilde fra en karusell?",
+          "a": "Ja. Når du har limt inn lenken, ser du hver del av karusellen; fjern haken på dem du ikke vil ha."
+        },
+        {
+          "q": "Hvor store er bildene?",
+          "a": "Den største versjonen Instagram lagrer for innlegget, vanligvis 1080 piksler bred, uten beskjæring eller app-grensesnitt rundt."
+        },
+        {
+          "q": "Hva skjer med videoer i en karusell?",
+          "a": "De vises i samme liste som bildene og lastes ned som MP4 sammen med de andre delene du velger."
+        },
+        {
+          "q": "Fungerer det med innlegg fra private kontoer?",
+          "a": "Nei. MostSaver når bare innlegg alle kan åpne uten å følge kontoen."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels og videoer",
+      "navName": "Instagram-reels",
+      "cardBlurb": "Reels og videoinnlegg med lyd",
+      "metaTitle": "Last ned Instagram-reels som MP4 | MostSaver",
+      "metaDescription": "Last ned Instagram-reels og videoinnlegg som MP4 med lyd, i den beste kvaliteten Instagram tilbyr. Lim inn lenken og lagre. Gratis og uten innlogging.",
+      "h1": "Last ned Instagram-reels og videoer",
+      "lead": "Lim inn en reel- eller videolenke fra Instagram og last ned MP4-filen med lyden, klar til å se offline eller ha i galleriet.",
+      "steps": [
+        "Trykk på papirflyet eller de tre prikkene ved reelen og velg Kopier lenke.",
+        "Lim inn lenken her og trykk på Last ned.",
+        "Lagre MP4-filen når den er klar."
+      ],
+      "supports": [
+        "Reels fra offentlige kontoer",
+        "Videoinnlegg og gamle IGTV-lenker",
+        "Lyden fra reelen i MP4-filen"
+      ],
+      "limits": [
+        "Reels fra private kontoer",
+        "Direktesendinger"
+      ],
+      "faq": [
+        {
+          "q": "Beholder reelen musikken?",
+          "a": "Ja. MP4-filen har lyden akkurat slik den spilles på Instagram, musikken inkludert."
+        },
+        {
+          "q": "Lastes reelen ned uten vannmerke?",
+          "a": "Instagram setter ikke vannmerke på reelsene den leverer, så filen din har ikke noe."
+        },
+        {
+          "q": "Må jeg følge kontoen?",
+          "a": "Nei, men kontoen må være offentlig. Reels fra private kontoer kan ikke lastes ned."
+        },
+        {
+          "q": "Kan jeg lagre bare lyden fra en reel?",
+          "a": "Ikke på denne siden ennå. Du får hele videoen, og et hvilket som helst videoredigeringsprogram eller avspiller kan hente ut lyden."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Stories",
+      "navName": "Instagram-stories",
+      "cardBlurb": "Offentlige stories, bilde eller video",
+      "metaTitle": "Last ned Instagram-stories | MostSaver",
+      "metaDescription": "Last ned Instagram-stories fra offentlige kontoer som video eller bilde mens de er ute. Lim inn lenken til storyen og lagre den helt uten å logge inn.",
+      "h1": "Last ned Instagram-stories",
+      "lead": "Lagre en story fra en offentlig Instagram-konto, bilde eller video, mens den fortsatt er tilgjengelig, med lenken til akkurat den storyen.",
+      "steps": [
+        "Åpne storyen, trykk på de tre prikkene og velg Kopier lenke.",
+        "Lim inn lenken her og trykk på Last ned.",
+        "Lagre storyen på enheten din."
+      ],
+      "supports": [
+        "Stories fra offentlige kontoer som fortsatt er ute",
+        "Bilde- og videostories"
+      ],
+      "limits": [
+        "Stories fra private kontoer eller Nære venner",
+        "Høydepunkter og utløpte stories"
+      ],
+      "faq": [
+        {
+          "q": "Kan jeg laste ned stories for Nære venner?",
+          "a": "Nei. Bare en utvalgt liste personer kan se dem, så de er ikke offentlige."
+        },
+        {
+          "q": "Trenger jeg en Instagram-konto?",
+          "a": "Nei. Du logger ikke inn noe sted; alt du trenger er lenken til storyen."
+        },
+        {
+          "q": "Hvorfor virker ikke en gammel story-lenke?",
+          "a": "Stories utløper etter 24 timer med mindre skaperen lagrer dem som høydepunkt. Etter det fører lenken ikke lenger til filen."
+        },
+        {
+          "q": "Kan jeg laste ned alle stories fra en profil på én gang?",
+          "a": "Ikke foreløpig. Hver story lastes ned fra sin egen lenke."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Videoer",
+      "navName": "X-videoer",
+      "cardBlurb": "Videoer og GIF-er fra offentlige innlegg",
+      "metaTitle": "Last ned Twitter-video: X-videoer som MP4 | MostSaver",
+      "metaDescription": "Last ned videoer og GIF-er fra offentlige innlegg på X, tidligere Twitter. Lim inn lenken, velg videoen hvis det er flere, og lagre MP4-filen. Gratis.",
+      "h1": "Last ned videoer fra X (Twitter)",
+      "lead": "Lim inn lenken til et offentlig innlegg på X, tidligere Twitter, og lagre videoen eller GIF-en. Har innlegget flere videoer, velger du hvilke.",
+      "steps": [
+        "Trykk på Del ved innlegget og så Kopier lenke.",
+        "Lim inn lenken her og trykk på Last ned.",
+        "Velg videoen hvis innlegget har flere, og lagre den."
+      ],
+      "supports": [
+        "Videoer i offentlige innlegg fra x.com og twitter.com",
+        "GIF-er, lagret som GIF-filer",
+        "Innlegg med flere videoer"
+      ],
+      "limits": [
+        "Innlegg fra beskyttede kontoer",
+        "Spaces og direktesendinger"
+      ],
+      "faq": [
+        {
+          "q": "Fungerer twitter.com-lenker fortsatt?",
+          "a": "Ja. Lenker fra twitter.com og x.com håndteres likt."
+        },
+        {
+          "q": "Hva skjer med GIF-er?",
+          "a": "X lagrer GIF-er som korte videoer; MostSaver gjør dem om til en GIF-fil du kan dele hvor som helst."
+        },
+        {
+          "q": "Innlegget har flere videoer. Hvilken får jeg?",
+          "a": "Du ser alle i en liste og velger hvilke du vil lagre."
+        },
+        {
+          "q": "Kan jeg laste ned fra en beskyttet konto?",
+          "a": "Nei. Innlegg fra beskyttede kontoer er bare synlige for godkjente følgere."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Lenke som skal lastes ned",
+    "placeholder": "Lim inn lenken her",
+    "paste": "Lim inn",
+    "submit": "Last ned",
+    "loading": "Leter etter filen…",
+    "refreshing": "Oppdaterer lenken…",
+    "readyTitle": "Klar til nedlasting",
+    "download": "Last ned",
+    "downloadSelected": "Last ned valgte ({count})",
+    "selectAll": "Velg alle",
+    "selectNone": "Fjern valg",
+    "audio": "Last ned lyd (MP3)",
+    "video": "Last ned video (MP4)",
+    "videoHint": "Alle bildene i én video, over hele lyden.",
+    "videoHintSilent": "Alle bildene i én video, noen sekunder hver.",
+    "videoHintSingle": "Bildet som video, over hele lyden.",
+    "videoPreparing": "Forbereder videoen … {percent} %",
+    "videoStatusPreparing": "Videoen forberedes. Nedlastingen starter av seg selv.",
+    "videoStarted": "Videoen er klar, og nedlastingen har startet.",
+    "videoFailed": "Vi klarte ikke å forberede videoen. Prøv igjen.",
+    "videoBusy": "Mange videoer forberedes akkurat nå. Prøv igjen om et minutt.",
+    "item": "Element {n}",
+    "multiHint": "Nettleseren kan be om tillatelse til å laste ned flere filer.",
+    "startOver": "Last ned noe annet",
+    "suggestion": "Denne lenken passer bedre til {tool}.",
+    "goTo": "Gå til {tool}",
+    "thumbnail": "Miniatyrbilde",
+    "thumbnailLoading": "Laster inn miniatyrbildet…",
+    "types": {
+      "video": "Video",
+      "photo": "Bilde",
+      "gif": "GIF",
+      "audio": "Lyd"
+    },
+    "errors": {
+      "invalid_url": "Det ser ikke ut som en lenke vi kan bruke. Lim inn hele lenken fra appens Del-knapp.",
+      "wrong_network": "Den lenken er fra et annet nettverk.",
+      "private_or_gone": "Vi nådde ikke innholdet. Det kan være privat, slettet eller utløpt.",
+      "rate_limited": "For mange forespørsler på kort tid. Vent et minutt og prøv igjen.",
+      "engine_down": "Nedlastingstjenesten svarer ikke akkurat nå. Prøv igjen om noen minutter.",
+      "tool_disabled": "Dette verktøyet er midlertidig utilgjengelig. Vi jobber med saken.",
+      "unsupported": "Denne typen lenke kan ikke lastes ned her ennå."
+    }
+  },
+  "legal": {
+    "updated": "Sist oppdatert: 20. november 2026",
+    "contact": "Kontakt: {email}",
+    "terms": {
+      "title": "Bruksvilkår",
+      "metaTitle": "Bruksvilkår | MostSaver",
+      "metaDescription": "Vilkårene for å bruke MostSaver: hva verktøyet gjør, ditt ansvar for innholdet du laster ned og hvordan du ber oss slutte å behandle en lenke.",
+      "sections": [
+        {
+          "title": "Hva MostSaver gjør",
+          "body": "MostSaver finner filen bak en offentlig lenke fra TikTok, Instagram, Facebook eller X og lar deg laste den ned. Tjenesten verken lagrer, hoster eller publiserer innhold."
+        },
+        {
+          "title": "Ditt ansvar",
+          "body": "Du kan bare laste ned offentlig innhold og er ansvarlig for hvordan du bruker det. Mange videoer og bilder er opphavsrettslig beskyttet: behold dem til personlig bruk og spør skaperen før du deler dem på nytt."
+        },
+        {
+          "title": "Ingen tilknytning",
+          "body": "MostSaver er ikke tilknyttet, godkjent av eller koblet til TikTok, Instagram, Facebook, Meta eller X. Navnene og logoene deres tilhører eierne."
+        },
+        {
+          "title": "Tilgjengelighet",
+          "body": "Tjenesten leveres som den er, uten garantier. Nettverkene endrer hvordan de fungerer, og et verktøy kan slutte å virke en stund."
+        },
+        {
+          "title": "Forespørsler om fjerning",
+          "body": "Eier du et innhold og vil at MostSaver skal slutte å behandle lenken til det, skriv til oss, så tar vi oss av forespørselen."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Personvernerklæring",
+      "metaTitle": "Personvernerklæring | MostSaver",
+      "metaDescription": "Slik håndterer MostSaver dataene dine: ingen kontoer, ingen sporingskapsler eller analyse, og ingen lagring av lenker du limer inn eller filer du laster ned.",
+      "sections": [
+        {
+          "title": "Det vi ikke samler inn",
+          "body": "Det finnes ingen kontoer, sporingskapsler, analyse eller annonser. Vi ber aldri om påloggingsinformasjonen din til sosiale medier."
+        },
+        {
+          "title": "Lenkene du limer inn",
+          "body": "En lenke brukes bare til å finne filen du ba om. Den lagres ikke og skrives ikke til loggene våre. Når du limer inn en lenke på forsiden, holder nettleseren på den et øyeblikk for å åpne riktig verktøy og sletter den så snart verktøyet har lest den."
+        },
+        {
+          "title": "Filer",
+          "body": "Filene går via serveren vår til enheten din og lagres ikke. For å lage videoen av en TikTok-bildeserie behandles bildene og lyden i serverens minne og slettes så snart videoen er lastet ned, eller etter maks 10 minutter."
+        },
+        {
+          "title": "Tekniske data",
+          "body": "For å beskytte tjenesten mot misbruk holdes IP-adressen din i minnet i ett minutt for å telle forespørsler. Den lagres ikke og deles ikke."
+        },
+        {
+          "title": "Endringer",
+          "body": "Hvis erklæringen endres, publiseres den nye versjonen på denne siden med dato."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Verktøy",
+    "legalTitle": "Juridisk",
+    "languageTitle": "Språk",
+    "terms": "Vilkår",
+    "privacy": "Personvern",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Produktnavn og logoer er varemerker som tilhører eierne.",
+    "disclaimer": "MostSaver er ikke tilknyttet TikTok, Instagram, Facebook eller X. Last bare ned offentlig innhold og respekter skapernes rettigheter."
+  }
+}

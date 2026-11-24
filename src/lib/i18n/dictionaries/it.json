@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: downloader per {networks}",
+    "metaDescription": "Scarica video, foto e reel da {networks}. Gratis, senza filigrana e senza account, direttamente dal tuo telefono."
+  },
+  "common": {
+    "home": "Home",
+    "skipToContent": "Vai al contenuto",
+    "languageLabel": "Lingua",
+    "breadcrumbLabel": "Percorso di navigazione",
+    "notFoundTitle": "Pagina non trovata",
+    "notFoundBody": "La pagina che cercavi non esiste o non è ancora disponibile.",
+    "notFoundBack": "Torna a tutti gli strumenti",
+    "menuOpen": "Apri il menu",
+    "menuClose": "Chiudi il menu",
+    "navLabel": "Social"
+  },
+  "close": {
+    "title": "Incolla il link. Tieni il file.",
+    "button": "Incolla un link"
+  },
+  "landing": {
+    "h1": "Salva quello che vedi sui social",
+    "h1Highlight": "sui social",
+    "networksLabel": "Oppure scegli un social",
+    "lead": "Incolla un link da {networks} e scarica il video o le foto. Gratis, senza account, dal tuo telefono.",
+    "inputLabel": "Incolla un link qualsiasi",
+    "inputPlaceholder": "Incolla un link da {networksOr}",
+    "inputSubmit": "Continua",
+    "inputHint": "Apriamo noi lo strumento giusto.",
+    "toolsTitle": "Strumenti per social",
+    "faqTitle": "Domande frequenti",
+    "faq": [
+      {
+        "q": "MostSaver è gratis?",
+        "a": "Sì. Nessuna registrazione, nessun limite di file e nessuna app da installare."
+      },
+      {
+        "q": "Devo accedere ai miei account?",
+        "a": "Mai. MostSaver funziona solo con link pubblici, quindi non gli servono né il tuo account né la tua password."
+      },
+      {
+        "q": "Conservate i link o i file?",
+        "a": "No. Un link serve solo a trovare il file e non viene salvato, e i file passano dal nostro server al tuo dispositivo senza essere archiviati."
+      },
+      {
+        "q": "Funziona su iPhone e Android?",
+        "a": "Sì. Il sito è pensato prima di tutto per il telefono: incolla il link in Safari o Chrome e il download parte nel browser."
+      },
+      {
+        "q": "Posso scaricare qualsiasi cosa?",
+        "a": "Solo contenuti pubblici, e sei responsabile di come li usi. Rispetta i diritti degli autori e chiedi il permesso prima di ripubblicare."
+      }
+    ],
+    "subline": "Video, foto e reel da {networks}.",
+    "statement": "Senza filigrana. Senza registrazione.",
+    "facts": [
+      {
+        "title": "Gratis",
+        "body": "Nessuna registrazione, nessun limite di download e nessuna app da installare."
+      },
+      {
+        "title": "Senza account",
+        "body": "Solo link pubblici: i tuoi account social non vengono mai coinvolti."
+      },
+      {
+        "title": "Niente conservato",
+        "body": "I link non vengono salvati e i file arrivano direttamente a te."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Downloader per TikTok",
+      "hubLead": "Video senza filigrana, slideshow di foto con l'audio completo e storie pubbliche finché durano. Scegli lo strumento adatto al tuo link.",
+      "metaTitle": "Scaricare da TikTok: video, foto e audio | MostSaver",
+      "metaDescription": "Tutti gli strumenti MostSaver per TikTok: video senza filigrana, foto degli slideshow con l'audio in MP3 e storie pubbliche. Gratis, senza app né account."
+    },
+    "instagram": {
+      "hubTitle": "Downloader per Instagram",
+      "hubLead": "Foto, caroselli completi e reel da account pubblici. Scegli cosa vuoi tenere.",
+      "metaTitle": "Scaricare da Instagram: foto e reel | MostSaver",
+      "metaDescription": "Strumenti MostSaver per Instagram: scarica foto e caroselli interi o in parte, e reel in MP4 con l'audio. Gratis e senza accedere a Instagram."
+    },
+    "facebook": {
+      "hubTitle": "Downloader per Facebook",
+      "hubLead": "Video e reel pubblici di Facebook, nel formato fornito dal social.",
+      "metaTitle": "Scaricare da Facebook: video e reel | MostSaver",
+      "metaDescription": "Strumenti MostSaver per Facebook: scarica video e reel pubblici in MP4, in HD quando c'è. Funziona anche con i link fb.watch. Gratis e senza account."
+    },
+    "x": {
+      "hubTitle": "Downloader per X (Twitter)",
+      "hubLead": "Video e GIF dai post pubblici su X.",
+      "metaTitle": "Scaricare da X (Twitter) | MostSaver",
+      "metaDescription": "Strumenti MostSaver per X, ex Twitter: scarica video e GIF dai post pubblici in MP4 o GIF, direttamente dal link del post. Gratis, senza bisogno di account."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Scegli uno strumento"
+  },
+  "toolPage": {
+    "howTitle": "Come scaricare",
+    "supportsTitle": "Cosa funziona",
+    "limitsTitle": "Cosa non funziona",
+    "moreFromNetwork": "Altro da {network}",
+    "otherNetworks": "Altri social",
+    "faqTitle": "Domande su questo strumento",
+    "stepTitles": [
+      "Copia il link",
+      "Incollalo qui",
+      "Salva il file"
+    ],
+    "copyLink": "Copia link",
+    "share": "Condividi"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Video",
+      "navName": "Video TikTok",
+      "cardBlurb": "Senza filigrana, come li fornisce TikTok",
+      "metaTitle": "Scaricare video TikTok senza filigrana | MostSaver",
+      "metaDescription": "Scarica video TikTok senza filigrana. Incolla il link e ottieni l'MP4 fornito da TikTok, senza ricompressione. Gratis, senza app e senza account.",
+      "h1": "Scarica video TikTok senza filigrana",
+      "lead": "Incolla un link TikTok e salva il video in MP4 senza filigrana né logo sopra, esattamente come lo fornisce TikTok.",
+      "steps": [
+        "In TikTok tocca Condividi e poi Copia link.",
+        "Incolla il link nel campo qui sopra e tocca Scarica.",
+        "Salva l'MP4 sul telefono o sul computer."
+      ],
+      "supports": [
+        "Video TikTok pubblici, compresi i link brevi di vm.tiktok.com",
+        "File MP4 senza filigrana",
+        "L'audio originale nel video"
+      ],
+      "limits": [
+        "Video privati o di account privati",
+        "Dirette"
+      ],
+      "faq": [
+        {
+          "q": "Il video perde qualità?",
+          "a": "No. MostSaver ti consegna il file servito da TikTok senza ricodificarlo, quindi risoluzione e nitidezza sono quelle che vedi nell'app."
+        },
+        {
+          "q": "Perché non c'è la filigrana?",
+          "a": "TikTok conserva una copia pulita di ogni video pubblico e aggiunge il logo solo alla copia esportata dal suo pulsante di salvataggio. MostSaver prende la copia pulita."
+        },
+        {
+          "q": "Posso scaricare il video di un account privato?",
+          "a": "No. Solo i video che chiunque può aprire senza accedere. Se l'account è privato o il video è stato eliminato, vedrai un messaggio che lo dice."
+        },
+        {
+          "q": "Dove finisce il video su iPhone?",
+          "a": "Safari lo mette nella cartella Download dell'app File. Da lì tocca Condividi e Salva video per spostarlo in Foto."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Foto",
+      "navName": "Foto TikTok",
+      "cardBlurb": "In video con l'audio completo, o foto per foto",
+      "metaTitle": "Slideshow TikTok in video, foto e audio | MostSaver",
+      "metaDescription": "Trasforma uno slideshow di foto TikTok in un video MP4 con l'audio completo, o salva ogni foto e l'audio in MP3. Gratis, senza filigrana e senza account.",
+      "h1": "Scarica foto e slideshow di TikTok",
+      "lead": "Incolla il link di un post fotografico di TikTok per scaricarlo come video MP4 con l'audio completo, oppure salva ogni immagine senza filigrana e l'audio in MP3.",
+      "steps": [
+        "Apri il post fotografico in TikTok e copia il link da Condividi.",
+        "Incollalo qui e tocca Scarica per vedere tutte le foto.",
+        "Scarica il video con l'audio, o scegli singole foto e l'audio."
+      ],
+      "supports": [
+        "Post fotografici e slideshow di account pubblici",
+        "Un video MP4 con tutte le foto sull'audio completo, nel formato delle foto (fino a 1080p) a 24 fps",
+        "Ogni immagine senza filigrana, una alla volta o tutte insieme",
+        "L'audio originale completo in MP3"
+      ],
+      "limits": [
+        "Post di account privati",
+        "Post con limiti di età, che TikTok mostra solo a chi ha effettuato l'accesso"
+      ],
+      "faq": [
+        {
+          "q": "Posso avere foto e musica in un solo video?",
+          "a": "Sì, è il download principale: il pulsante Scarica video mette tutte le foto in un MP4 sull'audio completo. La durata dell'audio viene divisa in parti uguali tra le foto, e ognuna scivola di lato nella successiva."
+        },
+        {
+          "q": "Perché il video impiega qualche secondo a partire?",
+          "a": "Perché viene creato in quel momento dalle foto e dall'audio. Il pulsante mostra a che punto è, e il download parte da solo alla fine."
+        },
+        {
+          "q": "L'audio è la canzone intera o solo l'estratto?",
+          "a": "È l'audio originale completo associato al post, non solo i secondi che senti nello slideshow, quando TikTok lo rende disponibile."
+        },
+        {
+          "q": "Posso scegliere solo alcune foto?",
+          "a": "Sì, per le foto singole: all'inizio sono tutte selezionate; togli la spunta a quelle che non vuoi e scarica il resto. Il video contiene sempre tutte le foto."
+        },
+        {
+          "q": "In che formato sono le foto?",
+          "a": "JPEG: le stesse immagini che TikTok conserva per il post, senza il logo che aggiunge quando salvi dall'app."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Storie",
+      "navName": "Storie TikTok",
+      "cardBlurb": "Storie pubbliche finché durano",
+      "metaTitle": "Scaricare storie TikTok | MostSaver",
+      "metaDescription": "Scarica le storie TikTok di account pubblici prima che spariscano dopo 24 ore. Incolla il link della storia e salva il video o la foto. Gratis e anonimo.",
+      "h1": "Scarica storie di TikTok",
+      "lead": "Salva una storia TikTok di un account pubblico finché è online, come video o foto, usando il link del pulsante Condividi della storia.",
+      "steps": [
+        "Apri la storia in TikTok, tocca Condividi e copia il link.",
+        "Incolla il link qui e tocca Scarica.",
+        "Salva la storia prima che scada."
+      ],
+      "supports": [
+        "Storie di account pubblici ancora online",
+        "Storie video e foto"
+      ],
+      "limits": [
+        "Storie più vecchie di 24 ore o già rimosse",
+        "Storie di account privati o solo per amici"
+      ],
+      "faq": [
+        {
+          "q": "Il mio account viene usato per scaricare la storia?",
+          "a": "No. MostSaver non ti chiede mai di accedere, quindi il tuo account non ha alcun ruolo nel download."
+        },
+        {
+          "q": "Quanto tempo ho per salvare una storia?",
+          "a": "Finché la storia è online, di solito 24 ore dalla pubblicazione. Dopo, il link smette di funzionare per tutti."
+        },
+        {
+          "q": "Posso scaricare la storia di un account privato?",
+          "a": "No. Si possono scaricare solo le storie di account pubblici."
+        },
+        {
+          "q": "Perché un link di una storia non funziona?",
+          "a": "Di solito perché la storia è scaduta o l'autore l'ha eliminata. Se la vedi ancora nell'app, copia di nuovo il link."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Video e reel",
+      "navName": "Video Facebook",
+      "cardBlurb": "Video e reel pubblici, in HD quando c'è",
+      "metaTitle": "Scaricare video e reel di Facebook | MostSaver",
+      "metaDescription": "Scarica video e reel pubblici di Facebook in MP4, in HD quando Facebook lo offre. Funziona con i link fb.watch e condivisi. Gratis, senza accesso.",
+      "h1": "Scarica video e reel di Facebook",
+      "lead": "Incolla il link di un video o di un reel pubblico di Facebook, compresi i link brevi fb.watch, e salvalo come file MP4.",
+      "steps": [
+        "In Facebook tocca Condividi sul video o sul reel e scegli Copia link.",
+        "Incolla il link qui e tocca Scarica.",
+        "Salva l'MP4 sul tuo dispositivo."
+      ],
+      "supports": [
+        "Video pubblici di pagine e profili",
+        "Reel di Facebook",
+        "Link brevi fb.watch e link di condivisione"
+      ],
+      "limits": [
+        "Video in gruppi privati o condivisi solo con gli amici",
+        "Video in diretta mentre sono ancora in onda"
+      ],
+      "faq": [
+        {
+          "q": "Posso scaricare un video da un gruppo privato?",
+          "a": "No. Se devi aver effettuato l'accesso per guardarlo, neanche MostSaver può raggiungerlo."
+        },
+        {
+          "q": "Il video sarà in HD?",
+          "a": "Quando Facebook conserva una versione HD di un video pubblico, ricevi quella. Alcuni video vecchi esistono solo in qualità standard."
+        },
+        {
+          "q": "I link fb.watch funzionano?",
+          "a": "Sì. Incolla il link fb.watch così com'è e MostSaver lo segue fino al video originale."
+        },
+        {
+          "q": "Funziona con i reel?",
+          "a": "Sì, i reel di Facebook si scaricano come i video normali, in MP4 con l'audio."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Storie",
+      "navName": "Storie Facebook",
+      "cardBlurb": "Storie pubbliche, prima che scadano",
+      "metaTitle": "Scaricare storie di Facebook | MostSaver",
+      "metaDescription": "Salva le storie pubbliche di Facebook come video o foto prima che spariscano. Incolla il link della storia e scaricala in pochi secondi, senza accedere.",
+      "h1": "Scarica storie di Facebook",
+      "lead": "Scarica una storia di Facebook che l'autore ha condiviso pubblicamente, come video o immagine, prima che finiscano le 24 ore.",
+      "steps": [
+        "Apri la storia su Facebook e copia il link dalla barra degli indirizzi o dal menu Condividi.",
+        "Incollalo qui e tocca Scarica.",
+        "Salva ogni parte della storia che vuoi tenere."
+      ],
+      "supports": [
+        "Storie condivise pubblicamente da pagine e profili",
+        "Storie video e foto"
+      ],
+      "limits": [
+        "Storie condivise solo con amici o elenchi personalizzati",
+        "Storie scadute o eliminate"
+      ],
+      "faq": [
+        {
+          "q": "Quali storie di Facebook posso scaricare?",
+          "a": "Solo le storie con pubblico impostato su Pubblico. Quelle visibili solo agli amici restano private."
+        },
+        {
+          "q": "Posso scaricare tutte le parti di una storia insieme?",
+          "a": "Quando una storia ha più parti, compaiono in un elenco così puoi salvarne una o tutte."
+        },
+        {
+          "q": "Viene usato il mio account Facebook?",
+          "a": "No. Non accedi mai su MostSaver, quindi niente è collegato al tuo account."
+        },
+        {
+          "q": "Come copio il link di una storia dal telefono?",
+          "a": "Apri la storia, tocca i tre puntini o Condividi e scegli Copia link. Dal computer puoi copiarlo dalla barra degli indirizzi."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Foto e caroselli",
+      "navName": "Foto Instagram",
+      "cardBlurb": "Foto singole, caroselli interi o solo quelle che scegli",
+      "metaTitle": "Scaricare foto e caroselli Instagram | MostSaver",
+      "metaDescription": "Scarica le foto di Instagram a grandezza piena. Salva un carosello intero o solo le immagini che scegli, dal link del post. Gratis, senza bisogno di accedere.",
+      "h1": "Scarica foto e caroselli di Instagram",
+      "lead": "Incolla il link di un post Instagram per scaricarne le foto nella dimensione in cui Instagram le conserva, che sia una sola immagine o un carosello completo.",
+      "steps": [
+        "Tocca l'icona di condivisione sotto il post e scegli Copia link.",
+        "Incolla il link qui e tocca Scarica.",
+        "Scarica tutto il carosello o seleziona solo le foto che vuoi."
+      ],
+      "supports": [
+        "Post con una sola foto",
+        "Caroselli con foto e video",
+        "Scelta di immagini precise di un carosello"
+      ],
+      "limits": [
+        "Post di account privati",
+        "Foto profilo e storie in evidenza"
+      ],
+      "faq": [
+        {
+          "q": "Posso scaricare solo una foto di un carosello?",
+          "a": "Sì. Dopo aver incollato il link vedi ogni elemento del carosello; togli la spunta a quelli che non vuoi."
+        },
+        {
+          "q": "Di che dimensione sono le foto?",
+          "a": "La versione più grande che Instagram conserva per il post, di solito larga 1080 pixel, senza ritagli né interfaccia dell'app."
+        },
+        {
+          "q": "Cosa succede ai video dentro un carosello?",
+          "a": "Compaiono nello stesso elenco delle foto e si scaricano in MP4 insieme agli altri elementi che selezioni."
+        },
+        {
+          "q": "Funziona con i post di account privati?",
+          "a": "No. MostSaver raggiunge solo i post che chiunque può aprire senza seguire l'account."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reel e video",
+      "navName": "Reel Instagram",
+      "cardBlurb": "Reel e post video con il loro audio",
+      "metaTitle": "Scaricare reel Instagram in MP4 | MostSaver",
+      "metaDescription": "Scarica reel e post video di Instagram in MP4 con l'audio, nella migliore qualità offerta da Instagram. Incolla il link e salvalo. Gratis e senza accesso.",
+      "h1": "Scarica reel e video di Instagram",
+      "lead": "Incolla il link di un reel o di un video di Instagram e scarica l'MP4 con l'audio, pronto da guardare offline o da tenere in galleria.",
+      "steps": [
+        "Tocca l'aeroplanino o i tre puntini del reel e scegli Copia link.",
+        "Incolla il link qui e tocca Scarica.",
+        "Salva l'MP4 quando è pronto."
+      ],
+      "supports": [
+        "Reel di account pubblici",
+        "Post video e vecchi link IGTV",
+        "L'audio del reel dentro l'MP4"
+      ],
+      "limits": [
+        "Reel di account privati",
+        "Dirette"
+      ],
+      "faq": [
+        {
+          "q": "Il reel mantiene la musica?",
+          "a": "Sì. L'MP4 include l'audio esattamente come si sente su Instagram, musica compresa."
+        },
+        {
+          "q": "Il reel si scarica senza filigrana?",
+          "a": "Instagram non applica filigrane ai reel che serve, quindi il file che ottieni non ne ha."
+        },
+        {
+          "q": "Devo seguire l'account?",
+          "a": "No, ma l'account deve essere pubblico. I reel degli account privati non si possono scaricare."
+        },
+        {
+          "q": "Posso salvare solo l'audio di un reel?",
+          "a": "Non ancora da questa pagina. Ottieni il video completo, e qualsiasi editor o lettore video può estrarne l'audio."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Storie",
+      "navName": "Storie Instagram",
+      "cardBlurb": "Storie pubbliche, foto o video",
+      "metaTitle": "Scaricare storie di Instagram | MostSaver",
+      "metaDescription": "Scarica le storie Instagram di account pubblici come video o foto finché sono online. Incolla il link della storia e salvala senza accedere a nulla.",
+      "h1": "Scarica storie di Instagram",
+      "lead": "Salva una storia di un account Instagram pubblico, foto o video, finché è ancora disponibile, usando il link di quella storia.",
+      "steps": [
+        "Apri la storia, tocca i tre puntini e scegli Copia link.",
+        "Incolla il link qui e tocca Scarica.",
+        "Salva la storia sul tuo dispositivo."
+      ],
+      "supports": [
+        "Storie di account pubblici ancora online",
+        "Storie foto e video"
+      ],
+      "limits": [
+        "Storie di account privati o Amici più stretti",
+        "Storie in evidenza e storie scadute"
+      ],
+      "faq": [
+        {
+          "q": "Posso scaricare le storie per gli Amici più stretti?",
+          "a": "No. Le vede solo un elenco scelto di persone, quindi non sono pubbliche."
+        },
+        {
+          "q": "Mi serve un account Instagram?",
+          "a": "No. Non accedi da nessuna parte; ti basta il link della storia."
+        },
+        {
+          "q": "Perché un vecchio link di una storia non funziona?",
+          "a": "Le storie scadono dopo 24 ore, a meno che l'autore non le metta in evidenza. Una volta scadute, il link non porta più al file."
+        },
+        {
+          "q": "Posso scaricare tutte le storie di un profilo insieme?",
+          "a": "Per ora no. Ogni storia si scarica dal suo link."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Video",
+      "navName": "Video X",
+      "cardBlurb": "Video e GIF dai post pubblici",
+      "metaTitle": "Scaricare video da Twitter: video X in MP4 | MostSaver",
+      "metaDescription": "Scarica video e GIF dai post pubblici su X, ex Twitter. Incolla il link del post, scegli il video se ce ne sono diversi e salva l'MP4. Gratis e senza account.",
+      "h1": "Scarica video da X (Twitter)",
+      "lead": "Incolla il link di un post pubblico su X, ex Twitter, e salva il suo video o la GIF. Quando un post ha più video, scegli tu quali.",
+      "steps": [
+        "Sul post tocca Condividi e poi Copia link.",
+        "Incolla il link qui e tocca Scarica.",
+        "Scegli il video se il post ne ha più di uno e salvalo."
+      ],
+      "supports": [
+        "Video nei post pubblici di x.com e twitter.com",
+        "GIF, salvate come file GIF",
+        "Post con più video"
+      ],
+      "limits": [
+        "Post di account protetti",
+        "Spaces e dirette"
+      ],
+      "faq": [
+        {
+          "q": "I link di twitter.com funzionano ancora?",
+          "a": "Sì. I link di twitter.com e di x.com vengono gestiti allo stesso modo."
+        },
+        {
+          "q": "E le GIF?",
+          "a": "X conserva le GIF come brevi video; MostSaver le riconverte in un file GIF che puoi condividere ovunque."
+        },
+        {
+          "q": "Il post ha più video. Quale ottengo?",
+          "a": "Li vedi tutti in un elenco e scegli quali salvare."
+        },
+        {
+          "q": "Posso scaricare da un account protetto?",
+          "a": "No. I post degli account protetti sono visibili solo ai follower approvati."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Link da scaricare",
+    "placeholder": "Incolla qui il link",
+    "paste": "Incolla",
+    "submit": "Scarica",
+    "loading": "Cerco il file…",
+    "refreshing": "Aggiorno il link…",
+    "readyTitle": "Pronto da scaricare",
+    "download": "Scarica",
+    "downloadSelected": "Scarica selezionati ({count})",
+    "selectAll": "Seleziona tutto",
+    "selectNone": "Deseleziona tutto",
+    "audio": "Scarica audio (MP3)",
+    "video": "Scarica video (MP4)",
+    "videoHint": "Tutte le foto in un video, sull'audio completo.",
+    "videoHintSilent": "Tutte le foto in un video, qualche secondo ciascuna.",
+    "videoHintSingle": "La foto come video, sull'audio completo.",
+    "videoPreparing": "Preparo il video… {percent}%",
+    "videoStatusPreparing": "Sto preparando il video. Il download partirà da solo.",
+    "videoStarted": "Il video è pronto e il download è iniziato.",
+    "videoFailed": "Non siamo riusciti a preparare il video. Riprova.",
+    "videoBusy": "In questo momento si stanno preparando molti video. Riprova tra un minuto.",
+    "item": "Elemento {n}",
+    "multiHint": "Il browser potrebbe chiedere il permesso di scaricare più file.",
+    "startOver": "Scarica altro",
+    "suggestion": "Questo link è più adatto a {tool}.",
+    "goTo": "Vai a {tool}",
+    "thumbnail": "Anteprima",
+    "thumbnailLoading": "Carico l'anteprima…",
+    "types": {
+      "video": "Video",
+      "photo": "Foto",
+      "gif": "GIF",
+      "audio": "Audio"
+    },
+    "errors": {
+      "invalid_url": "Non sembra un link utilizzabile. Incolla il link completo dal pulsante Condividi dell'app.",
+      "wrong_network": "Quel link è di un altro social.",
+      "private_or_gone": "Non riusciamo a raggiungere quel contenuto. Potrebbe essere privato, eliminato o scaduto.",
+      "rate_limited": "Troppe richieste in poco tempo. Aspetta un minuto e riprova.",
+      "engine_down": "Il servizio di download non risponde in questo momento. Riprova tra qualche minuto.",
+      "tool_disabled": "Questo strumento è temporaneamente non disponibile. Ci stiamo lavorando.",
+      "unsupported": "Questo tipo di link non si può ancora scaricare qui."
+    }
+  },
+  "legal": {
+    "updated": "Ultimo aggiornamento: 20 novembre 2026",
+    "contact": "Contatti: {email}",
+    "terms": {
+      "title": "Termini di utilizzo",
+      "metaTitle": "Termini di utilizzo | MostSaver",
+      "metaDescription": "I termini per usare MostSaver: cosa fa lo strumento, la tua responsabilità sui contenuti che scarichi e come chiederci di smettere di elaborare un link.",
+      "sections": [
+        {
+          "title": "Cosa fa MostSaver",
+          "body": "MostSaver trova il file dietro un link pubblico di TikTok, Instagram, Facebook o X e ti permette di scaricarlo. Non ospita, archivia né pubblica contenuti."
+        },
+        {
+          "title": "La tua responsabilità",
+          "body": "Puoi scaricare solo contenuti pubblici e sei responsabile di come li usi. Molti video e foto sono protetti dal diritto d'autore: tienili per uso personale e chiedi all'autore prima di ripubblicarli."
+        },
+        {
+          "title": "Nessuna affiliazione",
+          "body": "MostSaver non è affiliato, approvato né collegato a TikTok, Instagram, Facebook, Meta o X. I loro nomi e loghi appartengono ai rispettivi proprietari."
+        },
+        {
+          "title": "Disponibilità",
+          "body": "Il servizio è fornito così com'è, senza garanzie. I social cambiano il loro funzionamento e uno strumento può smettere di funzionare per un po'."
+        },
+        {
+          "title": "Richieste di rimozione",
+          "body": "Se possiedi un contenuto e vuoi che MostSaver smetta di elaborare il suo link, scrivici e gestiremo la tua richiesta."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Informativa sulla privacy",
+      "metaTitle": "Informativa sulla privacy | MostSaver",
+      "metaDescription": "Come MostSaver tratta i tuoi dati: nessun account, nessun cookie di tracciamento né statistiche, e nessuna conservazione di link incollati o file scaricati.",
+      "sections": [
+        {
+          "title": "Cosa non raccogliamo",
+          "body": "Non ci sono account, cookie di tracciamento, statistiche né pubblicità. Non ti chiediamo mai le credenziali dei tuoi social."
+        },
+        {
+          "title": "I link che incolli",
+          "body": "Un link serve solo a trovare il file che hai chiesto. Non viene salvato né scritto nei nostri log. Quando incolli un link nella home, il browser lo tiene per un attimo per aprire lo strumento giusto e lo cancella appena lo strumento lo legge."
+        },
+        {
+          "title": "File",
+          "body": "I file passano dal nostro server al tuo dispositivo e non vengono archiviati. Per creare il video di uno slideshow TikTok, foto e audio vengono elaborati nella memoria del server e cancellati appena il video è scaricato, o al massimo dopo 10 minuti."
+        },
+        {
+          "title": "Dati tecnici",
+          "body": "Per proteggere il servizio dagli abusi, il tuo indirizzo IP resta in memoria per un minuto per contare le richieste. Non viene archiviato né condiviso."
+        },
+        {
+          "title": "Modifiche",
+          "body": "Se questa informativa cambia, la nuova versione sarà pubblicata in questa pagina con la sua data."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Strumenti",
+    "legalTitle": "Note legali",
+    "languageTitle": "Lingua",
+    "terms": "Termini",
+    "privacy": "Privacy",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Nomi e loghi dei prodotti sono marchi dei rispettivi proprietari.",
+    "disclaimer": "MostSaver non è affiliato a TikTok, Instagram, Facebook o X. Scarica solo contenuti pubblici e rispetta i diritti dei loro autori."
+  }
+}

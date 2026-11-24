@@ -1,6 +1,6 @@
 import { isLocale } from "@/lib/i18n/config";
-import en from "@/lib/i18n/dictionaries/en.json";
-import es from "@/lib/i18n/dictionaries/es.json";
+import { ogLocale } from "@/lib/i18n/locales";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { OG_SIZE, renderOgImage } from "@/lib/seo/og-image";
 import { withNetworks } from "@/lib/site/networks-copy";
 import { BRAND_THEME } from "@/lib/theme/brand";
@@ -16,7 +16,7 @@ export function generateStaticParams() {
 
 export default async function Image({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  const locale = isLocale(lang) ? lang : "en";
-  const dict = locale === "es" ? es : en;
+  const locale = isLocale(lang) ? ogLocale(lang) : "en";
+  const dict = await getDictionary(locale);
   return renderOgImage({ title: dict.landing.h1, kicker: withNetworks(dict.landing.subline, locale), theme: BRAND_THEME });
 }

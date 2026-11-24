@@ -18,13 +18,14 @@ import {
   liveTools,
   networkHasHub,
   networkPath,
+  perLocale,
+  slugFor,
   toolPath,
 } from "@/lib/tools/registry";
-import type { Locale } from "@/lib/tools/types";
 
 export function generateStaticParams({ params }: { params: { lang: string } }) {
   const lang = isLocale(params.lang) ? params.lang : "en";
-  return liveTools().map((tool) => ({ section: tool.network, tool: tool.slug[lang] }));
+  return liveTools().map((tool) => ({ section: tool.network, tool: slugFor(tool.slug, lang) }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[section]/[tool]">): Promise<Metadata> {
@@ -44,7 +45,6 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
   const dict = await getDictionary(lang);
   const network = getNetwork(tool.network);
   const content = dict.tools[tool.id];
-  const other: Locale = lang === "es" ? "en" : "es";
   const toolLinks = Object.fromEntries(
     liveTools().map((t) => [t.id, { href: toolPath(lang, t), name: dict.tools[t.id].navName }]),
   );
@@ -53,7 +53,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
     <PageShell
       locale={lang}
       dict={dict}
-      alternateHref={toolPath(other, tool)}
+      paths={perLocale((l) => toolPath(l, tool))}
       closeHref="#downloader"
       network={network.id}
       theme={network.theme}

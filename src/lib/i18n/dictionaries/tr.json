@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: {networks} indirici",
+    "metaDescription": "{networks} üzerinden video, fotoğraf ve reels indir. Ücretsiz, filigransız ve hesapsız, doğrudan telefonundan, uygulama kurmadan."
+  },
+  "common": {
+    "home": "Ana sayfa",
+    "skipToContent": "İçeriğe geç",
+    "languageLabel": "Dil",
+    "breadcrumbLabel": "İçerik haritası",
+    "notFoundTitle": "Sayfa bulunamadı",
+    "notFoundBody": "Aradığın sayfa yok ya da henüz kullanılamıyor.",
+    "notFoundBack": "Tüm araçlara dön",
+    "menuOpen": "Menüyü aç",
+    "menuClose": "Menüyü kapat",
+    "navLabel": "Ağlar"
+  },
+  "close": {
+    "title": "Bağlantıyı yapıştır. Dosyayı sakla.",
+    "button": "Bağlantı yapıştır"
+  },
+  "landing": {
+    "h1": "Sosyal medyada gördüğünü kaydet",
+    "h1Highlight": "Sosyal medyada",
+    "networksLabel": "Ya da bir ağ seç",
+    "lead": "{networks} bağlantısı yapıştır, videoyu veya fotoğrafları indir. Ücretsiz, hesapsız, doğrudan telefonundan.",
+    "inputLabel": "Herhangi bir bağlantı yapıştır",
+    "inputPlaceholder": "{networksOr} bağlantısı yapıştır",
+    "inputSubmit": "Devam",
+    "inputHint": "Doğru aracı senin için açarız.",
+    "toolsTitle": "Ağlara göre araçlar",
+    "faqTitle": "Sık sorulan sorular",
+    "faq": [
+      {
+        "q": "MostSaver ücretsiz mi?",
+        "a": "Evet. Kayıt yok, dosya sayısında sınır yok ve kurulacak bir uygulama yok."
+      },
+      {
+        "q": "Hesaplarıma giriş yapmam gerekir mi?",
+        "a": "Asla. MostSaver yalnızca herkese açık bağlantılarla çalışır, bu yüzden hesabına ya da şifrene ihtiyaç duymaz."
+      },
+      {
+        "q": "Bağlantıları veya dosyaları saklıyor musunuz?",
+        "a": "Hayır. Bağlantı yalnızca dosyayı bulmak için kullanılır ve kaydedilmez; dosyalar sunucumuzdan cihazına geçer ve depolanmaz."
+      },
+      {
+        "q": "iPhone ve Android'de çalışır mı?",
+        "a": "Evet. Site önce telefon için tasarlandı: bağlantıyı Safari veya Chrome'a yapıştır, indirme tarayıcıda başlar."
+      },
+      {
+        "q": "İstediğim her şeyi indirebilir miyim?",
+        "a": "Yalnızca herkese açık içerikleri ve nasıl kullandığından sen sorumlusun. Yaratıcıların haklarına saygı göster ve yeniden paylaşmadan önce izin iste."
+      }
+    ],
+    "subline": "{networks} videoları, fotoğrafları ve reelsleri.",
+    "statement": "Filigran yok. Kayıt yok.",
+    "facts": [
+      {
+        "title": "Ücretsiz",
+        "body": "Kayıt yok, indirme sınırı yok, kurulacak uygulama yok."
+      },
+      {
+        "title": "Hesapsız",
+        "body": "Yalnızca herkese açık bağlantılar: sosyal medya hesapların asla kullanılmaz."
+      },
+      {
+        "title": "Hiçbir şey saklanmaz",
+        "body": "Bağlantılar kaydedilmez, dosyalar doğrudan sana gelir."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "TikTok indiricileri",
+      "hubLead": "Filigransız videolar, tam sesiyle fotoğraf slaytları ve süreleri dolmadan herkese açık hikayeler. Bağlantına uygun aracı seç.",
+      "metaTitle": "TikTok indirici: video, fotoğraf ve ses | MostSaver",
+      "metaDescription": "MostSaver'ın tüm TikTok araçları: filigransız videolar, sesi MP3 olarak slayt fotoğrafları ve herkese açık hikayeler. Ücretsiz, uygulamasız ve hesapsız."
+    },
+    "instagram": {
+      "hubTitle": "Instagram indiricileri",
+      "hubLead": "Herkese açık hesaplardan fotoğraflar, tam albümler ve reels. Saklamak istediğini seç.",
+      "metaTitle": "Instagram indirici: fotoğraf ve reels | MostSaver",
+      "metaDescription": "MostSaver'ın Instagram araçları: fotoğrafları ve albümleri tamamen ya da kısmen, reelsleri de sesli MP4 olarak indir. Ücretsiz ve Instagram girişi olmadan."
+    },
+    "facebook": {
+      "hubTitle": "Facebook indiricileri",
+      "hubLead": "Facebook'taki herkese açık videolar ve reels, ağın sunduğu biçimde.",
+      "metaTitle": "Facebook indirici: video ve reels | MostSaver",
+      "metaDescription": "MostSaver'ın Facebook araçları: herkese açık videoları ve reelsleri MP4 olarak, varsa HD indir. fb.watch bağlantılarıyla da çalışır. Ücretsiz ve hesapsız."
+    },
+    "x": {
+      "hubTitle": "X (Twitter) indiricileri",
+      "hubLead": "X'teki herkese açık gönderilerden videolar ve GIF'ler.",
+      "metaTitle": "X (Twitter) indirici | MostSaver",
+      "metaDescription": "Eski adıyla Twitter olan X için MostSaver araçları: herkese açık gönderilerden video ve GIF'leri MP4 veya GIF olarak, gönderi bağlantısından indir. Ücretsiz."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Bir araç seç"
+  },
+  "toolPage": {
+    "howTitle": "Nasıl indirilir",
+    "supportsTitle": "Neler çalışır",
+    "limitsTitle": "Neler çalışmaz",
+    "moreFromNetwork": "{network} için daha fazlası",
+    "otherNetworks": "Diğer ağlar",
+    "faqTitle": "Bu araçla ilgili sorular",
+    "stepTitles": [
+      "Bağlantıyı kopyala",
+      "Buraya yapıştır",
+      "Dosyayı kaydet"
+    ],
+    "copyLink": "Bağlantıyı kopyala",
+    "share": "Paylaş"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Videolar",
+      "navName": "TikTok videoları",
+      "cardBlurb": "Filigransız, TikTok'un sunduğu gibi",
+      "metaTitle": "TikTok videosu filigransız indir | MostSaver",
+      "metaDescription": "TikTok videolarını filigransız indir. Bağlantıyı yapıştır, TikTok'un sunduğu MP4'ü yeniden sıkıştırma olmadan al. Ücretsiz, uygulamasız ve hesapsız.",
+      "h1": "TikTok videolarını filigransız indir",
+      "lead": "Bir TikTok bağlantısı yapıştır ve videoyu üzerinde filigran ya da logo olmadan, TikTok'un sunduğu haliyle MP4 olarak kaydet.",
+      "steps": [
+        "TikTok'ta Paylaş'a, ardından Bağlantıyı kopyala'ya dokun.",
+        "Bağlantıyı yukarıdaki alana yapıştır ve İndir'e dokun.",
+        "MP4'ü telefonuna veya bilgisayarına kaydet."
+      ],
+      "supports": [
+        "vm.tiktok.com kısa bağlantıları dahil herkese açık TikTok videoları",
+        "Filigransız MP4 dosyaları",
+        "Videodaki orijinal ses"
+      ],
+      "limits": [
+        "Gizli videolar veya gizli hesapların videoları",
+        "Canlı yayınlar"
+      ],
+      "faq": [
+        {
+          "q": "Video kalite kaybeder mi?",
+          "a": "Hayır. MostSaver, TikTok'un sunduğu dosyayı yeniden kodlamadan verir; çözünürlük ve netlik uygulamada gördüğünle aynıdır."
+        },
+        {
+          "q": "Neden filigran yok?",
+          "a": "TikTok her herkese açık videonun temiz bir kopyasını tutar ve logoyu yalnızca kendi kaydet düğmesinin dışa aktardığı kopyaya ekler. MostSaver temiz kopyayı getirir."
+        },
+        {
+          "q": "Gizli bir hesaptan video indirebilir miyim?",
+          "a": "Hayır. Yalnızca herkesin giriş yapmadan açabildiği videolar. Hesap gizliyse ya da video silindiyse bunu söyleyen bir mesaj görürsün."
+        },
+        {
+          "q": "iPhone'da video nereye gider?",
+          "a": "Safari onu Dosyalar uygulamasındaki İndirilenler klasörüne koyar. Oradan Paylaş'a ve Videoyu Kaydet'e dokunarak Fotoğraflar'a taşıyabilirsin."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Fotoğraflar",
+      "navName": "TikTok fotoğrafları",
+      "cardBlurb": "Tam sesiyle video olarak ya da tek tek fotoğraf",
+      "metaTitle": "TikTok slaytı video, fotoğraf ve ses olarak | MostSaver",
+      "metaDescription": "Bir TikTok fotoğraf slaytını tam sesiyle MP4 videoya dönüştür ya da her fotoğrafı ve sesi MP3 olarak kaydet. Ücretsiz, filigransız ve hesapsız.",
+      "h1": "TikTok fotoğraflarını ve slaytlarını indir",
+      "lead": "Bir TikTok fotoğraf gönderisinin bağlantısını yapıştır; tam sesin üzerinde MP4 video olarak indir ya da her görseli filigransız, sesi de MP3 olarak kaydet.",
+      "steps": [
+        "Fotoğraf gönderisini TikTok'ta aç ve bağlantıyı Paylaş'tan kopyala.",
+        "Buraya yapıştır ve tüm fotoğrafları görmek için İndir'e dokun.",
+        "Videoyu sesiyle indir ya da tek tek fotoğrafları ve sesi seç."
+      ],
+      "supports": [
+        "Herkese açık hesaplardan fotoğraf gönderileri ve slaytlar",
+        "Tüm fotoğrafların tam ses üzerinde yer aldığı, fotoğrafların oranında (1080p'ye kadar) 24 fps MP4 video",
+        "Her görsel filigransız, tek tek ya da hepsi birden",
+        "Orijinal sesin tamamı MP3 olarak"
+      ],
+      "limits": [
+        "Gizli hesapların gönderileri",
+        "TikTok'un yalnızca giriş yapanlara gösterdiği yaş sınırlı gönderiler"
+      ],
+      "faq": [
+        {
+          "q": "Fotoğrafları ve müziği tek videoda alabilir miyim?",
+          "a": "Evet, ana indirme bu: Videoyu indir düğmesi tüm fotoğrafları tam sesin üzerinde tek bir MP4'te toplar. Sesin süresi fotoğraflara eşit bölünür ve her biri yana kayarak bir sonrakine geçer."
+        },
+        {
+          "q": "Video indirmesi neden birkaç saniye sonra başlıyor?",
+          "a": "Çünkü video o anda fotoğraflardan ve sesten hazırlanır. Düğme ilerlemeyi gösterir ve bittiğinde indirme kendiliğinden başlar."
+        },
+        {
+          "q": "Ses şarkının tamamı mı, yoksa sadece bir parçası mı?",
+          "a": "TikTok sunduğu sürece, gönderiye bağlı orijinal sesin tamamıdır; slaytta duyduğun saniyelerle sınırlı değildir."
+        },
+        {
+          "q": "Sadece bazı fotoğrafları seçebilir miyim?",
+          "a": "Evet, tek fotoğraflar için: hepsi başta seçili gelir; istemediklerinin işaretini kaldır ve kalanını indir. Videoda her zaman tüm fotoğraflar bulunur."
+        },
+        {
+          "q": "Fotoğraflar hangi biçimde?",
+          "a": "JPEG: TikTok'un gönderi için sakladığı görsellerin aynısı, uygulamadan kaydederken eklenen logo olmadan."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Hikayeler",
+      "navName": "TikTok hikayeleri",
+      "cardBlurb": "Süresi dolmadan herkese açık hikayeler",
+      "metaTitle": "TikTok hikayesi indir | MostSaver",
+      "metaDescription": "Herkese açık hesapların TikTok hikayelerini 24 saat sonra kaybolmadan önce indir. Hikaye bağlantısını yapıştır, videoyu veya fotoğrafı kaydet. Ücretsiz.",
+      "h1": "TikTok hikayelerini indir",
+      "lead": "Herkese açık bir hesabın TikTok hikayesini yayındayken, hikayenin Paylaş düğmesindeki bağlantıyla video ya da fotoğraf olarak kaydet.",
+      "steps": [
+        "Hikayeyi TikTok'ta aç, Paylaş'a dokun ve bağlantıyı kopyala.",
+        "Bağlantıyı buraya yapıştır ve İndir'e dokun.",
+        "Hikayeyi süresi dolmadan kaydet."
+      ],
+      "supports": [
+        "Herkese açık hesapların hâlâ yayında olan hikayeleri",
+        "Video ve fotoğraf hikayeleri"
+      ],
+      "limits": [
+        "24 saatten eski ya da kaldırılmış hikayeler",
+        "Gizli hesapların veya yalnızca arkadaşlara açık hikayeler"
+      ],
+      "faq": [
+        {
+          "q": "Hikayeyi indirmek için hesabım kullanılıyor mu?",
+          "a": "Hayır. MostSaver asla giriş yapmanı istemez, bu yüzden hesabının indirmede hiçbir rolü yoktur."
+        },
+        {
+          "q": "Bir hikayeyi kaydetmek için ne kadar vaktim var?",
+          "a": "Hikaye yayında olduğu sürece, genellikle paylaşıldıktan sonraki 24 saat. Sonrasında bağlantı kimse için çalışmaz."
+        },
+        {
+          "q": "Gizli bir hesaptan hikaye indirebilir miyim?",
+          "a": "Hayır. Yalnızca herkese açık hesapların hikayeleri indirilebilir."
+        },
+        {
+          "q": "Bir hikaye bağlantısı neden çalışmıyor?",
+          "a": "Genellikle hikayenin süresi dolduğu ya da sahibi sildiği için. Uygulamada hâlâ görüyorsan bağlantıyı yeniden kopyala."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Videolar ve reels",
+      "navName": "Facebook videoları",
+      "cardBlurb": "Herkese açık videolar ve reels, varsa HD",
+      "metaTitle": "Facebook video ve reels indir | MostSaver",
+      "metaDescription": "Herkese açık Facebook videolarını ve reelslerini MP4 olarak, Facebook sunuyorsa HD indir. fb.watch ve paylaşılan bağlantılarla çalışır. Ücretsiz, girişsiz.",
+      "h1": "Facebook videolarını ve reelslerini indir",
+      "lead": "Herkese açık bir Facebook videosunun veya reelsinin bağlantısını, fb.watch kısa bağlantıları dahil, yapıştır ve MP4 dosyası olarak kaydet.",
+      "steps": [
+        "Facebook'ta videonun veya reelsin Paylaş düğmesine dokun ve Bağlantıyı kopyala'yı seç.",
+        "Bağlantıyı buraya yapıştır ve İndir'e dokun.",
+        "MP4'ü cihazına kaydet."
+      ],
+      "supports": [
+        "Sayfaların ve profillerin herkese açık videoları",
+        "Facebook reels",
+        "fb.watch kısa bağlantıları ve paylaşım bağlantıları"
+      ],
+      "limits": [
+        "Gizli gruplardaki veya yalnızca arkadaşlara açık videolar",
+        "Yayını sürmekte olan canlı videolar"
+      ],
+      "faq": [
+        {
+          "q": "Gizli bir gruptan video indirebilir miyim?",
+          "a": "Hayır. İzlemek için giriş yapman gerekiyorsa MostSaver da ona ulaşamaz."
+        },
+        {
+          "q": "Video HD olacak mı?",
+          "a": "Facebook herkese açık bir videonun HD sürümünü saklıyorsa onu alırsın. Bazı eski videolar yalnızca standart kalitede bulunur."
+        },
+        {
+          "q": "fb.watch bağlantıları çalışır mı?",
+          "a": "Evet. fb.watch bağlantısını olduğu gibi yapıştır, MostSaver onu orijinal videoya kadar izler."
+        },
+        {
+          "q": "Reels ile çalışır mı?",
+          "a": "Evet, Facebook reelsleri normal videolar gibi, sesli MP4 olarak indirilir."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Hikayeler",
+      "navName": "Facebook hikayeleri",
+      "cardBlurb": "Süresi dolmadan herkese açık hikayeler",
+      "metaTitle": "Facebook hikayesi indir | MostSaver",
+      "metaDescription": "Herkese açık Facebook hikayelerini kaybolmadan önce video veya fotoğraf olarak kaydet. Hikaye bağlantısını yapıştır, saniyeler içinde girişsiz indir.",
+      "h1": "Facebook hikayelerini indir",
+      "lead": "Sahibinin herkese açık paylaştığı bir Facebook hikayesini, 24 saat dolmadan video ya da görsel olarak indir.",
+      "steps": [
+        "Hikayeyi Facebook'ta aç ve bağlantıyı adres çubuğundan veya Paylaş menüsünden kopyala.",
+        "Buraya yapıştır ve İndir'e dokun.",
+        "Saklamak istediğin her hikaye parçasını kaydet."
+      ],
+      "supports": [
+        "Sayfaların ve profillerin herkese açık paylaştığı hikayeler",
+        "Video ve fotoğraf hikayeleri"
+      ],
+      "limits": [
+        "Yalnızca arkadaşlara veya özel listelere açık hikayeler",
+        "Süresi dolmuş ya da silinmiş hikayeler"
+      ],
+      "faq": [
+        {
+          "q": "Hangi Facebook hikayelerini indirebilirim?",
+          "a": "Yalnızca hedef kitlesi Herkese Açık olarak ayarlanmış hikayeleri. Yalnızca arkadaşların görebildikleri gizli kalır."
+        },
+        {
+          "q": "Bir hikayenin tüm parçalarını tek seferde indirebilir miyim?",
+          "a": "Bir hikayenin birden çok parçası varsa bir listede görünür; birini ya da hepsini kaydedebilirsin."
+        },
+        {
+          "q": "Facebook hesabım kullanılıyor mu?",
+          "a": "Hayır. MostSaver'da asla giriş yapmazsın, bu yüzden hiçbir şey hesabına bağlanmaz."
+        },
+        {
+          "q": "Telefonda hikaye bağlantısını nasıl kopyalarım?",
+          "a": "Hikayeyi aç, üç noktaya veya Paylaş'a dokun ve Bağlantıyı kopyala'yı seç. Bilgisayarda adres çubuğundan kopyalayabilirsin."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Fotoğraflar ve albümler",
+      "navName": "Instagram fotoğrafları",
+      "cardBlurb": "Tek fotoğraflar, tüm albümler ya da yalnızca seçtiklerin",
+      "metaTitle": "Instagram fotoğraf ve albüm indir | MostSaver",
+      "metaDescription": "Instagram fotoğraflarını tam boyutta indir. Albümün tamamını ya da yalnızca seçtiğin görselleri doğrudan gönderi bağlantısından kaydet. Ücretsiz, girişsiz.",
+      "h1": "Instagram fotoğraflarını ve albümlerini indir",
+      "lead": "Bir Instagram gönderisinin bağlantısını yapıştır ve fotoğraflarını Instagram'ın sakladığı boyutta indir; tek bir görsel de olsa tam bir albüm de.",
+      "steps": [
+        "Gönderinin altındaki paylaş simgesine dokun ve Bağlantıyı kopyala'yı seç.",
+        "Bağlantıyı buraya yapıştır ve İndir'e dokun.",
+        "Albümün tamamını indir ya da yalnızca istediğin fotoğrafları işaretle."
+      ],
+      "supports": [
+        "Tek fotoğraflı gönderiler",
+        "Fotoğraf ve videoları karıştıran albümler",
+        "Bir albümden belirli görselleri seçmek"
+      ],
+      "limits": [
+        "Gizli hesapların gönderileri",
+        "Profil fotoğrafları ve öne çıkanlar"
+      ],
+      "faq": [
+        {
+          "q": "Bir albümden yalnızca bir fotoğraf indirebilir miyim?",
+          "a": "Evet. Bağlantıyı yapıştırdıktan sonra albümdeki her öğeyi görürsün; istemediklerinin işaretini kaldır."
+        },
+        {
+          "q": "Fotoğraflar ne boyutta?",
+          "a": "Instagram'ın gönderi için sakladığı en büyük sürüm, genellikle 1080 piksel genişliğinde, kırpma ya da uygulama arayüzü olmadan."
+        },
+        {
+          "q": "Albümdeki videolara ne olur?",
+          "a": "Fotoğraflarla aynı listede görünür ve seçtiğin diğer öğelerle birlikte MP4 olarak indirilir."
+        },
+        {
+          "q": "Gizli hesapların gönderileriyle çalışır mı?",
+          "a": "Hayır. MostSaver yalnızca hesabı takip etmeden herkesin açabildiği gönderilere ulaşır."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels ve videolar",
+      "navName": "Instagram reels",
+      "cardBlurb": "Reels ve video gönderileri sesiyle",
+      "metaTitle": "Instagram reels indir: MP4 olarak kaydet | MostSaver",
+      "metaDescription": "Instagram reelslerini ve video gönderilerini, Instagram'ın sunduğu en iyi kalitede sesli MP4 olarak indir. Bağlantıyı yapıştır ve kaydet. Ücretsiz, girişsiz.",
+      "h1": "Instagram reelslerini ve videolarını indir",
+      "lead": "Instagram'dan bir reels veya video bağlantısı yapıştır ve MP4'ü sesiyle indir; çevrimdışı izlemeye ya da galeride saklamaya hazır.",
+      "steps": [
+        "Reelsteki kağıt uçağa veya üç noktaya dokun ve Bağlantıyı kopyala'yı seç.",
+        "Bağlantıyı buraya yapıştır ve İndir'e dokun.",
+        "Hazır olunca MP4'ü kaydet."
+      ],
+      "supports": [
+        "Herkese açık hesapların reelsleri",
+        "Video gönderileri ve eski IGTV bağlantıları",
+        "MP4 içinde reelsin sesi"
+      ],
+      "limits": [
+        "Gizli hesapların reelsleri",
+        "Canlı yayınlar"
+      ],
+      "faq": [
+        {
+          "q": "Reels müziğini korur mu?",
+          "a": "Evet. MP4, sesi Instagram'da çaldığı gibi, müziği de dahil olmak üzere içerir."
+        },
+        {
+          "q": "Reels filigransız mı iner?",
+          "a": "Instagram sunduğu reelslere filigran eklemez, bu yüzden aldığın dosyada filigran olmaz."
+        },
+        {
+          "q": "Hesabı takip etmem gerekir mi?",
+          "a": "Hayır, ama hesabın herkese açık olması gerekir. Gizli hesapların reelsleri indirilemez."
+        },
+        {
+          "q": "Bir reelsin yalnızca sesini kaydedebilir miyim?",
+          "a": "Bu sayfada henüz değil. Videonun tamamını alırsın; herhangi bir video düzenleyici veya oynatıcı sesi ayırabilir."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Hikayeler",
+      "navName": "Instagram hikayeleri",
+      "cardBlurb": "Herkese açık hikayeler, fotoğraf veya video",
+      "metaTitle": "Instagram hikayesi indir | MostSaver",
+      "metaDescription": "Herkese açık hesapların Instagram hikayelerini yayındayken video veya fotoğraf olarak indir. Hikaye bağlantısını yapıştır, hiç giriş yapmadan kaydet.",
+      "h1": "Instagram hikayelerini indir",
+      "lead": "Herkese açık bir Instagram hesabının hikayesini, fotoğraf ya da video, hâlâ yayındayken o hikayenin bağlantısıyla kaydet.",
+      "steps": [
+        "Hikayeyi aç, üç noktaya dokun ve Bağlantıyı kopyala'yı seç.",
+        "Bağlantıyı buraya yapıştır ve İndir'e dokun.",
+        "Hikayeyi cihazına kaydet."
+      ],
+      "supports": [
+        "Herkese açık hesapların hâlâ yayında olan hikayeleri",
+        "Fotoğraf ve video hikayeleri"
+      ],
+      "limits": [
+        "Gizli hesapların veya Yakın Arkadaşlar hikayeleri",
+        "Öne çıkanlar ve süresi dolmuş hikayeler"
+      ],
+      "faq": [
+        {
+          "q": "Yakın Arkadaşlar hikayelerini indirebilir miyim?",
+          "a": "Hayır. Onları yalnızca seçilmiş bir kişi listesi görebilir, yani herkese açık değiller."
+        },
+        {
+          "q": "Instagram hesabına ihtiyacım var mı?",
+          "a": "Hayır. Hiçbir yere giriş yapmazsın; sadece hikayenin bağlantısı gerekir."
+        },
+        {
+          "q": "Eski bir hikaye bağlantısı neden çalışmıyor?",
+          "a": "Hikayeler, sahibi öne çıkanlara eklemedikçe 24 saat sonra sona erer. Süresi dolunca bağlantı artık dosyaya götürmez."
+        },
+        {
+          "q": "Bir profilin tüm hikayelerini tek seferde indirebilir miyim?",
+          "a": "Şimdilik hayır. Her hikaye kendi bağlantısından indirilir."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Videolar",
+      "navName": "X videoları",
+      "cardBlurb": "Herkese açık gönderilerden video ve GIF'ler",
+      "metaTitle": "Twitter video indir: X videolarını MP4 kaydet | MostSaver",
+      "metaDescription": "Eski adıyla Twitter olan X'teki herkese açık gönderilerden video ve GIF indir. Bağlantıyı yapıştır, birden fazlaysa videoyu seç ve MP4'ü kaydet. Ücretsiz.",
+      "h1": "X'ten (Twitter) video indir",
+      "lead": "Eski adıyla Twitter olan X'teki herkese açık bir gönderinin bağlantısını yapıştır, videosunu veya GIF'ini kaydet. Birden çok video varsa hangilerini istediğini seçersin.",
+      "steps": [
+        "Gönderide Paylaş'a, ardından Bağlantıyı kopyala'ya dokun.",
+        "Bağlantıyı buraya yapıştır ve İndir'e dokun.",
+        "Gönderide birden fazla video varsa birini seç ve kaydet."
+      ],
+      "supports": [
+        "x.com ve twitter.com'daki herkese açık gönderilerin videoları",
+        "GIF dosyası olarak kaydedilen GIF'ler",
+        "Birden fazla video içeren gönderiler"
+      ],
+      "limits": [
+        "Korumalı hesapların gönderileri",
+        "Spaces ve canlı yayınlar"
+      ],
+      "faq": [
+        {
+          "q": "twitter.com bağlantıları hâlâ çalışıyor mu?",
+          "a": "Evet. twitter.com ve x.com bağlantıları aynı şekilde işlenir."
+        },
+        {
+          "q": "GIF'lere ne oluyor?",
+          "a": "X, GIF'leri kısa video olarak saklar; MostSaver onları her yerde paylaşabileceğin bir GIF dosyasına geri çevirir."
+        },
+        {
+          "q": "Gönderide birden çok video var. Hangisini alırım?",
+          "a": "Hepsini bir listede görür ve hangilerini kaydedeceğini seçersin."
+        },
+        {
+          "q": "Korumalı bir hesaptan indirebilir miyim?",
+          "a": "Hayır. Korumalı hesapların gönderilerini yalnızca onaylı takipçiler görebilir."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "İndirilecek bağlantı",
+    "placeholder": "Bağlantıyı buraya yapıştır",
+    "paste": "Yapıştır",
+    "submit": "İndir",
+    "loading": "Dosya aranıyor…",
+    "refreshing": "Bağlantı yenileniyor…",
+    "readyTitle": "İndirmeye hazır",
+    "download": "İndir",
+    "downloadSelected": "Seçilenleri indir ({count})",
+    "selectAll": "Tümünü seç",
+    "selectNone": "Seçimi temizle",
+    "audio": "Sesi indir (MP3)",
+    "video": "Videoyu indir (MP4)",
+    "videoHint": "Tüm fotoğraflar tek videoda, tam sesin üzerinde.",
+    "videoHintSilent": "Tüm fotoğraflar tek videoda, her biri birkaç saniye.",
+    "videoHintSingle": "Fotoğraf video olarak, tam sesin üzerinde.",
+    "videoPreparing": "Video hazırlanıyor… %{percent}",
+    "videoStatusPreparing": "Video hazırlanıyor. İndirme kendiliğinden başlayacak.",
+    "videoStarted": "Video hazır ve indirme başladı.",
+    "videoFailed": "Video hazırlanamadı. Tekrar dene.",
+    "videoBusy": "Şu anda çok sayıda video hazırlanıyor. Bir dakika sonra tekrar dene.",
+    "item": "Öğe {n}",
+    "multiHint": "Tarayıcın birden fazla dosya indirmek için izin isteyebilir.",
+    "startOver": "Başka bir şey indir",
+    "suggestion": "Bu bağlantı {tool} için daha uygun.",
+    "goTo": "{tool} sayfasına git",
+    "thumbnail": "Küçük resim",
+    "thumbnailLoading": "Küçük resim yükleniyor…",
+    "types": {
+      "video": "Video",
+      "photo": "Fotoğraf",
+      "gif": "GIF",
+      "audio": "Ses"
+    },
+    "errors": {
+      "invalid_url": "Bu kullanabileceğimiz bir bağlantıya benzemiyor. Uygulamanın Paylaş düğmesindeki tam bağlantıyı yapıştır.",
+      "wrong_network": "Bu bağlantı başka bir ağa ait.",
+      "private_or_gone": "Bu içeriğe ulaşamadık. Gizli, silinmiş ya da süresi dolmuş olabilir.",
+      "rate_limited": "Kısa sürede çok fazla istek. Bir dakika bekleyip tekrar dene.",
+      "engine_down": "İndirme hizmeti şu anda yanıt vermiyor. Birkaç dakika sonra tekrar dene.",
+      "tool_disabled": "Bu araç geçici olarak kullanılamıyor. Üzerinde çalışıyoruz.",
+      "unsupported": "Bu tür bir bağlantı henüz burada indirilemiyor."
+    }
+  },
+  "legal": {
+    "updated": "Son güncelleme: 20 Kasım 2026",
+    "contact": "İletişim: {email}",
+    "terms": {
+      "title": "Kullanım koşulları",
+      "metaTitle": "Kullanım koşulları | MostSaver",
+      "metaDescription": "MostSaver kullanım koşulları: aracın ne yaptığı, indirdiğin içerikteki sorumluluğun ve bir bağlantıyı işlemeyi bırakmamızı nasıl isteyebileceğin.",
+      "sections": [
+        {
+          "title": "MostSaver ne yapar",
+          "body": "MostSaver, TikTok, Instagram, Facebook veya X'teki herkese açık bir bağlantının arkasındaki dosyayı bulur ve indirmeni sağlar. İçerik barındırmaz, depolamaz veya yayımlamaz."
+        },
+        {
+          "title": "Senin sorumluluğun",
+          "body": "Yalnızca herkese açık içerik indirebilirsin ve onu nasıl kullandığından sen sorumlusun. Pek çok video ve fotoğraf telif hakkıyla korunur: kişisel kullanım için sakla ve yeniden paylaşmadan önce yaratıcısına sor."
+        },
+        {
+          "title": "Bağlantı yok",
+          "body": "MostSaver; TikTok, Instagram, Facebook, Meta veya X ile bağlantılı değildir, onlar tarafından onaylanmaz ya da desteklenmez. Adları ve logoları sahiplerine aittir."
+        },
+        {
+          "title": "Erişilebilirlik",
+          "body": "Hizmet olduğu gibi, garanti olmadan sunulur. Ağlar işleyişlerini değiştirir ve bir araç bir süre çalışmayabilir."
+        },
+        {
+          "title": "Kaldırma talepleri",
+          "body": "Bir içeriğin sahibiysen ve MostSaver'ın onun bağlantısını işlemeyi bırakmasını istiyorsan bize yaz, talebinle ilgileniriz."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Gizlilik politikası",
+      "metaTitle": "Gizlilik politikası | MostSaver",
+      "metaDescription": "MostSaver verilerini nasıl ele alır: hesap yok, izleme çerezi veya analiz yok; yapıştırdığın bağlantılar ve indirdiğin dosyalar saklanmaz.",
+      "sections": [
+        {
+          "title": "Toplamadıklarımız",
+          "body": "Hesap, izleme çerezi, analiz ya da reklam yok. Sosyal medya giriş bilgilerini asla istemeyiz."
+        },
+        {
+          "title": "Yapıştırdığın bağlantılar",
+          "body": "Bağlantı yalnızca istediğin dosyayı bulmak için kullanılır. Kaydedilmez ve kayıtlarımıza yazılmaz. Ana sayfaya bağlantı yapıştırdığında tarayıcın doğru aracı açmak için onu kısa bir süre tutar ve araç okur okumaz siler."
+        },
+        {
+          "title": "Dosyalar",
+          "body": "Dosyalar sunucumuzdan cihazına geçer ve depolanmaz. Bir TikTok slaytının videosunu hazırlamak için fotoğraflar ve ses sunucunun belleğinde işlenir; video indirilir indirilmez ya da en geç 10 dakika sonra silinir."
+        },
+        {
+          "title": "Teknik veriler",
+          "body": "Hizmeti kötüye kullanıma karşı korumak için IP adresin istekleri saymak üzere bir dakika bellekte tutulur. Depolanmaz ve paylaşılmaz."
+        },
+        {
+          "title": "Değişiklikler",
+          "body": "Bu politika değişirse yeni sürüm tarihiyle birlikte bu sayfada yayımlanır."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Araçlar",
+    "legalTitle": "Yasal",
+    "languageTitle": "Dil",
+    "terms": "Koşullar",
+    "privacy": "Gizlilik",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Ürün adları ve logoları sahiplerinin ticari markalarıdır.",
+    "disclaimer": "MostSaver; TikTok, Instagram, Facebook veya X ile bağlantılı değildir. Yalnızca herkese açık içerik indir ve yaratıcıların haklarına saygı göster."
+  }
+}

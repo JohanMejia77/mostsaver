@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: pemuat turun {networks}",
+    "metaDescription": "Muat turun video, foto dan reels daripada {networks}. Percuma, tanpa tera air dan tanpa akaun, terus dari telefon anda."
+  },
+  "common": {
+    "home": "Laman utama",
+    "skipToContent": "Langkau ke kandungan",
+    "languageLabel": "Bahasa",
+    "breadcrumbLabel": "Serbuk roti",
+    "notFoundTitle": "Halaman tidak ditemui",
+    "notFoundBody": "Halaman yang anda cari tidak wujud atau belum tersedia.",
+    "notFoundBack": "Kembali ke semua alat",
+    "menuOpen": "Buka menu",
+    "menuClose": "Tutup menu",
+    "navLabel": "Rangkaian"
+  },
+  "close": {
+    "title": "Tampal pautan. Simpan fail.",
+    "button": "Tampal pautan"
+  },
+  "landing": {
+    "h1": "Simpan apa yang anda lihat di media sosial",
+    "h1Highlight": "media sosial",
+    "networksLabel": "Atau pilih rangkaian",
+    "lead": "Tampal pautan daripada {networks} dan muat turun video atau foto. Percuma, tanpa akaun, terus dari telefon anda.",
+    "inputLabel": "Tampal sebarang pautan",
+    "inputPlaceholder": "Tampal pautan daripada {networksOr}",
+    "inputSubmit": "Teruskan",
+    "inputHint": "Kami akan buka alat yang betul untuk anda.",
+    "toolsTitle": "Alat mengikut rangkaian",
+    "faqTitle": "Soalan lazim",
+    "faq": [
+      {
+        "q": "Adakah MostSaver percuma?",
+        "a": "Ya. Tiada pendaftaran, tiada had bilangan fail dan tiada aplikasi untuk dipasang."
+      },
+      {
+        "q": "Perlukah saya log masuk ke akaun saya?",
+        "a": "Tidak sekali-kali. MostSaver hanya berfungsi dengan pautan awam, jadi ia tidak memerlukan akaun atau kata laluan anda."
+      },
+      {
+        "q": "Adakah pautan atau fail disimpan?",
+        "a": "Tidak. Pautan hanya digunakan untuk mencari fail dan tidak disimpan, manakala fail melalui pelayan kami ke peranti anda tanpa disimpan."
+      },
+      {
+        "q": "Bolehkah digunakan pada iPhone dan Android?",
+        "a": "Boleh. Laman ini direka untuk telefon terlebih dahulu: tampal pautan dalam Safari atau Chrome dan muat turun bermula dalam pelayar."
+      },
+      {
+        "q": "Bolehkah saya muat turun apa sahaja?",
+        "a": "Hanya kandungan awam, dan anda bertanggungjawab atas penggunaannya. Hormati hak pencipta dan minta izin sebelum menyiarkan semula."
+      }
+    ],
+    "subline": "Video, foto dan reels daripada {networks}.",
+    "statement": "Tanpa tera air. Tanpa pendaftaran.",
+    "facts": [
+      {
+        "title": "Percuma",
+        "body": "Tiada pendaftaran, tiada had muat turun dan tiada aplikasi untuk dipasang."
+      },
+      {
+        "title": "Tanpa akaun",
+        "body": "Hanya pautan awam: akaun media sosial anda tidak pernah digunakan."
+      },
+      {
+        "title": "Tiada yang disimpan",
+        "body": "Pautan tidak disimpan dan fail terus sampai kepada anda."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Pemuat turun TikTok",
+      "hubLead": "Video tanpa tera air, tayangan slaid foto dengan bunyi penuh dan cerita awam selagi masih ada. Pilih alat yang sesuai dengan pautan anda.",
+      "metaTitle": "Pemuat turun TikTok: video, foto dan audio | MostSaver",
+      "metaDescription": "Semua alat MostSaver untuk TikTok: video tanpa tera air, foto tayangan slaid dengan bunyinya sebagai MP3 dan cerita awam. Percuma, tanpa apl dan akaun."
+    },
+    "instagram": {
+      "hubTitle": "Pemuat turun Instagram",
+      "hubLead": "Foto, karusel penuh dan reels daripada akaun awam. Pilih apa yang anda mahu simpan.",
+      "metaTitle": "Pemuat turun Instagram: foto dan reels | MostSaver",
+      "metaDescription": "Alat MostSaver untuk Instagram: muat turun foto dan karusel sepenuhnya atau sebahagian, dan reels sebagai MP4 berbunyi. Percuma tanpa log masuk Instagram."
+    },
+    "facebook": {
+      "hubTitle": "Pemuat turun Facebook",
+      "hubLead": "Video dan reels awam daripada Facebook, dalam format yang diberikan rangkaian.",
+      "metaTitle": "Pemuat turun Facebook: video dan reels | MostSaver",
+      "metaDescription": "Alat MostSaver untuk Facebook: muat turun video dan reels awam sebagai MP4, dalam HD jika ada. Berfungsi juga dengan pautan fb.watch. Percuma, tanpa akaun."
+    },
+    "x": {
+      "hubTitle": "Pemuat turun X (Twitter)",
+      "hubLead": "Video dan GIF daripada hantaran awam di X.",
+      "metaTitle": "Pemuat turun X (Twitter) | MostSaver",
+      "metaDescription": "Alat MostSaver untuk X, dahulunya Twitter: muat turun video dan GIF daripada hantaran awam sebagai MP4 atau GIF, terus dari pautan hantaran. Percuma."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Pilih alat"
+  },
+  "toolPage": {
+    "howTitle": "Cara memuat turun",
+    "supportsTitle": "Apa yang berfungsi",
+    "limitsTitle": "Apa yang tidak berfungsi",
+    "moreFromNetwork": "Lagi daripada {network}",
+    "otherNetworks": "Rangkaian lain",
+    "faqTitle": "Soalan tentang alat ini",
+    "stepTitles": [
+      "Salin pautan",
+      "Tampal di sini",
+      "Simpan fail"
+    ],
+    "copyLink": "Salin pautan",
+    "share": "Kongsi"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Video",
+      "navName": "Video TikTok",
+      "cardBlurb": "Tanpa tera air, sama seperti yang diberikan TikTok",
+      "metaTitle": "Muat turun video TikTok tanpa tera air | MostSaver",
+      "metaDescription": "Muat turun video TikTok tanpa tera air. Tampal pautan dan dapatkan MP4 yang diberikan TikTok, tanpa pemampatan semula. Percuma, tanpa apl dan akaun.",
+      "h1": "Muat turun video TikTok tanpa tera air",
+      "lead": "Tampal pautan TikTok dan simpan video sebagai MP4 tanpa tera air atau logo, betul-betul seperti yang diberikan TikTok.",
+      "steps": [
+        "Dalam TikTok, ketik Kongsi kemudian Salin pautan.",
+        "Tampal pautan dalam kotak di atas dan ketik Muat turun.",
+        "Simpan MP4 ke telefon atau komputer anda."
+      ],
+      "supports": [
+        "Video TikTok awam, termasuk pautan pendek vm.tiktok.com",
+        "Fail MP4 tanpa tera air",
+        "Audio asal di dalam video"
+      ],
+      "limits": [
+        "Video peribadi atau daripada akaun peribadi",
+        "Siaran langsung"
+      ],
+      "faq": [
+        {
+          "q": "Adakah kualiti video berkurang?",
+          "a": "Tidak. MostSaver memberikan fail yang disajikan TikTok tanpa mengekodnya semula, jadi resolusi dan ketajamannya sama seperti dalam aplikasi."
+        },
+        {
+          "q": "Kenapa tiada tera air?",
+          "a": "TikTok menyimpan salinan bersih setiap video awam dan hanya menambah logo pada salinan yang dieksport oleh butang simpannya sendiri. MostSaver mengambil salinan bersih itu."
+        },
+        {
+          "q": "Bolehkah saya muat turun video daripada akaun peribadi?",
+          "a": "Tidak. Hanya video yang boleh dibuka sesiapa tanpa log masuk. Jika akaun itu peribadi atau video telah dipadam, anda akan nampak mesej."
+        },
+        {
+          "q": "Di mana video disimpan pada iPhone?",
+          "a": "Safari meletakkannya dalam folder Muat Turun dalam apl Fail. Dari situ, ketik Kongsi dan Simpan Video untuk memindahkannya ke Foto."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Foto",
+      "navName": "Foto TikTok",
+      "cardBlurb": "Sebagai video dengan bunyi penuh, atau satu demi satu",
+      "metaTitle": "Slaid TikTok jadi video, foto dan audio | MostSaver",
+      "metaDescription": "Tukar tayangan slaid foto TikTok kepada video MP4 dengan bunyi penuh, atau simpan setiap foto dan audio sebagai MP3. Percuma, tanpa tera air dan akaun.",
+      "h1": "Muat turun foto dan tayangan slaid TikTok",
+      "lead": "Tampal pautan hantaran foto TikTok untuk memuat turunnya sebagai video MP4 dengan bunyi penuh, atau simpan setiap imej tanpa tera air dan audio sebagai MP3.",
+      "steps": [
+        "Buka hantaran foto dalam TikTok dan salin pautannya dari Kongsi.",
+        "Tampal di sini dan ketik Muat turun untuk melihat semua foto.",
+        "Muat turun video berbunyi, atau pilih foto satu-satu dan audionya."
+      ],
+      "supports": [
+        "Hantaran foto dan tayangan slaid daripada akaun awam",
+        "Video MP4 dengan semua foto di atas bunyi penuh, mengikut bentuk foto (sehingga 1080p) pada 24 fps",
+        "Setiap imej tanpa tera air, satu-satu atau semua sekali gus",
+        "Bunyi asal penuh sebagai MP3"
+      ],
+      "limits": [
+        "Hantaran daripada akaun peribadi",
+        "Hantaran berhad umur, yang hanya dipaparkan TikTok selepas log masuk"
+      ],
+      "faq": [
+        {
+          "q": "Bolehkah saya dapat foto dan muzik dalam satu video?",
+          "a": "Boleh, itu muat turun utama: butang Muat turun video menghimpunkan semua foto dalam satu MP4 di atas bunyi penuh. Tempoh audio dibahagikan sama rata antara foto, dan setiap foto meluncur ke tepi ke foto seterusnya."
+        },
+        {
+          "q": "Kenapa muat turun video bermula selepas beberapa saat?",
+          "a": "Kerana video itu dibuat pada saat itu daripada foto dan bunyi. Butang menunjukkan kemajuannya, dan muat turun bermula sendiri apabila siap."
+        },
+        {
+          "q": "Adakah audionya lagu penuh atau hanya keratan?",
+          "a": "Ia bunyi asal penuh yang dilampirkan pada hantaran, bukan hanya saat-saat dalam tayangan slaid, apabila TikTok menyediakannya."
+        },
+        {
+          "q": "Bolehkah saya pilih beberapa foto sahaja?",
+          "a": "Boleh, untuk foto satu-satu: semuanya ditanda pada mulanya; nyahtanda yang anda tidak mahu dan muat turun selebihnya. Video sentiasa mengandungi semua foto."
+        },
+        {
+          "q": "Apakah format foto itu?",
+          "a": "JPEG: imej yang sama yang disimpan TikTok untuk hantaran itu, tanpa logo yang ditambah apabila menyimpan daripada aplikasi."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Cerita",
+      "navName": "Cerita TikTok",
+      "cardBlurb": "Cerita awam selagi masih ada",
+      "metaTitle": "Muat turun cerita TikTok | MostSaver",
+      "metaDescription": "Muat turun cerita TikTok daripada akaun awam sebelum hilang selepas 24 jam. Tampal pautan cerita dan simpan video atau foto. Percuma dan tanpa nama.",
+      "h1": "Muat turun cerita TikTok",
+      "lead": "Simpan cerita TikTok daripada akaun awam selagi masih disiarkan, sebagai video atau foto, menggunakan pautan dari butang Kongsi cerita itu.",
+      "steps": [
+        "Buka cerita dalam TikTok, ketik Kongsi dan salin pautan.",
+        "Tampal pautan di sini dan ketik Muat turun.",
+        "Simpan cerita sebelum tamat tempoh."
+      ],
+      "supports": [
+        "Cerita daripada akaun awam yang masih disiarkan",
+        "Cerita video dan foto"
+      ],
+      "limits": [
+        "Cerita lebih 24 jam atau yang telah dibuang",
+        "Cerita daripada akaun peribadi atau untuk rakan sahaja"
+      ],
+      "faq": [
+        {
+          "q": "Adakah akaun saya digunakan untuk muat turun cerita?",
+          "a": "Tidak. MostSaver tidak pernah meminta anda log masuk, jadi akaun anda tiada peranan dalam muat turun."
+        },
+        {
+          "q": "Berapa lama masa saya untuk menyimpan cerita?",
+          "a": "Selagi cerita masih disiarkan, biasanya 24 jam selepas disiarkan. Selepas itu pautan tidak berfungsi untuk sesiapa."
+        },
+        {
+          "q": "Bolehkah saya muat turun cerita daripada akaun peribadi?",
+          "a": "Tidak. Hanya cerita daripada akaun awam boleh dimuat turun."
+        },
+        {
+          "q": "Kenapa pautan cerita gagal?",
+          "a": "Biasanya kerana cerita sudah tamat tempoh atau penciptanya memadamkannya. Jika masih kelihatan dalam aplikasi, salin pautan sekali lagi."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Video dan reels",
+      "navName": "Video Facebook",
+      "cardBlurb": "Video dan reels awam, dalam HD jika ada",
+      "metaTitle": "Muat turun video dan reels Facebook | MostSaver",
+      "metaDescription": "Muat turun video dan reels Facebook awam sebagai MP4, dalam HD jika Facebook menawarkannya. Berfungsi dengan pautan fb.watch dan kongsi. Percuma.",
+      "h1": "Muat turun video dan reels Facebook",
+      "lead": "Tampal pautan video atau reels Facebook awam, termasuk pautan pendek fb.watch, dan simpan sebagai fail MP4.",
+      "steps": [
+        "Dalam Facebook, ketik Kongsi pada video atau reels dan pilih Salin pautan.",
+        "Tampal pautan di sini dan ketik Muat turun.",
+        "Simpan MP4 ke peranti anda."
+      ],
+      "supports": [
+        "Video awam daripada halaman dan profil",
+        "Reels Facebook",
+        "Pautan pendek fb.watch dan pautan kongsi"
+      ],
+      "limits": [
+        "Video dalam kumpulan peribadi atau untuk rakan sahaja",
+        "Video langsung semasa masih bersiaran"
+      ],
+      "faq": [
+        {
+          "q": "Bolehkah saya muat turun video daripada kumpulan peribadi?",
+          "a": "Tidak. Jika anda perlu log masuk untuk menontonnya, MostSaver juga tidak dapat mencapainya."
+        },
+        {
+          "q": "Adakah video dalam HD?",
+          "a": "Apabila Facebook menyimpan versi HD bagi video awam, itulah yang anda dapat. Sesetengah video lama hanya wujud dalam kualiti standard."
+        },
+        {
+          "q": "Adakah pautan fb.watch berfungsi?",
+          "a": "Ya. Tampal pautan fb.watch seadanya dan MostSaver mengikutinya hingga ke video asal."
+        },
+        {
+          "q": "Adakah ia berfungsi dengan reels?",
+          "a": "Ya, reels Facebook dimuat turun sama seperti video biasa, sebagai MP4 berbunyi."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Cerita",
+      "navName": "Cerita Facebook",
+      "cardBlurb": "Cerita awam, sebelum tamat tempoh",
+      "metaTitle": "Muat turun cerita Facebook | MostSaver",
+      "metaDescription": "Simpan cerita Facebook awam sebagai video atau foto sebelum hilang. Tampal pautan cerita dan muat turun dalam beberapa saat, tanpa log masuk ke akaun anda.",
+      "h1": "Muat turun cerita Facebook",
+      "lead": "Muat turun cerita Facebook yang dikongsi penciptanya secara awam, sebagai video atau imej, sebelum 24 jam berakhir.",
+      "steps": [
+        "Buka cerita di Facebook dan salin pautannya dari bar alamat atau menu Kongsi.",
+        "Tampal di sini dan ketik Muat turun.",
+        "Simpan setiap bahagian cerita yang anda mahu."
+      ],
+      "supports": [
+        "Cerita yang dikongsi secara awam oleh halaman dan profil",
+        "Cerita video dan foto"
+      ],
+      "limits": [
+        "Cerita untuk rakan sahaja atau senarai tersuai",
+        "Cerita yang tamat tempoh atau dipadam"
+      ],
+      "faq": [
+        {
+          "q": "Cerita Facebook yang mana boleh saya muat turun?",
+          "a": "Hanya cerita yang khalayaknya ditetapkan kepada Awam. Cerita yang hanya dilihat rakan kekal peribadi."
+        },
+        {
+          "q": "Bolehkah saya muat turun semua bahagian cerita sekali gus?",
+          "a": "Apabila cerita mempunyai beberapa bahagian, ia dipaparkan dalam senarai supaya anda boleh simpan satu atau semuanya."
+        },
+        {
+          "q": "Adakah akaun Facebook saya digunakan?",
+          "a": "Tidak. Anda tidak pernah log masuk di MostSaver, jadi tiada apa-apa dikaitkan dengan akaun anda."
+        },
+        {
+          "q": "Bagaimana menyalin pautan cerita di telefon?",
+          "a": "Buka cerita, ketik tiga titik atau Kongsi dan pilih Salin pautan. Pada komputer, salin dari bar alamat."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Foto dan karusel",
+      "navName": "Foto Instagram",
+      "cardBlurb": "Foto tunggal, karusel penuh atau yang anda pilih sahaja",
+      "metaTitle": "Muat turun foto dan karusel Instagram | MostSaver",
+      "metaDescription": "Muat turun foto Instagram dalam saiz penuh. Simpan seluruh karusel atau hanya imej yang anda pilih, terus dari pautan hantaran. Percuma, tanpa log masuk.",
+      "h1": "Muat turun foto dan karusel Instagram",
+      "lead": "Tampal pautan hantaran Instagram untuk memuat turun fotonya dalam saiz yang disimpan Instagram, sama ada satu imej atau karusel penuh.",
+      "steps": [
+        "Ketik ikon kongsi di bawah hantaran dan pilih Salin pautan.",
+        "Tampal pautan di sini dan ketik Muat turun.",
+        "Muat turun seluruh karusel atau tanda foto yang anda mahu sahaja."
+      ],
+      "supports": [
+        "Hantaran satu foto",
+        "Karusel yang mengandungi foto dan video",
+        "Memilih imej tertentu daripada karusel"
+      ],
+      "limits": [
+        "Hantaran daripada akaun peribadi",
+        "Foto profil dan sorotan"
+      ],
+      "faq": [
+        {
+          "q": "Bolehkah saya muat turun satu foto sahaja daripada karusel?",
+          "a": "Boleh. Selepas menampal pautan, anda nampak setiap item dalam karusel; nyahtanda yang anda tidak mahu."
+        },
+        {
+          "q": "Berapa saiz foto itu?",
+          "a": "Versi terbesar yang disimpan Instagram untuk hantaran itu, biasanya lebar 1080 piksel, tanpa pemangkasan atau antara muka aplikasi."
+        },
+        {
+          "q": "Bagaimana dengan video dalam karusel?",
+          "a": "Ia muncul dalam senarai yang sama dengan foto dan dimuat turun sebagai MP4 bersama item lain yang anda pilih."
+        },
+        {
+          "q": "Adakah ia berfungsi dengan hantaran akaun peribadi?",
+          "a": "Tidak. MostSaver hanya mencapai hantaran yang boleh dibuka sesiapa tanpa mengikuti akaun itu."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels dan video",
+      "navName": "Reels Instagram",
+      "cardBlurb": "Reels dan hantaran video dengan bunyinya",
+      "metaTitle": "Muat turun reels Instagram sebagai MP4 | MostSaver",
+      "metaDescription": "Muat turun reels dan hantaran video Instagram sebagai MP4 berbunyi, dalam kualiti terbaik yang ditawarkan Instagram. Tampal pautan dan simpan. Percuma.",
+      "h1": "Muat turun reels dan video Instagram",
+      "lead": "Tampal pautan reels atau video Instagram dan muat turun MP4 bersama audionya, sedia untuk ditonton di luar talian atau disimpan dalam galeri.",
+      "steps": [
+        "Ketik kapal terbang kertas atau tiga titik pada reels dan pilih Salin pautan.",
+        "Tampal pautan di sini dan ketik Muat turun.",
+        "Simpan MP4 apabila sudah sedia."
+      ],
+      "supports": [
+        "Reels daripada akaun awam",
+        "Hantaran video dan pautan IGTV lama",
+        "Audio reels di dalam MP4"
+      ],
+      "limits": [
+        "Reels daripada akaun peribadi",
+        "Siaran langsung"
+      ],
+      "faq": [
+        {
+          "q": "Adakah reels kekal dengan muziknya?",
+          "a": "Ya. MP4 mengandungi audio sama seperti yang dimainkan di Instagram, termasuk muzik."
+        },
+        {
+          "q": "Adakah reels dimuat turun tanpa tera air?",
+          "a": "Instagram tidak meletakkan tera air pada reels yang disajikannya, jadi fail anda tiada tera air."
+        },
+        {
+          "q": "Perlukah saya mengikuti akaun itu?",
+          "a": "Tidak, tetapi akaun itu mesti awam. Reels daripada akaun peribadi tidak boleh dimuat turun."
+        },
+        {
+          "q": "Bolehkah saya simpan audio reels sahaja?",
+          "a": "Belum lagi di halaman ini. Anda mendapat video penuh, dan mana-mana penyunting atau pemain video boleh mengeluarkan bunyinya."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Cerita",
+      "navName": "Cerita Instagram",
+      "cardBlurb": "Cerita awam, foto atau video",
+      "metaTitle": "Muat turun cerita Instagram | MostSaver",
+      "metaDescription": "Muat turun cerita Instagram daripada akaun awam sebagai video atau foto selagi masih disiarkan. Tampal pautan cerita dan simpan tanpa log masuk langsung.",
+      "h1": "Muat turun cerita Instagram",
+      "lead": "Simpan cerita daripada akaun Instagram awam, foto atau video, selagi masih tersedia, menggunakan pautan cerita tersebut.",
+      "steps": [
+        "Buka cerita, ketik tiga titik dan pilih Salin pautan.",
+        "Tampal pautan di sini dan ketik Muat turun.",
+        "Simpan cerita ke peranti anda."
+      ],
+      "supports": [
+        "Cerita daripada akaun awam yang masih disiarkan",
+        "Cerita foto dan video"
+      ],
+      "limits": [
+        "Cerita daripada akaun peribadi atau Rakan Rapat",
+        "Sorotan dan cerita yang tamat tempoh"
+      ],
+      "faq": [
+        {
+          "q": "Bolehkah saya muat turun cerita Rakan Rapat?",
+          "a": "Tidak. Hanya senarai orang terpilih boleh melihatnya, jadi ia bukan awam."
+        },
+        {
+          "q": "Perlukah saya ada akaun Instagram?",
+          "a": "Tidak. Anda tidak log masuk di mana-mana; anda hanya perlukan pautan cerita itu."
+        },
+        {
+          "q": "Kenapa pautan cerita lama tidak berfungsi?",
+          "a": "Cerita tamat tempoh selepas 24 jam kecuali penciptanya menyimpannya sebagai sorotan. Selepas tamat tempoh, pautan tidak lagi membawa ke fail."
+        },
+        {
+          "q": "Bolehkah saya muat turun semua cerita sesuatu profil sekali gus?",
+          "a": "Belum buat masa ini. Setiap cerita dimuat turun daripada pautannya sendiri."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Video",
+      "navName": "Video X",
+      "cardBlurb": "Video dan GIF daripada hantaran awam",
+      "metaTitle": "Muat turun video Twitter: video X sebagai MP4 | MostSaver",
+      "metaDescription": "Muat turun video dan GIF daripada hantaran awam di X, dahulunya Twitter. Tampal pautan, pilih video jika ada beberapa, dan simpan MP4. Percuma, tanpa akaun.",
+      "h1": "Muat turun video daripada X (Twitter)",
+      "lead": "Tampal pautan hantaran awam di X, dahulunya Twitter, dan simpan video atau GIF-nya. Jika hantaran ada beberapa video, anda yang memilih.",
+      "steps": [
+        "Pada hantaran, ketik Kongsi kemudian Salin pautan.",
+        "Tampal pautan di sini dan ketik Muat turun.",
+        "Pilih video jika hantaran ada lebih daripada satu, kemudian simpan."
+      ],
+      "supports": [
+        "Video dalam hantaran awam daripada x.com dan twitter.com",
+        "GIF, disimpan sebagai fail GIF",
+        "Hantaran dengan beberapa video"
+      ],
+      "limits": [
+        "Hantaran daripada akaun dilindungi",
+        "Spaces dan siaran langsung"
+      ],
+      "faq": [
+        {
+          "q": "Adakah pautan twitter.com masih berfungsi?",
+          "a": "Ya. Pautan daripada twitter.com dan x.com dikendalikan dengan cara yang sama."
+        },
+        {
+          "q": "Bagaimana dengan GIF?",
+          "a": "X menyimpan GIF sebagai video pendek; MostSaver menukarnya semula kepada fail GIF yang boleh anda kongsi di mana-mana."
+        },
+        {
+          "q": "Hantaran ada beberapa video. Yang mana saya dapat?",
+          "a": "Anda nampak semuanya dalam senarai dan pilih yang mana mahu disimpan."
+        },
+        {
+          "q": "Bolehkah saya muat turun daripada akaun dilindungi?",
+          "a": "Tidak. Hantaran akaun dilindungi hanya kelihatan kepada pengikut yang diluluskan."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Pautan untuk dimuat turun",
+    "placeholder": "Tampal pautan di sini",
+    "paste": "Tampal",
+    "submit": "Muat turun",
+    "loading": "Mencari fail…",
+    "refreshing": "Menyegarkan pautan…",
+    "readyTitle": "Sedia untuk dimuat turun",
+    "download": "Muat turun",
+    "downloadSelected": "Muat turun pilihan ({count})",
+    "selectAll": "Pilih semua",
+    "selectNone": "Kosongkan pilihan",
+    "audio": "Muat turun audio (MP3)",
+    "video": "Muat turun video (MP4)",
+    "videoHint": "Semua foto dalam satu video, di atas bunyi penuh.",
+    "videoHintSilent": "Semua foto dalam satu video, beberapa saat setiap satu.",
+    "videoHintSingle": "Foto sebagai video, di atas bunyi penuh.",
+    "videoPreparing": "Menyediakan video… {percent}%",
+    "videoStatusPreparing": "Video sedang disediakan. Muat turun akan bermula sendiri.",
+    "videoStarted": "Video sudah sedia dan muat turun telah bermula.",
+    "videoFailed": "Kami tidak dapat menyediakan video. Cuba lagi.",
+    "videoBusy": "Banyak video sedang disediakan sekarang. Cuba lagi dalam seminit.",
+    "item": "Item {n}",
+    "multiHint": "Pelayar anda mungkin meminta kebenaran untuk memuat turun beberapa fail.",
+    "startOver": "Muat turun yang lain",
+    "suggestion": "Pautan ini lebih sesuai untuk {tool}.",
+    "goTo": "Pergi ke {tool}",
+    "thumbnail": "Lakaran kecil",
+    "thumbnailLoading": "Memuatkan lakaran kecil…",
+    "types": {
+      "video": "Video",
+      "photo": "Foto",
+      "gif": "GIF",
+      "audio": "Audio"
+    },
+    "errors": {
+      "invalid_url": "Itu tidak kelihatan seperti pautan yang boleh kami gunakan. Tampal pautan penuh dari butang Kongsi dalam aplikasi.",
+      "wrong_network": "Pautan itu daripada rangkaian lain.",
+      "private_or_gone": "Kami tidak dapat mencapai kandungan itu. Ia mungkin peribadi, dipadam atau tamat tempoh.",
+      "rate_limited": "Terlalu banyak permintaan dalam masa singkat. Tunggu seminit dan cuba lagi.",
+      "engine_down": "Perkhidmatan muat turun tidak bertindak balas sekarang. Cuba lagi dalam beberapa minit.",
+      "tool_disabled": "Alat ini tidak tersedia buat sementara. Kami sedang mengusahakannya.",
+      "unsupported": "Jenis pautan ini belum boleh dimuat turun di sini."
+    }
+  },
+  "legal": {
+    "updated": "Kemas kini terakhir: 20 November 2026",
+    "contact": "Hubungi: {email}",
+    "terms": {
+      "title": "Terma penggunaan",
+      "metaTitle": "Terma penggunaan | MostSaver",
+      "metaDescription": "Terma penggunaan MostSaver: apa yang dilakukan alat ini, tanggungjawab anda atas kandungan yang dimuat turun dan cara meminta kami berhenti memproses pautan.",
+      "sections": [
+        {
+          "title": "Apa yang dilakukan MostSaver",
+          "body": "MostSaver mencari fail di sebalik pautan awam daripada TikTok, Instagram, Facebook atau X dan membolehkan anda memuat turunnya. Ia tidak mengehos, menyimpan atau menerbitkan kandungan."
+        },
+        {
+          "title": "Tanggungjawab anda",
+          "body": "Anda hanya boleh memuat turun kandungan awam, dan anda bertanggungjawab atas penggunaannya. Banyak video dan foto dilindungi hak cipta: simpan untuk kegunaan peribadi dan minta izin pencipta sebelum menyiarkannya semula."
+        },
+        {
+          "title": "Tiada gabungan",
+          "body": "MostSaver tidak bergabung, disokong atau berkaitan dengan TikTok, Instagram, Facebook, Meta atau X. Nama dan logo mereka milik pemiliknya."
+        },
+        {
+          "title": "Ketersediaan",
+          "body": "Perkhidmatan disediakan seadanya, tanpa jaminan. Rangkaian mengubah cara ia berfungsi, dan sesuatu alat mungkin berhenti berfungsi untuk seketika."
+        },
+        {
+          "title": "Permintaan pembuangan",
+          "body": "Jika anda memiliki sesuatu kandungan dan mahu MostSaver berhenti memproses pautannya, tulis kepada kami dan kami akan menguruskan permintaan anda."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Dasar privasi",
+      "metaTitle": "Dasar privasi | MostSaver",
+      "metaDescription": "Cara MostSaver mengendalikan data anda: tiada akaun, tiada kuki penjejak atau analitik, dan tiada penyimpanan pautan yang ditampal atau fail yang dimuat turun.",
+      "sections": [
+        {
+          "title": "Apa yang tidak kami kumpul",
+          "body": "Tiada akaun, kuki penjejak, analitik atau iklan. Kami tidak pernah meminta maklumat log masuk media sosial anda."
+        },
+        {
+          "title": "Pautan yang anda tampal",
+          "body": "Pautan hanya digunakan untuk mencari fail yang anda minta. Ia tidak disimpan dan tidak ditulis ke log kami. Apabila anda menampal pautan di laman utama, pelayar anda menyimpannya seketika untuk membuka alat yang betul dan memadamnya sebaik alat itu membacanya."
+        },
+        {
+          "title": "Fail",
+          "body": "Fail melalui pelayan kami ke peranti anda dan tidak disimpan. Untuk menghasilkan video tayangan slaid TikTok, foto dan bunyinya diproses dalam memori pelayan dan dipadam sebaik video dimuat turun, atau selepas 10 minit paling lama."
+        },
+        {
+          "title": "Data teknikal",
+          "body": "Untuk melindungi perkhidmatan daripada penyalahgunaan, alamat IP anda disimpan dalam memori selama seminit untuk mengira permintaan. Ia tidak disimpan atau dikongsi."
+        },
+        {
+          "title": "Perubahan",
+          "body": "Jika dasar ini berubah, versi baharu akan diterbitkan di halaman ini bersama tarikhnya."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Alat",
+    "legalTitle": "Undang-undang",
+    "languageTitle": "Bahasa",
+    "terms": "Terma",
+    "privacy": "Privasi",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Nama produk dan logo ialah tanda dagangan pemiliknya.",
+    "disclaimer": "MostSaver tidak bergabung dengan TikTok, Instagram, Facebook atau X. Muat turun kandungan awam sahaja dan hormati hak penciptanya."
+  }
+}

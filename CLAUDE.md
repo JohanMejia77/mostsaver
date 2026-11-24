@@ -3,7 +3,7 @@
 # MostSaver
 
 Sitio para descargar contenido público de TikTok, Facebook, Instagram y X, en
-español e inglés, móvil primero.
+30 idiomas, móvil primero.
 
 - Diseño aprobado: `docs/superpowers/specs/2026-11-12-mostsaver-design.md`
 - Plan de la fase 1: `docs/superpowers/plans/2026-11-12-fase-1-web-cobalt.md`
@@ -18,7 +18,11 @@ español e inglés, móvil primero.
   con `npx ctx7@latest`.
 - Cache Components está activo: no exportar `dynamicParams` ni `runtime`; las
   rutas desconocidas se resuelven con `notFound()`.
-- Idiomas `es` y `en`; inglés por defecto y como `x-default`.
+- 30 idiomas (`LOCALES` en `src/lib/tools/types.ts`, nombres y dirección en
+  `src/lib/i18n/locales.ts`); inglés por defecto y como `x-default`. Cada
+  diccionario tiene las mismas claves que `en.json`; solo `es` y `en` tienen
+  slugs propios, el resto usa los ingleses. `ar`, `he` y `fa` van de derecha a
+  izquierda: usar propiedades lógicas (`ps-`, `start-`), no `pl-` ni `left-`.
 - El registro `src/lib/tools/registry.ts` es la única fuente de redes,
   herramientas, slugs y estados. Una herramienta `hidden` no genera página ni
   aparece en la landing ni en el sitemap.

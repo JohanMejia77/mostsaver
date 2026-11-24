@@ -8,26 +8,27 @@ import {
   liveTools,
   networkHasHub,
   networkPath,
+  perLocale,
   toolPath,
 } from "@/lib/tools/registry";
 import type { Locale } from "@/lib/tools/types";
 
 type Paths = Record<Locale, string>;
 
-/** Every indexable page in both languages: landings, hubs, live tools, legal pages. */
+/** Every indexable page in every language: landings, hubs, live tools, legal pages. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: { paths: Paths; priority: number }[] = [
-    { paths: { es: "/es", en: "/en" }, priority: 1 },
+    { paths: perLocale((l) => `/${l}`), priority: 1 },
     ...NETWORKS.filter((n) => networkHasHub(n.id)).map((n) => ({
-      paths: { es: networkPath("es", n.id), en: networkPath("en", n.id) },
+      paths: perLocale((l) => networkPath(l, n.id)),
       priority: 0.7,
     })),
     ...liveTools().map((tool) => ({
-      paths: { es: toolPath("es", tool), en: toolPath("en", tool) },
+      paths: perLocale((l) => toolPath(l, tool)),
       priority: 0.9,
     })),
     ...LEGAL_PAGES.map((page) => ({
-      paths: { es: legalPath("es", page), en: legalPath("en", page) },
+      paths: perLocale((l) => legalPath(l, page)),
       priority: 0.2,
     })),
   ];

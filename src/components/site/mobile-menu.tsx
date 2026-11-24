@@ -64,7 +64,7 @@ export function MobileMenu({
                 <ul>
                   {network.tools.map((tool) => (
                     <li key={tool.id}>
-                      <a href={tool.href} className="flex min-h-14 items-center pl-4 text-ink-soft">
+                      <a href={tool.href} className="flex min-h-14 items-center ps-4 text-ink-soft">
                         {tool.name}
                       </a>
                     </li>

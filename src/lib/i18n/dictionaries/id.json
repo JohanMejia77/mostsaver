@@ -1,0 +1,603 @@
+{
+  "site": {
+    "name": "MostSaver",
+    "metaTitle": "MostSaver: pengunduh {networks}",
+    "metaDescription": "Unduh video, foto, dan reels dari {networks}. Gratis, tanpa watermark, dan tanpa akun, langsung dari ponselmu."
+  },
+  "common": {
+    "home": "Beranda",
+    "skipToContent": "Langsung ke konten",
+    "languageLabel": "Bahasa",
+    "breadcrumbLabel": "Navigasi remah roti",
+    "notFoundTitle": "Halaman tidak ditemukan",
+    "notFoundBody": "Halaman yang kamu cari tidak ada atau belum tersedia.",
+    "notFoundBack": "Kembali ke semua alat",
+    "menuOpen": "Buka menu",
+    "menuClose": "Tutup menu",
+    "navLabel": "Jaringan"
+  },
+  "close": {
+    "title": "Tempel tautannya. Simpan filenya.",
+    "button": "Tempel tautan"
+  },
+  "landing": {
+    "h1": "Simpan apa yang kamu lihat di media sosial",
+    "h1Highlight": "media sosial",
+    "networksLabel": "Atau pilih jaringan",
+    "lead": "Tempel tautan dari {networks} lalu unduh video atau fotonya. Gratis, tanpa akun, langsung dari ponsel.",
+    "inputLabel": "Tempel tautan apa saja",
+    "inputPlaceholder": "Tempel tautan dari {networksOr}",
+    "inputSubmit": "Lanjut",
+    "inputHint": "Kami akan membuka alat yang tepat untukmu.",
+    "toolsTitle": "Alat per jaringan",
+    "faqTitle": "Pertanyaan umum",
+    "faq": [
+      {
+        "q": "Apakah MostSaver gratis?",
+        "a": "Ya. Tanpa daftar, tanpa batas jumlah file, dan tanpa aplikasi untuk dipasang."
+      },
+      {
+        "q": "Apakah saya harus masuk ke akun saya?",
+        "a": "Tidak pernah. MostSaver hanya bekerja dengan tautan publik, jadi tidak butuh akun atau kata sandimu."
+      },
+      {
+        "q": "Apakah tautan atau file disimpan?",
+        "a": "Tidak. Tautan hanya dipakai untuk menemukan file dan tidak disimpan, dan file melewati server kami menuju perangkatmu tanpa disimpan."
+      },
+      {
+        "q": "Bisa dipakai di iPhone dan Android?",
+        "a": "Bisa. Situs ini dirancang untuk ponsel lebih dulu: tempel tautan di Safari atau Chrome dan unduhan dimulai di browser."
+      },
+      {
+        "q": "Bolehkah saya mengunduh apa saja?",
+        "a": "Hanya konten publik, dan kamu bertanggung jawab atas penggunaannya. Hormati hak kreator dan minta izin sebelum mengunggah ulang."
+      }
+    ],
+    "subline": "Video, foto, dan reels dari {networks}.",
+    "statement": "Tanpa watermark. Tanpa daftar.",
+    "facts": [
+      {
+        "title": "Gratis",
+        "body": "Tanpa daftar, tanpa batas unduhan, dan tanpa aplikasi untuk dipasang."
+      },
+      {
+        "title": "Tanpa akun",
+        "body": "Hanya tautan publik: akun media sosialmu tidak pernah dipakai."
+      },
+      {
+        "title": "Tidak ada yang disimpan",
+        "body": "Tautan tidak disimpan dan file langsung sampai ke kamu."
+      }
+    ]
+  },
+  "networks": {
+    "tiktok": {
+      "hubTitle": "Pengunduh TikTok",
+      "hubLead": "Video tanpa watermark, slideshow foto dengan suara lengkap, dan story publik selama masih ada. Pilih alat yang cocok dengan tautanmu.",
+      "metaTitle": "Pengunduh TikTok: video, foto, dan audio | MostSaver",
+      "metaDescription": "Semua alat MostSaver untuk TikTok: video tanpa watermark, foto slideshow dengan suaranya sebagai MP3, dan story publik. Gratis, tanpa aplikasi dan akun."
+    },
+    "instagram": {
+      "hubTitle": "Pengunduh Instagram",
+      "hubLead": "Foto, carousel lengkap, dan reels dari akun publik. Pilih yang ingin kamu simpan.",
+      "metaTitle": "Pengunduh Instagram: foto dan reels | MostSaver",
+      "metaDescription": "Alat MostSaver untuk Instagram: unduh foto dan carousel utuh atau sebagian, serta reels sebagai MP4 dengan suara. Gratis dan tanpa masuk ke Instagram."
+    },
+    "facebook": {
+      "hubTitle": "Pengunduh Facebook",
+      "hubLead": "Video dan reels publik dari Facebook, dalam format yang diberikan jaringan.",
+      "metaTitle": "Pengunduh Facebook: video dan reels | MostSaver",
+      "metaDescription": "Alat MostSaver untuk Facebook: unduh video dan reels publik sebagai MP4, dalam HD jika ada. Bisa juga dengan tautan fb.watch. Gratis dan tanpa akun."
+    },
+    "x": {
+      "hubTitle": "Pengunduh X (Twitter)",
+      "hubLead": "Video dan GIF dari postingan publik di X.",
+      "metaTitle": "Pengunduh X (Twitter) | MostSaver",
+      "metaDescription": "Alat MostSaver untuk X, dulu Twitter: unduh video dan GIF dari postingan publik sebagai MP4 atau GIF, langsung dari tautan postingan. Gratis, tanpa akun."
+    }
+  },
+  "hub": {
+    "toolsTitle": "Pilih alat"
+  },
+  "toolPage": {
+    "howTitle": "Cara mengunduh",
+    "supportsTitle": "Yang bisa",
+    "limitsTitle": "Yang tidak bisa",
+    "moreFromNetwork": "Lainnya dari {network}",
+    "otherNetworks": "Jaringan lain",
+    "faqTitle": "Pertanyaan tentang alat ini",
+    "stepTitles": [
+      "Salin tautan",
+      "Tempel di sini",
+      "Simpan file"
+    ],
+    "copyLink": "Salin tautan",
+    "share": "Bagikan"
+  },
+  "tools": {
+    "tiktok-video": {
+      "shortName": "Video",
+      "navName": "Video TikTok",
+      "cardBlurb": "Tanpa watermark, persis seperti dari TikTok",
+      "metaTitle": "Unduh video TikTok tanpa watermark | MostSaver",
+      "metaDescription": "Unduh video TikTok tanpa watermark. Tempel tautan dan dapatkan MP4 yang disajikan TikTok, tanpa kompresi ulang. Gratis, tanpa aplikasi, dan tanpa akun.",
+      "h1": "Unduh video TikTok tanpa watermark",
+      "lead": "Tempel tautan TikTok dan simpan videonya sebagai MP4 tanpa watermark atau logo, persis seperti yang diberikan TikTok.",
+      "steps": [
+        "Di TikTok, ketuk Bagikan lalu Salin tautan.",
+        "Tempel tautan di kotak di atas dan ketuk Unduh.",
+        "Simpan MP4 ke ponsel atau komputermu."
+      ],
+      "supports": [
+        "Video TikTok publik, termasuk tautan pendek vm.tiktok.com",
+        "File MP4 tanpa watermark",
+        "Audio asli di dalam video"
+      ],
+      "limits": [
+        "Video privat atau dari akun privat",
+        "Siaran langsung"
+      ],
+      "faq": [
+        {
+          "q": "Apakah kualitas videonya turun?",
+          "a": "Tidak. MostSaver memberikan file yang disajikan TikTok tanpa encode ulang, jadi resolusi dan ketajamannya sama dengan di aplikasi."
+        },
+        {
+          "q": "Kenapa tidak ada watermark?",
+          "a": "TikTok menyimpan salinan bersih setiap video publik dan hanya menambahkan logo ke salinan yang diekspor tombol simpannya sendiri. MostSaver mengambil salinan bersih itu."
+        },
+        {
+          "q": "Bisakah mengunduh video dari akun privat?",
+          "a": "Tidak. Hanya video yang bisa dibuka siapa saja tanpa masuk. Jika akunnya privat atau videonya dihapus, akan muncul pesan."
+        },
+        {
+          "q": "Di iPhone, videonya tersimpan di mana?",
+          "a": "Safari menaruhnya di folder Unduhan pada aplikasi File. Dari sana, ketuk Bagikan lalu Simpan Video untuk memindahkannya ke Foto."
+        }
+      ]
+    },
+    "tiktok-photo": {
+      "shortName": "Foto",
+      "navName": "Foto TikTok",
+      "cardBlurb": "Sebagai video dengan suara lengkap, atau per foto",
+      "metaTitle": "Slideshow TikTok jadi video, foto, dan audio | MostSaver",
+      "metaDescription": "Ubah slideshow foto TikTok jadi video MP4 dengan suara lengkap, atau simpan tiap foto dan audionya sebagai MP3. Gratis, tanpa watermark, dan tanpa akun.",
+      "h1": "Unduh foto dan slideshow TikTok",
+      "lead": "Tempel tautan postingan foto TikTok untuk mengunduhnya sebagai video MP4 dengan suara lengkap, atau simpan tiap gambar tanpa watermark dan audionya sebagai MP3.",
+      "steps": [
+        "Buka postingan foto di TikTok dan salin tautannya dari Bagikan.",
+        "Tempel di sini dan ketuk Unduh untuk melihat semua foto.",
+        "Unduh videonya dengan suara, atau pilih foto satuan dan audionya."
+      ],
+      "supports": [
+        "Postingan foto dan slideshow dari akun publik",
+        "Video MP4 berisi semua foto di atas suara lengkap, mengikuti bentuk foto (hingga 1080p) pada 24 fps",
+        "Setiap gambar tanpa watermark, satu per satu atau sekaligus",
+        "Suara asli lengkap sebagai MP3"
+      ],
+      "limits": [
+        "Postingan dari akun privat",
+        "Postingan dengan batas usia, yang hanya ditampilkan TikTok saat masuk"
+      ],
+      "faq": [
+        {
+          "q": "Bisakah foto dan musiknya jadi satu video?",
+          "a": "Bisa, itu unduhan utamanya: tombol Unduh video menyatukan semua foto dalam satu MP4 di atas suara lengkap. Durasi audio dibagi rata ke setiap foto, dan tiap foto bergeser ke samping menuju foto berikutnya."
+        },
+        {
+          "q": "Kenapa unduhan video baru mulai setelah beberapa detik?",
+          "a": "Karena videonya dibuat saat itu juga dari foto dan suaranya. Tombolnya menunjukkan kemajuan, dan unduhan mulai sendiri saat selesai."
+        },
+        {
+          "q": "Apakah audionya lagu penuh atau hanya potongan?",
+          "a": "Itu suara asli lengkap yang terpasang di postingan, bukan hanya detik yang terdengar di slideshow, selama TikTok menyediakannya."
+        },
+        {
+          "q": "Bisakah memilih hanya beberapa foto?",
+          "a": "Bisa, untuk foto satuan: semuanya tercentang di awal; hapus centang yang tidak kamu mau lalu unduh sisanya. Videonya selalu berisi semua foto."
+        },
+        {
+          "q": "Fotonya dalam format apa?",
+          "a": "JPEG: gambar yang sama dengan yang disimpan TikTok untuk postingan itu, tanpa logo yang ditambahkan saat menyimpan dari aplikasi."
+        }
+      ]
+    },
+    "tiktok-story": {
+      "shortName": "Story",
+      "navName": "Story TikTok",
+      "cardBlurb": "Story publik selagi masih ada",
+      "metaTitle": "Unduh story TikTok | MostSaver",
+      "metaDescription": "Unduh story TikTok dari akun publik sebelum hilang setelah 24 jam. Tempel tautan story dan simpan video atau fotonya. Gratis dan anonim, tanpa daftar.",
+      "h1": "Unduh story TikTok",
+      "lead": "Simpan story TikTok dari akun publik selagi masih tayang, sebagai video atau foto, dengan tautan dari tombol Bagikan pada story itu.",
+      "steps": [
+        "Buka story di TikTok, ketuk Bagikan, lalu salin tautannya.",
+        "Tempel tautan di sini dan ketuk Unduh.",
+        "Simpan story sebelum kedaluwarsa."
+      ],
+      "supports": [
+        "Story dari akun publik yang masih tayang",
+        "Story video dan foto"
+      ],
+      "limits": [
+        "Story lebih dari 24 jam atau yang sudah dihapus",
+        "Story dari akun privat atau khusus teman"
+      ],
+      "faq": [
+        {
+          "q": "Apakah akun saya dipakai untuk mengunduh story?",
+          "a": "Tidak. MostSaver tidak pernah memintamu masuk, jadi akunmu tidak berperan dalam unduhan."
+        },
+        {
+          "q": "Berapa lama waktu saya untuk menyimpan story?",
+          "a": "Selama story masih tayang, biasanya 24 jam sejak diunggah. Setelah itu tautannya tidak berfungsi untuk siapa pun."
+        },
+        {
+          "q": "Bisakah mengunduh story dari akun privat?",
+          "a": "Tidak. Hanya story dari akun publik yang bisa diunduh."
+        },
+        {
+          "q": "Kenapa tautan story gagal?",
+          "a": "Biasanya karena story sudah kedaluwarsa atau dihapus pembuatnya. Jika masih terlihat di aplikasi, salin lagi tautannya."
+        }
+      ]
+    },
+    "facebook-video": {
+      "shortName": "Video dan reels",
+      "navName": "Video Facebook",
+      "cardBlurb": "Video dan reels publik, dalam HD jika tersedia",
+      "metaTitle": "Unduh video dan reels Facebook | MostSaver",
+      "metaDescription": "Unduh video dan reels Facebook publik sebagai MP4, dalam HD jika Facebook menyediakannya. Bisa dengan tautan fb.watch dan tautan bagikan. Gratis, tanpa login.",
+      "h1": "Unduh video dan reels Facebook",
+      "lead": "Tempel tautan video atau reels Facebook publik, termasuk tautan pendek fb.watch, lalu simpan sebagai file MP4.",
+      "steps": [
+        "Di Facebook, ketuk Bagikan pada video atau reels lalu pilih Salin tautan.",
+        "Tempel tautan di sini dan ketuk Unduh.",
+        "Simpan MP4 ke perangkatmu."
+      ],
+      "supports": [
+        "Video publik dari halaman dan profil",
+        "Reels Facebook",
+        "Tautan pendek fb.watch dan tautan bagikan"
+      ],
+      "limits": [
+        "Video di grup privat atau khusus teman",
+        "Video siaran langsung yang masih berlangsung"
+      ],
+      "faq": [
+        {
+          "q": "Bisakah mengunduh video dari grup privat?",
+          "a": "Tidak. Jika kamu harus masuk untuk menontonnya, MostSaver juga tidak bisa menjangkaunya."
+        },
+        {
+          "q": "Apakah videonya dalam HD?",
+          "a": "Jika Facebook menyimpan versi HD dari video publik, itulah yang kamu dapat. Sebagian video lama hanya ada dalam kualitas standar."
+        },
+        {
+          "q": "Apakah tautan fb.watch bisa?",
+          "a": "Bisa. Tempel tautan fb.watch apa adanya dan MostSaver mengikutinya sampai ke video asli."
+        },
+        {
+          "q": "Bisa untuk reels?",
+          "a": "Bisa, reels Facebook diunduh sama seperti video biasa, sebagai MP4 dengan suara."
+        }
+      ]
+    },
+    "facebook-story": {
+      "shortName": "Story",
+      "navName": "Story Facebook",
+      "cardBlurb": "Story publik, sebelum kedaluwarsa",
+      "metaTitle": "Unduh story Facebook | MostSaver",
+      "metaDescription": "Simpan story Facebook publik sebagai video atau foto sebelum menghilang. Tempel tautan story dan unduh dalam hitungan detik, tanpa masuk ke akunmu.",
+      "h1": "Unduh story Facebook",
+      "lead": "Unduh story Facebook yang dibagikan pembuatnya secara publik, sebagai video atau gambar, sebelum 24 jam berakhir.",
+      "steps": [
+        "Buka story di Facebook dan salin tautannya dari bilah alamat atau menu Bagikan.",
+        "Tempel di sini dan ketuk Unduh.",
+        "Simpan setiap bagian story yang ingin kamu simpan."
+      ],
+      "supports": [
+        "Story yang dibagikan publik oleh halaman dan profil",
+        "Story video dan foto"
+      ],
+      "limits": [
+        "Story khusus teman atau daftar khusus",
+        "Story yang kedaluwarsa atau dihapus"
+      ],
+      "faq": [
+        {
+          "q": "Story Facebook mana yang bisa diunduh?",
+          "a": "Hanya story dengan pemirsa diatur ke Publik. Story yang hanya terlihat oleh teman tetap privat."
+        },
+        {
+          "q": "Bisakah mengunduh semua bagian story sekaligus?",
+          "a": "Jika story punya beberapa bagian, semuanya muncul dalam daftar agar kamu bisa menyimpan satu atau semuanya."
+        },
+        {
+          "q": "Apakah akun Facebook saya dipakai?",
+          "a": "Tidak. Kamu tidak pernah masuk di MostSaver, jadi tidak ada yang terhubung ke akunmu."
+        },
+        {
+          "q": "Bagaimana menyalin tautan story di ponsel?",
+          "a": "Buka story, ketuk tiga titik atau Bagikan, lalu pilih Salin tautan. Di komputer, salin dari bilah alamat."
+        }
+      ]
+    },
+    "instagram-photo": {
+      "shortName": "Foto dan carousel",
+      "navName": "Foto Instagram",
+      "cardBlurb": "Foto tunggal, carousel utuh, atau hanya yang kamu pilih",
+      "metaTitle": "Unduh foto dan carousel Instagram | MostSaver",
+      "metaDescription": "Unduh foto Instagram dalam ukuran penuh. Simpan satu carousel utuh atau hanya gambar yang kamu pilih, langsung dari tautan postingan. Gratis, tanpa login.",
+      "h1": "Unduh foto dan carousel Instagram",
+      "lead": "Tempel tautan postingan Instagram untuk mengunduh fotonya dalam ukuran yang disimpan Instagram, baik satu gambar maupun carousel lengkap.",
+      "steps": [
+        "Ketuk ikon bagikan di bawah postingan lalu pilih Salin tautan.",
+        "Tempel tautan di sini dan ketuk Unduh.",
+        "Unduh seluruh carousel atau centang hanya foto yang kamu mau."
+      ],
+      "supports": [
+        "Postingan satu foto",
+        "Carousel berisi foto dan video",
+        "Memilih gambar tertentu dari carousel"
+      ],
+      "limits": [
+        "Postingan dari akun privat",
+        "Foto profil dan sorotan"
+      ],
+      "faq": [
+        {
+          "q": "Bisakah mengunduh satu foto saja dari carousel?",
+          "a": "Bisa. Setelah menempel tautan, kamu melihat setiap item carousel; hapus centang yang tidak kamu mau."
+        },
+        {
+          "q": "Berapa ukuran fotonya?",
+          "a": "Versi terbesar yang disimpan Instagram untuk postingan itu, biasanya lebar 1080 piksel, tanpa potongan atau tampilan aplikasi."
+        },
+        {
+          "q": "Bagaimana dengan video di dalam carousel?",
+          "a": "Video muncul di daftar yang sama dengan foto dan diunduh sebagai MP4 bersama item lain yang kamu pilih."
+        },
+        {
+          "q": "Apakah bisa untuk postingan akun privat?",
+          "a": "Tidak. MostSaver hanya menjangkau postingan yang bisa dibuka siapa saja tanpa mengikuti akunnya."
+        }
+      ]
+    },
+    "instagram-reel": {
+      "shortName": "Reels dan video",
+      "navName": "Reels Instagram",
+      "cardBlurb": "Reels dan postingan video beserta suaranya",
+      "metaTitle": "Unduh reels Instagram sebagai MP4 | MostSaver",
+      "metaDescription": "Unduh reels dan postingan video Instagram sebagai MP4 dengan suara, dalam kualitas terbaik yang ditawarkan Instagram. Tempel tautan dan simpan. Gratis.",
+      "h1": "Unduh reels dan video Instagram",
+      "lead": "Tempel tautan reels atau video Instagram dan unduh MP4 beserta audionya, siap ditonton offline atau disimpan di galeri.",
+      "steps": [
+        "Ketuk pesawat kertas atau tiga titik pada reels lalu pilih Salin tautan.",
+        "Tempel tautan di sini dan ketuk Unduh.",
+        "Simpan MP4 saat sudah siap."
+      ],
+      "supports": [
+        "Reels dari akun publik",
+        "Postingan video dan tautan IGTV lama",
+        "Audio reels di dalam MP4"
+      ],
+      "limits": [
+        "Reels dari akun privat",
+        "Siaran langsung"
+      ],
+      "faq": [
+        {
+          "q": "Apakah musik reels tetap ada?",
+          "a": "Ya. MP4 berisi audio persis seperti yang diputar di Instagram, termasuk musiknya."
+        },
+        {
+          "q": "Apakah reels terunduh tanpa watermark?",
+          "a": "Instagram tidak membubuhkan watermark pada reels yang disajikannya, jadi file yang kamu dapat tidak punya watermark."
+        },
+        {
+          "q": "Apakah saya harus mengikuti akunnya?",
+          "a": "Tidak, tapi akunnya harus publik. Reels dari akun privat tidak bisa diunduh."
+        },
+        {
+          "q": "Bisakah menyimpan audio reels saja?",
+          "a": "Belum di halaman ini. Kamu mendapat video lengkap, dan editor atau pemutar video apa pun bisa mengambil suaranya."
+        }
+      ]
+    },
+    "instagram-story": {
+      "shortName": "Story",
+      "navName": "Story Instagram",
+      "cardBlurb": "Story publik, foto atau video",
+      "metaTitle": "Unduh story Instagram | MostSaver",
+      "metaDescription": "Unduh story Instagram dari akun publik sebagai video atau foto selagi masih tayang. Tempel tautan story dan simpan tanpa perlu masuk ke mana pun.",
+      "h1": "Unduh story Instagram",
+      "lead": "Simpan story dari akun Instagram publik, foto atau video, selagi masih tersedia, dengan tautan story tersebut.",
+      "steps": [
+        "Buka story, ketuk tiga titik, lalu pilih Salin tautan.",
+        "Tempel tautan di sini dan ketuk Unduh.",
+        "Simpan story ke perangkatmu."
+      ],
+      "supports": [
+        "Story dari akun publik yang masih tayang",
+        "Story foto dan video"
+      ],
+      "limits": [
+        "Story dari akun privat atau Teman Dekat",
+        "Sorotan dan story yang sudah kedaluwarsa"
+      ],
+      "faq": [
+        {
+          "q": "Bisakah mengunduh story Teman Dekat?",
+          "a": "Tidak. Hanya daftar orang tertentu yang bisa melihatnya, jadi bukan konten publik."
+        },
+        {
+          "q": "Apakah saya butuh akun Instagram?",
+          "a": "Tidak. Kamu tidak masuk ke mana pun; yang kamu perlukan hanya tautan story-nya."
+        },
+        {
+          "q": "Kenapa tautan story lama tidak berfungsi?",
+          "a": "Story kedaluwarsa setelah 24 jam kecuali pembuatnya menyimpannya sebagai sorotan. Setelah itu, tautannya tidak lagi mengarah ke file."
+        },
+        {
+          "q": "Bisakah mengunduh semua story dari satu profil sekaligus?",
+          "a": "Untuk saat ini belum. Setiap story diunduh dari tautannya sendiri."
+        }
+      ]
+    },
+    "x-video": {
+      "shortName": "Video",
+      "navName": "Video X",
+      "cardBlurb": "Video dan GIF dari postingan publik",
+      "metaTitle": "Unduh video Twitter: video X sebagai MP4 | MostSaver",
+      "metaDescription": "Unduh video dan GIF dari postingan publik di X, dulu Twitter. Tempel tautan postingan, pilih videonya jika ada beberapa, lalu simpan MP4. Gratis.",
+      "h1": "Unduh video dari X (Twitter)",
+      "lead": "Tempel tautan postingan publik di X, dulu Twitter, lalu simpan video atau GIF-nya. Jika postingan punya beberapa video, kamu yang memilih.",
+      "steps": [
+        "Di postingan, ketuk Bagikan lalu Salin tautan.",
+        "Tempel tautan di sini dan ketuk Unduh.",
+        "Pilih videonya jika postingan punya lebih dari satu, lalu simpan."
+      ],
+      "supports": [
+        "Video dalam postingan publik dari x.com dan twitter.com",
+        "GIF, disimpan sebagai file GIF",
+        "Postingan dengan beberapa video"
+      ],
+      "limits": [
+        "Postingan dari akun yang dilindungi",
+        "Spaces dan siaran langsung"
+      ],
+      "faq": [
+        {
+          "q": "Apakah tautan twitter.com masih bisa?",
+          "a": "Bisa. Tautan dari twitter.com dan x.com ditangani dengan cara yang sama."
+        },
+        {
+          "q": "Bagaimana dengan GIF?",
+          "a": "X menyimpan GIF sebagai video pendek; MostSaver mengubahnya kembali menjadi file GIF yang bisa kamu bagikan di mana saja."
+        },
+        {
+          "q": "Postingannya punya beberapa video. Mana yang saya dapat?",
+          "a": "Kamu melihat semuanya dalam daftar dan memilih mana yang ingin disimpan."
+        },
+        {
+          "q": "Bisakah mengunduh dari akun yang dilindungi?",
+          "a": "Tidak. Postingan akun yang dilindungi hanya terlihat oleh pengikut yang disetujui."
+        }
+      ]
+    }
+  },
+  "downloader": {
+    "inputLabel": "Tautan untuk diunduh",
+    "placeholder": "Tempel tautan di sini",
+    "paste": "Tempel",
+    "submit": "Unduh",
+    "loading": "Mencari file…",
+    "refreshing": "Menyegarkan tautan…",
+    "readyTitle": "Siap diunduh",
+    "download": "Unduh",
+    "downloadSelected": "Unduh yang dipilih ({count})",
+    "selectAll": "Pilih semua",
+    "selectNone": "Hapus pilihan",
+    "audio": "Unduh audio (MP3)",
+    "video": "Unduh video (MP4)",
+    "videoHint": "Semua foto dalam satu video, di atas suara lengkap.",
+    "videoHintSilent": "Semua foto dalam satu video, beberapa detik per foto.",
+    "videoHintSingle": "Foto sebagai video, di atas suara lengkap.",
+    "videoPreparing": "Menyiapkan video… {percent}%",
+    "videoStatusPreparing": "Video sedang disiapkan. Unduhan akan mulai sendiri.",
+    "videoStarted": "Video sudah siap dan unduhan telah dimulai.",
+    "videoFailed": "Kami tidak bisa menyiapkan video. Coba lagi.",
+    "videoBusy": "Banyak video sedang disiapkan sekarang. Coba lagi dalam satu menit.",
+    "item": "Item {n}",
+    "multiHint": "Browsermu mungkin meminta izin untuk mengunduh beberapa file.",
+    "startOver": "Unduh yang lain",
+    "suggestion": "Tautan ini lebih cocok untuk {tool}.",
+    "goTo": "Buka {tool}",
+    "thumbnail": "Thumbnail",
+    "thumbnailLoading": "Memuat thumbnail…",
+    "types": {
+      "video": "Video",
+      "photo": "Foto",
+      "gif": "GIF",
+      "audio": "Audio"
+    },
+    "errors": {
+      "invalid_url": "Itu sepertinya bukan tautan yang bisa kami pakai. Tempel tautan lengkap dari tombol Bagikan di aplikasi.",
+      "wrong_network": "Tautan itu dari jaringan lain.",
+      "private_or_gone": "Kami tidak bisa menjangkau konten itu. Mungkin privat, dihapus, atau kedaluwarsa.",
+      "rate_limited": "Terlalu banyak permintaan dalam waktu singkat. Tunggu satu menit lalu coba lagi.",
+      "engine_down": "Layanan unduhan sedang tidak merespons. Coba lagi beberapa menit lagi.",
+      "tool_disabled": "Alat ini sementara tidak tersedia. Kami sedang mengerjakannya.",
+      "unsupported": "Jenis tautan ini belum bisa diunduh di sini."
+    }
+  },
+  "legal": {
+    "updated": "Terakhir diperbarui: 20 November 2026",
+    "contact": "Kontak: {email}",
+    "terms": {
+      "title": "Ketentuan penggunaan",
+      "metaTitle": "Ketentuan penggunaan | MostSaver",
+      "metaDescription": "Ketentuan memakai MostSaver: apa yang dilakukan alat ini, tanggung jawabmu atas konten yang diunduh, dan cara meminta kami berhenti memproses suatu tautan.",
+      "sections": [
+        {
+          "title": "Apa yang dilakukan MostSaver",
+          "body": "MostSaver menemukan file di balik tautan publik dari TikTok, Instagram, Facebook, atau X dan memungkinkanmu mengunduhnya. MostSaver tidak meng-host, menyimpan, atau menerbitkan konten."
+        },
+        {
+          "title": "Tanggung jawabmu",
+          "body": "Kamu hanya boleh mengunduh konten publik, dan kamu bertanggung jawab atas penggunaannya. Banyak video dan foto dilindungi hak cipta: simpan untuk penggunaan pribadi dan minta izin pembuatnya sebelum mengunggah ulang."
+        },
+        {
+          "title": "Tidak berafiliasi",
+          "body": "MostSaver tidak berafiliasi, didukung, atau terhubung dengan TikTok, Instagram, Facebook, Meta, atau X. Nama dan logo mereka milik pemiliknya."
+        },
+        {
+          "title": "Ketersediaan",
+          "body": "Layanan diberikan apa adanya, tanpa jaminan. Jaringan mengubah cara kerjanya, dan sebuah alat bisa berhenti bekerja untuk sementara."
+        },
+        {
+          "title": "Permintaan penghapusan",
+          "body": "Jika kamu pemilik suatu konten dan ingin MostSaver berhenti memproses tautannya, tulis kepada kami dan kami akan menangani permintaanmu."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Kebijakan privasi",
+      "metaTitle": "Kebijakan privasi | MostSaver",
+      "metaDescription": "Cara MostSaver menangani datamu: tanpa akun, tanpa cookie pelacak atau analitik, dan tanpa menyimpan tautan yang kamu tempel atau file yang kamu unduh.",
+      "sections": [
+        {
+          "title": "Yang tidak kami kumpulkan",
+          "body": "Tidak ada akun, cookie pelacak, analitik, atau iklan. Kami tidak pernah meminta kredensial media sosialmu."
+        },
+        {
+          "title": "Tautan yang kamu tempel",
+          "body": "Tautan hanya dipakai untuk menemukan file yang kamu minta. Tautan tidak disimpan dan tidak ditulis ke log kami. Saat kamu menempel tautan di beranda, browsermu menyimpannya sesaat untuk membuka alat yang tepat dan menghapusnya begitu alat itu membacanya."
+        },
+        {
+          "title": "File",
+          "body": "File melewati server kami menuju perangkatmu dan tidak disimpan. Untuk membuat video dari slideshow TikTok, foto dan suaranya diproses di memori server lalu dihapus begitu video terunduh, atau paling lambat setelah 10 menit."
+        },
+        {
+          "title": "Data teknis",
+          "body": "Untuk melindungi layanan dari penyalahgunaan, alamat IP-mu disimpan di memori selama satu menit untuk menghitung permintaan. Alamat itu tidak disimpan atau dibagikan."
+        },
+        {
+          "title": "Perubahan",
+          "body": "Jika kebijakan ini berubah, versi barunya akan diterbitkan di halaman ini beserta tanggalnya."
+        }
+      ]
+    }
+  },
+  "footer": {
+    "toolsTitle": "Alat",
+    "legalTitle": "Legal",
+    "languageTitle": "Bahasa",
+    "terms": "Ketentuan",
+    "privacy": "Privasi",
+    "copyright": "© {year} MostSaver",
+    "trademarks": "Nama produk dan logo adalah merek dagang pemiliknya.",
+    "disclaimer": "MostSaver tidak berafiliasi dengan TikTok, Instagram, Facebook, atau X. Unduh hanya konten publik dan hormati hak para pembuatnya."
+  }
+}
