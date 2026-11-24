@@ -6,7 +6,8 @@ export function errorCodeFor(stderr: string): string {
   if (/HTTP Error 5\d\d/i.test(stderr)) return "error.api.fetch.fail";
   // …and posts TikTok shows only to signed-in viewers (age-restricted ones too). yt-dlp words
   // TikTok's status 10204 as an IP block, yet TikTok gives it for a post that does not exist
-  // (checked 2026-11-22), and words a private post as a missing permission.
+  // (checked 2026-11-22) and for a story past its 24 hours (2026-11-24), and words a private
+  // post as a missing permission.
   if (
     /\bprivate\b|video (?:is )?unavailable|not available|removed|status code 10204|blocked from accessing this post|permission to view this post|log in for access|requiring login/i.test(
       stderr,

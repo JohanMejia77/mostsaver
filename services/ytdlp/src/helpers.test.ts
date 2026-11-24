@@ -154,7 +154,8 @@ describe("errorCodeFor", () => {
     ["ERROR: [TikTok] 1: This video is private", "error.api.content.video.unavailable"],
     ["ERROR: [MostSaverTikTokPhoto] 1: Post not available, status code 10204", "error.api.content.video.unavailable"],
     ["ERROR: [MostSaverTikTokPhoto] 1: This post may not be comfortable for some audiences. Log in for access", "error.api.content.video.unavailable"],
-    // yt-dlp's words for TikTok's status 10204, which TikTok gives for a post that does not exist (checked 2026-11-22).
+    // yt-dlp's words for TikTok's status 10204, which TikTok gives for a post that does not exist (checked
+    // 2026-11-22) and for an expired story (2026-11-24, three real ones): the visitor reads "private or gone".
     ["ERROR: [MostSaverTikTok] 7710761603532082434: Your IP address is blocked from accessing this post", "error.api.content.video.unavailable"],
     [
       "ERROR: [MostSaverTikTok] 1: You do not have permission to view this post. Log into an account that has access. Use --cookies-from-browser or --cookies for the authentication",

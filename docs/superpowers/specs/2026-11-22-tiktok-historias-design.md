@@ -112,12 +112,18 @@ botón Compartir (`vt.tiktok.com`): una historia de video y una de foto.
 - **Pruebas:** `bun test services` (bandera `story`, foto suelta, errores),
   `bun test src/lib` (sugerencias en los dos sentidos, historias apagadas,
   adaptador), el plugin dentro de la imagen y dos e2e con el motor simulado.
+- **Historias caducadas** (24 de noviembre): tres historias reales, dos de foto
+  y una de video, entre 19 y 39 horas después de caducar. Sus enlaces cortos
+  siguen llevando a su página `/video/`, TikTok responde con el estado 10204,
+  como para una publicación que no existe, y la página dice "puede ser privado,
+  haberse borrado o haber caducado". Mientras tanto, un video normal se
+  descargaba desde la misma IP: no era un bloqueo.
 
 ## Riesgos
 
-- **Caducan:** el fallo más común será una historia ya caducada. Sin comprobar
-  con una historia caducada de verdad: se espera el 10204 de una publicación
-  que no existe, que ahora da el mensaje correcto.
+- **Caducan:** el fallo más común será una historia ya caducada. Da el mensaje
+  correcto (comprobado el 24 de noviembre, ver Verificación) mientras TikTok
+  siga respondiendo con el estado 10204 y yt-dlp lo redacte igual.
 - **Piezas internas de yt-dlp:** el plugin ya dependía de ellas para las
   fotos; ahora toda publicación de TikTok pasa por él. Tras subir yt-dlp,
   `check:tools` (videos y fotos) y la prueba del plugin lo comprueban.

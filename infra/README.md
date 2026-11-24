@@ -194,10 +194,11 @@ la publicación es una historia y la web lo usa para señalar la herramienta
 adecuada cuando alguien pega una historia en Videos o Fotos, o un video normal
 en Historias. No hay cuenta ni cookies de por medio.
 
-Para una publicación que no existe, TikTok responde con el estado 10204 (yt-dlp
-lo redacta como un bloqueo de la IP, "Your IP address is blocked from accessing
-this post"), y la página dice que el contenido puede ser privado, haberse
-borrado o haber caducado.
+Para una historia caducada, como para una publicación que no existe, TikTok
+responde con el estado 10204 (yt-dlp lo redacta como un bloqueo de la IP, "Your
+IP address is blocked from accessing this post"), y la página dice que el
+contenido puede ser privado, haberse borrado o haber caducado. Comprobado el 24
+de noviembre con tres historias caducadas.
 
 ## Actualizar yt-dlp
 
