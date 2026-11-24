@@ -5,7 +5,10 @@ test("/ redirige según Accept-Language", async ({ request }) => {
   expect(es.status()).toBe(307);
   expect(es.headers().location).toMatch(/\/es$/);
   const fr = await request.get("/", { headers: { "Accept-Language": "fr-FR,fr;q=0.9" }, maxRedirects: 0 });
-  expect(fr.headers().location).toMatch(/\/en$/);
+  expect(fr.headers().location).toMatch(/\/fr$/);
+  // Danish is not one of the site's languages, so English is the default.
+  const da = await request.get("/", { headers: { "Accept-Language": "da-DK,da;q=0.9" }, maxRedirects: 0 });
+  expect(da.headers().location).toMatch(/\/en$/);
 });
 
 test("la landing enlaza las 8 herramientas live y ninguna oculta", async ({ page }) => {
@@ -79,7 +82,10 @@ test("cabecera SEO de una herramienta", async ({ page }) => {
 
 test("el cambio de idioma lleva a la misma herramienta en inglés", async ({ page }) => {
   await page.goto("/es/instagram/descargar-reels");
-  await page.locator("header").getByRole("link", { name: "English" }).click();
+  // On a phone the header shows only the globe, which opens the list of languages.
+  const header = page.locator("header");
+  await header.getByRole("button", { name: "Idioma: Español" }).click();
+  await header.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/en\/instagram\/reels-downloader$/);
   await expect(page.locator("h1")).toContainText("Download Instagram reels");
 });
