@@ -28,7 +28,11 @@ export type ToolId =
   | "instagram-story"
   | "x-video";
 
-export type EngineId = "cobalt" | "stories" | "ytdlp";
+/**
+ * `browser` is no server engine: the visitor's own browser reads the content
+ * with the MostSaver button (Instagram stories), so the server only says so.
+ */
+export type EngineId = "cobalt" | "stories" | "ytdlp" | "browser";
 
 export type ToolStatus = "live" | "hidden";
 

@@ -38,7 +38,7 @@
       },
       {
         "q": "Be kell jelentkeznem a fiókjaimba?",
-        "a": "Soha. A MostSaver csak nyilvános linkekkel működik, így nincs szüksége a fiókodra vagy a jelszavadra."
+        "a": "Csak az Instagram-történeteknél, és csak magán az Instagramon, amely kizárólag bejelentkezett fiókoknak mutatja őket. A MostSaver soha nem kéri a jelszavadat vagy a fiókodat."
       },
       {
         "q": "Megőrzitek a linkeket vagy a fájlokat?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Fiók nélkül",
-        "body": "Csak nyilvános linkek: a közösségimédia-fiókjaidat soha nem használjuk."
+        "body": "Csak nyilvános tartalom. A MostSaver soha nem kéri a jelszavadat, és soha nem kapja meg a munkamenetedet."
       },
       {
         "title": "Semmit nem őrzünk",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram-letöltők",
-      "hubLead": "Fotók, teljes körhinták és reelsek nyilvános fiókokból. Válaszd ki, mit szeretnél megtartani.",
+      "hubLead": "Fotók, teljes körhinták, reelsek és történetek nyilvános fiókokból. Válaszd ki, mit szeretnél megtartani.",
       "metaTitle": "Instagram-letöltő: fotók és reelsek | MostSaver",
-      "metaDescription": "A MostSaver Instagram-eszközei: tölts le fotókat és körhintákat egészben vagy részben, a reelseket pedig MP4-ben hanggal. Ingyen, bejelentkezés nélkül."
+      "metaDescription": "A MostSaver Instagram-eszközei: fotók és körhinták egészben vagy részben, reelsek MP4-ben hanggal és nyilvános történetek a MostSaver gombbal. Ingyen."
     },
     "facebook": {
       "hubTitle": "Facebook-letöltők",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "A fiókommal töltöd le a történetet?",
-          "a": "Nem. A MostSaver soha nem kér bejelentkezést, így a fiókodnak nincs szerepe a letöltésben."
+          "a": "Nem. A TikTok-történetek bejelentkezés nélkül töltődnek le, így a fiókodnak nincs szerepe."
         },
         {
           "q": "Mennyi időm van menteni egy történetet?",
@@ -410,38 +410,40 @@
       "navName": "Instagram-történetek",
       "cardBlurb": "Nyilvános történetek, fotó vagy videó",
       "metaTitle": "Instagram-történet letöltése | MostSaver",
-      "metaDescription": "Tölts le Instagram-történeteket nyilvános fiókokból videóként vagy fotóként, amíg elérhetők. Illeszd be a történet linkjét, és mentsd belépés nélkül.",
+      "metaDescription": "Mentsd el a nyilvános Instagram-történeteket videóként vagy fotóként a MostSaver gombbal. A bejelentkezett böngésződben fut, a jelszavadat sosem látja.",
       "h1": "Instagram-történetek letöltése",
-      "lead": "Mentsd el egy nyilvános Instagram-fiók történetét, fotót vagy videót, amíg még elérhető, az adott történet linkjével.",
+      "lead": "Ments el egy nyilvános Instagram-fiók történetét, videót vagy fotót, a MostSaver gombbal. A gomb a saját böngésződben olvassa be a történetet, ahol be vagy jelentkezve az Instagramra.",
       "steps": [
-        "Nyisd meg a történetet, koppints a három pontra, és válaszd a Link másolását.",
-        "Illeszd be ide a linket, és koppints a Letöltésre.",
-        "Mentsd a történetet az eszközödre."
+        "Mentsd el a MostSaver gombot a könyvjelzők közé: húzd a könyvjelzősávra, vagy telefonon másold a kódját egy könyvjelzőbe.",
+        "Nyisd meg a történetet az instagram.com-on bejelentkezve, és nyisd meg a MostSaver könyvjelzőt.",
+        "A MostSaver megnyílik a kész történettel: töltsd le a videót vagy a fotót."
       ],
       "supports": [
         "Nyilvános fiókok még elérhető történetei",
-        "Fotós és videós történetek"
+        "Videós és fotós történetek, az Instagram által adott legnagyobb méretben",
+        "Bármely böngésző, amelyben bejelentkezhetsz az instagram.com-ra, számítógépen vagy telefonon"
       ],
       "limits": [
         "Privát fiókok vagy a Közeli barátok történetei",
-        "Kiemelések és lejárt történetek"
+        "Kiemelések és lejárt történetek",
+        "Az Instagram app: nyisd meg inkább a böngészőben a történetet"
       ],
       "faq": [
         {
-          "q": "Letölthetem a Közeli barátoknak szóló történeteket?",
-          "a": "Nem. Csak egy kiválasztott lista láthatja őket, tehát nem nyilvánosak."
+          "q": "Miért kell bejelentkezve lennem az Instagramon?",
+          "a": "Az Instagram csak bejelentkezett fiókoknak mutatja a történeteket. A gomb a böngésződben már nyitott munkamenetet használja, és csak a történet fájljait hozza el: a jelszavad és a fiókod sosem jut el a MostSaverhez."
         },
         {
-          "q": "Kell Instagram-fiók?",
-          "a": "Nem. Sehová nem jelentkezel be; csak a történet linkjére van szükséged."
+          "q": "Telefonon is működik?",
+          "a": "Igen, a böngészőben, nem az Instagram appban: másold ki a gomb kódját, mentsd el könyvjelzőként, jelentkezz be az instagram.com-on, és nyisd meg a könyvjelzőt a történeten. Androidos Chrome-ban írd be a címsorba, hogy MostSaver, és válaszd a könyvjelzőt."
         },
         {
-          "q": "Miért nem működik egy régi történetlink?",
-          "a": "A történetek 24 óra után lejárnak, hacsak a szerző nem menti őket kiemelésként. Lejárat után a link már nem vezet a fájlhoz."
+          "q": "Letölthetem a Közeli barátoknak szóló vagy privát fiókok történeteit?",
+          "a": "Nem. Még ha te látod is őket, nem nyilvánosak, ezért a gomb nem tölti le őket."
         },
         {
-          "q": "Letölthetem egy profil összes történetét egyszerre?",
-          "a": "Egyelőre nem. Minden történet a saját linkjéről tölthető le."
+          "q": "Megtudja a szerző, hogy megnéztem a történetét?",
+          "a": "Igen, ha az Instagramon nyitod meg: ott leszel a nézők között, ahogy az appban is. Maga a gomb ehhez semmit sem tesz hozzá."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Túl sok kérés rövid idő alatt. Várj egy percet, és próbáld újra.",
       "engine_down": "A letöltési szolgáltatás most nem válaszol. Próbáld újra pár perc múlva.",
       "tool_disabled": "Ez az eszköz átmenetileg nem érhető el. Dolgozunk rajta.",
-      "unsupported": "Ilyen típusú link itt még nem tölthető le."
+      "unsupported": "Ilyen típusú link itt még nem tölthető le.",
+      "login_required": "Az Instagram csak bejelentkezett fiókoknak mutatja a történeteket, ezért ezek a MostSaver gombbal tölthetők le."
+    }
+  },
+  "storyButton": {
+    "title": "Az Instagram bejelentkezést kér",
+    "body": "Az Instagram csak bejelentkezett fiókoknak mutatja a történeteket. A MostSaver gomb a böngésződben, a saját munkameneteddel olvassa be a történetet, és ide hozza.",
+    "steps": [
+      "Mentsd el ezt a gombot a könyvjelzőid közé.",
+      "Nyisd meg a történetet az instagram.com-on, bejelentkezve a fiókodba.",
+      "Nyisd meg a MostSaver könyvjelzőt: visszakerülsz ide a letölthető történettel."
+    ],
+    "dragHint": "Húzd a könyvjelzősávra. Ha nem látod, jelenítsd meg a Ctrl+Shift+B billentyűkkel (Macen ⌘+Shift+B).",
+    "phoneHint": "Telefonon: másold ki a kódot, tegyél könyvjelzőbe egy tetszőleges oldalt, és cseréld a könyvjelző címét a kódra. Nyisd meg a történetet a böngészőben, ne az appban, és koppints a könyvjelzőre. Chrome-ban írd be a címsorba, hogy MostSaver, így megtalálod.",
+    "clicked": "Inkább húzd a gombot a könyvjelzősávra: a történeten kell használni, az instagram.com-on.",
+    "copy": "Kód másolása",
+    "copied": "Kód kimásolva",
+    "openStory": "Történet megnyitása az Instagramon",
+    "stepTitles": [
+      "Mentsd el a gombot",
+      "Használd a történeten",
+      "Töltsd le"
+    ],
+    "bookmarks": "Könyvjelzők",
+    "errors": {
+      "signed_out": "Az Instagram nem lát bejelentkezve. Jelentkezz be az instagram.com-on ebben a böngészőben, és használd újra a gombot a történeten.",
+      "private": "Ez a történet privát fiókból származik, vagy csak a Közeli barátoknak szól. A MostSaver csak nyilvános történeteket tölt le.",
+      "gone": "Ez a történet már nem érhető el: lehet, hogy lejárt vagy törölték.",
+      "not_story": "Akkor használd a gombot, amikor egy történet nyitva van az instagram.com-on.",
+      "failed": "Az Instagram nem a várt módon válaszolt. Egy pillanat múlva használd újra a gombot a történeten."
     }
   },
   "legal": {
-    "updated": "Utolsó frissítés: 2026. november 20.",
+    "updated": "Utolsó frissítés: 2026. november 24.",
     "contact": "Kapcsolat: {email}",
     "terms": {
       "title": "Felhasználási feltételek",
@@ -574,6 +605,10 @@
         {
           "title": "A beillesztett linkek",
           "body": "A link csak a kért fájl megtalálására szolgál. Nem mentjük, és nem kerül a naplóinkba. Ha a főoldalon illesztesz be linket, a böngésződ egy pillanatig megőrzi, hogy megnyissa a megfelelő eszközt, és törli, amint az eszköz beolvasta."
+        },
+        {
+          "title": "Az Instagram-történetek gombja",
+          "body": "A MostSaver gomb a böngésződben fut az instagram.com-on, az ott már meglévő munkameneteddel, és csak a megnyitott történetet olvassa be. A fájljai linkjeit a cím azon részében hozza vissza, amelyet a böngészők sosem küldenek el szervernek, és az oldal beolvasás után törli őket a címsorból. A fájlok közvetlenül az Instagram szervereiről töltődnek le. A jelszavad, a munkameneted és a fiókod sosem jut el a MostSaverhez."
         },
         {
           "title": "Fájlok",

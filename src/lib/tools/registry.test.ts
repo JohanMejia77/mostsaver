@@ -16,9 +16,9 @@ import {
 } from "./registry";
 
 describe("registry", () => {
-  test("hay 9 herramientas y 7 live", () => {
+  test("hay 9 herramientas y 8 live", () => {
     expect(TOOLS).toHaveLength(9);
-    expect(liveTools()).toHaveLength(7);
+    expect(liveTools()).toHaveLength(8);
   });
 
   test("TikTok usa el servicio yt-dlp para videos, fotos e historias; el resto sigue en Cobalt", () => {
@@ -29,21 +29,23 @@ describe("registry", () => {
     expect(getTool("x-video").engine).toBe("cobalt");
   });
 
+  test("las historias de Instagram las lee el navegador del visitante, con el botón MostSaver", () => {
+    expect(getTool("instagram-story")).toMatchObject({ engine: "browser", status: "live" });
+    expect(TOOLS.filter((t) => t.engine === "browser").map((t) => t.id)).toEqual(["instagram-story"]);
+  });
+
   test("TikTok: videos, fotos e historias activos", () => {
     expect(liveTools("tiktok").map((t) => t.id)).toEqual(["tiktok-video", "tiktok-photo", "tiktok-story"]);
   });
 
-  test("de las tres herramientas de historias, solo la de TikTok está publicada", () => {
+  test("de las tres herramientas de historias, solo la de Facebook sigue oculta", () => {
     const stories = TOOLS.filter((t) => t.kind === "story");
     expect(stories.map((t) => t.id).sort()).toEqual([
       "facebook-story",
       "instagram-story",
       "tiktok-story",
     ]);
-    expect(stories.filter((t) => t.status === "hidden").map((t) => t.id).sort()).toEqual([
-      "facebook-story",
-      "instagram-story",
-    ]);
+    expect(stories.filter((t) => t.status === "hidden").map((t) => t.id)).toEqual(["facebook-story"]);
   });
 
   test("rutas localizadas", () => {
@@ -70,6 +72,8 @@ describe("registry", () => {
     expect(findTool("en", "instagram", "reels-downloader")?.id).toBe(
       "instagram-reel",
     );
+    expect(findTool("es", "instagram", "descargar-historias")?.id).toBe("instagram-story");
+    expect(findTool("en", "instagram", "story-downloader")?.id).toBe("instagram-story");
     expect(findTool("es", "facebook", "descargar-historias")).toBeUndefined();
     expect(findTool("en", "instagram", "descargar-fotos")).toBeUndefined();
     expect(findTool("es", "nope", "descargar-fotos")).toBeUndefined();

@@ -23,6 +23,9 @@ describe("isKnownPath", () => {
     "/ar/terms",
     "/es/instagram/descargar-reels",
     "/en/instagram/reels-downloader",
+    "/es/instagram/descargar-historias",
+    "/en/instagram/story-downloader",
+    "/fr/instagram/story-downloader",
     "/es/opengraph-image",
     "/es/instagram/descargar-reels/opengraph-image",
   ])("conoce %s", (path) => {
@@ -31,8 +34,8 @@ describe("isKnownPath", () => {
 
   test.each([
     "/es/facebook/descargar-historias",
-    "/es/instagram/descargar-historias",
-    "/en/instagram/story-downloader",
+    "/en/facebook/story-downloader",
+    "/es/instagram/story-downloader",
     "/es/tiktok/story-downloader",
     "/en/terminos",
     "/es/terms",

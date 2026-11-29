@@ -38,7 +38,7 @@
       },
       {
         "q": "Czy muszę logować się na swoje konta?",
-        "a": "Nigdy. MostSaver działa tylko z publicznymi linkami, więc nie potrzebuje twojego konta ani hasła."
+        "a": "Tylko w przypadku relacji z Instagrama i tylko na samym Instagramie, który pokazuje je wyłącznie zalogowanym kontom. MostSaver nigdy nie prosi o twoje hasło ani konto."
       },
       {
         "q": "Czy przechowujecie linki lub pliki?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Bez konta",
-        "body": "Tylko publiczne linki: twoje konta społecznościowe nigdy nie biorą w tym udziału."
+        "body": "Tylko treści publiczne. MostSaver nigdy nie prosi o hasło i nigdy nie dostaje twojej sesji."
       },
       {
         "title": "Nic nie zostaje",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Pobieranie z Instagrama",
-      "hubLead": "Zdjęcia, całe karuzele i rolki z kont publicznych. Wybierz, co chcesz zachować.",
+      "hubLead": "Zdjęcia, całe karuzele, rolki i relacje z kont publicznych. Wybierz, co chcesz zachować.",
       "metaTitle": "Pobieranie z Instagrama: zdjęcia i rolki | MostSaver",
-      "metaDescription": "Narzędzia MostSaver do Instagrama: pobieraj zdjęcia i karuzele w całości lub częściowo oraz rolki jako MP4 z dźwiękiem. Za darmo i bez logowania."
+      "metaDescription": "Narzędzia MostSaver do Instagrama: zdjęcia i karuzele w całości lub częściowo, rolki jako MP4 z dźwiękiem i publiczne relacje z przyciskiem MostSaver."
     },
     "facebook": {
       "hubTitle": "Pobieranie z Facebooka",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Czy moje konto służy do pobrania relacji?",
-          "a": "Nie. MostSaver nigdy nie prosi o logowanie, więc twoje konto nie bierze udziału w pobieraniu."
+          "a": "Nie. Relacje z TikToka pobiera się bez logowania, więc twoje konto nie bierze w tym udziału."
         },
         {
           "q": "Ile mam czasu, by zapisać relację?",
@@ -410,38 +410,40 @@
       "navName": "Relacje z Instagrama",
       "cardBlurb": "Publiczne relacje, zdjęcie lub film",
       "metaTitle": "Pobierz relację z Instagrama | MostSaver",
-      "metaDescription": "Pobieraj relacje z Instagrama z kont publicznych jako film lub zdjęcie, dopóki są dostępne. Wklej link do relacji i zapisz ją bez żadnego logowania.",
+      "metaDescription": "Zapisuj publiczne relacje z Instagrama jako wideo lub zdjęcie przyciskiem MostSaver. Działa w twojej przeglądarce, przy twojej sesji, i nie widzi hasła.",
       "h1": "Pobieraj relacje z Instagrama",
-      "lead": "Zapisz relację z publicznego konta na Instagramie, zdjęcie lub film, póki jest dostępna, korzystając z linku do tej relacji.",
+      "lead": "Zapisz relację z publicznego konta na Instagramie, wideo lub zdjęcie, przyciskiem MostSaver. Odczytuje on relację w twojej własnej przeglądarce, w której masz otwartą sesję Instagrama.",
       "steps": [
-        "Otwórz relację, stuknij trzy kropki i wybierz Kopiuj link.",
-        "Wklej link tutaj i stuknij Pobierz.",
-        "Zapisz relację na swoim urządzeniu."
+        "Zapisz przycisk MostSaver w zakładkach: przeciągnij go na pasek zakładek albo na telefonie skopiuj jego kod do zakładki.",
+        "Otwórz relację na instagram.com po zalogowaniu i otwórz zakładkę MostSaver.",
+        "MostSaver otworzy się z gotową relacją: pobierz wideo albo zdjęcie."
       ],
       "supports": [
         "Relacje z kont publicznych, które są jeszcze dostępne",
-        "Relacje zdjęciowe i wideo"
+        "Relacje wideo i zdjęciowe w największym rozmiarze, jaki daje Instagram",
+        "Każda przeglądarka, w której zalogujesz się na instagram.com, na komputerze lub telefonie"
       ],
       "limits": [
         "Relacje z kont prywatnych lub dla Bliskich znajomych",
-        "Wyróżnienia i wygasłe relacje"
+        "Wyróżnienia i wygasłe relacje",
+        "Aplikacja Instagram: otwórz relację w przeglądarce"
       ],
       "faq": [
         {
-          "q": "Czy mogę pobrać relacje dla Bliskich znajomych?",
-          "a": "Nie. Widzi je tylko wybrana lista osób, więc nie są publiczne."
+          "q": "Dlaczego potrzebna jest sesja Instagrama?",
+          "a": "Instagram pokazuje relacje tylko zalogowanym kontom. Przycisk korzysta z sesji, która jest już otwarta w twojej przeglądarce, i przynosi tylko pliki relacji: twoje hasło i konto nigdy nie trafiają do MostSaver."
         },
         {
-          "q": "Czy potrzebuję konta na Instagramie?",
-          "a": "Nie. Nigdzie się nie logujesz; wystarczy link do relacji."
+          "q": "Czy to działa na telefonie?",
+          "a": "Tak, w przeglądarce, a nie w aplikacji Instagram: skopiuj kod przycisku, zapisz go jako zakładkę, zaloguj się na instagram.com i otwórz zakładkę na relacji. W Chrome na Androida wpisz MostSaver w pasku adresu i wybierz zakładkę."
         },
         {
-          "q": "Dlaczego stary link do relacji nie działa?",
-          "a": "Relacje wygasają po 24 godzinach, chyba że autor zapisze je jako wyróżnienie. Po wygaśnięciu link nie prowadzi już do pliku."
+          "q": "Czy mogę pobrać relacje dla Bliskich znajomych lub z kont prywatnych?",
+          "a": "Nie. Nawet jeśli je widzisz, nie są publiczne, więc przycisk ich nie pobiera."
         },
         {
-          "q": "Czy mogę pobrać wszystkie relacje z profilu naraz?",
-          "a": "Na razie nie. Każdą relację pobiera się z jej własnego linku."
+          "q": "Czy autor będzie wiedział, kto obejrzał relację?",
+          "a": "Tak, jeśli otworzysz ją na Instagramie: pojawisz się wśród widzów, jak w aplikacji. Sam przycisk niczego do tego nie dodaje."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Za dużo żądań w krótkim czasie. Odczekaj minutę i spróbuj ponownie.",
       "engine_down": "Usługa pobierania teraz nie odpowiada. Spróbuj za kilka minut.",
       "tool_disabled": "To narzędzie jest chwilowo niedostępne. Pracujemy nad tym.",
-      "unsupported": "Tego rodzaju linku nie da się tu jeszcze pobrać."
+      "unsupported": "Tego rodzaju linku nie da się tu jeszcze pobrać.",
+      "login_required": "Instagram pokazuje relacje tylko zalogowanym kontom, dlatego pobiera się je przyciskiem MostSaver."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram prosi o zalogowanie",
+    "body": "Instagram pokazuje relacje tylko zalogowanym kontom. Przycisk MostSaver odczytuje relację w twojej przeglądarce, przy twojej własnej sesji, i przynosi ją tutaj.",
+    "steps": [
+      "Zapisz ten przycisk w zakładkach.",
+      "Otwórz relację na instagram.com po zalogowaniu na swoje konto.",
+      "Otwórz zakładkę MostSaver: wrócisz tutaj z relacją gotową do pobrania."
+    ],
+    "dragHint": "Przeciągnij go na pasek zakładek. Jeśli go nie widać, pokaż go skrótem Ctrl+Shift+B (⌘+Shift+B na Macu).",
+    "phoneHint": "Na telefonie: skopiuj kod, dodaj dowolną stronę do zakładek i zamień adres zakładki na kod. Otwórz relację w przeglądarce, nie w aplikacji, i dotknij zakładki. W Chrome wpisz MostSaver w pasku adresu, aby ją znaleźć.",
+    "clicked": "Lepiej przeciągnij przycisk na pasek zakładek: używa się go na relacji, na instagram.com.",
+    "copy": "Kopiuj kod",
+    "copied": "Skopiowano kod",
+    "openStory": "Otwórz tę relację na Instagramie",
+    "stepTitles": [
+      "Zapisz przycisk",
+      "Użyj go na relacji",
+      "Pobierz"
+    ],
+    "bookmarks": "Zakładki",
+    "errors": {
+      "signed_out": "Instagram nie widzi twojej sesji. Zaloguj się na instagram.com w tej przeglądarce i ponownie użyj przycisku na relacji.",
+      "private": "Ta relacja pochodzi z konta prywatnego lub jest tylko dla Bliskich znajomych. MostSaver pobiera tylko publiczne relacje.",
+      "gone": "Tej relacji już nie ma: mogła wygasnąć albo zostać usunięta.",
+      "not_story": "Użyj przycisku, gdy na instagram.com jest otwarta relacja.",
+      "failed": "Instagram nie odpowiedział zgodnie z oczekiwaniami. Za chwilę ponownie użyj przycisku na relacji."
     }
   },
   "legal": {
-    "updated": "Ostatnia aktualizacja: 20 listopada 2026",
+    "updated": "Ostatnia aktualizacja: 24 listopada 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Warunki korzystania",
@@ -574,6 +605,10 @@
         {
           "title": "Linki, które wklejasz",
           "body": "Link służy tylko do znalezienia pliku, o który prosisz. Nie jest zapisywany ani wpisywany do naszych logów. Gdy wklejasz link na stronie głównej, przeglądarka trzyma go przez chwilę, by otworzyć właściwe narzędzie, i usuwa go, gdy tylko narzędzie go odczyta."
+        },
+        {
+          "title": "Przycisk do relacji z Instagrama",
+          "body": "Przycisk MostSaver działa w twojej przeglądarce na instagram.com, przy sesji, którą już tam masz, i odczytuje tylko otwartą relację. Linki do jej plików przynosi w tej części adresu, której przeglądarki nigdy nie wysyłają do serwera, a strona usuwa je z paska adresu po odczytaniu. Pliki pobierają się prosto z serwerów Instagrama. Twoje hasło, sesja i konto nigdy nie trafiają do MostSaver."
         },
         {
           "title": "Pliki",

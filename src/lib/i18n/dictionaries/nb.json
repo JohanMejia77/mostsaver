@@ -38,7 +38,7 @@
       },
       {
         "q": "Må jeg logge inn på kontoene mine?",
-        "a": "Aldri. MostSaver fungerer bare med offentlige lenker, så det trenger verken kontoen eller passordet ditt."
+        "a": "Bare for Instagram-stories, og bare på selve Instagram, som viser dem kun til innloggede kontoer. MostSaver ber aldri om passordet eller kontoen din."
       },
       {
         "q": "Lagrer dere lenkene eller filene?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Uten konto",
-        "body": "Bare offentlige lenker: kontoene dine i sosiale medier blir aldri brukt."
+        "body": "Bare offentlig innhold. MostSaver ber aldri om passordet ditt og får aldri økten din."
       },
       {
         "title": "Ingenting lagres",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Nedlastere for Instagram",
-      "hubLead": "Bilder, hele karuseller og reels fra offentlige kontoer. Velg hva du vil beholde.",
+      "hubLead": "Bilder, hele karuseller, reels og stories fra offentlige kontoer. Velg hva du vil beholde.",
       "metaTitle": "Instagram-nedlaster: bilder og reels | MostSaver",
-      "metaDescription": "MostSaver-verktøy for Instagram: last ned bilder og karuseller helt eller delvis, og reels som MP4 med lyd. Gratis og uten å logge inn på Instagram."
+      "metaDescription": "MostSaver-verktøy for Instagram: bilder og karuseller helt eller delvis, reels som MP4 med lyd og offentlige stories med MostSaver-knappen. Gratis."
     },
     "facebook": {
       "hubTitle": "Nedlastere for Facebook",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Brukes kontoen min til å laste ned storyen?",
-          "a": "Nei. MostSaver ber deg aldri logge inn, så kontoen din har ingen rolle i nedlastingen."
+          "a": "Nei. TikTok-stories lastes ned uten innlogging, så kontoen din spiller ingen rolle."
         },
         {
           "q": "Hvor lang tid har jeg på å lagre en story?",
@@ -410,38 +410,40 @@
       "navName": "Instagram-stories",
       "cardBlurb": "Offentlige stories, bilde eller video",
       "metaTitle": "Last ned Instagram-stories | MostSaver",
-      "metaDescription": "Last ned Instagram-stories fra offentlige kontoer som video eller bilde mens de er ute. Lim inn lenken til storyen og lagre den helt uten å logge inn.",
+      "metaDescription": "Lagre offentlige Instagram-stories som video eller bilde med MostSaver-knappen. Den virker i den innloggede nettleseren din og ser aldri passordet ditt.",
       "h1": "Last ned Instagram-stories",
-      "lead": "Lagre en story fra en offentlig Instagram-konto, bilde eller video, mens den fortsatt er tilgjengelig, med lenken til akkurat den storyen.",
+      "lead": "Lagre en story fra en offentlig Instagram-konto, video eller bilde, med MostSaver-knappen. Den leser storyen i din egen nettleser, der du er logget inn på Instagram.",
       "steps": [
-        "Åpne storyen, trykk på de tre prikkene og velg Kopier lenke.",
-        "Lim inn lenken her og trykk på Last ned.",
-        "Lagre storyen på enheten din."
+        "Lagre MostSaver-knappen i bokmerkene: dra den til bokmerkelinjen eller kopier koden til et bokmerke på mobilen.",
+        "Åpne storyen på instagram.com, logget inn på kontoen din, og åpne bokmerket MostSaver.",
+        "MostSaver åpnes med storyen klar: last ned videoen eller bildet."
       ],
       "supports": [
         "Stories fra offentlige kontoer som fortsatt er ute",
-        "Bilde- og videostories"
+        "Video- og bildestories i den største størrelsen Instagram leverer",
+        "Alle nettlesere der du kan logge inn på instagram.com, på datamaskin eller mobil"
       ],
       "limits": [
         "Stories fra private kontoer eller Nære venner",
-        "Høydepunkter og utløpte stories"
+        "Høydepunkter og utløpte stories",
+        "Instagram-appen: åpne storyen i nettleseren i stedet"
       ],
       "faq": [
         {
-          "q": "Kan jeg laste ned stories for Nære venner?",
-          "a": "Nei. Bare en utvalgt liste personer kan se dem, så de er ikke offentlige."
+          "q": "Hvorfor må jeg være logget inn på Instagram?",
+          "a": "Instagram viser stories bare til innloggede kontoer. Knappen bruker økten som allerede er åpen i nettleseren din, og henter bare filene til storyen: passordet og kontoen din når aldri MostSaver."
         },
         {
-          "q": "Trenger jeg en Instagram-konto?",
-          "a": "Nei. Du logger ikke inn noe sted; alt du trenger er lenken til storyen."
+          "q": "Virker det på mobilen?",
+          "a": "Ja, i nettleseren i stedet for Instagram-appen: kopier koden til knappen, lagre den som bokmerke, logg inn på instagram.com og åpne bokmerket på storyen. I Chrome for Android skriver du MostSaver i adressefeltet og velger bokmerket."
         },
         {
-          "q": "Hvorfor virker ikke en gammel story-lenke?",
-          "a": "Stories utløper etter 24 timer med mindre skaperen lagrer dem som høydepunkt. Etter det fører lenken ikke lenger til filen."
+          "q": "Kan jeg laste ned stories for Nære venner eller fra private kontoer?",
+          "a": "Nei. Selv om du kan se dem, er de ikke offentlige, så knappen laster dem ikke ned."
         },
         {
-          "q": "Kan jeg laste ned alle stories fra en profil på én gang?",
-          "a": "Ikke foreløpig. Hver story lastes ned fra sin egen lenke."
+          "q": "Får den som la ut storyen vite at jeg har sett den?",
+          "a": "Ja, hvis du åpner den på Instagram: du dukker opp blant seerne, som i appen. Knappen i seg selv legger ikke til noe."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "For mange forespørsler på kort tid. Vent et minutt og prøv igjen.",
       "engine_down": "Nedlastingstjenesten svarer ikke akkurat nå. Prøv igjen om noen minutter.",
       "tool_disabled": "Dette verktøyet er midlertidig utilgjengelig. Vi jobber med saken.",
-      "unsupported": "Denne typen lenke kan ikke lastes ned her ennå."
+      "unsupported": "Denne typen lenke kan ikke lastes ned her ennå.",
+      "login_required": "Instagram viser stories bare til innloggede kontoer, så de lastes ned med MostSaver-knappen."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram ber deg logge inn",
+    "body": "Instagram viser stories bare til innloggede kontoer. MostSaver-knappen leser storyen i nettleseren din, med din egen økt, og tar den med hit.",
+    "steps": [
+      "Lagre denne knappen i bokmerkene dine.",
+      "Åpne storyen på instagram.com, logget inn på kontoen din.",
+      "Åpne bokmerket MostSaver: du kommer tilbake hit med storyen klar til nedlasting."
+    ],
+    "dragHint": "Dra den til bokmerkelinjen. Ser du ikke linjen, kan du vise den med Ctrl+Shift+B (⌘+Shift+B på Mac).",
+    "phoneHint": "På mobilen: kopier koden, lag et bokmerke for en hvilken som helst side og bytt bokmerkets adresse med koden. Åpne storyen i nettleseren, ikke i appen, og trykk på bokmerket. I Chrome skriver du MostSaver i adressefeltet for å finne det.",
+    "clicked": "Dra heller knappen til bokmerkelinjen: den brukes på storyen, på instagram.com.",
+    "copy": "Kopier koden",
+    "copied": "Koden er kopiert",
+    "openStory": "Åpne denne storyen på Instagram",
+    "stepTitles": [
+      "Lagre knappen",
+      "Bruk den på storyen",
+      "Last ned"
+    ],
+    "bookmarks": "Bokmerker",
+    "errors": {
+      "signed_out": "Instagram ser deg ikke som innlogget. Logg inn på instagram.com i denne nettleseren og bruk knappen på storyen igjen.",
+      "private": "Denne storyen er fra en privat konto eller bare for Nære venner. MostSaver laster bare ned offentlige stories.",
+      "gone": "Denne storyen er ikke lenger ute: den kan ha utløpt eller blitt slettet.",
+      "not_story": "Bruk knappen mens en story er åpen på instagram.com.",
+      "failed": "Instagram svarte ikke som ventet. Bruk knappen på storyen igjen om et øyeblikk."
     }
   },
   "legal": {
-    "updated": "Sist oppdatert: 20. november 2026",
+    "updated": "Sist oppdatert: 24. november 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Bruksvilkår",
@@ -574,6 +605,10 @@
         {
           "title": "Lenkene du limer inn",
           "body": "En lenke brukes bare til å finne filen du ba om. Den lagres ikke og skrives ikke til loggene våre. Når du limer inn en lenke på forsiden, holder nettleseren på den et øyeblikk for å åpne riktig verktøy og sletter den så snart verktøyet har lest den."
+        },
+        {
+          "title": "Knappen for Instagram-stories",
+          "body": "MostSaver-knappen kjører i nettleseren din på instagram.com, med økten du allerede har der, og leser bare storyen du åpnet. Lenkene til filene tar den med tilbake i den delen av adressen som nettlesere aldri sender til en server, og siden sletter dem fra adressefeltet når de er lest. Filene lastes ned direkte fra Instagrams servere. Passordet, økten og kontoen din når aldri MostSaver."
         },
         {
           "title": "Filer",

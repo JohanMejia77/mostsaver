@@ -38,7 +38,7 @@
       },
       {
         "q": "Moet ik inloggen op mijn accounts?",
-        "a": "Nooit. MostSaver werkt alleen met openbare links, dus het heeft je account en wachtwoord niet nodig."
+        "a": "Alleen voor Instagram-stories, en alleen op Instagram zelf, dat ze uitsluitend aan ingelogde accounts toont. MostSaver vraagt nooit om je wachtwoord of je account."
       },
       {
         "q": "Bewaren jullie de links of bestanden?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Geen account",
-        "body": "Alleen openbare links: je socialemedia-accounts komen er nooit aan te pas."
+        "body": "Alleen openbare content. MostSaver vraagt nooit om je wachtwoord en krijgt nooit je sessie."
       },
       {
         "title": "Niets bewaard",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram-downloaders",
-      "hubLead": "Foto's, volledige carrousels en reels van openbare accounts. Kies wat je wilt bewaren.",
+      "hubLead": "Foto's, volledige carrousels, reels en stories van openbare accounts. Kies wat je wilt bewaren.",
       "metaTitle": "Instagram-downloader: foto's en reels | MostSaver",
-      "metaDescription": "MostSaver-tools voor Instagram: download foto's en carrousels geheel of gedeeltelijk, en reels als MP4 met geluid. Gratis en zonder in te loggen."
+      "metaDescription": "MostSaver-tools voor Instagram: foto's en carrousels geheel of gedeeltelijk, reels als MP4 met geluid en openbare stories met de MostSaver-knop. Gratis."
     },
     "facebook": {
       "hubTitle": "Facebook-downloaders",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Wordt mijn account gebruikt om de story te downloaden?",
-          "a": "Nee. MostSaver vraagt je nooit om in te loggen, dus je account speelt geen rol bij de download."
+          "a": "Nee. TikTok-stories worden zonder inloggen gedownload, dus je account speelt geen rol."
         },
         {
           "q": "Hoe lang heb ik om een story te bewaren?",
@@ -410,38 +410,40 @@
       "navName": "Instagram-stories",
       "cardBlurb": "Openbare stories, foto of video",
       "metaTitle": "Instagram-stories downloaden | MostSaver",
-      "metaDescription": "Download Instagram-stories van openbare accounts als video of foto zolang ze online staan. Plak de storylink en bewaar hem zonder ergens in te loggen.",
+      "metaDescription": "Bewaar openbare Instagram-stories als video of foto met de MostSaver-knop. Hij werkt in je eigen browser, ingelogd op Instagram, en ziet nooit je wachtwoord.",
       "h1": "Instagram-stories downloaden",
-      "lead": "Bewaar een story van een openbaar Instagram-account, foto of video, zolang die nog beschikbaar is, met de link naar die story.",
+      "lead": "Bewaar een story van een openbaar Instagram-account, video of foto, met de MostSaver-knop. Hij leest de story in je eigen browser, waar je bij Instagram bent ingelogd.",
       "steps": [
-        "Open de story, tik op de drie puntjes en kies Link kopiëren.",
-        "Plak de link hier en tik op Downloaden.",
-        "Sla de story op je apparaat op."
+        "Bewaar de MostSaver-knop in je bladwijzers: sleep hem naar de bladwijzerbalk of kopieer op je telefoon de code naar een bladwijzer.",
+        "Open de story op instagram.com, ingelogd op je account, en open de bladwijzer MostSaver.",
+        "MostSaver opent met de story klaar: download de video of de foto."
       ],
       "supports": [
         "Stories van openbare accounts die nog online staan",
-        "Foto- en videostories"
+        "Video- en fotostories, op het grootste formaat dat Instagram levert",
+        "Elke browser waarin je kunt inloggen op instagram.com, op een computer of telefoon"
       ],
       "limits": [
         "Stories van privéaccounts of Goede vrienden",
-        "Hoogtepunten en verlopen stories"
+        "Hoogtepunten en verlopen stories",
+        "De Instagram-app: open de story in plaats daarvan in de browser"
       ],
       "faq": [
         {
-          "q": "Kan ik stories voor Goede vrienden downloaden?",
-          "a": "Nee. Alleen een gekozen lijst mensen kan ze zien, dus ze zijn niet openbaar."
+          "q": "Waarom moet ik ingelogd zijn op Instagram?",
+          "a": "Instagram toont stories alleen aan ingelogde accounts. De knop gebruikt de sessie die al open is in je browser en haalt alleen de bestanden van de story op: je wachtwoord en je account komen nooit bij MostSaver."
         },
         {
-          "q": "Heb ik een Instagram-account nodig?",
-          "a": "Nee. Je logt nergens in; je hebt alleen de link naar de story nodig."
+          "q": "Werkt het op mijn telefoon?",
+          "a": "Ja, in de browser en niet in de Instagram-app: kopieer de code van de knop, bewaar hem als bladwijzer, log in op instagram.com en open de bladwijzer op de story. Typ in Chrome voor Android MostSaver in de adresbalk en kies de bladwijzer."
         },
         {
-          "q": "Waarom werkt een oude storylink niet?",
-          "a": "Stories verlopen na 24 uur, tenzij de maker ze als hoogtepunt bewaart. Daarna leidt de link niet meer naar het bestand."
+          "q": "Kan ik stories voor Goede vrienden of van privéaccounts downloaden?",
+          "a": "Nee. Ook als jij ze kunt zien, zijn ze niet openbaar, dus de knop downloadt ze niet."
         },
         {
-          "q": "Kan ik alle stories van een profiel tegelijk downloaden?",
-          "a": "Voorlopig niet. Elke story download je via zijn eigen link."
+          "q": "Weet de maker dat ik de story heb bekeken?",
+          "a": "Ja, als je hem op Instagram opent: je staat dan tussen de kijkers, net als in de app. De knop zelf voegt daar niets aan toe."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Te veel verzoeken in korte tijd. Wacht een minuut en probeer het opnieuw.",
       "engine_down": "De downloaddienst reageert nu niet. Probeer het over een paar minuten opnieuw.",
       "tool_disabled": "Deze tool is tijdelijk niet beschikbaar. We werken eraan.",
-      "unsupported": "Dit soort link kan hier nog niet worden gedownload."
+      "unsupported": "Dit soort link kan hier nog niet worden gedownload.",
+      "login_required": "Instagram toont stories alleen aan ingelogde accounts, dus je downloadt ze met de MostSaver-knop."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram vraagt je in te loggen",
+    "body": "Instagram toont stories alleen aan ingelogde accounts. De MostSaver-knop leest de story in je browser, met je eigen sessie, en brengt hem hierheen terug.",
+    "steps": [
+      "Bewaar deze knop in je bladwijzers.",
+      "Open de story op instagram.com, ingelogd op je account.",
+      "Open de bladwijzer MostSaver: je komt hier terug met de story klaar om te downloaden."
+    ],
+    "dragHint": "Sleep hem naar de bladwijzerbalk. Zie je die niet, toon hem dan met Ctrl+Shift+B (⌘+Shift+B op een Mac).",
+    "phoneHint": "Op je telefoon: kopieer de code, maak een bladwijzer van een willekeurige pagina en vervang het adres van de bladwijzer door de code. Open de story in de browser, niet in de app, en tik op de bladwijzer. Typ in Chrome MostSaver in de adresbalk om hem te vinden.",
+    "clicked": "Sleep de knop liever naar de bladwijzerbalk: je gebruikt hem op de story, op instagram.com.",
+    "copy": "Code kopiëren",
+    "copied": "Code gekopieerd",
+    "openStory": "Deze story openen op Instagram",
+    "stepTitles": [
+      "Bewaar de knop",
+      "Gebruik hem op de story",
+      "Download"
+    ],
+    "bookmarks": "Bladwijzers",
+    "errors": {
+      "signed_out": "Instagram ziet je niet ingelogd. Log in op instagram.com in deze browser en gebruik de knop opnieuw op de story.",
+      "private": "Die story is van een privéaccount of alleen voor Goede vrienden. MostSaver downloadt alleen openbare stories.",
+      "gone": "Die story staat niet meer online: hij is misschien verlopen of verwijderd.",
+      "not_story": "Gebruik de knop terwijl er een story open is op instagram.com.",
+      "failed": "Instagram antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op de story."
     }
   },
   "legal": {
-    "updated": "Laatst bijgewerkt: 20 november 2026",
+    "updated": "Laatst bijgewerkt: 24 november 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Gebruiksvoorwaarden",
@@ -574,6 +605,10 @@
         {
           "title": "De links die je plakt",
           "body": "Een link wordt alleen gebruikt om het gevraagde bestand te vinden. Hij wordt niet opgeslagen en niet in onze logs geschreven. Plak je een link op de homepage, dan bewaart je browser hem even om de juiste tool te openen en wist hem zodra die tool hem leest."
+        },
+        {
+          "title": "De knop voor Instagram-stories",
+          "body": "De MostSaver-knop werkt in je browser op instagram.com, met de sessie die je daar al hebt, en leest alleen de story die je hebt geopend. Hij brengt de links naar de bestanden terug in het deel van het adres dat browsers nooit naar een server sturen, en de pagina wist ze uit de adresbalk zodra ze zijn gelezen. Die bestanden komen rechtstreeks van de servers van Instagram. Je wachtwoord, je sessie en je account komen nooit bij MostSaver."
         },
         {
           "title": "Bestanden",

@@ -95,12 +95,14 @@ describe("sitemap", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "https://mostsaver.example";
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
-    // Of the story tools, only TikTok's is published.
+    // Of the story tools, TikTok's and Instagram's are published; Facebook's stays hidden.
     const stories = urls.filter((u) => u.includes("historias") || u.includes("story"));
-    expect(stories).toHaveLength(30);
-    expect(stories.every((u) => u.includes("/tiktok/"))).toBe(true);
+    expect(stories).toHaveLength(60);
+    expect(stories.some((u) => u.includes("/facebook/"))).toBe(false);
     expect(stories).toContain("https://mostsaver.example/es/tiktok/descargar-historias");
     expect(stories).toContain("https://mostsaver.example/ja/tiktok/story-downloader");
+    expect(stories).toContain("https://mostsaver.example/es/instagram/descargar-historias");
+    expect(stories).toContain("https://mostsaver.example/ja/instagram/story-downloader");
     expect(urls).not.toContain("https://mostsaver.example/es/x");
     expect(urls).not.toContain("https://mostsaver.example/es/facebook");
     expect(urls).toContain("https://mostsaver.example/es");
@@ -109,8 +111,8 @@ describe("sitemap", () => {
     expect(urls).toContain("https://mostsaver.example/es/tiktok/descargar-fotos");
     expect(urls).toContain("https://mostsaver.example/en/tiktok");
     expect(urls).toContain("https://mostsaver.example/es/terminos");
-    // per language: 1 landing + 2 hubs (Instagram, TikTok) + 7 tools + 2 legal pages
-    expect(entries).toHaveLength(12 * 30);
+    // per language: 1 landing + 2 hubs (Instagram, TikTok) + 8 tools + 2 legal pages
+    expect(entries).toHaveLength(13 * 30);
     for (const entry of entries) {
       expect(Object.keys(entry.alternates?.languages ?? {}).sort()).toEqual([...LOCALES, "x-default"].sort());
     }

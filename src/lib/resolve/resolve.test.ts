@@ -12,7 +12,14 @@ function stubEngines(result: ResolveResult) {
       return result;
     },
   };
-  const engines: Record<EngineId, MediaEngine> = { cobalt: engine, stories: engine, ytdlp: engine };
+  // As in production, the browser engine (Instagram stories) only says the visitor's browser has to read it.
+  const browser: MediaEngine = {
+    async resolve({ url, tool }) {
+      calls.push({ url: url.href, tool: tool.id });
+      return { status: "error", code: "login_required" };
+    },
+  };
+  const engines: Record<EngineId, MediaEngine> = { cobalt: engine, stories: engine, ytdlp: engine, browser };
   return { engines, calls };
 }
 
@@ -86,11 +93,18 @@ describe("resolveRequest", () => {
     }
   });
 
-  test("herramienta oculta → 422 unsupported", async () => {
+  test("historia de Instagram → 422 login_required: la lee el navegador del visitante con el botón", async () => {
     const r = await run({ url: "https://www.instagram.com/stories/u/1/", tool: "instagram-story" });
     expect(r.http).toBe(422);
-    expect(r.result).toEqual({ status: "error", code: "unsupported" });
-    expect(r.calls).toHaveLength(0);
+    expect(r.result).toEqual({ status: "error", code: "login_required" });
+    expect(r.calls).toEqual([{ url: "https://www.instagram.com/stories/u/1/", tool: "instagram-story" }]);
+  });
+
+  test("un reel pegado en historias de Instagram se descarga y lleva a Reels", async () => {
+    const r = await run({ url: "https://www.instagram.com/reel/Cabc/", tool: "instagram-story" }, video);
+    expect(r.http).toBe(200);
+    expect(r.result).toEqual({ ...video, suggestedTool: "instagram-reel" });
+    expect(r.calls).toEqual([{ url: "https://www.instagram.com/reel/Cabc/", tool: "instagram-reel" }]);
   });
 
   test("herramienta apagada → 503 tool_disabled", async () => {
@@ -165,11 +179,20 @@ describe("resolveRequest", () => {
     expect(r.result).toEqual(photo);
   });
 
-  test("historia de instagram con la herramienta oculta → 422 unsupported", async () => {
+  test("historia de Instagram pegada en fotos → login_required y lleva a Historias de Instagram", async () => {
     const r = await run({ url: "https://www.instagram.com/stories/user/123/", tool: "instagram-photo" });
     expect(r.http).toBe(422);
-    expect(r.result).toEqual({ status: "error", code: "unsupported" });
-    expect(r.calls).toHaveLength(0);
+    expect(r.result).toEqual({ status: "error", code: "login_required", suggestedTool: "instagram-story" });
+    expect(r.calls).toEqual([{ url: "https://www.instagram.com/stories/user/123/", tool: "instagram-story" }]);
+  });
+
+  test("historia de Instagram con su herramienta apagada → unsupported en fotos, tool_disabled en la suya", async () => {
+    const url = "https://www.instagram.com/stories/user/123/";
+    const inPhotos = await run({ url, tool: "instagram-photo" }, video, ["instagram-story"]);
+    expect(inPhotos.result).toEqual({ status: "error", code: "unsupported" });
+    expect(inPhotos.calls).toHaveLength(0);
+    const own = await run({ url, tool: "instagram-story" }, video, ["instagram-story"]);
+    expect(own.result).toEqual({ status: "error", code: "tool_disabled" });
   });
 
   test("texto compartido con enlace dentro → 200 y el motor recibe el enlace limpio", async () => {

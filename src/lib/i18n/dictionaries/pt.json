@@ -38,7 +38,7 @@
       },
       {
         "q": "Preciso entrar nas minhas contas?",
-        "a": "Nunca. O MostSaver só funciona com links públicos, então não precisa da sua conta nem da sua senha."
+        "a": "Só para stories do Instagram, e só no próprio Instagram, que mostra esses stories apenas para contas conectadas. O MostSaver nunca pede a sua senha nem a sua conta."
       },
       {
         "q": "Vocês guardam os links ou os arquivos?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Sem conta",
-        "body": "Só links públicos: suas contas nas redes nunca entram em jogo."
+        "body": "Só conteúdo público. O MostSaver nunca pede a sua senha nem recebe a sua sessão."
       },
       {
         "title": "Nada guardado",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Downloaders do Instagram",
-      "hubLead": "Fotos, carrosséis completos e reels de contas públicas. Escolha o que quer guardar.",
+      "hubLead": "Fotos, carrosséis completos, reels e stories de contas públicas. Escolha o que quer guardar.",
       "metaTitle": "Baixar do Instagram: fotos e reels | MostSaver",
-      "metaDescription": "Ferramentas MostSaver para Instagram: baixe fotos e carrosséis inteiros ou em parte, e reels em MP4 com som. Grátis e sem entrar no Instagram."
+      "metaDescription": "Ferramentas MostSaver para Instagram: fotos e carrosséis inteiros ou em parte, reels em MP4 com som e stories públicos com o botão MostSaver. Grátis."
     },
     "facebook": {
       "hubTitle": "Downloaders do Facebook",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Minha conta é usada para baixar o story?",
-          "a": "Não. O MostSaver nunca pede login, então sua conta não participa do download."
+          "a": "Não. Os stories do TikTok são baixados sem login, então a sua conta não participa."
         },
         {
           "q": "Quanto tempo tenho para salvar um story?",
@@ -410,38 +410,40 @@
       "navName": "Stories do Instagram",
       "cardBlurb": "Stories públicos, em foto ou vídeo",
       "metaTitle": "Baixar stories do Instagram | MostSaver",
-      "metaDescription": "Baixe stories do Instagram de contas públicas como vídeo ou foto enquanto estão no ar. Cole o link do story e salve sem precisar fazer login em nada.",
+      "metaDescription": "Baixe stories públicos do Instagram em vídeo ou foto com o botão MostSaver. Ele funciona no seu navegador, com a sua sessão, e nunca vê a sua senha.",
       "h1": "Baixar stories do Instagram",
-      "lead": "Salve um story de uma conta pública do Instagram, foto ou vídeo, enquanto ainda estiver disponível, usando o link desse story.",
+      "lead": "Salve o story de uma conta pública do Instagram, em vídeo ou foto, com o botão MostSaver. Ele lê o story no seu próprio navegador, onde a sua conta do Instagram já está conectada.",
       "steps": [
-        "Abra o story, toque nos três pontos e escolha Copiar link.",
-        "Cole o link aqui e toque em Baixar.",
-        "Salve o story no seu aparelho."
+        "Salve o botão MostSaver nos favoritos: arraste para a barra de favoritos ou, no celular, copie o código dele para um favorito.",
+        "Abra o story em instagram.com, com a sua conta conectada, e abra o favorito MostSaver.",
+        "O MostSaver abre com o story pronto: baixe o vídeo ou a foto."
       ],
       "supports": [
-        "Stories de contas públicas ainda no ar",
-        "Stories em foto e em vídeo"
+        "Stories de contas públicas que ainda estão no ar",
+        "Stories em vídeo e foto, no maior tamanho que o Instagram oferece",
+        "Qualquer navegador em que você possa entrar no instagram.com, no computador ou no celular"
       ],
       "limits": [
         "Stories de contas privadas ou de Melhores Amigos",
-        "Destaques e stories expirados"
+        "Destaques e stories expirados",
+        "O app do Instagram: abra o story no navegador"
       ],
       "faq": [
         {
-          "q": "Posso baixar stories de Melhores Amigos?",
-          "a": "Não. Só uma lista escolhida de pessoas pode ver, então não são públicos."
+          "q": "Por que preciso entrar na minha conta do Instagram?",
+          "a": "O Instagram só mostra stories para contas conectadas. O botão usa a sessão já aberta no seu navegador e traz só os arquivos do story: a sua senha e a sua conta nunca chegam ao MostSaver."
         },
         {
-          "q": "Preciso de uma conta no Instagram?",
-          "a": "Não. Você não faz login em lugar nenhum; só precisa do link do story."
+          "q": "Funciona no celular?",
+          "a": "Sim, no navegador e não no app do Instagram: copie o código do botão, salve como favorito, entre em instagram.com e abra o favorito no story. No Chrome para Android, digite MostSaver na barra de endereço e escolha o favorito."
         },
         {
-          "q": "Por que um link antigo de story não funciona?",
-          "a": "Stories expiram depois de 24 horas, a menos que o autor salve como destaque. Depois que expiram, o link não leva mais ao arquivo."
+          "q": "Posso baixar stories de Melhores Amigos ou de contas privadas?",
+          "a": "Não. Mesmo que você consiga ver, eles não são públicos, então o botão não baixa esses stories."
         },
         {
-          "q": "Posso baixar todos os stories de um perfil de uma vez?",
-          "a": "Por enquanto não. Cada story é baixado pelo próprio link."
+          "q": "O autor vai saber que vi o story?",
+          "a": "Sim, se você abrir no Instagram: você aparece entre quem viu, como no app. O botão em si não acrescenta nada."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.",
       "engine_down": "O serviço de download não está respondendo agora. Tente de novo em alguns minutos.",
       "tool_disabled": "Esta ferramenta está temporariamente indisponível. Estamos trabalhando nisso.",
-      "unsupported": "Esse tipo de link ainda não pode ser baixado aqui."
+      "unsupported": "Esse tipo de link ainda não pode ser baixado aqui.",
+      "login_required": "O Instagram só mostra stories para contas conectadas, então eles são baixados com o botão MostSaver."
+    }
+  },
+  "storyButton": {
+    "title": "O Instagram pede para entrar na conta",
+    "body": "O Instagram só mostra stories para contas conectadas. O botão MostSaver lê o story no seu navegador, com a sua própria sessão, e traz o story de volta para cá.",
+    "steps": [
+      "Salve este botão nos seus favoritos.",
+      "Abra o story em instagram.com, com a sua conta conectada.",
+      "Abra o favorito MostSaver: você volta para cá com o story pronto para baixar."
+    ],
+    "dragHint": "Arraste o botão para a barra de favoritos. Se ela não aparecer, mostre com Ctrl+Shift+B (⌘+Shift+B no Mac).",
+    "phoneHint": "No celular: copie o código, adicione qualquer página aos favoritos e troque o endereço do favorito pelo código. Abra o story no navegador, não no app, e toque no favorito. No Chrome, digite MostSaver na barra de endereço para encontrá-lo.",
+    "clicked": "Melhor arrastar o botão para a barra de favoritos: ele é usado no story, em instagram.com.",
+    "copy": "Copiar código",
+    "copied": "Código copiado",
+    "openStory": "Abrir este story no Instagram",
+    "stepTitles": [
+      "Salve o botão",
+      "Use no story",
+      "Baixe"
+    ],
+    "bookmarks": "Favoritos",
+    "errors": {
+      "signed_out": "O Instagram não encontrou a sua sessão. Entre em instagram.com neste navegador e use o botão no story de novo.",
+      "private": "Esse story é de uma conta privada ou só para Melhores Amigos. O MostSaver só baixa stories públicos.",
+      "gone": "Esse story não está mais no ar: pode ter expirado ou sido apagado.",
+      "not_story": "Use o botão com um story aberto em instagram.com.",
+      "failed": "O Instagram não respondeu como esperado. Use o botão no story de novo daqui a pouco."
     }
   },
   "legal": {
-    "updated": "Última atualização: 20 de novembro de 2026",
+    "updated": "Última atualização: 24 de novembro de 2026",
     "contact": "Contato: {email}",
     "terms": {
       "title": "Termos de uso",
@@ -574,6 +605,10 @@
         {
           "title": "Os links que você cola",
           "body": "Um link só serve para encontrar o arquivo pedido. Ele não é salvo nem escrito nos nossos registros. Quando você cola um link na página inicial, o navegador guarda por um instante para abrir a ferramenta certa e apaga assim que ela o lê."
+        },
+        {
+          "title": "O botão de stories do Instagram",
+          "body": "O botão MostSaver funciona no seu navegador, em instagram.com, com a sessão que você já tem lá, e só lê o story que você abriu. Ele traz os links dos arquivos na parte do endereço que os navegadores nunca enviam a um servidor, e a página apaga esses links da barra de endereço depois de lê-los. Os arquivos são baixados direto dos servidores do Instagram. A sua senha, a sua sessão e a sua conta nunca chegam ao MostSaver."
         },
         {
           "title": "Arquivos",

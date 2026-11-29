@@ -9,13 +9,21 @@ export const RESOLVE_ERROR_CODES = [
   "engine_down",
   "tool_disabled",
   "unsupported",
+  /** Only a signed-in session sees it (Instagram stories): the visitor's own browser fetches it. */
+  "login_required",
 ] as const;
 
 export type ResolveErrorCode = (typeof RESOLVE_ERROR_CODES)[number];
 
 export type MediaType = "video" | "photo" | "gif" | "audio";
 
-export type MediaFile = { url: string; filename: string; type: MediaType };
+export type MediaFile = {
+  url: string;
+  filename: string;
+  type: MediaType;
+  /** A picture of a video, when its source gives one (an Instagram story). */
+  thumb?: string;
+};
 
 export type PickerItem = {
   type: "video" | "photo" | "gif";

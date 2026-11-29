@@ -38,7 +38,7 @@
       },
       {
         "q": "Muss ich mich bei meinen Konten anmelden?",
-        "a": "Nie. MostSaver arbeitet nur mit öffentlichen Links und braucht daher weder dein Konto noch dein Passwort."
+        "a": "Nur für Instagram-Storys und nur auf Instagram selbst, das sie ausschließlich angemeldeten Konten zeigt. MostSaver fragt nie nach deinem Passwort oder deinem Konto."
       },
       {
         "q": "Speichert ihr die Links oder Dateien?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Ohne Konto",
-        "body": "Nur öffentliche Links: Deine Social-Media-Konten sind nie beteiligt."
+        "body": "Nur öffentliche Inhalte. MostSaver fragt nie nach deinem Passwort und erhält nie deine Sitzung."
       },
       {
         "title": "Nichts gespeichert",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram-Downloader",
-      "hubLead": "Fotos, ganze Karussells und Reels von öffentlichen Konten. Wähle, was du behalten willst.",
+      "hubLead": "Fotos, ganze Karussells, Reels und Storys von öffentlichen Konten. Wähle, was du behalten willst.",
       "metaTitle": "Instagram-Downloader: Fotos und Reels | MostSaver",
-      "metaDescription": "MostSaver-Tools für Instagram: Fotos und Karussells ganz oder teilweise herunterladen und Reels als MP4 mit Ton. Kostenlos und ohne Instagram-Login."
+      "metaDescription": "MostSaver-Tools für Instagram: Fotos und Karussells ganz oder teilweise, Reels als MP4 mit Ton und öffentliche Storys mit dem MostSaver-Button. Kostenlos."
     },
     "facebook": {
       "hubTitle": "Facebook-Downloader",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Wird mein Konto für den Download genutzt?",
-          "a": "Nein. MostSaver verlangt nie eine Anmeldung, dein Konto spielt beim Download also keine Rolle."
+          "a": "Nein. TikTok-Storys werden ohne Anmeldung geladen, dein Konto spielt dabei also keine Rolle."
         },
         {
           "q": "Wie lange habe ich Zeit, eine Story zu speichern?",
@@ -410,38 +410,40 @@
       "navName": "Instagram-Storys",
       "cardBlurb": "Öffentliche Storys, Foto oder Video",
       "metaTitle": "Instagram-Story herunterladen | MostSaver",
-      "metaDescription": "Lade Instagram-Storys öffentlicher Konten als Video oder Foto herunter, solange sie online sind. Story-Link einfügen und ganz ohne Login speichern.",
+      "metaDescription": "Lade öffentliche Instagram-Storys als Video oder Foto mit dem MostSaver-Button. Er arbeitet in deinem angemeldeten Browser und sieht nie dein Passwort.",
       "h1": "Instagram-Storys herunterladen",
-      "lead": "Speichere eine Story eines öffentlichen Instagram-Kontos, Foto oder Video, solange sie verfügbar ist, über den Link zu dieser Story.",
+      "lead": "Speichere eine Story eines öffentlichen Instagram-Kontos, Video oder Foto, mit dem MostSaver-Button. Er liest die Story in deinem eigenen Browser, in dem du bei Instagram angemeldet bist.",
       "steps": [
-        "Öffne die Story, tippe auf die drei Punkte und wähle Link kopieren.",
-        "Füge den Link hier ein und tippe auf Herunterladen.",
-        "Speichere die Story auf deinem Gerät."
+        "Speichere den MostSaver-Button in deinen Lesezeichen: Zieh ihn in die Lesezeichenleiste oder kopiere auf dem Handy seinen Code in ein Lesezeichen.",
+        "Öffne die Story auf instagram.com, angemeldet mit deinem Konto, und wähle das Lesezeichen MostSaver.",
+        "MostSaver öffnet sich mit der Story: Lade das Video oder das Foto herunter."
       ],
       "supports": [
         "Storys öffentlicher Konten, die noch online sind",
-        "Foto- und Video-Storys"
+        "Video- und Foto-Storys in der größten Größe, die Instagram liefert",
+        "Jeder Browser, in dem du dich bei instagram.com anmelden kannst, am Computer oder auf dem Handy"
       ],
       "limits": [
         "Storys privater Konten oder für Enge Freunde",
-        "Highlights und abgelaufene Storys"
+        "Highlights und abgelaufene Storys",
+        "Die Instagram-App: Öffne die Story stattdessen im Browser"
       ],
       "faq": [
         {
-          "q": "Kann ich Storys für Enge Freunde laden?",
-          "a": "Nein. Nur eine ausgewählte Liste von Personen kann sie sehen, sie sind also nicht öffentlich."
+          "q": "Warum muss ich bei Instagram angemeldet sein?",
+          "a": "Instagram zeigt Storys nur angemeldeten Konten. Der Button nutzt die Sitzung, die in deinem Browser schon offen ist, und holt nur die Dateien der Story: Dein Passwort und dein Konto erreichen MostSaver nie."
         },
         {
-          "q": "Brauche ich ein Instagram-Konto?",
-          "a": "Nein. Du meldest dich nirgends an; du brauchst nur den Link zur Story."
+          "q": "Funktioniert das auf dem Handy?",
+          "a": "Ja, im Browser statt in der Instagram-App: Kopiere den Code des Buttons, speichere ihn als Lesezeichen, melde dich auf instagram.com an und öffne das Lesezeichen in der Story. In Chrome für Android gibst du MostSaver in die Adressleiste ein und wählst das Lesezeichen."
         },
         {
-          "q": "Warum geht ein alter Story-Link nicht?",
-          "a": "Storys laufen nach 24 Stunden ab, außer die Person speichert sie als Highlight. Danach führt der Link nicht mehr zur Datei."
+          "q": "Kann ich Storys für Enge Freunde oder von privaten Konten laden?",
+          "a": "Nein. Auch wenn du sie sehen kannst, sind sie nicht öffentlich, deshalb lädt der Button sie nicht."
         },
         {
-          "q": "Kann ich alle Storys eines Profils auf einmal laden?",
-          "a": "Derzeit nicht. Jede Story wird über ihren eigenen Link geladen."
+          "q": "Erfährt die Person, dass ich ihre Story gesehen habe?",
+          "a": "Ja, wenn du sie auf Instagram öffnest: Du erscheinst bei den Zuschauern, wie in der App. Der Button selbst fügt nichts hinzu."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Zu viele Anfragen in kurzer Zeit. Warte eine Minute und versuch es erneut.",
       "engine_down": "Der Download-Dienst antwortet gerade nicht. Versuch es in ein paar Minuten erneut.",
       "tool_disabled": "Dieses Tool ist vorübergehend nicht verfügbar. Wir arbeiten daran.",
-      "unsupported": "Diese Art von Link kann hier noch nicht heruntergeladen werden."
+      "unsupported": "Diese Art von Link kann hier noch nicht heruntergeladen werden.",
+      "login_required": "Instagram zeigt Storys nur angemeldeten Konten, deshalb lädst du sie mit dem MostSaver-Button herunter."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram verlangt eine Anmeldung",
+    "body": "Instagram zeigt Storys nur angemeldeten Konten. Der MostSaver-Button liest die Story in deinem Browser, mit deiner eigenen Sitzung, und bringt sie hierher zurück.",
+    "steps": [
+      "Speichere diesen Button in deinen Lesezeichen.",
+      "Öffne die Story auf instagram.com, angemeldet mit deinem Konto.",
+      "Öffne das Lesezeichen MostSaver: Du kommst mit der Story zum Herunterladen hierher zurück."
+    ],
+    "dragHint": "Zieh ihn in die Lesezeichenleiste. Wenn du sie nicht siehst, blende sie mit Strg+Umschalt+B ein (⌘+Umschalt+B auf dem Mac).",
+    "phoneHint": "Auf dem Handy: Kopiere den Code, setze ein Lesezeichen für eine beliebige Seite und ersetze dessen Adresse durch den Code. Öffne die Story im Browser, nicht in der App, und tippe auf das Lesezeichen. In Chrome gibst du MostSaver in die Adressleiste ein, um es zu finden.",
+    "clicked": "Zieh den Button lieber in die Lesezeichenleiste: Benutzt wird er in der Story, auf instagram.com.",
+    "copy": "Code kopieren",
+    "copied": "Code kopiert",
+    "openStory": "Diese Story auf Instagram öffnen",
+    "stepTitles": [
+      "Button speichern",
+      "In der Story nutzen",
+      "Herunterladen"
+    ],
+    "bookmarks": "Lesezeichen",
+    "errors": {
+      "signed_out": "Instagram sieht dich nicht angemeldet. Melde dich in diesem Browser auf instagram.com an und nutze den Button in der Story erneut.",
+      "private": "Diese Story stammt von einem privaten Konto oder ist nur für Enge Freunde. MostSaver lädt nur öffentliche Storys.",
+      "gone": "Diese Story ist nicht mehr online: Sie ist vielleicht abgelaufen oder wurde gelöscht.",
+      "not_story": "Nutze den Button, während eine Story auf instagram.com geöffnet ist.",
+      "failed": "Instagram hat nicht wie erwartet geantwortet. Nutze den Button in der Story gleich noch einmal."
     }
   },
   "legal": {
-    "updated": "Zuletzt aktualisiert: 20. November 2026",
+    "updated": "Zuletzt aktualisiert: 24. November 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Nutzungsbedingungen",
@@ -574,6 +605,10 @@
         {
           "title": "Die Links, die du einfügst",
           "body": "Ein Link dient nur dazu, die angefragte Datei zu finden. Er wird weder gespeichert noch in unsere Logs geschrieben. Fügst du auf der Startseite einen Link ein, behält dein Browser ihn kurz, um das passende Tool zu öffnen, und löscht ihn, sobald das Tool ihn gelesen hat."
+        },
+        {
+          "title": "Der Button für Instagram-Storys",
+          "body": "Der MostSaver-Button läuft in deinem Browser auf instagram.com, mit der Sitzung, die du dort schon hast, und liest nur die Story, die du geöffnet hast. Die Links zu ihren Dateien bringt er in dem Teil der Adresse zurück, den Browser nie an einen Server senden, und die Seite löscht sie nach dem Lesen aus der Adressleiste. Die Dateien kommen direkt von den Servern von Instagram. Dein Passwort, deine Sitzung und dein Konto erreichen MostSaver nie."
         },
         {
           "title": "Dateien",

@@ -65,3 +65,11 @@ export function LinkGlyph({ size = 18, className }: GlyphProps) {
     </svg>
   );
 }
+
+export function BookmarkGlyph({ size = 18, className }: GlyphProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M7.5 4.5h9a1 1 0 0 1 1 1v14l-5.5-3.6-5.5 3.6v-14a1 1 0 0 1 1-1z" />
+    </svg>
+  );
+}

@@ -38,7 +38,7 @@
       },
       {
         "q": "Devo accedere ai miei account?",
-        "a": "Mai. MostSaver funziona solo con link pubblici, quindi non gli servono né il tuo account né la tua password."
+        "a": "Solo per le storie di Instagram, e solo su Instagram stesso, che le mostra unicamente agli account che hanno effettuato l'accesso. MostSaver non ti chiede mai la password né l'account."
       },
       {
         "q": "Conservate i link o i file?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Senza account",
-        "body": "Solo link pubblici: i tuoi account social non vengono mai coinvolti."
+        "body": "Solo contenuti pubblici. MostSaver non ti chiede mai la password e non riceve mai la tua sessione."
       },
       {
         "title": "Niente conservato",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Downloader per Instagram",
-      "hubLead": "Foto, caroselli completi e reel da account pubblici. Scegli cosa vuoi tenere.",
+      "hubLead": "Foto, caroselli completi, reel e storie da account pubblici. Scegli cosa vuoi tenere.",
       "metaTitle": "Scaricare da Instagram: foto e reel | MostSaver",
-      "metaDescription": "Strumenti MostSaver per Instagram: scarica foto e caroselli interi o in parte, e reel in MP4 con l'audio. Gratis e senza accedere a Instagram."
+      "metaDescription": "Strumenti MostSaver per Instagram: foto e caroselli interi o in parte, reel in MP4 con l'audio e storie pubbliche con il pulsante MostSaver. Gratis."
     },
     "facebook": {
       "hubTitle": "Downloader per Facebook",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Il mio account viene usato per scaricare la storia?",
-          "a": "No. MostSaver non ti chiede mai di accedere, quindi il tuo account non ha alcun ruolo nel download."
+          "a": "No. Le storie di TikTok si scaricano senza accedere, quindi il tuo account non ha alcun ruolo."
         },
         {
           "q": "Quanto tempo ho per salvare una storia?",
@@ -410,38 +410,40 @@
       "navName": "Storie Instagram",
       "cardBlurb": "Storie pubbliche, foto o video",
       "metaTitle": "Scaricare storie di Instagram | MostSaver",
-      "metaDescription": "Scarica le storie Instagram di account pubblici come video o foto finché sono online. Incolla il link della storia e salvala senza accedere a nulla.",
+      "metaDescription": "Salva le storie pubbliche di Instagram in video o foto con il pulsante MostSaver. Funziona nel tuo browser, con il tuo accesso, e non vede mai la password.",
       "h1": "Scarica storie di Instagram",
-      "lead": "Salva una storia di un account Instagram pubblico, foto o video, finché è ancora disponibile, usando il link di quella storia.",
+      "lead": "Salva una storia di un account Instagram pubblico, video o foto, con il pulsante MostSaver. Legge la storia nel tuo browser, dove hai già effettuato l'accesso a Instagram.",
       "steps": [
-        "Apri la storia, tocca i tre puntini e scegli Copia link.",
-        "Incolla il link qui e tocca Scarica.",
-        "Salva la storia sul tuo dispositivo."
+        "Salva il pulsante MostSaver nei preferiti: trascinalo nella barra dei preferiti o, sul telefono, copia il suo codice in un preferito.",
+        "Apri la storia su instagram.com, con l'accesso al tuo account, e apri il preferito MostSaver.",
+        "MostSaver si apre con la storia pronta: scarica il video o la foto."
       ],
       "supports": [
         "Storie di account pubblici ancora online",
-        "Storie foto e video"
+        "Storie video e foto, alla dimensione più grande offerta da Instagram",
+        "Qualsiasi browser in cui puoi accedere a instagram.com, da computer o da telefono"
       ],
       "limits": [
         "Storie di account privati o Amici più stretti",
-        "Storie in evidenza e storie scadute"
+        "Storie in evidenza e storie scadute",
+        "L'app di Instagram: apri invece la storia nel browser"
       ],
       "faq": [
         {
-          "q": "Posso scaricare le storie per gli Amici più stretti?",
-          "a": "No. Le vede solo un elenco scelto di persone, quindi non sono pubbliche."
+          "q": "Perché devo aver effettuato l'accesso a Instagram?",
+          "a": "Instagram mostra le storie solo agli account che hanno effettuato l'accesso. Il pulsante usa la sessione già aperta nel tuo browser e riporta solo i file della storia: la tua password e il tuo account non arrivano mai a MostSaver."
         },
         {
-          "q": "Mi serve un account Instagram?",
-          "a": "No. Non accedi da nessuna parte; ti basta il link della storia."
+          "q": "Funziona sul telefono?",
+          "a": "Sì, nel browser e non nell'app di Instagram: copia il codice del pulsante, salvalo come preferito, accedi a instagram.com e apri il preferito sulla storia. In Chrome per Android, scrivi MostSaver nella barra degli indirizzi e scegli il preferito."
         },
         {
-          "q": "Perché un vecchio link di una storia non funziona?",
-          "a": "Le storie scadono dopo 24 ore, a meno che l'autore non le metta in evidenza. Una volta scadute, il link non porta più al file."
+          "q": "Posso scaricare le storie per gli Amici più stretti o di account privati?",
+          "a": "No. Anche se puoi vederle, non sono pubbliche, quindi il pulsante non le scarica."
         },
         {
-          "q": "Posso scaricare tutte le storie di un profilo insieme?",
-          "a": "Per ora no. Ogni storia si scarica dal suo link."
+          "q": "L'autore saprà che ho visto la sua storia?",
+          "a": "Sì, se la apri su Instagram: compari tra chi l'ha vista, come nell'app. Il pulsante in sé non aggiunge nulla."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Troppe richieste in poco tempo. Aspetta un minuto e riprova.",
       "engine_down": "Il servizio di download non risponde in questo momento. Riprova tra qualche minuto.",
       "tool_disabled": "Questo strumento è temporaneamente non disponibile. Ci stiamo lavorando.",
-      "unsupported": "Questo tipo di link non si può ancora scaricare qui."
+      "unsupported": "Questo tipo di link non si può ancora scaricare qui.",
+      "login_required": "Instagram mostra le storie solo agli account che hanno effettuato l'accesso, quindi si scaricano con il pulsante MostSaver."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram chiede di accedere",
+    "body": "Instagram mostra le storie solo agli account che hanno effettuato l'accesso. Il pulsante MostSaver legge la storia nel tuo browser, con la tua sessione, e la riporta qui.",
+    "steps": [
+      "Salva questo pulsante nei preferiti.",
+      "Apri la storia su instagram.com, con l'accesso al tuo account.",
+      "Apri il preferito MostSaver: tornerai qui con la storia pronta da scaricare."
+    ],
+    "dragHint": "Trascinalo nella barra dei preferiti. Se non la vedi, mostrala con Ctrl+Maiusc+B (⌘+Maiusc+B su Mac).",
+    "phoneHint": "Sul telefono: copia il codice, aggiungi una pagina qualsiasi ai preferiti e sostituisci l'indirizzo del preferito con il codice. Apri la storia nel browser, non nell'app, e tocca il preferito. In Chrome, scrivi MostSaver nella barra degli indirizzi per trovarlo.",
+    "clicked": "Trascina piuttosto il pulsante nella barra dei preferiti: si usa sulla storia, su instagram.com.",
+    "copy": "Copia codice",
+    "copied": "Codice copiato",
+    "openStory": "Apri questa storia su Instagram",
+    "stepTitles": [
+      "Salva il pulsante",
+      "Usalo sulla storia",
+      "Scarica"
+    ],
+    "bookmarks": "Preferiti",
+    "errors": {
+      "signed_out": "Instagram non trova il tuo accesso. Accedi a instagram.com in questo browser e usa di nuovo il pulsante sulla storia.",
+      "private": "Questa storia è di un account privato o solo per gli Amici più stretti. MostSaver scarica solo storie pubbliche.",
+      "gone": "Questa storia non è più pubblicata: potrebbe essere scaduta o stata eliminata.",
+      "not_story": "Usa il pulsante con una storia aperta su instagram.com.",
+      "failed": "Instagram non ha risposto come previsto. Usa di nuovo il pulsante sulla storia tra un momento."
     }
   },
   "legal": {
-    "updated": "Ultimo aggiornamento: 20 novembre 2026",
+    "updated": "Ultimo aggiornamento: 24 novembre 2026",
     "contact": "Contatti: {email}",
     "terms": {
       "title": "Termini di utilizzo",
@@ -574,6 +605,10 @@
         {
           "title": "I link che incolli",
           "body": "Un link serve solo a trovare il file che hai chiesto. Non viene salvato né scritto nei nostri log. Quando incolli un link nella home, il browser lo tiene per un attimo per aprire lo strumento giusto e lo cancella appena lo strumento lo legge."
+        },
+        {
+          "title": "Il pulsante per le storie di Instagram",
+          "body": "Il pulsante MostSaver funziona nel tuo browser, su instagram.com, con la sessione che hai già lì, e legge solo la storia che hai aperto. Riporta i link ai suoi file nella parte dell'indirizzo che i browser non inviano mai a un server, e la pagina li cancella dalla barra degli indirizzi dopo averli letti. Quei file si scaricano direttamente dai server di Instagram. La tua password, la tua sessione e il tuo account non arrivano mai a MostSaver."
         },
         {
           "title": "File",

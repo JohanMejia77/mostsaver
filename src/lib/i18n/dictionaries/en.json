@@ -38,7 +38,7 @@
       },
       {
         "q": "Do I need to log in to my social accounts?",
-        "a": "Never. MostSaver only works with public links, so it doesn't need your account or your password."
+        "a": "Only for Instagram stories, and only on Instagram itself, which shows them to signed-in accounts alone. MostSaver never asks for your password or your account."
       },
       {
         "q": "Do you keep the links or the files?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "No account",
-        "body": "Public links only: your social media accounts are never involved."
+        "body": "Public content only. MostSaver never asks for your password or receives your session."
       },
       {
         "title": "Nothing kept",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram downloaders",
-      "hubLead": "Photos, full carousels and reels from public accounts. Choose what you want to keep.",
+      "hubLead": "Photos, full carousels, reels and stories from public accounts. Choose what you want to keep.",
       "metaTitle": "Instagram Downloader: Photos and Reels | MostSaver",
-      "metaDescription": "MostSaver tools for Instagram: download photos and carousels in full or in part, and reels as MP4 with sound. Free and without logging in to Instagram."
+      "metaDescription": "MostSaver tools for Instagram: photos and carousels in full or in part, reels as MP4 with sound, and public stories with the MostSaver button. Free."
     },
     "facebook": {
       "hubTitle": "Facebook downloaders",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Is my account used to download the story?",
-          "a": "No. MostSaver never asks you to log in, so your account plays no part in the download."
+          "a": "No. TikTok stories download without logging in, so your account plays no part in it."
         },
         {
           "q": "How long do I have to save a story?",
@@ -410,38 +410,40 @@
       "navName": "Instagram stories",
       "cardBlurb": "Public stories, photo or video",
       "metaTitle": "Instagram Story Downloader | MostSaver",
-      "metaDescription": "Download Instagram stories from public accounts as a video or photo while they are live. Paste the story link and save it without logging in at all.",
+      "metaDescription": "Save public Instagram stories as video or photo with the MostSaver button. It works in your browser, signed in to Instagram, and never sees your password.",
       "h1": "Download Instagram stories",
-      "lead": "Save a story from a public Instagram account, photo or video, while it is still available, using the link to that story.",
+      "lead": "Save a story from a public Instagram account, video or photo, with the MostSaver button. It reads the story in your own browser, where you're signed in to Instagram.",
       "steps": [
-        "Open the story, tap the three dots and choose Copy link.",
-        "Paste the link here and tap Download.",
-        "Save the story to your device."
+        "Save the MostSaver button to your bookmarks: drag it to the bookmarks bar, or on a phone copy its code into a bookmark.",
+        "Open the story on instagram.com, signed in to your account, and press the MostSaver bookmark.",
+        "MostSaver opens with the story ready: download the video or the photo."
       ],
       "supports": [
         "Stories from public accounts that are still up",
-        "Photo and video stories"
+        "Video and photo stories, at the largest size Instagram serves",
+        "Any browser where you can sign in to instagram.com, on a computer or a phone"
       ],
       "limits": [
         "Stories from private accounts or Close Friends",
-        "Highlights and stories that have expired"
+        "Highlights and stories that have expired",
+        "The Instagram app: open the story in your browser instead"
       ],
       "faq": [
         {
-          "q": "Can I download Close Friends stories?",
-          "a": "No. Only a chosen list of people can see them, so they are not public."
+          "q": "Why do I have to be signed in to Instagram?",
+          "a": "Instagram only shows stories to signed-in accounts. The button uses the session already open in your browser and brings back only the story's files: your password and your account never reach MostSaver."
         },
         {
-          "q": "Do I need an Instagram account?",
-          "a": "No. You don't log in anywhere; all you need is the link to the story."
+          "q": "Does it work on my phone?",
+          "a": "Yes, in the browser rather than the Instagram app: copy the button's code, save it as a bookmark, sign in at instagram.com and open the bookmark on the story. In Chrome for Android, type MostSaver in the address bar and pick the bookmark."
         },
         {
-          "q": "Why doesn't an old story link work?",
-          "a": "Stories expire after 24 hours unless the author saves them as a highlight. Once they expire, the link no longer leads to the file."
+          "q": "Can I download Close Friends stories or stories from private accounts?",
+          "a": "No. Even if you can see them, they aren't public, so the button doesn't download them."
         },
         {
-          "q": "Can I download every story from a profile at once?",
-          "a": "Not for now. Each story is downloaded from its own link."
+          "q": "Will the author know I watched the story?",
+          "a": "Yes, if you open it on Instagram: you show up among its viewers, as in the app. The button itself adds nothing to that."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Too many requests in a short time. Wait a minute and try again.",
       "engine_down": "The download service isn't responding right now. Try again in a few minutes.",
       "tool_disabled": "This tool is temporarily unavailable. We're working on it.",
-      "unsupported": "This type of link can't be downloaded here yet."
+      "unsupported": "This type of link can't be downloaded here yet.",
+      "login_required": "Instagram only shows stories to signed-in accounts, so they download with the MostSaver button."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram asks you to sign in",
+    "body": "Instagram only shows stories to signed-in accounts. The MostSaver button reads the story in your browser, with your own session, and brings it back here.",
+    "steps": [
+      "Save this button to your bookmarks.",
+      "Open the story on instagram.com, signed in to your account.",
+      "Press the MostSaver bookmark: you'll come back here with the story ready to download."
+    ],
+    "dragHint": "Drag it to your bookmarks bar. If you can't see the bar, show it with Ctrl+Shift+B (⌘+Shift+B on a Mac).",
+    "phoneHint": "On a phone: copy the code, bookmark any page and replace the bookmark's address with the code. Open the story in your browser, not the app, and tap the bookmark. In Chrome, type MostSaver in the address bar to find it.",
+    "clicked": "Drag the button to your bookmarks bar instead: you press it on the story, at instagram.com.",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "openStory": "Open this story on Instagram",
+    "stepTitles": [
+      "Save the button",
+      "Press it on the story",
+      "Download"
+    ],
+    "bookmarks": "Bookmarks",
+    "errors": {
+      "signed_out": "Instagram doesn't see you signed in. Sign in at instagram.com in this browser and press the button on the story again.",
+      "private": "That story is from a private account or for Close Friends only. MostSaver only downloads public stories.",
+      "gone": "That story is no longer up: it may have expired or been deleted.",
+      "not_story": "Press the button with a story open on instagram.com.",
+      "failed": "Instagram didn't answer as expected. Press the button on the story again in a moment."
     }
   },
   "legal": {
-    "updated": "Last updated: November 20, 2026",
+    "updated": "Last updated: November 24, 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Terms of use",
@@ -574,6 +605,10 @@
         {
           "title": "The links you paste",
           "body": "A link is only used to find the file you asked for. It is not saved and it is not written to our logs. When you paste a link on the home page, your browser keeps it for a moment to open the right tool and deletes it as soon as that tool reads it."
+        },
+        {
+          "title": "The Instagram stories button",
+          "body": "The MostSaver button runs in your browser on instagram.com, with the session you already have there, and only reads the story you opened. It brings back the links to its files in the part of the address that browsers never send to a server, and the page clears them from the address bar once read. Those files download straight from Instagram's servers. Your password, your session and your account never reach MostSaver."
         },
         {
           "title": "Files",

@@ -17,14 +17,18 @@ import { requestResolve } from "@/lib/downloader/request";
 import type { ResolveResult } from "@/lib/engines/types";
 import { formatMessage } from "@/lib/i18n/format";
 import type { Dictionary } from "@/lib/i18n/types";
+import { type ButtonError, handOverResult, readHandOver, storyPageUrl } from "@/lib/instagram/story-button";
 import type { ToolId } from "@/lib/tools/types";
+import { classifyUrl } from "@/lib/url/classify";
 import { extractUrl } from "@/lib/url/extract";
 import { BusyLabel } from "./busy-label";
 import { type DownloadTarget, PickerResult, SingleResult, type VideoState } from "./result-panels";
+import { StoryButtonPanel } from "./story-button-panel";
 
 const MULTI_DOWNLOAD_GAP_MS = 700;
 
 type Labels = Dictionary["downloader"];
+type StoryButtonLabels = Dictionary["storyButton"];
 
 function startDownload(href: string) {
   const link = document.createElement("a");
@@ -43,23 +47,55 @@ function hrefFor(result: ResolveResult, target: DownloadTarget): string | undefi
 
 const subscribeNever = () => () => {};
 
+/** The Instagram story in what the visitor typed or pasted, as a link to open it. */
+function instagramStoryUrl(text: string): string | undefined {
+  const url = extractUrl(text);
+  const classification = url ? classifyUrl(url) : null;
+  return classification?.ok && classification.network === "instagram" && classification.kind === "story"
+    ? classification.url.href
+    : undefined;
+}
+
+/**
+ * Focuses the heading of the hero's frame (a result, or the MostSaver button's
+ * steps). Beside the form the frame opens in view, and moving the page would
+ * only jolt it. It is brought up when it opens below the form (a phone, a
+ * tablet), in the lower half of the screen or past it, or under the header.
+ */
+function bringIntoView(heading: HTMLElement | null) {
+  heading?.focus({ preventScroll: true });
+  const frame = heading?.closest<HTMLElement>(".hero-art");
+  if (!frame) return;
+  const top = frame.getBoundingClientRect().top;
+  const clear = parseFloat(getComputedStyle(frame).scrollMarginTop) || 0;
+  if (top >= clear && top <= window.innerHeight / 2) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  frame.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+
 /**
  * The tool's one client island: the form in the hero's text column and, once
- * a link resolves, the result with its preview in the hero's frame.
+ * a link resolves, the result with its preview in the hero's frame. A tool
+ * read by the MostSaver button (`storyButton`, Instagram stories) shows the
+ * button's steps in that frame until the button comes back with a story.
  */
 export function Downloader({
   toolId,
   labels,
   toolLinks,
+  storyButton,
   children,
 }: {
   toolId: ToolId;
   labels: Labels;
   toolLinks: Partial<Record<ToolId, { href: string; name: string }>>;
+  storyButton?: StoryButtonLabels;
   children: ReactNode;
 }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [input, setInput] = useState("");
+  // Why the MostSaver button came back without a story, until the next action.
+  const [buttonError, setButtonError] = useState<ButtonError | null>(null);
   const busy = useRef(false);
   // One silent refresh at a time: a second tap while it runs is ignored.
   const refreshing = useRef(false);
@@ -69,6 +105,7 @@ export function Downloader({
   const videoRun = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
+  const stepsRef = useRef<HTMLHeadingElement>(null);
   const inputId = useId();
   const statusId = useId();
   const canPaste = useSyncExternalStore(
@@ -94,6 +131,7 @@ export function Downloader({
     }
     busy.current = true;
     stopVideo();
+    setButtonError(null);
     dispatch({ type: "submit", url });
     try {
       dispatch({ type: "resolved", result: await requestResolve(url, toolId), at: Date.now() });
@@ -115,22 +153,41 @@ export function Downloader({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The MostSaver button comes back to this page with what it read on
+  // Instagram in the fragment (#ig=…), which no server receives. It is read
+  // once and cleared from the address bar, also when the button is pressed on
+  // this very page and only the fragment changes.
+  useEffect(() => {
+    if (!storyButton) return;
+    function takeHandOver() {
+      const handOver = readHandOver(window.location.hash);
+      if (!handOver) return;
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      if (handOver.status === "error") {
+        dispatch({ type: "reset" });
+        setButtonError(handOver.error);
+        return;
+      }
+      const url = storyPageUrl(handOver);
+      setButtonError(null);
+      setInput(url);
+      dispatch({ type: "handedOver", result: handOverResult(handOver.stories), at: Date.now(), url });
+    }
+    takeHandOver();
+    window.addEventListener("hashchange", takeHandOver);
+    return () => window.removeEventListener("hashchange", takeHandOver);
+  }, [storyButton]);
+
   const hasResult = state.phase === "single" || state.phase === "picker";
   useEffect(() => {
-    if (!hasResult) return;
-    const heading = resultRef.current;
-    heading?.focus({ preventScroll: true });
-    const result = heading?.closest<HTMLElement>(".hero-art");
-    if (!result) return;
-    // Beside the form the result opens in view, and moving the page would only
-    // jolt it. It is brought up when it opens below the form (a phone, a
-    // tablet), in the lower half of the screen or past it, or under the header.
-    const top = result.getBoundingClientRect().top;
-    const clear = parseFloat(getComputedStyle(result).scrollMarginTop) || 0;
-    if (top >= clear && top <= window.innerHeight / 2) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    result.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    if (hasResult) bringIntoView(resultRef.current);
   }, [hasResult]);
+
+  // A story link pasted on the button's tool brings up its steps.
+  const askedToSignIn = Boolean(storyButton) && state.phase === "error" && state.code === "login_required";
+  useEffect(() => {
+    if (askedToSignIn) bringIntoView(stepsRef.current);
+  }, [askedToSignIn]);
 
   /** Tunnels expire: a result older than 8 minutes is resolved again first. */
   async function refresh(): Promise<ResolveResult | null> {
@@ -230,6 +287,7 @@ export function Downloader({
 
   function startOver() {
     stopVideo();
+    setButtonError(null);
     dispatch({ type: "reset" });
     setInput("");
     inputRef.current?.focus();
@@ -257,6 +315,8 @@ export function Downloader({
       ? labels.loading
       : refreshingNow
         ? labels.refreshing
+      : buttonError && storyButton
+        ? storyButton.errors[buttonError]
       : state.phase === "error"
         ? labels.errors[state.code]
         : videoStatus || (hasResult ? labels.readyTitle : "");
@@ -267,6 +327,7 @@ export function Downloader({
     state.phase === "loading" ||
     (hasResult && !refreshingNow && video.phase !== "preparing" && video.phase !== "started");
   const pendingUrl = state.phase === "loading" ? state.url : input;
+  const storyUrl = storyButton ? instagramStoryUrl(pendingUrl) : undefined;
 
   return (
     <div className="hero-grid grid gap-8 lg:grid-cols-12 lg:gap-6">
@@ -345,6 +406,10 @@ export function Downloader({
           </div>
         </form>
       </div>
+
+      {storyButton && !hasResult ? (
+        <StoryButtonPanel labels={storyButton} storyUrl={storyUrl} headingRef={stepsRef} />
+      ) : null}
 
       {state.phase === "single" || state.phase === "picker" ? (
         <div

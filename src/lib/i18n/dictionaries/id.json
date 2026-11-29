@@ -38,7 +38,7 @@
       },
       {
         "q": "Apakah saya harus masuk ke akun saya?",
-        "a": "Tidak pernah. MostSaver hanya bekerja dengan tautan publik, jadi tidak butuh akun atau kata sandimu."
+        "a": "Hanya untuk story Instagram, dan hanya di Instagram sendiri, yang menampilkannya khusus untuk akun yang sudah masuk. MostSaver tidak pernah meminta kata sandi atau akunmu."
       },
       {
         "q": "Apakah tautan atau file disimpan?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Tanpa akun",
-        "body": "Hanya tautan publik: akun media sosialmu tidak pernah dipakai."
+        "body": "Hanya konten publik. MostSaver tidak pernah meminta kata sandimu dan tidak pernah menerima sesimu."
       },
       {
         "title": "Tidak ada yang disimpan",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Pengunduh Instagram",
-      "hubLead": "Foto, carousel lengkap, dan reels dari akun publik. Pilih yang ingin kamu simpan.",
+      "hubLead": "Foto, carousel lengkap, reels, dan story dari akun publik. Pilih yang ingin kamu simpan.",
       "metaTitle": "Pengunduh Instagram: foto dan reels | MostSaver",
-      "metaDescription": "Alat MostSaver untuk Instagram: unduh foto dan carousel utuh atau sebagian, serta reels sebagai MP4 dengan suara. Gratis dan tanpa masuk ke Instagram."
+      "metaDescription": "Alat MostSaver untuk Instagram: foto dan carousel utuh atau sebagian, reels sebagai MP4 dengan suara, dan story publik dengan tombol MostSaver. Gratis."
     },
     "facebook": {
       "hubTitle": "Pengunduh Facebook",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Apakah akun saya dipakai untuk mengunduh story?",
-          "a": "Tidak. MostSaver tidak pernah memintamu masuk, jadi akunmu tidak berperan dalam unduhan."
+          "a": "Tidak. Story TikTok diunduh tanpa masuk, jadi akunmu tidak berperan sama sekali."
         },
         {
           "q": "Berapa lama waktu saya untuk menyimpan story?",
@@ -410,38 +410,40 @@
       "navName": "Story Instagram",
       "cardBlurb": "Story publik, foto atau video",
       "metaTitle": "Unduh story Instagram | MostSaver",
-      "metaDescription": "Unduh story Instagram dari akun publik sebagai video atau foto selagi masih tayang. Tempel tautan story dan simpan tanpa perlu masuk ke mana pun.",
+      "metaDescription": "Simpan story Instagram publik sebagai video atau foto dengan tombol MostSaver. Bekerja di browser tempat kamu sudah masuk, tanpa melihat kata sandimu.",
       "h1": "Unduh story Instagram",
-      "lead": "Simpan story dari akun Instagram publik, foto atau video, selagi masih tersedia, dengan tautan story tersebut.",
+      "lead": "Simpan story dari akun Instagram publik, video atau foto, dengan tombol MostSaver. Tombol ini membaca story di browsermu sendiri, tempat kamu sudah masuk ke Instagram.",
       "steps": [
-        "Buka story, ketuk tiga titik, lalu pilih Salin tautan.",
-        "Tempel tautan di sini dan ketuk Unduh.",
-        "Simpan story ke perangkatmu."
+        "Simpan tombol MostSaver ke bookmark: seret ke bilah bookmark atau, di ponsel, salin kodenya ke sebuah bookmark.",
+        "Buka story di instagram.com dalam keadaan sudah masuk, lalu buka bookmark MostSaver.",
+        "MostSaver terbuka dengan story yang siap: unduh video atau fotonya."
       ],
       "supports": [
         "Story dari akun publik yang masih tayang",
-        "Story foto dan video"
+        "Story video dan foto, dalam ukuran terbesar yang diberikan Instagram",
+        "Browser apa pun tempat kamu bisa masuk ke instagram.com, di komputer atau ponsel"
       ],
       "limits": [
         "Story dari akun privat atau Teman Dekat",
-        "Sorotan dan story yang sudah kedaluwarsa"
+        "Sorotan dan story yang sudah kedaluwarsa",
+        "Aplikasi Instagram: buka story-nya di browser saja"
       ],
       "faq": [
         {
-          "q": "Bisakah mengunduh story Teman Dekat?",
-          "a": "Tidak. Hanya daftar orang tertentu yang bisa melihatnya, jadi bukan konten publik."
+          "q": "Kenapa saya harus masuk ke Instagram?",
+          "a": "Instagram hanya menampilkan story ke akun yang sudah masuk. Tombol ini memakai sesi yang sudah terbuka di browsermu dan hanya membawa file story-nya: kata sandi dan akunmu tidak pernah sampai ke MostSaver."
         },
         {
-          "q": "Apakah saya butuh akun Instagram?",
-          "a": "Tidak. Kamu tidak masuk ke mana pun; yang kamu perlukan hanya tautan story-nya."
+          "q": "Apakah bisa dipakai di ponsel?",
+          "a": "Bisa, di browser dan bukan di aplikasi Instagram: salin kode tombolnya, simpan sebagai bookmark, masuk ke instagram.com, lalu buka bookmark itu di story. Di Chrome untuk Android, ketik MostSaver di bilah alamat dan pilih bookmark-nya."
         },
         {
-          "q": "Kenapa tautan story lama tidak berfungsi?",
-          "a": "Story kedaluwarsa setelah 24 jam kecuali pembuatnya menyimpannya sebagai sorotan. Setelah itu, tautannya tidak lagi mengarah ke file."
+          "q": "Bisakah saya mengunduh story Teman Dekat atau dari akun privat?",
+          "a": "Tidak. Meskipun kamu bisa melihatnya, story itu bukan publik, jadi tombol ini tidak mengunduhnya."
         },
         {
-          "q": "Bisakah mengunduh semua story dari satu profil sekaligus?",
-          "a": "Untuk saat ini belum. Setiap story diunduh dari tautannya sendiri."
+          "q": "Apakah pembuatnya tahu saya melihat story-nya?",
+          "a": "Ya, kalau kamu membukanya di Instagram: kamu muncul di daftar penonton, sama seperti di aplikasi. Tombolnya sendiri tidak menambahkan apa pun."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Terlalu banyak permintaan dalam waktu singkat. Tunggu satu menit lalu coba lagi.",
       "engine_down": "Layanan unduhan sedang tidak merespons. Coba lagi beberapa menit lagi.",
       "tool_disabled": "Alat ini sementara tidak tersedia. Kami sedang mengerjakannya.",
-      "unsupported": "Jenis tautan ini belum bisa diunduh di sini."
+      "unsupported": "Jenis tautan ini belum bisa diunduh di sini.",
+      "login_required": "Instagram hanya menampilkan story ke akun yang sudah masuk, jadi story diunduh dengan tombol MostSaver."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram memintamu masuk",
+    "body": "Instagram hanya menampilkan story ke akun yang sudah masuk. Tombol MostSaver membaca story di browsermu, dengan sesimu sendiri, lalu membawanya ke sini.",
+    "steps": [
+      "Simpan tombol ini ke bookmark.",
+      "Buka story di instagram.com dalam keadaan sudah masuk ke akunmu.",
+      "Buka bookmark MostSaver: kamu kembali ke sini dengan story yang siap diunduh."
+    ],
+    "dragHint": "Seret tombol ke bilah bookmark. Kalau bilahnya tidak terlihat, tampilkan dengan Ctrl+Shift+B (⌘+Shift+B di Mac).",
+    "phoneHint": "Di ponsel: salin kodenya, simpan halaman apa saja sebagai bookmark, lalu ganti alamat bookmark itu dengan kode tadi. Buka story di browser, bukan di aplikasi, lalu ketuk bookmark-nya. Di Chrome, ketik MostSaver di bilah alamat untuk menemukannya.",
+    "clicked": "Sebaiknya seret tombol ke bilah bookmark: tombol ini dipakai di story, di instagram.com.",
+    "copy": "Salin kode",
+    "copied": "Kode disalin",
+    "openStory": "Buka story ini di Instagram",
+    "stepTitles": [
+      "Simpan tombolnya",
+      "Pakai di story",
+      "Unduh"
+    ],
+    "bookmarks": "Bookmark",
+    "errors": {
+      "signed_out": "Instagram tidak melihatmu masuk. Masuk ke instagram.com di browser ini, lalu pakai lagi tombolnya di story.",
+      "private": "Story itu dari akun privat atau khusus Teman Dekat. MostSaver hanya mengunduh story publik.",
+      "gone": "Story itu sudah tidak ada: mungkin sudah kedaluwarsa atau dihapus.",
+      "not_story": "Pakai tombolnya saat ada story yang terbuka di instagram.com.",
+      "failed": "Instagram tidak menjawab seperti biasanya. Pakai lagi tombolnya di story sebentar lagi."
     }
   },
   "legal": {
-    "updated": "Terakhir diperbarui: 20 November 2026",
+    "updated": "Terakhir diperbarui: 24 November 2026",
     "contact": "Kontak: {email}",
     "terms": {
       "title": "Ketentuan penggunaan",
@@ -574,6 +605,10 @@
         {
           "title": "Tautan yang kamu tempel",
           "body": "Tautan hanya dipakai untuk menemukan file yang kamu minta. Tautan tidak disimpan dan tidak ditulis ke log kami. Saat kamu menempel tautan di beranda, browsermu menyimpannya sesaat untuk membuka alat yang tepat dan menghapusnya begitu alat itu membacanya."
+        },
+        {
+          "title": "Tombol story Instagram",
+          "body": "Tombol MostSaver berjalan di browsermu di instagram.com, dengan sesi yang sudah kamu punya di sana, dan hanya membaca story yang kamu buka. Tautan file-nya dibawa kembali di bagian alamat yang tidak pernah dikirim browser ke server, dan halaman menghapusnya dari bilah alamat setelah dibaca. File-nya diunduh langsung dari server Instagram. Kata sandi, sesi, dan akunmu tidak pernah sampai ke MostSaver."
         },
         {
           "title": "File",

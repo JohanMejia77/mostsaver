@@ -19,6 +19,7 @@ const HTTP_STATUS: Record<ResolveErrorCode, number> = {
   rate_limited: 429,
   engine_down: 503,
   tool_disabled: 503,
+  login_required: 422,
 };
 
 export interface ResolveDeps {
@@ -119,10 +120,18 @@ export async function resolveRequest(
     url: classification.url,
     tool: engineTool,
   });
-  if (result.status === "error") return fail(result.code);
+  // A story pasted in another tool still points to the story tool when it
+  // fails there (an Instagram story asks for the MostSaver button).
+  if (result.status === "error") {
+    return fail(result.code, suggestedTool !== tool.id ? suggestedTool : undefined);
+  }
 
   if (!suggestedTool) {
-    const kind = contentKind(result, tool);
+    // A link that says what it is (an Instagram reel in the story tool) is
+    // judged like the tool that read it; a short link keeps the story tool's
+    // caution, since only the engine can tell whether it was a story.
+    const readAs = tool.kind === "story" && classification.kind !== "story" && classification.kind !== "unknown" ? engineTool : tool;
+    const kind = contentKind(result, readAs);
     if (kind === "story" && tool.kind !== "story") {
       const storyTool = storyToolFor(tool, deps);
       if (!storyTool) return fail("unsupported");

@@ -38,7 +38,7 @@
       },
       {
         "q": "Pitääkö minun kirjautua tileilleni?",
-        "a": "Ei koskaan. MostSaver toimii vain julkisilla linkeillä, joten se ei tarvitse tiliäsi eikä salasanaasi."
+        "a": "Vain Instagram-tarinoissa ja vain itse Instagramissa, joka näyttää ne ainoastaan kirjautuneille tileille. MostSaver ei koskaan pyydä salasanaasi tai tiliäsi."
       },
       {
         "q": "Säilytättekö linkit tai tiedostot?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Ei tiliä",
-        "body": "Vain julkisia linkkejä: somen tilejäsi ei käytetä koskaan."
+        "body": "Vain julkista sisältöä. MostSaver ei koskaan pyydä salasanaasi eikä saa istuntoasi."
       },
       {
         "title": "Mitään ei säilytetä",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram-lataajat",
-      "hubLead": "Kuvat, kokonaiset karusellit ja reelsit julkisilta tileiltä. Valitse, mitä haluat pitää.",
+      "hubLead": "Kuvat, kokonaiset karusellit, reelsit ja tarinat julkisilta tileiltä. Valitse, mitä haluat pitää.",
       "metaTitle": "Instagram-lataaja: kuvat ja reelsit | MostSaver",
-      "metaDescription": "MostSaverin Instagram-työkalut: lataa kuvia ja karuselleja kokonaan tai osittain sekä reelsejä MP4-muodossa äänen kanssa. Ilmainen, ei kirjautumista."
+      "metaDescription": "MostSaverin Instagram-työkalut: kuvat ja karusellit kokonaan tai osittain, reelsit MP4-muodossa äänen kanssa ja julkiset tarinat MostSaver-painikkeella."
     },
     "facebook": {
       "hubTitle": "Facebook-lataajat",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Käytetäänkö tiliäni tarinan lataamiseen?",
-          "a": "Ei. MostSaver ei koskaan pyydä kirjautumaan, joten tililläsi ei ole mitään roolia latauksessa."
+          "a": "Ei. TikTok-tarinat ladataan ilman kirjautumista, joten tililläsi ei ole siinä roolia."
         },
         {
           "q": "Kuinka kauan minulla on aikaa tallentaa tarina?",
@@ -410,38 +410,40 @@
       "navName": "Instagram-tarinat",
       "cardBlurb": "Julkiset tarinat, kuva tai video",
       "metaTitle": "Lataa Instagram-tarinoita | MostSaver",
-      "metaDescription": "Lataa julkisten tilien Instagram-tarinoita videona tai kuvana, kun ne ovat näkyvissä. Liitä tarinan linkki ja tallenna se kirjautumatta mihinkään.",
+      "metaDescription": "Tallenna julkisia Instagram-tarinoita videona tai kuvana MostSaver-painikkeella. Se toimii kirjautuneessa selaimessasi eikä näe koskaan salasanaasi.",
       "h1": "Lataa Instagram-tarinoita",
-      "lead": "Tallenna julkisen Instagram-tilin tarina, kuva tai video, kun se on vielä saatavilla, kyseisen tarinan linkillä.",
+      "lead": "Tallenna julkisen Instagram-tilin tarina, video tai kuva, MostSaver-painikkeella. Se lukee tarinan omassa selaimessasi, jossa olet kirjautunut Instagramiin.",
       "steps": [
-        "Avaa tarina, napauta kolmea pistettä ja valitse Kopioi linkki.",
-        "Liitä linkki tähän ja napauta Lataa.",
-        "Tallenna tarina laitteellesi."
+        "Tallenna MostSaver-painike kirjanmerkkeihin: vedä se kirjanmerkkipalkkiin tai kopioi puhelimessa sen koodi kirjanmerkkiin.",
+        "Avaa tarina instagram.comissa tilillesi kirjautuneena ja avaa MostSaver-kirjanmerkki.",
+        "MostSaver avautuu valmiin tarinan kanssa: lataa video tai kuva."
       ],
       "supports": [
-        "Julkisten tilien tarinat, jotka ovat yhä näkyvissä",
-        "Kuva- ja videotarinat"
+        "Julkisten tilien tarinat, jotka ovat yhä esillä",
+        "Video- ja kuvatarinat suurimmassa koossa, jonka Instagram tarjoaa",
+        "Mikä tahansa selain, jossa voit kirjautua instagram.comiin, tietokoneella tai puhelimella"
       ],
       "limits": [
         "Yksityisten tilien tai Lähimpien ystävien tarinat",
-        "Kohokohdat ja vanhentuneet tarinat"
+        "Kohokohdat ja vanhentuneet tarinat",
+        "Instagram-sovellus: avaa tarina sen sijaan selaimessa"
       ],
       "faq": [
         {
-          "q": "Voinko ladata Lähimmille ystäville jaettuja tarinoita?",
-          "a": "Et. Ne näkee vain valittu joukko ihmisiä, joten ne eivät ole julkisia."
+          "q": "Miksi minun pitää olla kirjautuneena Instagramiin?",
+          "a": "Instagram näyttää tarinat vain kirjautuneille tileille. Painike käyttää selaimessasi jo auki olevaa istuntoa ja tuo vain tarinan tiedostot: salasanasi ja tilisi eivät koskaan päädy MostSaverille."
         },
         {
-          "q": "Tarvitsenko Instagram-tilin?",
-          "a": "Et. Et kirjaudu minnekään; tarvitset vain tarinan linkin."
+          "q": "Toimiiko se puhelimessa?",
+          "a": "Kyllä, selaimessa eikä Instagram-sovelluksessa: kopioi painikkeen koodi, tallenna se kirjanmerkiksi, kirjaudu instagram.comiin ja avaa kirjanmerkki tarinassa. Androidin Chromessa kirjoita osoiteriville MostSaver ja valitse kirjanmerkki."
         },
         {
-          "q": "Miksi vanha tarinalinkki ei toimi?",
-          "a": "Tarinat vanhenevat 24 tunnin jälkeen, ellei tekijä tallenna niitä kohokohdaksi. Vanhenemisen jälkeen linkki ei enää johda tiedostoon."
+          "q": "Voinko ladata Lähimmille ystäville jaettuja tai yksityisten tilien tarinoita?",
+          "a": "Et. Vaikka näkisit ne, ne eivät ole julkisia, joten painike ei lataa niitä."
         },
         {
-          "q": "Voinko ladata profiilin kaikki tarinat kerralla?",
-          "a": "Toistaiseksi et. Jokainen tarina ladataan omasta linkistään."
+          "q": "Näkeekö julkaisija, että katsoin tarinan?",
+          "a": "Kyllä, jos avaat sen Instagramissa: näyt katsojien joukossa kuten sovelluksessa. Painike itse ei lisää siihen mitään."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Liian monta pyyntöä lyhyessä ajassa. Odota minuutti ja yritä uudelleen.",
       "engine_down": "Latauspalvelu ei vastaa juuri nyt. Yritä uudelleen muutaman minuutin päästä.",
       "tool_disabled": "Tämä työkalu ei ole tilapäisesti käytettävissä. Työskentelemme asian parissa.",
-      "unsupported": "Tämäntyyppistä linkkiä ei voi vielä ladata täällä."
+      "unsupported": "Tämäntyyppistä linkkiä ei voi vielä ladata täällä.",
+      "login_required": "Instagram näyttää tarinat vain kirjautuneille tileille, joten ne ladataan MostSaver-painikkeella."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram pyytää kirjautumaan",
+    "body": "Instagram näyttää tarinat vain kirjautuneille tileille. MostSaver-painike lukee tarinan selaimessasi, omalla istunnollasi, ja tuo sen tänne.",
+    "steps": [
+      "Tallenna tämä painike kirjanmerkkeihisi.",
+      "Avaa tarina instagram.comissa tilillesi kirjautuneena.",
+      "Avaa MostSaver-kirjanmerkki: palaat tänne, ja tarina on valmiina ladattavaksi."
+    ],
+    "dragHint": "Vedä se kirjanmerkkipalkkiin. Jos et näe palkkia, tuo se esiin näppäimillä Ctrl+Vaihto+B (Macissa ⌘+Vaihto+B).",
+    "phoneHint": "Puhelimessa: kopioi koodi, lisää mikä tahansa sivu kirjanmerkkeihin ja vaihda kirjanmerkin osoitteeksi koodi. Avaa tarina selaimessa, ei sovelluksessa, ja napauta kirjanmerkkiä. Chromessa löydät sen kirjoittamalla osoiteriville MostSaver.",
+    "clicked": "Vedä painike mieluummin kirjanmerkkipalkkiin: sitä käytetään tarinassa, instagram.comissa.",
+    "copy": "Kopioi koodi",
+    "copied": "Koodi kopioitu",
+    "openStory": "Avaa tämä tarina Instagramissa",
+    "stepTitles": [
+      "Tallenna painike",
+      "Käytä sitä tarinassa",
+      "Lataa"
+    ],
+    "bookmarks": "Kirjanmerkit",
+    "errors": {
+      "signed_out": "Instagram ei näe sinua kirjautuneena. Kirjaudu instagram.comiin tässä selaimessa ja käytä painiketta tarinassa uudelleen.",
+      "private": "Tämä tarina on yksityiseltä tililtä tai vain Lähimmille ystäville. MostSaver lataa vain julkisia tarinoita.",
+      "gone": "Tätä tarinaa ei enää ole: se on voinut vanhentua tai se on poistettu.",
+      "not_story": "Käytä painiketta, kun tarina on auki instagram.comissa.",
+      "failed": "Instagram ei vastannut odotetusti. Käytä painiketta tarinassa uudelleen hetken päästä."
     }
   },
   "legal": {
-    "updated": "Päivitetty viimeksi: 20. marraskuuta 2026",
+    "updated": "Päivitetty viimeksi: 24. marraskuuta 2026",
     "contact": "Yhteystiedot: {email}",
     "terms": {
       "title": "Käyttöehdot",
@@ -574,6 +605,10 @@
         {
           "title": "Liittämäsi linkit",
           "body": "Linkkiä käytetään vain pyytämäsi tiedoston löytämiseen. Sitä ei tallenneta eikä kirjata lokeihimme. Kun liität linkin etusivulle, selaimesi pitää sen hetken avatakseen oikean työkalun ja poistaa sen heti, kun työkalu on lukenut sen."
+        },
+        {
+          "title": "Instagram-tarinoiden painike",
+          "body": "MostSaver-painike toimii selaimessasi instagram.comissa sillä istunnolla, joka sinulla siellä jo on, ja lukee vain avaamasi tarinan. Sen tiedostojen linkit se tuo osoitteen siinä osassa, jota selaimet eivät koskaan lähetä palvelimelle, ja sivu poistaa ne osoiteriviltä luettuaan ne. Tiedostot latautuvat suoraan Instagramin palvelimilta. Salasanasi, istuntosi ja tilisi eivät koskaan päädy MostSaverille."
         },
         {
           "title": "Tiedostot",

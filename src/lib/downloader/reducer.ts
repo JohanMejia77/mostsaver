@@ -21,6 +21,7 @@ export type DownloaderState =
       resolvedAt: number;
       url: string;
       suggestedTool?: ToolId;
+      lasting?: true;
     }
   | {
       phase: "picker";
@@ -32,6 +33,11 @@ export type DownloaderState =
       resolvedAt: number;
       url: string;
       suggestedTool?: ToolId;
+      /**
+       * Links that last for days and cannot be resolved again: what the
+       * MostSaver button brought back from Instagram (src/lib/instagram/).
+       */
+      lasting?: true;
     }
   | { phase: "error"; code: ResolveErrorCode; suggestedTool?: ToolId };
 
@@ -39,6 +45,8 @@ export type DownloaderAction =
   | { type: "submit"; url: string }
   | { type: "resolved"; result: ResolveResult; at: number }
   | { type: "refreshed"; result: ResolveResult; at: number }
+  /** The MostSaver button came back with a story read in the visitor's own browser. */
+  | { type: "handedOver"; result: ResolveResult; at: number; url: string }
   | { type: "failed" }
   | { type: "toggle"; index: number }
   | { type: "selectAll" }
@@ -88,6 +96,11 @@ export function reducer(state: DownloaderState, action: DownloaderAction): Downl
       return next;
     }
 
+    case "handedOver": {
+      const next = fromResult(action.result, action.at, action.url);
+      return next.phase === "single" || next.phase === "picker" ? { ...next, lasting: true } : next;
+    }
+
     case "failed":
       // a first resolve, or the silent refresh of an expired result, failed
       return state.phase === "loading" || state.phase === "single" || state.phase === "picker"
@@ -116,5 +129,6 @@ export function reducer(state: DownloaderState, action: DownloaderAction): Downl
 
 export function isStale(state: DownloaderState, now: number): boolean {
   if (state.phase !== "single" && state.phase !== "picker") return false;
+  if (state.lasting) return false;
   return now - state.resolvedAt >= STALE_AFTER_MS;
 }

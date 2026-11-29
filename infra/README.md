@@ -108,7 +108,10 @@ responde 404 y los textos generales dejan de nombrar su red.
 | Herramienta | Estado | Motivo |
 |---|---|---|
 | `facebook-story` | Oculta | Facebook solo entrega historias con sesión y el dueño eligió no usar una cuenta (22 de noviembre de 2026) |
-| `instagram-story` | Oculta | Instagram solo entrega historias con sesión y el dueño eligió no usar una cuenta (22 de noviembre de 2026) |
+
+`instagram-story` está publicada desde el 24 de noviembre de 2026 sin pasar
+por ningún servicio de esta pila: la lee el navegador del visitante con el
+botón MostSaver (ver [Fase 2](#fase-2-historias-de-instagram)).
 
 Las tres herramientas de TikTok (`tiktok-video`, `tiktok-photo` y
 `tiktok-story`) usan el servicio `ytdlp`, no Cobalt: Cobalt 11.7.1 falla con
@@ -382,14 +385,22 @@ COBALT_API_URL=http://localhost:9000/ COBALT_API_KEY=<la clave de keys.json> \
 
 ## Fase 2: historias de Instagram
 
-La herramienta `instagram-story` sigue oculta por decisión del dueño (22 de
-noviembre de 2026): Instagram solo entrega una historia a una sesión iniciada.
-Ese día, con dos historias activas y sin sesión, su web mostraba un muro de
-registro, Cobalt respondía `error.api.link.unsupported` y yt-dlp pedía iniciar
-sesión. Si algún día se retoma con una cuenta dedicada, estos son los pasos.
+Instagram solo entrega una historia a una sesión iniciada (comprobado el 22 de
+noviembre de 2026: sin sesión, su web mostraba un muro de registro, Cobalt
+respondía `error.api.link.unsupported` y yt-dlp pedía iniciar sesión). Desde
+el 24 de noviembre de 2026, por decisión del dueño, es el visitante quien
+inicia sesión, en el propio Instagram: el botón MostSaver (un marcador,
+`src/lib/instagram/story-button.ts`) lee la historia en su navegador y vuelve
+a la herramienta con los enlaces del CDN de Instagram, que se descargan
+directamente con `&dl=1`. El servidor no recibe la sesión ni los enlaces, y
+ningún servicio de esta pila interviene: `/api/resolve` responde
+`login_required` a un enlace de historia. `check:tools` no puede comprobar
+esta herramienta; para probarla hace falta una sesión de Instagram en el
+navegador y una historia pública activa
+(`docs/superpowers/specs/2026-11-24-instagram-historias-design.md`).
 
-Cobalt necesita las cookies de una cuenta dedicada de Instagram (no la personal,
-y que no siga a nadie). Guarda el archivo como `infra/cookies.json` con el
+Si algún día se quiere resolver en el servidor con una cuenta dedicada, Cobalt
+necesita sus cookies (no las de una cuenta personal, y que no siga a nadie). Guarda el archivo como `infra/cookies.json` con el
 formato de
 [cookies.example.json de Cobalt](https://github.com/imputnet/cobalt/blob/main/docs/examples/cookies.example.json),
 descomenta `COOKIE_PATH` y el volumen en `compose.yaml` y reinicia

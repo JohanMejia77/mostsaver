@@ -122,4 +122,15 @@ describe("reducer", () => {
     expect(isStale(s, 480_000)).toBe(true);
     expect(isStale(loading, 10_000_000)).toBe(false);
   });
+
+  test("lo que trae el botón de Instagram se muestra desde cualquier fase y no caduca", () => {
+    const story = "https://www.instagram.com/stories/natgeo/1/";
+    for (const from of [initialState, loading, { phase: "error", code: "login_required" } as DownloaderState]) {
+      const s = reducer(from, { type: "handedOver", result: single, at: 0, url: story });
+      expect(s).toEqual({ phase: "single", file: single.file, resolvedAt: 0, url: story, lasting: true });
+      expect(isStale(s, 10_000_000)).toBe(false);
+    }
+    const p = reducer(initialState, { type: "handedOver", result: picker, at: 0, url: story });
+    expect(p).toMatchObject({ phase: "picker", selected: [0, 1, 2], lasting: true });
+  });
 });

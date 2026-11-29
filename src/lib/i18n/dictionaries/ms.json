@@ -38,7 +38,7 @@
       },
       {
         "q": "Perlukah saya log masuk ke akaun saya?",
-        "a": "Tidak sekali-kali. MostSaver hanya berfungsi dengan pautan awam, jadi ia tidak memerlukan akaun atau kata laluan anda."
+        "a": "Hanya untuk cerita Instagram, dan hanya di Instagram sendiri, yang menunjukkannya kepada akaun yang telah log masuk sahaja. MostSaver tidak pernah meminta kata laluan atau akaun anda."
       },
       {
         "q": "Adakah pautan atau fail disimpan?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Tanpa akaun",
-        "body": "Hanya pautan awam: akaun media sosial anda tidak pernah digunakan."
+        "body": "Hanya kandungan awam. MostSaver tidak pernah meminta kata laluan anda dan tidak pernah menerima sesi anda."
       },
       {
         "title": "Tiada yang disimpan",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Pemuat turun Instagram",
-      "hubLead": "Foto, karusel penuh dan reels daripada akaun awam. Pilih apa yang anda mahu simpan.",
+      "hubLead": "Foto, karusel penuh, reels dan cerita daripada akaun awam. Pilih apa yang anda mahu simpan.",
       "metaTitle": "Pemuat turun Instagram: foto dan reels | MostSaver",
-      "metaDescription": "Alat MostSaver untuk Instagram: muat turun foto dan karusel sepenuhnya atau sebahagian, dan reels sebagai MP4 berbunyi. Percuma tanpa log masuk Instagram."
+      "metaDescription": "Alat MostSaver untuk Instagram: foto dan karusel sepenuhnya atau sebahagian, reels sebagai MP4 berbunyi dan cerita awam dengan butang MostSaver. Percuma."
     },
     "facebook": {
       "hubTitle": "Pemuat turun Facebook",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Adakah akaun saya digunakan untuk muat turun cerita?",
-          "a": "Tidak. MostSaver tidak pernah meminta anda log masuk, jadi akaun anda tiada peranan dalam muat turun."
+          "a": "Tidak. Cerita TikTok dimuat turun tanpa log masuk, jadi akaun anda tiada peranan."
         },
         {
           "q": "Berapa lama masa saya untuk menyimpan cerita?",
@@ -410,38 +410,40 @@
       "navName": "Cerita Instagram",
       "cardBlurb": "Cerita awam, foto atau video",
       "metaTitle": "Muat turun cerita Instagram | MostSaver",
-      "metaDescription": "Muat turun cerita Instagram daripada akaun awam sebagai video atau foto selagi masih disiarkan. Tampal pautan cerita dan simpan tanpa log masuk langsung.",
+      "metaDescription": "Simpan cerita Instagram awam sebagai video atau foto dengan butang MostSaver. Ia berfungsi dalam pelayar anda yang log masuk dan tidak melihat kata laluan.",
       "h1": "Muat turun cerita Instagram",
-      "lead": "Simpan cerita daripada akaun Instagram awam, foto atau video, selagi masih tersedia, menggunakan pautan cerita tersebut.",
+      "lead": "Simpan cerita daripada akaun Instagram awam, video atau foto, dengan butang MostSaver. Ia membaca cerita dalam pelayar anda sendiri, tempat anda sudah log masuk ke Instagram.",
       "steps": [
-        "Buka cerita, ketik tiga titik dan pilih Salin pautan.",
-        "Tampal pautan di sini dan ketik Muat turun.",
-        "Simpan cerita ke peranti anda."
+        "Simpan butang MostSaver dalam penanda halaman: seret ke bar penanda halaman atau, pada telefon, salin kodnya ke dalam penanda halaman.",
+        "Buka cerita di instagram.com semasa log masuk, kemudian buka penanda halaman MostSaver.",
+        "MostSaver dibuka dengan cerita sedia: muat turun video atau foto."
       ],
       "supports": [
         "Cerita daripada akaun awam yang masih disiarkan",
-        "Cerita foto dan video"
+        "Cerita video dan foto, dalam saiz terbesar yang diberikan Instagram",
+        "Mana-mana pelayar yang membolehkan anda log masuk ke instagram.com, pada komputer atau telefon"
       ],
       "limits": [
         "Cerita daripada akaun peribadi atau Rakan Rapat",
-        "Sorotan dan cerita yang tamat tempoh"
+        "Sorotan dan cerita yang tamat tempoh",
+        "Aplikasi Instagram: buka cerita dalam pelayar"
       ],
       "faq": [
         {
-          "q": "Bolehkah saya muat turun cerita Rakan Rapat?",
-          "a": "Tidak. Hanya senarai orang terpilih boleh melihatnya, jadi ia bukan awam."
+          "q": "Mengapa saya perlu log masuk ke Instagram?",
+          "a": "Instagram hanya menunjukkan cerita kepada akaun yang telah log masuk. Butang ini menggunakan sesi yang sudah terbuka dalam pelayar anda dan hanya membawa fail cerita: kata laluan dan akaun anda tidak pernah sampai ke MostSaver."
         },
         {
-          "q": "Perlukah saya ada akaun Instagram?",
-          "a": "Tidak. Anda tidak log masuk di mana-mana; anda hanya perlukan pautan cerita itu."
+          "q": "Bolehkah ia digunakan pada telefon?",
+          "a": "Boleh, dalam pelayar dan bukan dalam aplikasi Instagram: salin kod butang, simpan sebagai penanda halaman, log masuk ke instagram.com dan buka penanda halaman itu pada cerita. Dalam Chrome untuk Android, taip MostSaver di bar alamat dan pilih penanda halaman itu."
         },
         {
-          "q": "Kenapa pautan cerita lama tidak berfungsi?",
-          "a": "Cerita tamat tempoh selepas 24 jam kecuali penciptanya menyimpannya sebagai sorotan. Selepas tamat tempoh, pautan tidak lagi membawa ke fail."
+          "q": "Bolehkah saya muat turun cerita Rakan Rapat atau daripada akaun peribadi?",
+          "a": "Tidak. Walaupun anda boleh melihatnya, cerita itu bukan awam, jadi butang ini tidak memuat turunnya."
         },
         {
-          "q": "Bolehkah saya muat turun semua cerita sesuatu profil sekali gus?",
-          "a": "Belum buat masa ini. Setiap cerita dimuat turun daripada pautannya sendiri."
+          "q": "Adakah pemiliknya tahu saya menonton cerita itu?",
+          "a": "Ya, jika anda membukanya di Instagram: anda muncul dalam senarai penonton, sama seperti dalam aplikasi. Butang itu sendiri tidak menambah apa-apa."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Terlalu banyak permintaan dalam masa singkat. Tunggu seminit dan cuba lagi.",
       "engine_down": "Perkhidmatan muat turun tidak bertindak balas sekarang. Cuba lagi dalam beberapa minit.",
       "tool_disabled": "Alat ini tidak tersedia buat sementara. Kami sedang mengusahakannya.",
-      "unsupported": "Jenis pautan ini belum boleh dimuat turun di sini."
+      "unsupported": "Jenis pautan ini belum boleh dimuat turun di sini.",
+      "login_required": "Instagram hanya menunjukkan cerita kepada akaun yang telah log masuk, jadi ia dimuat turun dengan butang MostSaver."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram meminta anda log masuk",
+    "body": "Instagram hanya menunjukkan cerita kepada akaun yang telah log masuk. Butang MostSaver membaca cerita dalam pelayar anda, dengan sesi anda sendiri, dan membawanya ke sini.",
+    "steps": [
+      "Simpan butang ini dalam penanda halaman anda.",
+      "Buka cerita di instagram.com semasa log masuk ke akaun anda.",
+      "Buka penanda halaman MostSaver: anda kembali ke sini dengan cerita sedia untuk dimuat turun."
+    ],
+    "dragHint": "Seret butang ke bar penanda halaman. Jika bar itu tidak kelihatan, paparkannya dengan Ctrl+Shift+B (⌘+Shift+B pada Mac).",
+    "phoneHint": "Pada telefon: salin kod, simpan mana-mana halaman sebagai penanda halaman dan gantikan alamatnya dengan kod tersebut. Buka cerita dalam pelayar, bukan dalam aplikasi, dan ketik penanda halaman itu. Dalam Chrome, taip MostSaver di bar alamat untuk mencarinya.",
+    "clicked": "Lebih baik seret butang ke bar penanda halaman: ia digunakan pada cerita, di instagram.com.",
+    "copy": "Salin kod",
+    "copied": "Kod disalin",
+    "openStory": "Buka cerita ini di Instagram",
+    "stepTitles": [
+      "Simpan butang",
+      "Guna pada cerita",
+      "Muat turun"
+    ],
+    "bookmarks": "Penanda halaman",
+    "errors": {
+      "signed_out": "Instagram tidak nampak anda log masuk. Log masuk ke instagram.com dalam pelayar ini dan guna butang pada cerita sekali lagi.",
+      "private": "Cerita itu daripada akaun peribadi atau hanya untuk Rakan Rapat. MostSaver hanya memuat turun cerita awam.",
+      "gone": "Cerita itu sudah tiada: mungkin telah tamat tempoh atau dipadam.",
+      "not_story": "Guna butang semasa cerita dibuka di instagram.com.",
+      "failed": "Instagram tidak menjawab seperti dijangka. Guna butang pada cerita sekali lagi sebentar nanti."
     }
   },
   "legal": {
-    "updated": "Kemas kini terakhir: 20 November 2026",
+    "updated": "Kemas kini terakhir: 24 November 2026",
     "contact": "Hubungi: {email}",
     "terms": {
       "title": "Terma penggunaan",
@@ -574,6 +605,10 @@
         {
           "title": "Pautan yang anda tampal",
           "body": "Pautan hanya digunakan untuk mencari fail yang anda minta. Ia tidak disimpan dan tidak ditulis ke log kami. Apabila anda menampal pautan di laman utama, pelayar anda menyimpannya seketika untuk membuka alat yang betul dan memadamnya sebaik alat itu membacanya."
+        },
+        {
+          "title": "Butang cerita Instagram",
+          "body": "Butang MostSaver berjalan dalam pelayar anda di instagram.com, dengan sesi yang sudah anda miliki di sana, dan hanya membaca cerita yang anda buka. Pautan failnya dibawa balik dalam bahagian alamat yang tidak pernah dihantar oleh pelayar kepada pelayan, dan halaman memadamkannya dari bar alamat selepas dibaca. Fail dimuat turun terus dari pelayan Instagram. Kata laluan, sesi dan akaun anda tidak pernah sampai ke MostSaver."
         },
         {
           "title": "Fail",

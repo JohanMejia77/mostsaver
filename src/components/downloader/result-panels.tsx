@@ -32,11 +32,12 @@ const FILE_GLYPH = { video: PlayGlyph, gif: PlayGlyph, photo: ImageGlyph, audio:
 const GUESSED_RATIO = 9 / 16;
 
 /**
- * One file: its picture and the download button. A video shows its first
- * frame, drawn from the start of the file (see loadThumbnail); a photo shows
- * straight from its link. The picture's frame takes the file's own shape
- * (`.picture` in globals.css). Without a picture the frame folds away, and the
- * file is still shown by name and type.
+ * One file: its picture and the download button. A video shows the picture
+ * its source gives (`thumb`, an Instagram story's) or else its first frame,
+ * drawn from the start of the file (see loadThumbnail); a photo shows straight
+ * from its link. The picture's frame takes the file's own shape (`.picture` in
+ * globals.css). Without a picture the frame folds away, and the file is still
+ * shown by name and type.
  */
 export function SingleResult({
   file,
@@ -50,8 +51,10 @@ export function SingleResult({
   const Glyph = FILE_GLYPH[file.type];
   const isVideo = file.type === "video";
   const isImage = file.type === "photo" || file.type === "gif";
+  // A video's own picture, shown like a photo: its first frame is not drawn.
+  const poster = isVideo ? file.thumb : undefined;
   // `undefined` while the thumbnail loads, `null` when there is none to show.
-  const [thumbnail, setThumbnail] = useState<VideoThumbnail | null | undefined>(isVideo ? undefined : null);
+  const [thumbnail, setThumbnail] = useState<VideoThumbnail | null | undefined>(isVideo && !poster ? undefined : null);
   const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   // The picture has loaded and fades in over its placeholder.
@@ -59,7 +62,7 @@ export function SingleResult({
   const loading = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!isVideo) return;
+    if (!isVideo || poster) return;
     const controller = new AbortController();
     loading.current = controller;
     let shown: string | undefined;
@@ -77,7 +80,7 @@ export function SingleResult({
       controller.abort();
       if (shown) URL.revokeObjectURL(shown);
     };
-  }, [file.url, isVideo]);
+  }, [file.url, isVideo, poster]);
 
   /** A download started while the thumbnail still loads gets the whole connection. */
   function stopLoadingThumbnail() {
@@ -86,11 +89,13 @@ export function SingleResult({
     setThumbnail(null);
   }
 
-  const showVideo = isVideo && thumbnail !== null;
+  const showVideo = isVideo && (poster ? !imageFailed : thumbnail !== null);
   const showImage = isImage && !imageFailed;
   const showPicture = showVideo || showImage;
-  const pictureUrl = showImage ? file.url : thumbnail?.url;
-  const size = thumbnail ?? imageSize;
+  // Pictures shown from a link (a photo, a video's poster) say their size once loaded.
+  const fromLink = showImage || Boolean(poster);
+  const pictureUrl = showImage ? file.url : (poster ?? thumbnail?.url);
+  const size = poster ? imageSize : (thumbnail ?? imageSize);
   const ratio = size && size.width > 0 && size.height > 0 ? size.width / size.height : GUESSED_RATIO;
   const pictureAlt = `${labels.thumbnail}: ${file.filename}`;
 
@@ -114,10 +119,10 @@ export function SingleResult({
                 data-loaded={pictureLoaded || undefined}
                 onLoad={(event) => {
                   const image = event.currentTarget;
-                  if (showImage) setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
+                  if (fromLink) setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
                   setPictureLoaded(true);
                 }}
-                onError={() => (showImage ? setImageFailed(true) : setThumbnail(null))}
+                onError={() => (fromLink ? setImageFailed(true) : setThumbnail(null))}
               />
             ) : null}
           </div>
@@ -130,7 +135,9 @@ export function SingleResult({
             <Glyph size={24} />
           </span>
         )}
-        <div className="min-w-0 flex-1">
+        {/* Its width never comes from the name: a long one (an Instagram CDN
+            file's) is cut short instead of widening the card past the screen. */}
+        <div className="min-w-0 flex-1 [contain:inline-size]">
           <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
           <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
         </div>

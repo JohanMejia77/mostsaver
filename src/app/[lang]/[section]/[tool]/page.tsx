@@ -48,6 +48,8 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
   const toolLinks = Object.fromEntries(
     liveTools().map((t) => [t.id, { href: toolPath(lang, t), name: dict.tools[t.id].navName }]),
   );
+  // Read in the visitor's own browser with the MostSaver button (Instagram stories).
+  const storyButton = tool.engine === "browser" ? dict.storyButton : undefined;
 
   return (
     <PageShell
@@ -81,6 +83,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
             toolId={tool.id}
             labels={dict.downloader}
             toolLinks={toolLinks}
+            storyButton={storyButton}
           >
             <div className="grid gap-4" data-rise style={{ ["--rise" as string]: 0 }}>
               <Breadcrumbs
@@ -103,7 +106,14 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
         </div>
       </section>
 
-      <HowTo network={network.id} networkName={network.name} kind={tool.kind} steps={content.steps} dict={dict} />
+      <HowTo
+        network={network.id}
+        networkName={network.name}
+        kind={tool.kind}
+        steps={content.steps}
+        dict={dict}
+        button={storyButton}
+      />
 
       <section className="section" id="faq" aria-labelledby="faq-h">
         <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-6">

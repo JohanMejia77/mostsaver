@@ -73,8 +73,8 @@ export const NETWORKS: Network[] = [
 
 /**
  * Every tool, live or not. A tool turns `live` only after it works with real
- * public links (spec §3). Instagram's and Facebook's story tools stay hidden
- * (see their entries).
+ * public links (spec §3). Facebook's story tool stays hidden, and Instagram's
+ * works only in the visitor's own browser (see their entries).
  *
  * TikTok (2026-11-13): Cobalt 11.7.1 answers error.api.fetch.fail for every
  * TikTok link, so every TikTok tool runs on the yt-dlp service, with its own
@@ -148,14 +148,16 @@ export const TOOLS: Tool[] = [
     slug: { es: "descargar-reels", en: "reels-downloader" },
   },
   {
-    // Instagram serves stories only to a logged-in session (checked
-    // 2026-11-22), and the owner chose to keep this tool hidden rather than
-    // use an account (spec §10, phase 2; infra/README.md).
+    // Instagram serves stories only to a signed-in session (checked
+    // 2026-11-22). Since 2026-11-24 the visitor's own browser reads them with
+    // the MostSaver button, a bookmark pressed on the story at instagram.com,
+    // so the server only answers `login_required` (src/lib/instagram/;
+    // docs/superpowers/specs/2026-11-24-instagram-historias-design.md).
     id: "instagram-story",
     network: "instagram",
     kind: "story",
-    engine: "cobalt",
-    status: "hidden",
+    engine: "browser",
+    status: "live",
     slug: { es: "descargar-historias", en: "story-downloader" },
   },
   {

@@ -8,13 +8,16 @@ test("/ redirige según Accept-Language", async ({ request }) => {
   expect(fr.headers().location).toMatch(/\/en$/);
 });
 
-test("la landing enlaza las 7 herramientas live y ninguna oculta", async ({ page }) => {
+test("la landing enlaza las 8 herramientas live y ninguna oculta", async ({ page }) => {
   await page.goto("/es");
   const cards = page.locator("#tools a");
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   const hrefs = await cards.evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
-  // Of the story tools, only TikTok's is published.
-  expect(hrefs.filter((h) => h.includes("historias"))).toEqual(["/es/tiktok/descargar-historias"]);
+  // Of the story tools, TikTok's and Instagram's are published; Facebook's stays hidden.
+  expect(hrefs.filter((h) => h.includes("historias")).sort()).toEqual([
+    "/es/instagram/descargar-historias",
+    "/es/tiktok/descargar-historias",
+  ]);
   expect(hrefs).toContain("/es/tiktok/descargar-videos");
   expect(hrefs).toContain("/es/tiktok/descargar-fotos");
 });
@@ -36,7 +39,7 @@ test("la portada lleva a cada red publicada, con el campo y el botón a la vista
 });
 
 test("una herramienta oculta da 404", async ({ page }) => {
-  for (const path of ["/es/facebook/descargar-historias", "/es/instagram/descargar-historias", "/en/instagram/story-downloader"]) {
+  for (const path of ["/es/facebook/descargar-historias", "/en/facebook/story-downloader"]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);
   }

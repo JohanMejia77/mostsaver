@@ -38,7 +38,7 @@
       },
       {
         "q": "Hesaplarıma giriş yapmam gerekir mi?",
-        "a": "Asla. MostSaver yalnızca herkese açık bağlantılarla çalışır, bu yüzden hesabına ya da şifrene ihtiyaç duymaz."
+        "a": "Yalnızca Instagram hikayeleri için ve yalnızca Instagram'ın kendisinde; Instagram onları sadece giriş yapmış hesaplara gösterir. MostSaver şifreni ya da hesabını asla istemez."
       },
       {
         "q": "Bağlantıları veya dosyaları saklıyor musunuz?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Hesapsız",
-        "body": "Yalnızca herkese açık bağlantılar: sosyal medya hesapların asla kullanılmaz."
+        "body": "Yalnızca herkese açık içerik. MostSaver şifreni asla istemez ve oturumunu asla almaz."
       },
       {
         "title": "Hiçbir şey saklanmaz",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram indiricileri",
-      "hubLead": "Herkese açık hesaplardan fotoğraflar, tam albümler ve reels. Saklamak istediğini seç.",
+      "hubLead": "Herkese açık hesaplardan fotoğraflar, tam albümler, reels ve hikayeler. Saklamak istediğini seç.",
       "metaTitle": "Instagram indirici: fotoğraf ve reels | MostSaver",
-      "metaDescription": "MostSaver'ın Instagram araçları: fotoğrafları ve albümleri tamamen ya da kısmen, reelsleri de sesli MP4 olarak indir. Ücretsiz ve Instagram girişi olmadan."
+      "metaDescription": "MostSaver'ın Instagram araçları: fotoğraf ve albümler tamamen ya da kısmen, reels sesli MP4 olarak ve herkese açık hikayeler MostSaver düğmesiyle. Ücretsiz."
     },
     "facebook": {
       "hubTitle": "Facebook indiricileri",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Hikayeyi indirmek için hesabım kullanılıyor mu?",
-          "a": "Hayır. MostSaver asla giriş yapmanı istemez, bu yüzden hesabının indirmede hiçbir rolü yoktur."
+          "a": "Hayır. TikTok hikayeleri giriş yapmadan indirilir, bu yüzden hesabının bunda hiçbir rolü yoktur."
         },
         {
           "q": "Bir hikayeyi kaydetmek için ne kadar vaktim var?",
@@ -410,38 +410,40 @@
       "navName": "Instagram hikayeleri",
       "cardBlurb": "Herkese açık hikayeler, fotoğraf veya video",
       "metaTitle": "Instagram hikayesi indir | MostSaver",
-      "metaDescription": "Herkese açık hesapların Instagram hikayelerini yayındayken video veya fotoğraf olarak indir. Hikaye bağlantısını yapıştır, hiç giriş yapmadan kaydet.",
+      "metaDescription": "Herkese açık Instagram hikayelerini MostSaver düğmesiyle video ya da fotoğraf olarak kaydet. Giriş yaptığın tarayıcıda çalışır, şifreni asla görmez.",
       "h1": "Instagram hikayelerini indir",
-      "lead": "Herkese açık bir Instagram hesabının hikayesini, fotoğraf ya da video, hâlâ yayındayken o hikayenin bağlantısıyla kaydet.",
+      "lead": "Herkese açık bir Instagram hesabının hikayesini, video ya da fotoğraf olarak, MostSaver düğmesiyle kaydet. Düğme hikayeyi Instagram'a giriş yaptığın kendi tarayıcında okur.",
       "steps": [
-        "Hikayeyi aç, üç noktaya dokun ve Bağlantıyı kopyala'yı seç.",
-        "Bağlantıyı buraya yapıştır ve İndir'e dokun.",
-        "Hikayeyi cihazına kaydet."
+        "MostSaver düğmesini yer işaretlerine kaydet: yer işaretleri çubuğuna sürükle ya da telefonda kodunu bir yer işaretine kopyala.",
+        "Hikayeyi instagram.com'da hesabına giriş yapmışken aç ve MostSaver yer işaretini aç.",
+        "MostSaver hikaye hazır şekilde açılır: videoyu ya da fotoğrafı indir."
       ],
       "supports": [
-        "Herkese açık hesapların hâlâ yayında olan hikayeleri",
-        "Fotoğraf ve video hikayeleri"
+        "Hâlâ yayında olan herkese açık hesap hikayeleri",
+        "Video ve fotoğraf hikayeleri, Instagram'ın sunduğu en büyük boyutta",
+        "Bilgisayarda ya da telefonda instagram.com'a giriş yapabildiğin her tarayıcı"
       ],
       "limits": [
         "Gizli hesapların veya Yakın Arkadaşlar hikayeleri",
-        "Öne çıkanlar ve süresi dolmuş hikayeler"
+        "Öne çıkanlar ve süresi dolmuş hikayeler",
+        "Instagram uygulaması: hikayeyi bunun yerine tarayıcıda aç"
       ],
       "faq": [
         {
-          "q": "Yakın Arkadaşlar hikayelerini indirebilir miyim?",
-          "a": "Hayır. Onları yalnızca seçilmiş bir kişi listesi görebilir, yani herkese açık değiller."
+          "q": "Neden Instagram'a giriş yapmış olmam gerekiyor?",
+          "a": "Instagram hikayeleri yalnızca giriş yapmış hesaplara gösterir. Düğme tarayıcında zaten açık olan oturumu kullanır ve yalnızca hikayenin dosyalarını getirir: şifren ve hesabın asla MostSaver'a ulaşmaz."
         },
         {
-          "q": "Instagram hesabına ihtiyacım var mı?",
-          "a": "Hayır. Hiçbir yere giriş yapmazsın; sadece hikayenin bağlantısı gerekir."
+          "q": "Telefonda çalışır mı?",
+          "a": "Evet, Instagram uygulamasında değil tarayıcıda: düğmenin kodunu kopyala, yer işareti olarak kaydet, instagram.com'a giriş yap ve yer işaretini hikayede aç. Android için Chrome'da adres çubuğuna MostSaver yazıp yer işaretini seç."
         },
         {
-          "q": "Eski bir hikaye bağlantısı neden çalışmıyor?",
-          "a": "Hikayeler, sahibi öne çıkanlara eklemedikçe 24 saat sonra sona erer. Süresi dolunca bağlantı artık dosyaya götürmez."
+          "q": "Yakın Arkadaşlar hikayelerini ya da gizli hesapların hikayelerini indirebilir miyim?",
+          "a": "Hayır. Sen görebilsen bile herkese açık değiller, bu yüzden düğme onları indirmez."
         },
         {
-          "q": "Bir profilin tüm hikayelerini tek seferde indirebilir miyim?",
-          "a": "Şimdilik hayır. Her hikaye kendi bağlantısından indirilir."
+          "q": "Paylaşan kişi hikayesini izlediğimi görür mü?",
+          "a": "Evet, Instagram'da açarsan: uygulamadaki gibi izleyenler arasında görünürsün. Düğmenin kendisi buna bir şey eklemez."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Kısa sürede çok fazla istek. Bir dakika bekleyip tekrar dene.",
       "engine_down": "İndirme hizmeti şu anda yanıt vermiyor. Birkaç dakika sonra tekrar dene.",
       "tool_disabled": "Bu araç geçici olarak kullanılamıyor. Üzerinde çalışıyoruz.",
-      "unsupported": "Bu tür bir bağlantı henüz burada indirilemiyor."
+      "unsupported": "Bu tür bir bağlantı henüz burada indirilemiyor.",
+      "login_required": "Instagram hikayeleri yalnızca giriş yapmış hesaplara gösterir, bu yüzden MostSaver düğmesiyle indirilir."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram giriş yapmanı istiyor",
+    "body": "Instagram hikayeleri yalnızca giriş yapmış hesaplara gösterir. MostSaver düğmesi hikayeyi tarayıcında, kendi oturumunla okur ve buraya getirir.",
+    "steps": [
+      "Bu düğmeyi yer işaretlerine kaydet.",
+      "Hikayeyi instagram.com'da, hesabına giriş yapmışken aç.",
+      "MostSaver yer işaretini aç: hikaye indirilmeye hazır şekilde buraya dönersin."
+    ],
+    "dragHint": "Onu yer işaretleri çubuğuna sürükle. Çubuğu göremiyorsan Ctrl+Shift+B ile göster (Mac'te ⌘+Shift+B).",
+    "phoneHint": "Telefonda: kodu kopyala, herhangi bir sayfayı yer işaretlerine ekle ve yer işaretinin adresini bu kodla değiştir. Hikayeyi uygulamada değil tarayıcıda aç ve yer işaretine dokun. Chrome'da bulmak için adres çubuğuna MostSaver yaz.",
+    "clicked": "Düğmeyi yer işaretleri çubuğuna sürüklemen daha iyi: hikayenin üzerinde, instagram.com'da kullanılır.",
+    "copy": "Kodu kopyala",
+    "copied": "Kod kopyalandı",
+    "openStory": "Bu hikayeyi Instagram'da aç",
+    "stepTitles": [
+      "Düğmeyi kaydet",
+      "Hikayede kullan",
+      "İndir"
+    ],
+    "bookmarks": "Yer işaretleri",
+    "errors": {
+      "signed_out": "Instagram oturumunu göremiyor. Bu tarayıcıda instagram.com'a giriş yap ve düğmeyi hikayede yeniden kullan.",
+      "private": "Bu hikaye gizli bir hesaba ait ya da yalnızca Yakın Arkadaşlar için. MostSaver yalnızca herkese açık hikayeleri indirir.",
+      "gone": "Bu hikaye artık yayında değil: süresi dolmuş ya da silinmiş olabilir.",
+      "not_story": "Düğmeyi instagram.com'da bir hikaye açıkken kullan.",
+      "failed": "Instagram beklendiği gibi yanıt vermedi. Biraz sonra düğmeyi hikayede yeniden kullan."
     }
   },
   "legal": {
-    "updated": "Son güncelleme: 20 Kasım 2026",
+    "updated": "Son güncelleme: 24 Kasım 2026",
     "contact": "İletişim: {email}",
     "terms": {
       "title": "Kullanım koşulları",
@@ -574,6 +605,10 @@
         {
           "title": "Yapıştırdığın bağlantılar",
           "body": "Bağlantı yalnızca istediğin dosyayı bulmak için kullanılır. Kaydedilmez ve kayıtlarımıza yazılmaz. Ana sayfaya bağlantı yapıştırdığında tarayıcın doğru aracı açmak için onu kısa bir süre tutar ve araç okur okumaz siler."
+        },
+        {
+          "title": "Instagram hikayeleri düğmesi",
+          "body": "MostSaver düğmesi tarayıcında, instagram.com'da, orada zaten açık olan oturumunla çalışır ve yalnızca açtığın hikayeyi okur. Dosyalarının bağlantılarını adresin tarayıcıların bir sunucuya asla göndermediği kısmında getirir, sayfa da onları okuduktan sonra adres çubuğundan siler. Dosyalar doğrudan Instagram'ın sunucularından iner. Şifren, oturumun ve hesabın asla MostSaver'a ulaşmaz."
         },
         {
           "title": "Dosyalar",

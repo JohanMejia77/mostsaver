@@ -38,7 +38,7 @@
       },
       {
         "q": "Tôi có phải đăng nhập tài khoản không?",
-        "a": "Không bao giờ. MostSaver chỉ làm việc với liên kết công khai, nên không cần tài khoản hay mật khẩu của bạn."
+        "a": "Chỉ với story Instagram, và chỉ trên chính Instagram, nơi story chỉ hiện với tài khoản đã đăng nhập. MostSaver không bao giờ hỏi mật khẩu hay tài khoản của bạn."
       },
       {
         "q": "Các bạn có lưu liên kết hay tệp không?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Không tài khoản",
-        "body": "Chỉ liên kết công khai: tài khoản mạng xã hội của bạn không bao giờ được dùng."
+        "body": "Chỉ nội dung công khai. MostSaver không bao giờ hỏi mật khẩu và không bao giờ nhận phiên đăng nhập của bạn."
       },
       {
         "title": "Không lưu gì",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Trình tải Instagram",
-      "hubLead": "Ảnh, toàn bộ bài nhiều ảnh và reels từ tài khoản công khai. Chọn thứ bạn muốn giữ.",
+      "hubLead": "Ảnh, toàn bộ bài nhiều ảnh, reels và story từ tài khoản công khai. Chọn thứ bạn muốn giữ.",
       "metaTitle": "Tải Instagram: ảnh và reels | MostSaver",
-      "metaDescription": "Công cụ MostSaver cho Instagram: tải ảnh và bài nhiều ảnh trọn vẹn hoặc từng phần, cùng reels dạng MP4 có âm thanh. Miễn phí, không cần đăng nhập."
+      "metaDescription": "Công cụ MostSaver cho Instagram: ảnh và bài nhiều ảnh trọn vẹn hoặc từng phần, reels dạng MP4 có âm thanh và story công khai với nút MostSaver."
     },
     "facebook": {
       "hubTitle": "Trình tải Facebook",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Tài khoản của tôi có được dùng để tải story không?",
-          "a": "Không. MostSaver không bao giờ yêu cầu đăng nhập, nên tài khoản của bạn không tham gia vào việc tải."
+          "a": "Không. Story TikTok được tải mà không cần đăng nhập, nên tài khoản của bạn không liên quan."
         },
         {
           "q": "Tôi có bao lâu để lưu một story?",
@@ -410,38 +410,40 @@
       "navName": "Story Instagram",
       "cardBlurb": "Story công khai, ảnh hoặc video",
       "metaTitle": "Tải story Instagram | MostSaver",
-      "metaDescription": "Tải story Instagram từ tài khoản công khai dạng video hoặc ảnh khi còn hiển thị. Dán liên kết story và lưu lại mà không cần đăng nhập ở bất kỳ đâu.",
+      "metaDescription": "Lưu story công khai trên Instagram dưới dạng video hoặc ảnh bằng nút MostSaver. Nút chạy trong trình duyệt đã đăng nhập của bạn, không bao giờ thấy mật khẩu.",
       "h1": "Tải story Instagram",
-      "lead": "Lưu story từ tài khoản Instagram công khai, ảnh hoặc video, khi còn khả dụng, bằng liên kết của story đó.",
+      "lead": "Lưu story của một tài khoản Instagram công khai, video hoặc ảnh, bằng nút MostSaver. Nút đọc story trong chính trình duyệt mà bạn đã đăng nhập Instagram.",
       "steps": [
-        "Mở story, chạm dấu ba chấm và chọn Sao chép liên kết.",
-        "Dán liên kết vào đây và chạm Tải xuống.",
-        "Lưu story vào thiết bị của bạn."
+        "Lưu nút MostSaver vào dấu trang: kéo nó vào thanh dấu trang hoặc, trên điện thoại, sao chép mã của nó vào một dấu trang.",
+        "Mở story trên instagram.com khi đã đăng nhập, rồi mở dấu trang MostSaver.",
+        "MostSaver mở ra với story đã sẵn sàng: tải video hoặc ảnh về."
       ],
       "supports": [
-        "Story của tài khoản công khai vẫn còn hiển thị",
-        "Story ảnh và video"
+        "Story của tài khoản công khai vẫn còn đăng",
+        "Story video và ảnh, ở kích thước lớn nhất Instagram cung cấp",
+        "Mọi trình duyệt mà bạn đăng nhập được instagram.com, trên máy tính hoặc điện thoại"
       ],
       "limits": [
         "Story của tài khoản riêng tư hoặc Bạn thân",
-        "Tin nổi bật và story đã hết hạn"
+        "Tin nổi bật và story đã hết hạn",
+        "Ứng dụng Instagram: hãy mở story trong trình duyệt"
       ],
       "faq": [
         {
-          "q": "Tôi có tải được story dành cho Bạn thân không?",
-          "a": "Không. Chỉ một danh sách người được chọn mới xem được, nên chúng không công khai."
+          "q": "Vì sao tôi phải đăng nhập Instagram?",
+          "a": "Instagram chỉ hiển thị story cho tài khoản đã đăng nhập. Nút dùng phiên đăng nhập đã mở sẵn trong trình duyệt của bạn và chỉ mang về các tệp của story: mật khẩu và tài khoản của bạn không bao giờ đến MostSaver."
         },
         {
-          "q": "Tôi có cần tài khoản Instagram không?",
-          "a": "Không. Bạn không đăng nhập ở đâu cả; chỉ cần liên kết của story."
+          "q": "Có dùng được trên điện thoại không?",
+          "a": "Có, trong trình duyệt chứ không phải ứng dụng Instagram: sao chép mã của nút, lưu thành dấu trang, đăng nhập instagram.com rồi mở dấu trang trên story. Trong Chrome cho Android, gõ MostSaver vào thanh địa chỉ và chọn dấu trang."
         },
         {
-          "q": "Tại sao liên kết story cũ không hoạt động?",
-          "a": "Story hết hạn sau 24 giờ trừ khi tác giả lưu thành tin nổi bật. Khi đã hết hạn, liên kết không còn dẫn đến tệp."
+          "q": "Tôi có tải được story Bạn thân hoặc của tài khoản riêng tư không?",
+          "a": "Không. Dù bạn xem được, chúng không công khai, nên nút không tải chúng."
         },
         {
-          "q": "Tôi có tải được mọi story của một trang cá nhân cùng lúc không?",
-          "a": "Hiện tại thì chưa. Mỗi story được tải từ liên kết riêng của nó."
+          "q": "Người đăng có biết tôi đã xem story không?",
+          "a": "Có, nếu bạn mở story trên Instagram: bạn sẽ có tên trong danh sách người xem, giống như trong ứng dụng. Bản thân nút không thêm gì vào đó."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Quá nhiều yêu cầu trong thời gian ngắn. Đợi một phút rồi thử lại.",
       "engine_down": "Dịch vụ tải xuống hiện không phản hồi. Hãy thử lại sau vài phút.",
       "tool_disabled": "Công cụ này tạm thời không khả dụng. Chúng tôi đang xử lý.",
-      "unsupported": "Loại liên kết này chưa tải được ở đây."
+      "unsupported": "Loại liên kết này chưa tải được ở đây.",
+      "login_required": "Instagram chỉ hiển thị story cho tài khoản đã đăng nhập, nên story được tải bằng nút MostSaver."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram yêu cầu đăng nhập",
+    "body": "Instagram chỉ hiển thị story cho tài khoản đã đăng nhập. Nút MostSaver đọc story ngay trong trình duyệt của bạn, bằng phiên đăng nhập của chính bạn, rồi mang nó về đây.",
+    "steps": [
+      "Lưu nút này vào dấu trang.",
+      "Mở story trên instagram.com khi đã đăng nhập tài khoản của bạn.",
+      "Mở dấu trang MostSaver: bạn sẽ quay lại đây với story sẵn sàng để tải."
+    ],
+    "dragHint": "Kéo nút vào thanh dấu trang. Nếu không thấy thanh này, hãy hiện nó bằng Ctrl+Shift+B (⌘+Shift+B trên Mac).",
+    "phoneHint": "Trên điện thoại: sao chép mã, lưu một trang bất kỳ vào dấu trang rồi thay địa chỉ của dấu trang bằng mã. Mở story trong trình duyệt, không phải trong ứng dụng, rồi chạm vào dấu trang. Trong Chrome, gõ MostSaver vào thanh địa chỉ để tìm nó.",
+    "clicked": "Hãy kéo nút vào thanh dấu trang: nút được dùng trên story, tại instagram.com.",
+    "copy": "Sao chép mã",
+    "copied": "Đã sao chép mã",
+    "openStory": "Mở story này trên Instagram",
+    "stepTitles": [
+      "Lưu nút",
+      "Dùng nút trên story",
+      "Tải về"
+    ],
+    "bookmarks": "Dấu trang",
+    "errors": {
+      "signed_out": "Instagram không thấy bạn đăng nhập. Hãy đăng nhập instagram.com trong trình duyệt này rồi dùng lại nút trên story.",
+      "private": "Story này thuộc tài khoản riêng tư hoặc chỉ dành cho Bạn thân. MostSaver chỉ tải story công khai.",
+      "gone": "Story này không còn nữa: có thể đã hết hạn hoặc bị xóa.",
+      "not_story": "Hãy dùng nút khi đang mở một story trên instagram.com.",
+      "failed": "Instagram không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên story."
     }
   },
   "legal": {
-    "updated": "Cập nhật lần cuối: 20 tháng 11 năm 2026",
+    "updated": "Cập nhật lần cuối: 24 tháng 11 năm 2026",
     "contact": "Liên hệ: {email}",
     "terms": {
       "title": "Điều khoản sử dụng",
@@ -574,6 +605,10 @@
         {
           "title": "Liên kết bạn dán",
           "body": "Liên kết chỉ dùng để tìm tệp bạn yêu cầu. Nó không được lưu và không được ghi vào nhật ký của chúng tôi. Khi bạn dán liên kết ở trang chủ, trình duyệt giữ nó trong chốc lát để mở đúng công cụ và xóa ngay khi công cụ đã đọc."
+        },
+        {
+          "title": "Nút tải story Instagram",
+          "body": "Nút MostSaver chạy trong trình duyệt của bạn trên instagram.com, với phiên đăng nhập bạn đã có ở đó, và chỉ đọc story bạn đã mở. Nút mang các liên kết tệp của story về trong phần địa chỉ mà trình duyệt không bao giờ gửi tới máy chủ, và trang sẽ xóa chúng khỏi thanh địa chỉ sau khi đọc. Các tệp được tải thẳng từ máy chủ của Instagram. Mật khẩu, phiên đăng nhập và tài khoản của bạn không bao giờ đến MostSaver."
         },
         {
           "title": "Tệp",

@@ -38,7 +38,7 @@
       },
       {
         "q": "Musím se přihlásit ke svým účtům?",
-        "a": "Nikdy. MostSaver pracuje jen s veřejnými odkazy, takže nepotřebuje váš účet ani heslo."
+        "a": "Jen u příběhů z Instagramu, a jen na samotném Instagramu, který je ukazuje výhradně přihlášeným účtům. MostSaver po vás nikdy nechce heslo ani účet."
       },
       {
         "q": "Uchováváte odkazy nebo soubory?",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Bez účtu",
-        "body": "Jen veřejné odkazy: vaše účty na sociálních sítích se nikdy nepoužijí."
+        "body": "Jen veřejný obsah. MostSaver po vás nikdy nechce heslo a nikdy nedostane vaše přihlášení."
       },
       {
         "title": "Nic neuchováváme",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Stahování z Instagramu",
-      "hubLead": "Fotky, celé karusely a reels z veřejných účtů. Vyberte, co si chcete nechat.",
+      "hubLead": "Fotky, celé karusely, reels a příběhy z veřejných účtů. Vyberte, co si chcete nechat.",
       "metaTitle": "Stahování z Instagramu: fotky a reels | MostSaver",
-      "metaDescription": "Nástroje MostSaver pro Instagram: stahujte fotky a karusely celé nebo po částech a reels jako MP4 se zvukem. Zdarma a bez přihlášení k Instagramu."
+      "metaDescription": "Nástroje MostSaver pro Instagram: fotky a karusely celé nebo po částech, reels jako MP4 se zvukem a veřejné příběhy s tlačítkem MostSaver. Zdarma."
     },
     "facebook": {
       "hubTitle": "Stahování z Facebooku",
@@ -226,7 +226,7 @@
       "faq": [
         {
           "q": "Používá se ke stažení příběhu můj účet?",
-          "a": "Ne. MostSaver nikdy nechce přihlášení, takže váš účet při stahování nehraje žádnou roli."
+          "a": "Ne. Příběhy z TikToku se stahují bez přihlášení, takže váš účet v tom nehraje žádnou roli."
         },
         {
           "q": "Kolik mám času na uložení příběhu?",
@@ -410,38 +410,40 @@
       "navName": "Příběhy z Instagramu",
       "cardBlurb": "Veřejné příběhy, fotka nebo video",
       "metaTitle": "Stáhnout příběh z Instagramu | MostSaver",
-      "metaDescription": "Stahujte příběhy z Instagramu z veřejných účtů jako video nebo fotku, dokud jsou dostupné. Vložte odkaz na příběh a uložte ho úplně bez přihlášení.",
+      "metaDescription": "Ukládejte veřejné příběhy z Instagramu jako video nebo fotku tlačítkem MostSaver. Funguje ve vašem přihlášeném prohlížeči a nikdy nevidí vaše heslo.",
       "h1": "Stahujte příběhy z Instagramu",
-      "lead": "Uložte si příběh z veřejného účtu na Instagramu, fotku nebo video, dokud je dostupný, pomocí odkazu na ten příběh.",
+      "lead": "Uložte si příběh z veřejného účtu na Instagramu, video nebo fotku, tlačítkem MostSaver. Přečte příběh ve vašem vlastním prohlížeči, kde jste k Instagramu přihlášeni.",
       "steps": [
-        "Otevřete příběh, klepněte na tři tečky a zvolte Kopírovat odkaz.",
-        "Vložte odkaz sem a klepněte na Stáhnout.",
-        "Uložte příběh do svého zařízení."
+        "Uložte si tlačítko MostSaver do záložek: přetáhněte ho na lištu záložek, nebo na telefonu zkopírujte jeho kód do záložky.",
+        "Otevřete příběh na instagram.com, kde jste přihlášeni, a otevřete záložku MostSaver.",
+        "MostSaver se otevře s připraveným příběhem: stáhněte video nebo fotku."
       ],
       "supports": [
-        "Příběhy z veřejných účtů, které jsou stále dostupné",
-        "Foto i video příběhy"
+        "Příběhy z veřejných účtů, které jsou stále zveřejněné",
+        "Video i foto příběhy v největší velikosti, kterou Instagram nabízí",
+        "Jakýkoli prohlížeč, ve kterém se přihlásíte na instagram.com, na počítači i na telefonu"
       ],
       "limits": [
         "Příběhy ze soukromých účtů nebo pro Blízké přátele",
-        "Výběry a vypršené příběhy"
+        "Výběry a vypršené příběhy",
+        "Aplikace Instagram: otevřete příběh raději v prohlížeči"
       ],
       "faq": [
         {
-          "q": "Můžu stáhnout příběhy pro Blízké přátele?",
-          "a": "Ne. Vidí je jen vybraný seznam lidí, takže nejsou veřejné."
+          "q": "Proč je potřeba přihlášení k Instagramu?",
+          "a": "Instagram ukazuje příběhy jen přihlášeným účtům. Tlačítko využije přihlášení, které už máte v prohlížeči otevřené, a přinese jen soubory příběhu: vaše heslo ani účet se k MostSaver nikdy nedostanou."
         },
         {
-          "q": "Potřebuji účet na Instagramu?",
-          "a": "Ne. Nikam se nepřihlašujete; stačí vám odkaz na příběh."
+          "q": "Funguje to na telefonu?",
+          "a": "Ano, v prohlížeči, ne v aplikaci Instagram: zkopírujte kód tlačítka, uložte ho jako záložku, přihlaste se na instagram.com a otevřete záložku na příběhu. V Chromu pro Android napište do adresního řádku MostSaver a vyberte záložku."
         },
         {
-          "q": "Proč nefunguje starý odkaz na příběh?",
-          "a": "Příběhy vyprší po 24 hodinách, pokud je autor neuloží do výběru. Po vypršení už odkaz k souboru nevede."
+          "q": "Můžu stáhnout příběhy pro Blízké přátele nebo ze soukromých účtů?",
+          "a": "Ne. I když je vidíte, nejsou veřejné, takže je tlačítko nestáhne."
         },
         {
-          "q": "Můžu stáhnout všechny příběhy z profilu najednou?",
-          "a": "Zatím ne. Každý příběh se stahuje z vlastního odkazu."
+          "q": "Uvidí mě autor mezi diváky příběhu?",
+          "a": "Ano, pokud ho otevřete na Instagramu: objevíte se mezi diváky, stejně jako v aplikaci. Samotné tlačítko k tomu nic nepřidá."
         }
       ]
     },
@@ -529,11 +531,40 @@
       "rate_limited": "Příliš mnoho požadavků v krátké době. Počkejte minutu a zkuste to znovu.",
       "engine_down": "Služba stahování teď neodpovídá. Zkuste to znovu za pár minut.",
       "tool_disabled": "Tento nástroj je dočasně nedostupný. Pracujeme na tom.",
-      "unsupported": "Tento druh odkazu tu zatím stáhnout nejde."
+      "unsupported": "Tento druh odkazu tu zatím stáhnout nejde.",
+      "login_required": "Instagram ukazuje příběhy jen přihlášeným účtům, proto se stahují tlačítkem MostSaver."
+    }
+  },
+  "storyButton": {
+    "title": "Instagram vyžaduje přihlášení",
+    "body": "Instagram ukazuje příběhy jen přihlášeným účtům. Tlačítko MostSaver přečte příběh ve vašem prohlížeči, s vaším vlastním přihlášením, a přinese ho sem.",
+    "steps": [
+      "Uložte si toto tlačítko do záložek.",
+      "Otevřete příběh na instagram.com, kde jste přihlášeni ke svému účtu.",
+      "Otevřete záložku MostSaver: vrátíte se sem s příběhem připraveným ke stažení."
+    ],
+    "dragHint": "Přetáhněte ho na lištu záložek. Pokud ji nevidíte, zobrazte ji zkratkou Ctrl+Shift+B (⌘+Shift+B na Macu).",
+    "phoneHint": "Na telefonu: zkopírujte kód, přidejte libovolnou stránku do záložek a adresu záložky nahraďte kódem. Otevřete příběh v prohlížeči, ne v aplikaci, a klepněte na záložku. V Chromu ji najdete tak, že do adresního řádku napíšete MostSaver.",
+    "clicked": "Tlačítko raději přetáhněte na lištu záložek: používá se na příběhu, na instagram.com.",
+    "copy": "Kopírovat kód",
+    "copied": "Kód zkopírován",
+    "openStory": "Otevřít tento příběh na Instagramu",
+    "stepTitles": [
+      "Uložte tlačítko",
+      "Použijte ho na příběhu",
+      "Stáhněte"
+    ],
+    "bookmarks": "Záložky",
+    "errors": {
+      "signed_out": "Instagram nevidí vaše přihlášení. Přihlaste se na instagram.com v tomto prohlížeči a znovu použijte tlačítko na příběhu.",
+      "private": "Ten příběh je ze soukromého účtu nebo jen pro Blízké přátele. MostSaver stahuje jen veřejné příběhy.",
+      "gone": "Ten příběh už není zveřejněný: možná vypršel nebo byl smazán.",
+      "not_story": "Použijte tlačítko, když máte na instagram.com otevřený příběh.",
+      "failed": "Instagram neodpověděl podle očekávání. Za chvíli znovu použijte tlačítko na příběhu."
     }
   },
   "legal": {
-    "updated": "Naposledy aktualizováno: 20. listopadu 2026",
+    "updated": "Naposledy aktualizováno: 24. listopadu 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Podmínky užívání",
@@ -574,6 +605,10 @@
         {
           "title": "Odkazy, které vkládáte",
           "body": "Odkaz slouží jen k nalezení souboru, o který žádáte. Neukládá se ani nezapisuje do našich logů. Když vložíte odkaz na hlavní stránce, prohlížeč si ho na chvíli podrží, aby otevřel správný nástroj, a smaže ho, jakmile ho nástroj přečte."
+        },
+        {
+          "title": "Tlačítko pro příběhy z Instagramu",
+          "body": "Tlačítko MostSaver běží ve vašem prohlížeči na instagram.com, s přihlášením, které tam už máte, a čte jen příběh, který jste otevřeli. Odkazy na jeho soubory přinese v části adresy, kterou prohlížeče nikdy neposílají na server, a stránka je po přečtení smaže z adresního řádku. Soubory se stahují přímo ze serverů Instagramu. Vaše heslo, přihlášení ani účet se k MostSaver nikdy nedostanou."
         },
         {
           "title": "Soubory",
