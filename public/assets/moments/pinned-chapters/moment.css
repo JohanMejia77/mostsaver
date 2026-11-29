@@ -54,8 +54,12 @@ main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { posit
 [data-moment="pinned-chapters"].is-live .mo-pc__visual > img { width: 100%; height: 100%; aspect-ratio: auto; }
 [data-moment="pinned-chapters"].is-live .mo-pc__visual.is-on { opacity: 1; transform: none; z-index: 1; }
 [data-moment="pinned-chapters"].is-live .mo-pc__visual.is-past { transform: scale(1); }
-/* a drawn window inside a visual sits on the lit ground with a margin */
-[data-moment="pinned-chapters"] .mo-pc__visual.mo-pc__visual--lit { display: flex; align-items: center; justify-content: center; padding: clamp(16px, 4vw, 40px); background: var(--ground-bg); aspect-ratio: 4 / 3; }
+/* a drawn window inside a visual sits on the lit ground with a margin. At rest a window taller than
+   the 4:3 box grows the box instead of being cut: overflow clip keeps the round corners without making
+   a scroll container, so the box's automatic minimum height is its content; min-width 0 keeps the
+   window's widest line from widening the box (and the page) the same way. Live, the box fills the
+   shared frame and the window has to fit it. */
+[data-moment="pinned-chapters"] .mo-pc__visual.mo-pc__visual--lit { display: flex; align-items: center; justify-content: center; padding: clamp(16px, 4vw, 40px); background: var(--ground-bg); aspect-ratio: 4 / 3; overflow: clip; min-width: 0; }
 @media print {
   [data-moment="pinned-chapters"].is-live { height: auto; }
   main [data-moment="pinned-chapters"][data-moment].is-live > .mo-pc__grid { position: static; height: auto; display: block; overflow: visible; }   /* same selector as the live rule, so print wins: nothing clips */

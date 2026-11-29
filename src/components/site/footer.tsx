@@ -32,7 +32,7 @@ export function SiteFooter({
 }) {
   return (
     <footer className="closing section" style={style} aria-labelledby="close-h">
-      <div className="wrap grid h-full content-between gap-16">
+      <div className="wrap grid h-full content-between gap-16 lg:gap-24">
         <div className="grid max-w-3xl gap-8">
           <h2 id="close-h" className="t-display">
             {dict.close.title}

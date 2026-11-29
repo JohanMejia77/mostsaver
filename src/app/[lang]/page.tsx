@@ -138,8 +138,11 @@ export default async function LandingPage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* the page's dealt moment, liquid-type: the statement ripples under a pointer */}
-      <section className="section" id="promise" data-moment="liquid-type" aria-labelledby="promise-h">
+      {/* the page's dealt moment, liquid-type: the statement ripples under a pointer.
+          From 1024px it is a screen with the statement centred; below, a section is
+          only at least a screen and the statement would sit on top of an empty band,
+          so there it is as tall as what it holds */}
+      <section className="section max-lg:min-h-0" id="promise" data-moment="liquid-type" aria-labelledby="promise-h">
         <div className="wrap grid h-full content-center gap-8">
           <h2 id="promise-h" className="mo-lt__type t-gradient text-[clamp(3rem,1.6rem+7vw,8.5rem)] font-normal leading-[0.98] tracking-[-0.045em]">
             {dict.landing.statement}

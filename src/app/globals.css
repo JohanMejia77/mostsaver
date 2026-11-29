@@ -238,6 +238,32 @@
     padding-top: var(--padb);
   }
 }
+/* The closing and the section before it end at their content's height, at
+   every width. As screens (at least one below 1024px, exactly one from there)
+   a short one left empty bands above the statement and below the legal row,
+   and from 1024px a short window let the last section's content run under the
+   closing. ("footer." keeps the closing ahead of the phone rule above.) That
+   section already leaves its foot, so from 1024px the closing's own top is
+   just half a foot. A network's page is only its hero: there the hero ends at
+   its tiles too, with a section's foot below its last row. */
+main > .section:last-child,
+footer.section.closing,
+main > .hero--grow:last-child {
+  min-height: 0;
+}
+main > .hero--grow:last-child {
+  --hero-bottom: var(--padb);
+  height: auto;
+}
+@media (min-width: 1024px) {
+  main > .section:last-child,
+  .closing {
+    height: auto;
+  }
+  .closing {
+    padding-top: calc(var(--padb) / 2);
+  }
+}
 
 .hero {
   position: relative;
