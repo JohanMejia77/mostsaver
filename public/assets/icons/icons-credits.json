@@ -21,7 +21,8 @@
     "licence": "CC0-1.0",
     "url": "https://github.com/gilbarbara/logos",
     "trademark": true,
-    "markUrl": "https://instagram.com/"
+    "markUrl": "https://instagram.com/",
+    "colour": "the source glyph is one colour (#0A0A08); filled here with Instagram's brand gradient, so do not re-fetch over it"
   },
   {
     "file": "tiktok-icon.svg",
