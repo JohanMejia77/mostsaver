@@ -16,9 +16,9 @@ import {
 } from "./registry";
 
 describe("registry", () => {
-  test("hay 9 herramientas y 8 live", () => {
+  test("hay 9 herramientas, todas live", () => {
     expect(TOOLS).toHaveLength(9);
-    expect(liveTools()).toHaveLength(8);
+    expect(liveTools()).toHaveLength(9);
   });
 
   test("TikTok usa el servicio yt-dlp para videos, fotos e historias; el resto sigue en Cobalt", () => {
@@ -29,23 +29,24 @@ describe("registry", () => {
     expect(getTool("x-video").engine).toBe("cobalt");
   });
 
-  test("las historias de Instagram las lee el navegador del visitante, con el botón MostSaver", () => {
+  test("las historias de Instagram y de Facebook las lee el navegador del visitante, con el botón MostSaver", () => {
     expect(getTool("instagram-story")).toMatchObject({ engine: "browser", status: "live" });
-    expect(TOOLS.filter((t) => t.engine === "browser").map((t) => t.id)).toEqual(["instagram-story"]);
+    expect(getTool("facebook-story")).toMatchObject({ engine: "browser", status: "live" });
+    expect(TOOLS.filter((t) => t.engine === "browser").map((t) => t.id)).toEqual(["facebook-story", "instagram-story"]);
   });
 
   test("TikTok: videos, fotos e historias activos", () => {
     expect(liveTools("tiktok").map((t) => t.id)).toEqual(["tiktok-video", "tiktok-photo", "tiktok-story"]);
   });
 
-  test("de las tres herramientas de historias, solo la de Facebook sigue oculta", () => {
+  test("las tres herramientas de historias están publicadas", () => {
     const stories = TOOLS.filter((t) => t.kind === "story");
     expect(stories.map((t) => t.id).sort()).toEqual([
       "facebook-story",
       "instagram-story",
       "tiktok-story",
     ]);
-    expect(stories.filter((t) => t.status === "hidden").map((t) => t.id)).toEqual(["facebook-story"]);
+    expect(stories.every((t) => t.status === "live")).toBe(true);
   });
 
   test("rutas localizadas", () => {
@@ -61,7 +62,7 @@ describe("registry", () => {
     expect(legalPath("en", LEGAL_PAGES[1])).toBe("/en/privacy");
   });
 
-  test("findTool ignora las ocultas", () => {
+  test("findTool encuentra cada herramienta live por su slug en el idioma", () => {
     expect(findTool("es", "instagram", "descargar-fotos")?.id).toBe(
       "instagram-photo",
     );
@@ -74,7 +75,9 @@ describe("registry", () => {
     );
     expect(findTool("es", "instagram", "descargar-historias")?.id).toBe("instagram-story");
     expect(findTool("en", "instagram", "story-downloader")?.id).toBe("instagram-story");
-    expect(findTool("es", "facebook", "descargar-historias")).toBeUndefined();
+    expect(findTool("es", "facebook", "descargar-historias")?.id).toBe("facebook-story");
+    expect(findTool("en", "facebook", "story-downloader")?.id).toBe("facebook-story");
+    expect(findTool("es", "facebook", "story-downloader")).toBeUndefined();
     expect(findTool("en", "instagram", "descargar-fotos")).toBeUndefined();
     expect(findTool("es", "nope", "descargar-fotos")).toBeUndefined();
   });
@@ -98,8 +101,8 @@ describe("registry", () => {
   test("hub solo con 2+ herramientas live", () => {
     expect(networkHasHub("tiktok")).toBe(true);
     expect(networkHasHub("instagram")).toBe(true);
+    expect(networkHasHub("facebook")).toBe(true);
     expect(networkHasHub("x")).toBe(false);
-    expect(networkHasHub("facebook")).toBe(false);
   });
 
   test("resolveSection distingue red y legal", () => {

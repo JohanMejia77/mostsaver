@@ -30,9 +30,10 @@ export type ToolId =
 
 /**
  * `browser` is no server engine: the visitor's own browser reads the content
- * with the MostSaver button (Instagram stories), so the server only says so.
+ * with the MostSaver button (Instagram and Facebook stories), so the server
+ * only says so.
  */
-export type EngineId = "cobalt" | "stories" | "ytdlp" | "browser";
+export type EngineId = "cobalt" | "ytdlp" | "browser";
 
 export type ToolStatus = "live" | "hidden";
 

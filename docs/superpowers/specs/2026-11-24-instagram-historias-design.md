@@ -76,8 +76,11 @@ entregando solo contenido público.
 
 ### El botón (un marcador)
 
-- Código propio y autocontenido (`src/lib/instagram/story-button.ts`). No
-  carga scripts: la CSP de Instagram los bloquearía.
+- Código propio y autocontenido (~~`src/lib/instagram/story-button.ts`~~
+  `src/lib/story-button/instagram.ts` desde el 2026-11-29, cuando el mismo
+  botón pasó a leer también las historias de Facebook:
+  `2026-11-29-facebook-historias-design.md`). No carga scripts: la CSP de
+  Instagram los bloquearía.
 - En `instagram.com/stories/{usuario}/{id}/` pide la página de historias de
   la cuenta (para su id) y la consulta GraphQL de la propia web, con la sesión
   del navegador y los tokens de la página. El id del documento y las
@@ -138,7 +141,8 @@ nunca pide la contraseña ni recibe la sesión.
 
 ## Verificación (24 de noviembre)
 
-- Unitarias (`src/lib/instagram/story-button.test.ts`): el código real del
+- Unitarias (`src/lib/instagram/story-button.test.ts`, hoy
+  `src/lib/story-button/instagram.test.ts`): el código real del
   botón, ejecutado contra una página de Instagram simulada, y la validación
   del fragmento. e2e: las cuatro pruebas nuevas pasan. Las dos que fallan
   (`/` con `Accept-Language: fr` y el cambio de idioma) ya fallaban desde que

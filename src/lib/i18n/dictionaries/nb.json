@@ -38,7 +38,7 @@
       },
       {
         "q": "Må jeg logge inn på kontoene mine?",
-        "a": "Bare for Instagram-stories, og bare på selve Instagram, som viser dem kun til innloggede kontoer. MostSaver ber aldri om passordet eller kontoen din."
+        "a": "Bare for stories på Instagram og Facebook, og bare på selve disse nettstedene, som viser dem kun til innloggede kontoer. MostSaver ber aldri om passordet eller kontoen din."
       },
       {
         "q": "Lagrer dere lenkene eller filene?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Nedlastere for Facebook",
-      "hubLead": "Offentlige videoer og reels fra Facebook, i formatet nettverket leverer.",
-      "metaTitle": "Facebook-nedlaster: videoer og reels | MostSaver",
-      "metaDescription": "MostSaver-verktøy for Facebook: last ned offentlige videoer og reels som MP4, i HD når det finnes. Fungerer også med fb.watch-lenker. Gratis, uten konto."
+      "hubLead": "Offentlige videoer og reels, og stories som sider og profiler deler offentlig, i formatene Facebook leverer.",
+      "metaTitle": "Facebook-nedlaster: videoer, reels og stories | MostSaver",
+      "metaDescription": "MostSaver-verktøy for Facebook: offentlige videoer og reels som MP4, i HD når det finnes, og offentlige stories med MostSaver-knappen. Gratis."
     },
     "x": {
       "hubTitle": "Nedlastere for X (Twitter)",
@@ -288,38 +288,40 @@
       "navName": "Facebook-stories",
       "cardBlurb": "Offentlige stories, før de utløper",
       "metaTitle": "Last ned Facebook-stories | MostSaver",
-      "metaDescription": "Lagre offentlige Facebook-stories som video eller bilde før de forsvinner. Lim inn lenken til storyen og last den ned på sekunder, uten innlogging.",
+      "metaDescription": "Lagre offentlige Facebook-stories fra sider og profiler med MostSaver-knappen: HD-video med lyd eller hele bildet, rett fra nettleseren din.",
       "h1": "Last ned Facebook-stories",
-      "lead": "Last ned en Facebook-story som skaperen har delt offentlig, som video eller bilde, før de 24 timene er gått.",
+      "lead": "Lagre en offentlig Facebook-story fra en side eller profil som video med lyd eller som bilde. MostSaver-knappen henter den i nettleseren din, der du allerede er logget inn på Facebook.",
       "steps": [
-        "Åpne storyen på Facebook og kopier lenken fra adressefeltet eller Del-menyen.",
-        "Lim den inn her og trykk på Last ned.",
-        "Lagre hver del av storyen du vil beholde."
+        "Legg MostSaver-knappen i bokmerkelinjen; på mobilen lagrer du heller koden som et bokmerke.",
+        "Logg inn på facebook.com, åpne storyen og bruk knappen mens den spilles.",
+        "Tilbake på MostSaver laster du ned videoen eller bildet fra storyen."
       ],
       "supports": [
-        "Stories som sider og profiler har delt offentlig",
-        "Video- og bildestories"
+        "Offentlige stories fra sider og profiler, så lenge de er ute",
+        "Videostories i HD med lyd og bildestories i full størrelse",
+        "Datamaskiner, og nettlesere på mobil med skrivebordsversjonen slått på"
       ],
       "limits": [
-        "Stories bare for venner eller egne lister",
-        "Utløpte eller slettede stories"
+        "Stories for venner, egne lister, nære venner eller abonnenter",
+        "Stories med bare tekst og stories eldre enn 24 timer",
+        "Facebook-appen og Facebooks mobilside"
       ],
       "faq": [
         {
+          "q": "Må jeg være logget inn på Facebook?",
+          "a": "Ja, fordi Facebook viser stories bare til innloggede kontoer. Knappen jobber med økten nettleseren din allerede har: MostSaver ber aldri om Facebook-passordet ditt og får aldri økten din."
+        },
+        {
+          "q": "Hvordan bruker jeg den på mobilen?",
+          "a": "Åpne Facebook i nettleseren på mobilen med skrivebordsversjonen slått på, fordi mobilsiden ikke laster inn filene til storyen. Lagre koden til knappen som bokmerke, åpne storyen og trykk på bokmerket. Facebook-appen åpner ikke bokmerker."
+        },
+        {
           "q": "Hvilke Facebook-stories kan jeg laste ned?",
-          "a": "Bare stories der publikum er satt til Offentlig. Stories som bare venner ser, forblir private."
+          "a": "Bare de som den som la dem ut har delt som offentlige, med en globus ved siden av klokkeslettet. Stories for venner, egne lister, nære venner eller abonnenter forblir private, selv om du kan se dem."
         },
         {
-          "q": "Kan jeg laste ned alle delene av en story på én gang?",
-          "a": "Når en story har flere deler, vises de i en liste så du kan lagre én eller alle."
-        },
-        {
-          "q": "Brukes Facebook-kontoen min?",
-          "a": "Nei. Du logger aldri inn på MostSaver, så ingenting er knyttet til kontoen din."
-        },
-        {
-          "q": "Hvordan kopierer jeg en story-lenke på mobilen?",
-          "a": "Åpne storyen, trykk på de tre prikkene eller Del og velg Kopier lenke. På en datamaskin kopierer du den fra adressefeltet."
+          "q": "Dukker jeg opp blant dem som har sett storyen?",
+          "a": "Facebook teller en visning når du åpner storyen, som i appen, så du kan dukke opp blant seerne. Knappen leser bare det som allerede er på skjermen din, og legger ikke til noe."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "Nedlastingstjenesten svarer ikke akkurat nå. Prøv igjen om noen minutter.",
       "tool_disabled": "Dette verktøyet er midlertidig utilgjengelig. Vi jobber med saken.",
       "unsupported": "Denne typen lenke kan ikke lastes ned her ennå.",
-      "login_required": "Instagram viser stories bare til innloggede kontoer, så de lastes ned med MostSaver-knappen."
+      "login_required": "{network} viser stories bare til innloggede kontoer, så de lastes ned med MostSaver-knappen."
     }
   },
   "storyButton": {
-    "title": "Instagram ber deg logge inn",
-    "body": "Instagram viser stories bare til innloggede kontoer. MostSaver-knappen leser storyen i nettleseren din, med din egen økt, og tar den med hit.",
-    "steps": [
-      "Lagre denne knappen i bokmerkene dine.",
-      "Åpne storyen på instagram.com, logget inn på kontoen din.",
-      "Åpne bokmerket MostSaver: du kommer tilbake hit med storyen klar til nedlasting."
-    ],
     "dragHint": "Dra den til bokmerkelinjen. Ser du ikke linjen, kan du vise den med Ctrl+Shift+B (⌘+Shift+B på Mac).",
-    "phoneHint": "På mobilen: kopier koden, lag et bokmerke for en hvilken som helst side og bytt bokmerkets adresse med koden. Åpne storyen i nettleseren, ikke i appen, og trykk på bokmerket. I Chrome skriver du MostSaver i adressefeltet for å finne det.",
-    "clicked": "Dra heller knappen til bokmerkelinjen: den brukes på storyen, på instagram.com.",
     "copy": "Kopier koden",
     "copied": "Koden er kopiert",
-    "openStory": "Åpne denne storyen på Instagram",
     "stepTitles": [
       "Lagre knappen",
       "Bruk den på storyen",
       "Last ned"
     ],
     "bookmarks": "Bokmerker",
-    "errors": {
-      "signed_out": "Instagram ser deg ikke som innlogget. Logg inn på instagram.com i denne nettleseren og bruk knappen på storyen igjen.",
-      "private": "Denne storyen er fra en privat konto eller bare for Nære venner. MostSaver laster bare ned offentlige stories.",
-      "gone": "Denne storyen er ikke lenger ute: den kan ha utløpt eller blitt slettet.",
-      "not_story": "Bruk knappen mens en story er åpen på instagram.com.",
-      "failed": "Instagram svarte ikke som ventet. Bruk knappen på storyen igjen om et øyeblikk."
+    "instagram": {
+      "title": "Instagram ber deg logge inn",
+      "body": "Instagram viser stories bare til innloggede kontoer. MostSaver-knappen leser storyen i nettleseren din, med din egen økt, og tar den med hit.",
+      "steps": [
+        "Lagre denne knappen i bokmerkene dine.",
+        "Åpne storyen på instagram.com, logget inn på kontoen din.",
+        "Åpne bokmerket MostSaver: du kommer tilbake hit med storyen klar til nedlasting."
+      ],
+      "phoneHint": "På mobilen: kopier koden, lag et bokmerke for en hvilken som helst side og bytt bokmerkets adresse med koden. Åpne storyen i nettleseren, ikke i appen, og trykk på bokmerket. I Chrome skriver du MostSaver i adressefeltet for å finne det.",
+      "clicked": "Dra heller knappen til bokmerkelinjen: den brukes på storyen, på instagram.com.",
+      "openStory": "Åpne denne storyen på Instagram",
+      "errors": {
+        "signed_out": "Instagram ser deg ikke som innlogget. Logg inn på instagram.com i denne nettleseren og bruk knappen på storyen igjen.",
+        "private": "Denne storyen er fra en privat konto eller bare for Nære venner. MostSaver laster bare ned offentlige stories.",
+        "gone": "Denne storyen er ikke lenger ute: den kan ha utløpt eller blitt slettet.",
+        "not_story": "Bruk knappen mens en story er åpen på instagram.com.",
+        "failed": "Instagram svarte ikke som ventet. Bruk knappen på storyen igjen om et øyeblikk."
+      }
+    },
+    "facebook": {
+      "title": "Facebook ber deg logge inn",
+      "body": "Facebook viser stories bare til folk som er logget inn på en konto. MostSaver-knappen henter storyen på skjermen din, med økten som allerede er åpen i denne nettleseren, og tar den med hit.",
+      "steps": [
+        "Lagre denne knappen i bokmerkene dine: den samme virker på Facebook og Instagram.",
+        "Åpne storyen på facebook.com, logget inn på kontoen din.",
+        "Åpne bokmerket MostSaver mens storyen spilles: du kommer tilbake hit med den klar til nedlasting."
+      ],
+      "phoneHint": "På mobilen: kopier koden, lag et bokmerke for en hvilken som helst side og bytt bokmerkets adresse med koden. Slå på skrivebordsversjonen i nettlesermenyen, åpne storyen på facebook.com og trykk på bokmerket. I Chrome skriver du MostSaver i adressefeltet for å finne det.",
+      "clicked": "Denne knappen hører hjemme i bokmerkelinjen: dra den dit og bruk den på storyen, på facebook.com.",
+      "openStory": "Åpne denne storyen på Facebook",
+      "errors": {
+        "signed_out": "Facebook ser deg ikke som innlogget. Logg inn på facebook.com i denne nettleseren og bruk knappen på storyen igjen.",
+        "private": "Denne storyen er ikke offentlig: den som la den ut delte den med venner, en egen liste, nære venner eller abonnenter. MostSaver laster bare ned offentlige stories.",
+        "gone": "Denne storyen er ikke der lenger: de 24 timene kan ha gått, eller den er slettet.",
+        "not_story": "Bruk knappen mens en story er åpen på facebook.com.",
+        "no_media": "Denne storyen består bare av tekst, så det finnes ikke noe bilde eller video å laste ned.",
+        "desktop_site": "Facebook åpnet mobilsiden sin, som ikke har storyen. Slå på skrivebordsversjonen i nettlesermenyen og bruk knappen på storyen igjen.",
+        "failed": "Facebook svarte ikke som ventet. Bruk knappen på storyen igjen om et øyeblikk."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "En lenke brukes bare til å finne filen du ba om. Den lagres ikke og skrives ikke til loggene våre. Når du limer inn en lenke på forsiden, holder nettleseren på den et øyeblikk for å åpne riktig verktøy og sletter den så snart verktøyet har lest den."
         },
         {
-          "title": "Knappen for Instagram-stories",
-          "body": "MostSaver-knappen kjører i nettleseren din på instagram.com, med økten du allerede har der, og leser bare storyen du åpnet. Lenkene til filene tar den med tilbake i den delen av adressen som nettlesere aldri sender til en server, og siden sletter dem fra adressefeltet når de er lest. Filene lastes ned direkte fra Instagrams servere. Passordet, økten og kontoen din når aldri MostSaver."
+          "title": "MostSaver-knappen for stories",
+          "body": "MostSaver-knappen kjører i nettleseren din på instagram.com eller facebook.com, med økten du allerede har der, og leser bare storyen du har åpen. Lenkene til filene tar den med tilbake i den delen av adressen som nettlesere aldri sender til en server, og siden sletter dem fra adressefeltet når de er lest. Filene lastes ned direkte fra serverne til Instagram eller Facebook. Passordet, økten og kontoen din når aldri MostSaver."
         },
         {
           "title": "Filer",

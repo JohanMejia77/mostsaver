@@ -11,13 +11,14 @@ test("/ redirige según Accept-Language", async ({ request }) => {
   expect(da.headers().location).toMatch(/\/en$/);
 });
 
-test("la landing enlaza las 8 herramientas live y ninguna oculta", async ({ page }) => {
+test("la landing enlaza las 9 herramientas live", async ({ page }) => {
   await page.goto("/es");
   const cards = page.locator("#tools a");
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(9);
   const hrefs = await cards.evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
-  // Of the story tools, TikTok's and Instagram's are published; Facebook's stays hidden.
+  // The three story tools are published: TikTok's, Instagram's and Facebook's.
   expect(hrefs.filter((h) => h.includes("historias")).sort()).toEqual([
+    "/es/facebook/descargar-historias",
     "/es/instagram/descargar-historias",
     "/es/tiktok/descargar-historias",
   ]);
@@ -31,7 +32,7 @@ test("la portada lleva a cada red publicada, con el campo y el botón a la vista
   expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual([
     "/es/tiktok",
     "/es/instagram",
-    "/es/facebook/descargar-videos",
+    "/es/facebook",
     "/es/x/descargar-videos",
   ]);
   await expect(links.first()).toHaveAccessibleName("TikTok");
@@ -41,8 +42,8 @@ test("la portada lleva a cada red publicada, con el campo y el botón a la vista
   }
 });
 
-test("una herramienta oculta da 404", async ({ page }) => {
-  for (const path of ["/es/facebook/descargar-historias", "/en/facebook/story-downloader"]) {
+test("una herramienta que no existe da 404", async ({ page }) => {
+  for (const path of ["/es/facebook/descargar-fotos", "/en/x/story-downloader", "/es/facebook/story-downloader"]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);
   }
@@ -51,8 +52,14 @@ test("una herramienta oculta da 404", async ({ page }) => {
 test("las redes con una sola herramienta redirigen a ella", async ({ page }) => {
   await page.goto("/es/x");
   await expect(page).toHaveURL(/\/es\/x\/descargar-videos$/);
-  await page.goto("/es/facebook");
-  await expect(page).toHaveURL(/\/es\/facebook\/descargar-videos$/);
+});
+
+test("Facebook tiene su hub con videos e historias", async ({ page }) => {
+  const response = await page.goto("/es/facebook");
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/es\/facebook$/);
+  const hrefs = await page.locator("main a").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  expect(hrefs).toEqual(expect.arrayContaining(["/es/facebook/descargar-videos", "/es/facebook/descargar-historias"]));
 });
 
 test("TikTok tiene su hub con videos, fotos e historias", async ({ page }) => {

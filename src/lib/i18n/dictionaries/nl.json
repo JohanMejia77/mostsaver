@@ -38,7 +38,7 @@
       },
       {
         "q": "Moet ik inloggen op mijn accounts?",
-        "a": "Alleen voor Instagram-stories, en alleen op Instagram zelf, dat ze uitsluitend aan ingelogde accounts toont. MostSaver vraagt nooit om je wachtwoord of je account."
+        "a": "Alleen voor Instagram- en Facebook-stories, en alleen op die sites zelf, die ze uitsluitend aan ingelogde accounts tonen. MostSaver vraagt nooit om je wachtwoord of je account."
       },
       {
         "q": "Bewaren jullie de links of bestanden?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Facebook-downloaders",
-      "hubLead": "Openbare video's en reels van Facebook, in het formaat dat het netwerk levert.",
-      "metaTitle": "Facebook-downloader: video's en reels | MostSaver",
-      "metaDescription": "MostSaver-tools voor Facebook: download openbare video's en reels als MP4, in HD als die bestaat. Werkt ook met fb.watch-links. Gratis en zonder account."
+      "hubLead": "Openbare video's en reels, en de stories die pagina's en profielen openbaar delen, in de formaten die Facebook levert.",
+      "metaTitle": "Facebook-downloader: video's, reels en stories | MostSaver",
+      "metaDescription": "MostSaver-tools voor Facebook: openbare video's en reels als MP4, in HD als die bestaat, en openbare stories met de MostSaver-knop. Gratis en zonder app."
     },
     "x": {
       "hubTitle": "X (Twitter)-downloaders",
@@ -288,38 +288,40 @@
       "navName": "Facebook-stories",
       "cardBlurb": "Openbare stories, voordat ze verlopen",
       "metaTitle": "Facebook-stories downloaden | MostSaver",
-      "metaDescription": "Bewaar openbare Facebook-stories als video of foto voordat ze verdwijnen. Plak de storylink en download hem in seconden, zonder in te loggen op je account.",
+      "metaDescription": "Bewaar openbare Facebook-stories van pagina's en profielen met de MostSaver-knop: HD-video met geluid of de hele foto, gewoon in je eigen browser.",
       "h1": "Facebook-stories downloaden",
-      "lead": "Download een Facebook-story die de maker openbaar heeft gedeeld, als video of afbeelding, voordat de 24 uur om zijn.",
+      "lead": "Bewaar een openbare Facebook-story van een pagina of profiel als video met geluid of als foto. De MostSaver-knop pikt hem op in je browser, waar je al bij Facebook bent ingelogd.",
       "steps": [
-        "Open de story op Facebook en kopieer de link uit de adresbalk of het menu Delen.",
-        "Plak hem hier en tik op Downloaden.",
-        "Bewaar elk deel van de story dat je wilt houden."
+        "Zet de MostSaver-knop in je bladwijzerbalk; bewaar op je telefoon in plaats daarvan de code als bladwijzer.",
+        "Log in op facebook.com, open de story en gebruik de knop terwijl hij speelt.",
+        "Terug op MostSaver download je de video of de foto van de story."
       ],
       "supports": [
-        "Stories die pagina's en profielen openbaar delen",
-        "Video- en fotostories"
+        "Openbare stories van pagina's en profielen, zolang ze online staan",
+        "Videostories in HD met geluid en fotostories op volledig formaat",
+        "Computers, en telefoonbrowsers met de desktopversie aan"
       ],
       "limits": [
-        "Stories alleen voor vrienden of aangepaste lijsten",
-        "Verlopen of verwijderde stories"
+        "Stories voor vrienden, aangepaste lijsten, goede vrienden of abonnees",
+        "Stories met alleen tekst en stories ouder dan 24 uur",
+        "De Facebook-app en de telefoonsite van Facebook"
       ],
       "faq": [
         {
+          "q": "Moet ik ingelogd zijn op Facebook?",
+          "a": "Ja, want Facebook toont stories alleen aan ingelogde accounts. De knop werkt met de sessie die je browser al heeft: MostSaver vraagt nooit om je Facebook-wachtwoord en krijgt je sessie nooit."
+        },
+        {
+          "q": "Hoe gebruik ik hem op mijn telefoon?",
+          "a": "Open Facebook in de browser van je telefoon met de desktopversie aan, want de telefoonsite van Facebook laadt de bestanden van de story niet. Bewaar de code van de knop als bladwijzer, open de story en tik op de bladwijzer. De Facebook-app opent geen bladwijzers."
+        },
+        {
           "q": "Welke Facebook-stories kan ik downloaden?",
-          "a": "Alleen stories waarvan het publiek op Openbaar staat. Stories die alleen vrienden zien, blijven privé."
+          "a": "Alleen stories die de maker openbaar heeft gedeeld, met een wereldbol naast de tijd. Stories voor vrienden, aangepaste lijsten, goede vrienden of abonnees blijven privé, ook als jij ze kunt bekijken."
         },
         {
-          "q": "Kan ik alle delen van een story tegelijk downloaden?",
-          "a": "Heeft een story meerdere delen, dan verschijnen ze in een lijst zodat je er één of allemaal kunt bewaren."
-        },
-        {
-          "q": "Wordt mijn Facebook-account gebruikt?",
-          "a": "Nee. Je logt nooit in op MostSaver, dus niets is aan je account gekoppeld."
-        },
-        {
-          "q": "Hoe kopieer ik een storylink op mijn telefoon?",
-          "a": "Open de story, tik op de drie puntjes of Delen en kies Link kopiëren. Op een computer kopieer je hem uit de adresbalk."
+          "q": "Sta ik tussen de kijkers van de story?",
+          "a": "Facebook telt een weergave zodra je de story opent, net als in de app, dus je kunt tussen de kijkers staan. De knop leest alleen wat al op je scherm staat en voegt niets toe."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "De downloaddienst reageert nu niet. Probeer het over een paar minuten opnieuw.",
       "tool_disabled": "Deze tool is tijdelijk niet beschikbaar. We werken eraan.",
       "unsupported": "Dit soort link kan hier nog niet worden gedownload.",
-      "login_required": "Instagram toont stories alleen aan ingelogde accounts, dus je downloadt ze met de MostSaver-knop."
+      "login_required": "{network} toont stories alleen aan ingelogde accounts, dus je downloadt ze met de MostSaver-knop."
     }
   },
   "storyButton": {
-    "title": "Instagram vraagt je in te loggen",
-    "body": "Instagram toont stories alleen aan ingelogde accounts. De MostSaver-knop leest de story in je browser, met je eigen sessie, en brengt hem hierheen terug.",
-    "steps": [
-      "Bewaar deze knop in je bladwijzers.",
-      "Open de story op instagram.com, ingelogd op je account.",
-      "Open de bladwijzer MostSaver: je komt hier terug met de story klaar om te downloaden."
-    ],
     "dragHint": "Sleep hem naar de bladwijzerbalk. Zie je die niet, toon hem dan met Ctrl+Shift+B (⌘+Shift+B op een Mac).",
-    "phoneHint": "Op je telefoon: kopieer de code, maak een bladwijzer van een willekeurige pagina en vervang het adres van de bladwijzer door de code. Open de story in de browser, niet in de app, en tik op de bladwijzer. Typ in Chrome MostSaver in de adresbalk om hem te vinden.",
-    "clicked": "Sleep de knop liever naar de bladwijzerbalk: je gebruikt hem op de story, op instagram.com.",
     "copy": "Code kopiëren",
     "copied": "Code gekopieerd",
-    "openStory": "Deze story openen op Instagram",
     "stepTitles": [
       "Bewaar de knop",
       "Gebruik hem op de story",
       "Download"
     ],
     "bookmarks": "Bladwijzers",
-    "errors": {
-      "signed_out": "Instagram ziet je niet ingelogd. Log in op instagram.com in deze browser en gebruik de knop opnieuw op de story.",
-      "private": "Die story is van een privéaccount of alleen voor Goede vrienden. MostSaver downloadt alleen openbare stories.",
-      "gone": "Die story staat niet meer online: hij is misschien verlopen of verwijderd.",
-      "not_story": "Gebruik de knop terwijl er een story open is op instagram.com.",
-      "failed": "Instagram antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op de story."
+    "instagram": {
+      "title": "Instagram vraagt je in te loggen",
+      "body": "Instagram toont stories alleen aan ingelogde accounts. De MostSaver-knop leest de story in je browser, met je eigen sessie, en brengt hem hierheen terug.",
+      "steps": [
+        "Bewaar deze knop in je bladwijzers.",
+        "Open de story op instagram.com, ingelogd op je account.",
+        "Open de bladwijzer MostSaver: je komt hier terug met de story klaar om te downloaden."
+      ],
+      "phoneHint": "Op je telefoon: kopieer de code, maak een bladwijzer van een willekeurige pagina en vervang het adres van de bladwijzer door de code. Open de story in de browser, niet in de app, en tik op de bladwijzer. Typ in Chrome MostSaver in de adresbalk om hem te vinden.",
+      "clicked": "Sleep de knop liever naar de bladwijzerbalk: je gebruikt hem op de story, op instagram.com.",
+      "openStory": "Deze story openen op Instagram",
+      "errors": {
+        "signed_out": "Instagram ziet je niet ingelogd. Log in op instagram.com in deze browser en gebruik de knop opnieuw op de story.",
+        "private": "Die story is van een privéaccount of alleen voor Goede vrienden. MostSaver downloadt alleen openbare stories.",
+        "gone": "Die story staat niet meer online: hij is misschien verlopen of verwijderd.",
+        "not_story": "Gebruik de knop terwijl er een story open is op instagram.com.",
+        "failed": "Instagram antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op de story."
+      }
+    },
+    "facebook": {
+      "title": "Facebook vraagt je in te loggen",
+      "body": "Facebook toont stories alleen aan mensen die op een account zijn ingelogd. De MostSaver-knop pikt de story op je scherm op, met de sessie die al open is in deze browser, en brengt hem hierheen.",
+      "steps": [
+        "Bewaar deze knop in je bladwijzers: dezelfde werkt op Facebook en op Instagram.",
+        "Open de story op facebook.com, ingelogd op je account.",
+        "Open de bladwijzer MostSaver terwijl de story speelt: je komt hier terug met de story klaar om te downloaden."
+      ],
+      "phoneHint": "Op je telefoon: kopieer de code, maak een bladwijzer van een willekeurige pagina en vervang het adres van de bladwijzer door de code. Zet de desktopversie aan in het menu van je browser, open de story op facebook.com en tik op de bladwijzer. Typ in Chrome MostSaver in de adresbalk om hem te vinden.",
+      "clicked": "Deze knop hoort in de bladwijzerbalk: sleep hem daarheen en gebruik hem op de story, op facebook.com.",
+      "openStory": "Deze story openen op Facebook",
+      "errors": {
+        "signed_out": "Facebook ziet je niet ingelogd. Log in op facebook.com in deze browser en gebruik de knop opnieuw op de story.",
+        "private": "Die story is niet openbaar: de maker heeft hem gedeeld met vrienden, een aangepaste lijst, goede vrienden of abonnees. MostSaver downloadt alleen openbare stories.",
+        "gone": "Die story is er niet meer: zijn 24 uur zijn misschien voorbij, of hij is verwijderd.",
+        "not_story": "Gebruik de knop terwijl er een story open is op facebook.com.",
+        "no_media": "Die story bestaat alleen uit tekst, dus er is geen foto of video om te downloaden.",
+        "desktop_site": "Facebook opende zijn telefoonsite, waar de story niet in staat. Zet de desktopversie aan in het menu van je browser en gebruik de knop opnieuw op de story.",
+        "failed": "Facebook antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op de story."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Een link wordt alleen gebruikt om het gevraagde bestand te vinden. Hij wordt niet opgeslagen en niet in onze logs geschreven. Plak je een link op de homepage, dan bewaart je browser hem even om de juiste tool te openen en wist hem zodra die tool hem leest."
         },
         {
-          "title": "De knop voor Instagram-stories",
-          "body": "De MostSaver-knop werkt in je browser op instagram.com, met de sessie die je daar al hebt, en leest alleen de story die je hebt geopend. Hij brengt de links naar de bestanden terug in het deel van het adres dat browsers nooit naar een server sturen, en de pagina wist ze uit de adresbalk zodra ze zijn gelezen. Die bestanden komen rechtstreeks van de servers van Instagram. Je wachtwoord, je sessie en je account komen nooit bij MostSaver."
+          "title": "De MostSaver-knop voor stories",
+          "body": "De MostSaver-knop werkt in je browser op instagram.com of facebook.com, met de sessie die je daar al hebt, en leest alleen de story die je hebt geopend. Hij brengt de links naar de bestanden terug in het deel van het adres dat browsers nooit naar een server sturen, en de pagina wist ze uit de adresbalk zodra ze zijn gelezen. Die bestanden komen rechtstreeks van de servers van Instagram of Facebook. Je wachtwoord, je sessie en je account komen nooit bij MostSaver."
         },
         {
           "title": "Bestanden",

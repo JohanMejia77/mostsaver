@@ -121,7 +121,7 @@ export async function resolveRequest(
     tool: engineTool,
   });
   // A story pasted in another tool still points to the story tool when it
-  // fails there (an Instagram story asks for the MostSaver button).
+  // fails there (an Instagram or Facebook story asks for the MostSaver button).
   if (result.status === "error") {
     return fail(result.code, suggestedTool !== tool.id ? suggestedTool : undefined);
   }

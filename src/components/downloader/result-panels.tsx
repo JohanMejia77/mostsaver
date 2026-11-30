@@ -33,11 +33,11 @@ const GUESSED_RATIO = 9 / 16;
 
 /**
  * One file: its picture and the download button. A video shows the picture
- * its source gives (`thumb`, an Instagram story's) or else its first frame,
- * drawn from the start of the file (see loadThumbnail); a photo shows straight
- * from its link. The picture's frame takes the file's own shape (`.picture` in
- * globals.css). Without a picture the frame folds away, and the file is still
- * shown by name and type.
+ * its source gives (`thumb`, an Instagram or Facebook story's) or else its
+ * first frame, drawn from the start of the file (see loadThumbnail); a photo
+ * shows straight from its link. The picture's frame takes the file's own shape
+ * (`.picture` in globals.css). Without a picture the frame folds away, and the
+ * file is still shown by name and type.
  */
 export function SingleResult({
   file,

@@ -1,6 +1,7 @@
 import { BookmarkGlyph, DownloadGlyph, LinkGlyph, CheckGlyph, PlayGlyph, ImageGlyph } from "@/components/downloader/glyphs";
 import { NetworkIcon } from "@/components/site/network-icon";
 import type { Dictionary } from "@/lib/i18n/types";
+import type { ButtonNetwork } from "@/lib/story-button/story-button";
 import type { NetworkId, ToolKind } from "@/lib/tools/types";
 
 const SAMPLE_LINK: Record<NetworkId, string> = {
@@ -99,17 +100,17 @@ function SaveButtonStep({ labels }: { labels: Dictionary["storyButton"] }) {
 }
 
 /**
- * The story page: the address bar, the bookmarks bar with the button pressed,
- * and the story open below them. Only the story's top shows, cut by the
- * window's lower edge, so the drawing is about as tall as the other steps' and
- * fits the 4:3 frame.
+ * The story page on its network: the address bar, the bookmarks bar with the
+ * button pressed, and the story open below them. Only the story's top shows,
+ * cut by the window's lower edge, so the drawing is about as tall as the other
+ * steps' and fits the 4:3 frame.
  */
-function PressButtonStep({ labels }: { labels: Dictionary["storyButton"] }) {
+function PressButtonStep({ network, labels }: { network: ButtonNetwork; labels: Dictionary["storyButton"] }) {
   return (
     <Window padding="px-5 pt-5">
       <div className="mb-3 flex h-9 items-center gap-2 rounded-full border border-[var(--line)] px-3 text-[12px] text-ink-soft">
-        <NetworkIcon network="instagram" size={14} />
-        <span className="truncate">instagram.com/stories/…</span>
+        <NetworkIcon network={network} size={14} />
+        <span className="truncate">{network}.com/stories/…</span>
       </div>
       <BookmarksBar labels={labels} pressed />
       <div className="mx-auto mt-4 h-16 w-24 overflow-hidden rounded-t-md">
@@ -162,7 +163,7 @@ function SaveStep({ kind, labels }: { kind: ToolKind; labels: Dictionary["downlo
  * script, on phones and under reduced motion every step stands with its
  * picture (the kit's moment.css). A tool read by the MostSaver button
  * (`button`) draws its own first two steps: saving the button and pressing it
- * on the story.
+ * on the story, on its network's site.
  */
 export function HowTo({
   network,
@@ -177,12 +178,12 @@ export function HowTo({
   kind: ToolKind;
   steps: string[];
   dict: Dictionary;
-  button?: Dictionary["storyButton"];
+  button?: { network: ButtonNetwork; labels: Dictionary["storyButton"] };
 }) {
   const visuals = button
     ? [
-        <SaveButtonStep key="button" labels={button} />,
-        <PressButtonStep key="press" labels={button} />,
+        <SaveButtonStep key="button" labels={button.labels} />,
+        <PressButtonStep key="press" network={button.network} labels={button.labels} />,
         <SaveStep key="save" kind={kind} labels={dict.downloader} />,
       ]
     : [
@@ -190,7 +191,7 @@ export function HowTo({
         <PasteStep key="paste" network={network} labels={dict.downloader} />,
         <SaveStep key="save" kind={kind} labels={dict.downloader} />,
       ];
-  const titles = button?.stepTitles ?? dict.toolPage.stepTitles;
+  const titles = button?.labels.stepTitles ?? dict.toolPage.stepTitles;
   return (
     <section className="section" id="how" style={{ ["--h" as string]: 2 }} data-moment="pinned-chapters" aria-labelledby="how-h">
       <div className="wrap mo-pc__grid">

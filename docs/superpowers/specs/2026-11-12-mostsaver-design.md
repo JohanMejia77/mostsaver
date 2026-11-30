@@ -63,7 +63,7 @@ sí depende del sitio.
 | TikTok | Fotos (con o sin audio completo) | Cobalt | — | Sí |
 | TikTok | Stories | ~~Cobalt o extractor propio (por verificar)~~ yt-dlp (servicio `ytdlp`) | ~~quizá cookies~~ — | Sí, desde el 2026-11-22 (`2026-11-22-tiktok-historias-design.md`) |
 | Facebook | Videos y Reels | Cobalt | — | Sí |
-| Facebook | Historias | Extractor propio | cookies de una cuenta de Facebook | ~~Cuando pase la prueba~~ No: sigue oculta por decisión del dueño (2026-11-22, §10) |
+| Facebook | Historias | ~~Extractor propio~~ El navegador del visitante, con el botón MostSaver | ~~cookies de una cuenta de Facebook~~ la sesión del visitante en facebook.com | ~~Cuando pase la prueba~~ ~~No: sigue oculta por decisión del dueño (2026-11-22, §10)~~ Sí, desde el 2026-11-29 (`2026-11-29-facebook-historias-design.md`) |
 | Instagram | Fotos y carruseles | Cobalt | — | Sí |
 | Instagram | Videos y Reels | Cobalt | — | Sí |
 | Instagram | Historias | ~~Cobalt~~ El navegador del visitante, con el botón MostSaver | ~~cookies de una cuenta de Instagram~~ la sesión del visitante en instagram.com | ~~Cuando haya cookies~~ Sí, desde el 2026-11-24 (`2026-11-24-instagram-historias-design.md`) |
@@ -86,20 +86,22 @@ Reglas:
   sigue viva, sin 404. No hay monitorización automática en esta versión: el
   dueño ejecuta `bun run check:tools` cuando quiera comprobar el estado.
 - "Solo contenido público" es una regla del producto. ~~No se pide al
-  visitante que inicie sesión, nunca.~~ Desde el 2026-11-24, por decisión del
-  dueño, las historias de Instagram piden iniciar sesión en el propio
-  Instagram, que solo las enseña a una sesión iniciada: el botón MostSaver las
-  lee en el navegador del visitante. MostSaver sigue sin pedir ni recibir
-  contraseñas, cookies ni sesiones, y entrega solo historias de cuentas
-  públicas (ni privadas ni de Mejores amigos). Las cuentas dedicadas que
+  visitante que inicie sesión, nunca.~~ Desde el 2026-11-24 (Instagram) y el
+  2026-11-29 (Facebook), por decisión del dueño, las historias de esas dos
+  redes piden iniciar sesión en la propia red, que solo las enseña a una sesión
+  iniciada: el botón MostSaver las lee en el navegador del visitante. MostSaver
+  sigue sin pedir ni recibir contraseñas, cookies ni sesiones, y entrega solo
+  historias públicas (ni de cuentas privadas, ni de Mejores amigos, ni para
+  amigos, listas personalizadas o suscriptores). Las cuentas dedicadas que
   aportan cookies no siguen a nadie, de modo que solo ven lo que es público.
 - **Contenido que no coincide con la herramienta** **(mi decisión)**: dentro
   de la misma red se entrega igualmente. Un reel pegado en "Fotos de
   Instagram" se descarga, con una nota discreta que enlaza a la herramienta
   adecuada. La excepción son los enlaces de historias cuando esa herramienta
   está oculta o apagada: responden `unsupported`. Un enlace de historia de
-  Instagram responde `login_required` (la lee el botón MostSaver) y, pegado en
-  otra herramienta de Instagram, enlaza a Historias de Instagram.
+  Instagram o de Facebook responde `login_required` (la lee el botón
+  MostSaver) y, pegado en otra herramienta de su red, enlaza a las historias
+  de esa red.
 - Fotos de TikTok: se muestran las fotos para elegir y, aparte, un botón
   "Descargar audio (MP3)" con el sonido completo. Desde el 2026-11-20, la
   descarga por defecto es un video con todas las fotos sobre el sonido
@@ -423,14 +425,25 @@ tendrá su propio plan de implementación.
    2026-11-18. El dueño eligió mantener la herramienta oculta en vez de usar
    una cuenta dedicada, una API de pago o el código fuente de la página pegado
    por el visitante, así que el servicio de historias no se construye.
+   Actualización del 2026-11-29: el dueño pidió descargar también las
+   historias de Facebook, y se publicaron con el mismo botón MostSaver que las
+   de Instagram. El botón lee la historia de la propia página de Facebook, en
+   el navegador del visitante y con su sesión, sin cuenta, sin API de pago y
+   sin que nada se pegue ni pase por nuestro servidor; un solo marcador sirve
+   para las dos redes (`2026-11-29-facebook-historias-design.md`).
 
 ## 11. Riesgos
 
 - **Instagram bloquea IP de centros de datos.** Puede hacer falta poner cookies
   también para publicaciones normales, o un proxy residencial.
-- **Historias de Facebook.** No hay motor abierto que las cubra; depende de un
-  scraper propio con sesión. Puede romperse con cambios de Facebook y la cuenta
-  usada puede ser bloqueada. Conviene una cuenta dedicada, no la personal.
+- **Historias de Facebook.** No hay motor abierto que las cubra. ~~Depende de
+  un scraper propio con sesión. Puede romperse con cambios de Facebook y la
+  cuenta usada puede ser bloqueada. Conviene una cuenta dedicada, no la
+  personal.~~ Desde el 2026-11-29 las lee el botón MostSaver en el navegador
+  del visitante, de los datos que trae la propia página de la historia: si
+  Facebook los cambia, hay que corregir el botón y el visitante tiene que
+  guardarlo de nuevo. En el teléfono hace falta el sitio de escritorio del
+  navegador.
 - **Stories de TikTok.** ~~Sin verificar hasta la prueba de la fase 3.~~
   Verificadas el 2026-11-22: se leen sin sesión, como cualquier publicación, y
   sin cuenta que deje rastro ante el autor.
@@ -442,9 +455,9 @@ tendrá su propio plan de implementación.
   un CDN delante.
 - **Las historias dejan rastro.** Al descargar una historia, la cuenta
   dedicada aparece como espectadora ante su autor. Es inherente a cómo
-  funcionan las historias. Con el botón MostSaver (historias de Instagram) es
-  la cuenta del propio visitante la que aparece, al abrir la historia en
-  Instagram; la FAQ de la herramienta lo dice.
+  funcionan las historias. Con el botón MostSaver (historias de Instagram y de
+  Facebook) es la cuenta del propio visitante la que aparece, al abrir la
+  historia en la red; la FAQ de cada herramienta lo dice.
 - **Las redes cambian.** Cobalt se actualiza solo (watchtower); el servicio
   propio hay que mantenerlo a mano. El botón MostSaver pide las historias con
   la consulta GraphQL de la web de Instagram, cuyo id lee de la propia página;
@@ -452,7 +465,8 @@ tendrá su propio plan de implementación.
   tiene que guardarlo de nuevo, y `check:tools` no lo detecta porque necesita
   una sesión. El 2026-11-24 las rutas REST que usan Cobalt y yt-dlp para las
   historias (`web_profile_info`, `feed/reels_media`) ya no respondían a un
-  navegador con sesión.
+  navegador con sesión. En Facebook, el botón lee la historia en pantalla del
+  JSON que trae la página de la historia, sin consulta propia.
 - **Legal y de marca.** Descargar contenido ajeno puede infringir los términos
   de las redes y derechos de autor según el uso. El sitio incluye términos,
   aviso de no afiliación y un contacto para retiradas.
@@ -469,8 +483,9 @@ dominio sí hacen falta para publicarla.
 - Correo de contacto legal para términos y privacidad.
 - ~~Cuenta dedicada de Instagram y otra de Facebook para las cookies.~~ Ya no
   hacen falta: el 2026-11-22 el dueño eligió mantener ocultas las historias de
-  Instagram y las de Facebook (§10). Desde el 2026-11-24 las de Instagram usan
-  la sesión del propio visitante, con el botón MostSaver.
+  Instagram y las de Facebook (§10). Desde el 2026-11-24 las de Instagram, y
+  desde el 2026-11-29 las de Facebook, usan la sesión del propio visitante,
+  con el botón MostSaver.
 - ~~Enlaces reales de stories de TikTok e historias de Facebook para las
   pruebas.~~ Recibidos el 2026-11-22.
 

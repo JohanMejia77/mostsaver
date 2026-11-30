@@ -12,14 +12,14 @@ function stubEngines(result: ResolveResult) {
       return result;
     },
   };
-  // As in production, the browser engine (Instagram stories) only says the visitor's browser has to read it.
+  // As in production, the browser engine (Instagram and Facebook stories) only says the visitor's browser has to read it.
   const browser: MediaEngine = {
     async resolve({ url, tool }) {
       calls.push({ url: url.href, tool: tool.id });
       return { status: "error", code: "login_required" };
     },
   };
-  const engines: Record<EngineId, MediaEngine> = { cobalt: engine, stories: engine, ytdlp: engine, browser };
+  const engines: Record<EngineId, MediaEngine> = { cobalt: engine, ytdlp: engine, browser };
   return { engines, calls };
 }
 
@@ -140,11 +140,25 @@ describe("resolveRequest", () => {
     expect(r.result).toEqual({ ...photos, suggestedTool: "instagram-photo" });
   });
 
-  test("una herramienta oculta → 422 unsupported sin llamar al motor", async () => {
-    const r = await run({ url: "https://www.facebook.com/stories/123/abc/", tool: "facebook-story" });
+  test("historia de Facebook → 422 login_required: también la lee el navegador del visitante con el botón", async () => {
+    const story = "https://www.facebook.com/stories/170300091126641/UzpfSVNDOjE4Mjk5NDg1MDEyODUyMzk=/?view_single=1";
+    const r = await run({ url: story, tool: "facebook-story" });
     expect(r.http).toBe(422);
-    expect(r.result).toEqual({ status: "error", code: "unsupported" });
-    expect(r.calls).toHaveLength(0);
+    expect(r.result).toEqual({ status: "error", code: "login_required" });
+    expect(r.calls).toEqual([{ url: story, tool: "facebook-story" }]);
+  });
+
+  test("historia de Facebook pegada en videos → login_required y lleva a Historias de Facebook", async () => {
+    const r = await run({ url: "https://m.facebook.com/stories/170300091126641/", tool: "facebook-video" });
+    expect(r.result).toEqual({ status: "error", code: "login_required", suggestedTool: "facebook-story" });
+    expect(r.calls).toEqual([{ url: "https://m.facebook.com/stories/170300091126641/", tool: "facebook-story" }]);
+  });
+
+  test("un video de Facebook pegado en historias se descarga y lleva a Videos de Facebook", async () => {
+    const r = await run({ url: "https://www.facebook.com/nba/videos/1820396745884976/", tool: "facebook-story" }, video);
+    expect(r.http).toBe(200);
+    expect(r.result).toEqual({ ...video, suggestedTool: "facebook-video" });
+    expect(r.calls).toEqual([{ url: "https://www.facebook.com/nba/videos/1820396745884976/", tool: "facebook-video" }]);
   });
 
   test("fotos de TikTok → el servicio yt-dlp; un video pegado ahí sugiere la herramienta de videos", async () => {

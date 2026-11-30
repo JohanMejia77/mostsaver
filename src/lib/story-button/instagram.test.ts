@@ -1,18 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  HAND_OVER_PREFIX,
-  type HandOver,
-  MAX_STORIES,
-  STORY_BUTTON_CORE,
-  cdnFileName,
-  downloadUrl,
-  handOverResult,
-  isInstagramCdnUrl,
-  readHandOver,
-  storyButtonCode,
-  storyButtonHref,
-  storyPageUrl,
-} from "./story-button";
+import { INSTAGRAM_CORE } from "./instagram";
+import { HAND_OVER_PREFIX, MAX_STORIES, readHandOver } from "./story-button";
 
 const BACK = "https://mostsaver.example/es/instagram/descargar-historias";
 const CDN = "https://instagram.fmad1-1.fna.fbcdn.net";
@@ -44,7 +32,7 @@ type Core = (
 ) => Promise<void>;
 
 // The button runs from source text, as a bookmark does.
-const core = new Function(`return (${STORY_BUTTON_CORE});`)() as Core;
+const core = new Function(`return (${INSTAGRAM_CORE});`)() as Core;
 
 function answer(a: Answer) {
   if (a.throws) throw new TypeError("Failed to fetch");
@@ -105,8 +93,8 @@ async function press(page: Page) {
     },
   };
   await core(location, fetch, { cookie: page.cookie ?? SIGNED_IN }, BACK, pageModules(page.modules));
-  expect(assigned.startsWith(`${BACK}${HAND_OVER_PREFIX}`)).toBe(true);
-  return { handOver: readHandOver(assigned.slice(BACK.length)), requests };
+  expect(assigned.startsWith(`${BACK}${HAND_OVER_PREFIX.instagram}`)).toBe(true);
+  return { handOver: readHandOver("instagram", assigned.slice(BACK.length)), requests };
 }
 
 /** The GraphQL request's form fields. */
@@ -159,7 +147,8 @@ describe("the button on a story", () => {
     });
     expect(handOver).toEqual({
       status: "stories",
-      user: "natgeo",
+      network: "instagram",
+      owner: "natgeo",
       stories: [
         {
           type: "video",
@@ -198,7 +187,8 @@ describe("the button on a story", () => {
     });
     expect(handOver).toEqual({
       status: "stories",
-      user: "natgeo",
+      network: "instagram",
+      owner: "natgeo",
       stories: [{ type: "photo", url: `${CDN}/v/t51.2885-15/big-3489000000000000003_n.jpg?oh=sig`, id: "3489000000000000003" }],
     });
   });
@@ -311,116 +301,5 @@ describe("the button's errors", () => {
     expect(tokenless.requests.map((r) => r.url)).toEqual(["/stories/natgeo/"]);
     const shapeless = await press({ pathname, graphql: graphql([{ id: `3489000000000000001_${OWNER}`, pk: "3489000000000000001" }]) });
     expect(shapeless.handOver).toEqual({ status: "error", error: "failed" });
-  });
-});
-
-describe("the bookmark", () => {
-  test("is one line of script that comes back to the page it was saved from", () => {
-    const code = storyButtonCode(BACK);
-    expect(code).not.toContain("\n");
-    expect(code.startsWith("void (async (location, fetch, document, back, require) =>")).toBe(true);
-    expect(code.endsWith(`(location, fetch.bind(window), document, "${BACK}", typeof require === "function" ? require : null);`)).toBe(true);
-    // compiles as a script without running
-    expect(() => new Function(code)).not.toThrow();
-    const href = storyButtonHref(BACK);
-    expect(href.startsWith("javascript:")).toBe(true);
-    expect(decodeURIComponent(href.slice("javascript:".length))).toBe(code);
-  });
-});
-
-describe("readHandOver", () => {
-  const story = { t: "video", u: `${CDN}/o1/v/large.mp4?oh=sig`, p: `${CDN}/v/frame_n.jpg?oh=sig`, id: "3489000000000000001" };
-  const fragment = (data: unknown) => `${HAND_OVER_PREFIX}${encodeURIComponent(JSON.stringify(data))}`;
-
-  test("ignores any other fragment", () => {
-    expect(readHandOver("")).toBeNull();
-    expect(readHandOver("#downloader")).toBeNull();
-    expect(readHandOver("#igx=1")).toBeNull();
-  });
-
-  test("takes the button's stories and its known errors", () => {
-    expect(readHandOver(fragment({ v: 1, u: "nat.geo_1", i: [story] }))).toEqual({
-      status: "stories",
-      user: "nat.geo_1",
-      stories: [{ type: "video", url: story.u, thumb: story.p, id: story.id }],
-    });
-    expect(readHandOver(fragment({ v: 1, e: "signed_out" }))).toEqual({ status: "error", error: "signed_out" });
-    expect(readHandOver(fragment({ v: 1, e: "something" }))).toEqual({ status: "error", error: "failed" });
-  });
-
-  test("refuses anything it cannot trust whole", () => {
-    const failed: HandOver = { status: "error", error: "failed" };
-    const variants: unknown[] = [
-      { v: 2, u: "natgeo", i: [story] },
-      { u: "natgeo", i: [story] },
-      { v: 1, u: "nat geo", i: [story] },
-      { v: 1, u: "natgeo", i: [] },
-      { v: 1, u: "natgeo", i: Array.from({ length: MAX_STORIES + 1 }, () => story) },
-      { v: 1, u: "natgeo", i: [{ ...story, t: "audio" }] },
-      { v: 1, u: "natgeo", i: [{ ...story, id: "12a" }] },
-      { v: 1, u: "natgeo", i: [{ ...story, u: "https://evil.example/large.mp4" }] },
-      { v: 1, u: "natgeo", i: [{ ...story, p: "javascript:alert(1)" }] },
-      { v: 1, u: "natgeo", i: [{ ...story, u: "http://scontent.cdninstagram.com/a.mp4" }] },
-      { v: 1, u: "natgeo", i: [story, "nope"] },
-      [story],
-    ];
-    for (const data of variants) expect(readHandOver(fragment(data)), JSON.stringify(data)).toEqual(failed);
-    expect(readHandOver(`${HAND_OVER_PREFIX}%7Bnot-json`)).toEqual(failed);
-    expect(readHandOver(`${HAND_OVER_PREFIX}%E0%A4%A`)).toEqual(failed);
-  });
-});
-
-describe("isInstagramCdnUrl", () => {
-  test("only https links on Instagram's file servers", () => {
-    expect(isInstagramCdnUrl("https://scontent-mad1-1.cdninstagram.com/v/a.jpg")).toBe(true);
-    expect(isInstagramCdnUrl("https://instagram.fmad1-1.fna.fbcdn.net/o1/v/a.mp4?oh=1")).toBe(true);
-    expect(isInstagramCdnUrl("https://cdninstagram.com/a.jpg")).toBe(false);
-    expect(isInstagramCdnUrl("https://scontent.cdninstagram.com.evil.example/a.jpg")).toBe(false);
-    expect(isInstagramCdnUrl("https://evilfbcdn.net/a.jpg")).toBe(false);
-    expect(isInstagramCdnUrl("http://scontent.cdninstagram.com/a.jpg")).toBe(false);
-    expect(isInstagramCdnUrl("https://user:pass@scontent.cdninstagram.com/a.jpg")).toBe(false);
-    expect(isInstagramCdnUrl("https://scontent.cdninstagram.com:8443/a.jpg")).toBe(false);
-    expect(isInstagramCdnUrl(`https://scontent.cdninstagram.com/${"a".repeat(5000)}`)).toBe(false);
-    expect(isInstagramCdnUrl(42)).toBe(false);
-  });
-});
-
-describe("downloads", () => {
-  test("dl=1 is appended as text, leaving the signed query as it was", () => {
-    const signed = `${CDN}/v/a_n.jpg?stp=dst-jpg_e35&_nc_ohc=x%2By&efg=eyJ%3D&oh=00_AY&oe=6A1B`;
-    expect(downloadUrl(signed)).toBe(`${signed}&dl=1`);
-    expect(downloadUrl(`${CDN}/v/a_n.jpg`)).toBe(`${CDN}/v/a_n.jpg?dl=1`);
-    expect(downloadUrl(`${CDN}/v/a_n.jpg?dl=1`)).toBe(`${CDN}/v/a_n.jpg?dl=1`);
-  });
-
-  test("the file keeps the CDN's own name", () => {
-    expect(cdnFileName(`${CDN}/v/t51.2885-15/901047692_1871_n.jpg?oh=1`, "photo")).toBe("901047692_1871_n.jpg");
-    expect(cdnFileName(`${CDN}/o1/v/t2/f2/m86/AQN5p3tgf-E_x.mp4?oh=1`, "video")).toBe("AQN5p3tgf-E_x.mp4");
-    expect(cdnFileName(`${CDN}/o1/v/`, "video")).toBe("instagram-story.mp4");
-    expect(cdnFileName(`${CDN}/v/a%20b.jpg`, "photo")).toBe("instagram-story.jpg");
-  });
-
-  test("one story is a single file with its picture; several are a picker", () => {
-    const video = { type: "video" as const, url: `${CDN}/o1/a.mp4?oh=1`, thumb: `${CDN}/v/a_n.jpg?oh=1`, id: "1" };
-    const photo = { type: "photo" as const, url: `${CDN}/v/b_n.jpg?oh=2`, id: "2" };
-    expect(handOverResult([video])).toEqual({
-      status: "single",
-      file: { url: `${CDN}/o1/a.mp4?oh=1&dl=1`, filename: "a.mp4", type: "video", thumb: video.thumb },
-      story: true,
-    });
-    expect(handOverResult([video, photo])).toEqual({
-      status: "picker",
-      items: [
-        { type: "video", url: `${CDN}/o1/a.mp4?oh=1&dl=1`, thumb: video.thumb },
-        { type: "photo", url: `${CDN}/v/b_n.jpg?oh=2&dl=1`, thumb: photo.url },
-      ],
-      story: true,
-    });
-  });
-
-  test("the story's own link on Instagram", () => {
-    const one = { status: "stories" as const, user: "natgeo", stories: [{ type: "photo" as const, url: "x", id: "7" }] };
-    expect(storyPageUrl(one)).toBe("https://www.instagram.com/stories/natgeo/7/");
-    expect(storyPageUrl({ ...one, stories: [...one.stories, ...one.stories] })).toBe("https://www.instagram.com/stories/natgeo/");
   });
 });

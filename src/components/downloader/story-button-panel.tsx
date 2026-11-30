@@ -2,7 +2,7 @@
 
 import { type MouseEvent, type Ref, useEffect, useId, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/types";
-import { storyButtonHref } from "@/lib/instagram/story-button";
+import { type ButtonNetwork, storyButtonHref } from "@/lib/story-button/story-button";
 import { BookmarkGlyph } from "./glyphs";
 
 type Labels = Dictionary["storyButton"];
@@ -12,21 +12,29 @@ const COPIED_MS = 2500;
 
 /**
  * Where a result would appear, on a tool whose content only a signed-in
- * session sees (Instagram stories): why the visitor has to be signed in to
- * Instagram, and the three steps with the MostSaver button. On a computer the
- * button is dragged to the bookmarks bar; on a phone its code is copied into a
- * bookmark. With a story link in the field, the second step opens that story.
+ * session sees (Instagram and Facebook stories): why the visitor has to be
+ * signed in to the network, and the three steps with the MostSaver button. On
+ * a computer the button is dragged to the bookmarks bar; on a phone its code
+ * is copied into a bookmark. With a story link in the field, the second step
+ * opens that story. The button is the same on every tool that uses it: it
+ * knows each one's page (`paths`) and comes back to this one off both sites.
  */
 export function StoryButtonPanel({
   labels,
+  network,
+  paths,
   storyUrl,
   headingRef,
 }: {
   labels: Labels;
+  network: ButtonNetwork;
+  /** The page of each network's story tool, in this language. */
+  paths: Partial<Record<ButtonNetwork, string>>;
   /** The story pasted in the field, when there is one. */
   storyUrl?: string;
   headingRef: Ref<HTMLHeadingElement>;
 }) {
+  const own = labels[network];
   const buttonRef = useRef<HTMLAnchorElement>(null);
   const codeRef = useRef<HTMLTextAreaElement>(null);
   const copiedTimer = useRef<number | undefined>(undefined);
@@ -34,15 +42,19 @@ export function StoryButtonPanel({
   const [clicked, setClicked] = useState(false);
   const [copy, setCopy] = useState<"idle" | "copied" | "manual">("idle");
   const hintId = useId();
+  const pathsKey = JSON.stringify(paths);
 
   // React refuses `javascript:` links, so the bookmark's address is set on the
-  // element itself. It comes back to this very page, on whatever host serves it.
+  // element itself. It comes back to these pages on whatever host serves them.
   useEffect(() => {
-    const code = storyButtonHref(window.location.origin + window.location.pathname);
+    const backs = Object.fromEntries(
+      Object.entries(JSON.parse(pathsKey) as Record<string, string>).map(([key, path]) => [key, window.location.origin + path]),
+    );
+    const code = storyButtonHref(backs, network);
     buttonRef.current?.setAttribute("href", code);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the address exists only in the browser
     setHref(code);
-  }, []);
+  }, [network, pathsKey]);
 
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
 
@@ -79,12 +91,12 @@ export function StoryButtonPanel({
       <div className="grid gap-5 p-5 sm:p-8">
         <div className="grid gap-2">
           <h2 ref={headingRef} tabIndex={-1} className="text-base font-medium text-ink outline-none sm:text-lg">
-            {labels.title}
+            {own.title}
           </h2>
-          <p className="max-w-[52ch] text-[15px] leading-6 text-ink-soft">{labels.body}</p>
+          <p className="max-w-[52ch] text-[15px] leading-6 text-ink-soft">{own.body}</p>
         </div>
         <ol className="grid gap-5 rounded-3xl bg-white p-4 shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] sm:p-5">
-          {labels.steps.map((step, index) => (
+          {own.steps.map((step, index) => (
             <li key={step} className="flex gap-3">
               <span
                 aria-hidden="true"
@@ -116,9 +128,9 @@ export function StoryButtonPanel({
                     </div>
                     <p id={hintId} className="text-[13px] leading-5 text-muted-ink">
                       <span aria-live="polite" className="pointer-coarse:hidden">
-                        {clicked ? labels.clicked : labels.dragHint}
+                        {clicked ? own.clicked : labels.dragHint}
                       </span>
-                      <span className="hidden pointer-coarse:inline">{labels.phoneHint}</span>
+                      <span className="hidden pointer-coarse:inline">{own.phoneHint}</span>
                     </p>
                     {copy === "manual" && href ? (
                       <textarea
@@ -135,7 +147,7 @@ export function StoryButtonPanel({
                 ) : null}
                 {index === 1 && storyUrl ? (
                   <a href={storyUrl} rel="noopener" className="link inline-flex min-h-11 items-center text-[15px] font-medium text-ink">
-                    {labels.openStory}
+                    {own.openStory}
                   </a>
                 ) : null}
               </div>

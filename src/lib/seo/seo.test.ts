@@ -91,28 +91,29 @@ describe("toolMetadata", () => {
 });
 
 describe("sitemap", () => {
-  test("no incluye herramientas ocultas ni redes sin hub, y todo lleva alternativas", () => {
+  test("no incluye redes sin hub, y todo lleva alternativas", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "https://mostsaver.example";
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
-    // Of the story tools, TikTok's and Instagram's are published; Facebook's stays hidden.
+    // The three story tools are published: TikTok's, Instagram's and Facebook's.
     const stories = urls.filter((u) => u.includes("historias") || u.includes("story"));
-    expect(stories).toHaveLength(60);
-    expect(stories.some((u) => u.includes("/facebook/"))).toBe(false);
+    expect(stories).toHaveLength(90);
     expect(stories).toContain("https://mostsaver.example/es/tiktok/descargar-historias");
     expect(stories).toContain("https://mostsaver.example/ja/tiktok/story-downloader");
     expect(stories).toContain("https://mostsaver.example/es/instagram/descargar-historias");
     expect(stories).toContain("https://mostsaver.example/ja/instagram/story-downloader");
+    expect(stories).toContain("https://mostsaver.example/es/facebook/descargar-historias");
+    expect(stories).toContain("https://mostsaver.example/ja/facebook/story-downloader");
     expect(urls).not.toContain("https://mostsaver.example/es/x");
-    expect(urls).not.toContain("https://mostsaver.example/es/facebook");
+    expect(urls).toContain("https://mostsaver.example/es/facebook");
     expect(urls).toContain("https://mostsaver.example/es");
     expect(urls).toContain("https://mostsaver.example/en/instagram");
     expect(urls).toContain("https://mostsaver.example/es/tiktok/descargar-videos");
     expect(urls).toContain("https://mostsaver.example/es/tiktok/descargar-fotos");
     expect(urls).toContain("https://mostsaver.example/en/tiktok");
     expect(urls).toContain("https://mostsaver.example/es/terminos");
-    // per language: 1 landing + 2 hubs (Instagram, TikTok) + 8 tools + 2 legal pages
-    expect(entries).toHaveLength(13 * 30);
+    // per language: 1 landing + 3 hubs (TikTok, Instagram, Facebook) + 9 tools + 2 legal pages
+    expect(entries).toHaveLength(15 * 30);
     for (const entry of entries) {
       expect(Object.keys(entry.alternates?.languages ?? {}).sort()).toEqual([...LOCALES, "x-default"].sort());
     }

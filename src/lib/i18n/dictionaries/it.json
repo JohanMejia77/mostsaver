@@ -38,7 +38,7 @@
       },
       {
         "q": "Devo accedere ai miei account?",
-        "a": "Solo per le storie di Instagram, e solo su Instagram stesso, che le mostra unicamente agli account che hanno effettuato l'accesso. MostSaver non ti chiede mai la password né l'account."
+        "a": "Solo per le storie di Instagram e di Facebook, e solo su quei siti, che le mostrano unicamente agli account che hanno effettuato l'accesso. MostSaver non ti chiede mai la password né l'account."
       },
       {
         "q": "Conservate i link o i file?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Downloader per Facebook",
-      "hubLead": "Video e reel pubblici di Facebook, nel formato fornito dal social.",
-      "metaTitle": "Scaricare da Facebook: video e reel | MostSaver",
-      "metaDescription": "Strumenti MostSaver per Facebook: scarica video e reel pubblici in MP4, in HD quando c'è. Funziona anche con i link fb.watch. Gratis e senza account."
+      "hubLead": "Video e reel pubblici, e le storie che pagine e profili condividono in pubblico, nei formati forniti da Facebook.",
+      "metaTitle": "Scaricare da Facebook: video, reel e storie | MostSaver",
+      "metaDescription": "Strumenti MostSaver per Facebook: video e reel pubblici in MP4, in HD quando c'è, e storie pubbliche con il pulsante MostSaver. Gratis e senza app."
     },
     "x": {
       "hubTitle": "Downloader per X (Twitter)",
@@ -288,38 +288,40 @@
       "navName": "Storie Facebook",
       "cardBlurb": "Storie pubbliche, prima che scadano",
       "metaTitle": "Scaricare storie di Facebook | MostSaver",
-      "metaDescription": "Salva le storie pubbliche di Facebook come video o foto prima che spariscano. Incolla il link della storia e scaricala in pochi secondi, senza accedere.",
+      "metaDescription": "Salva le storie pubbliche di pagine e profili Facebook con il pulsante MostSaver: video HD con audio o la foto intera, direttamente dal tuo browser.",
       "h1": "Scarica storie di Facebook",
-      "lead": "Scarica una storia di Facebook che l'autore ha condiviso pubblicamente, come video o immagine, prima che finiscano le 24 ore.",
+      "lead": "Salva una storia pubblica di Facebook, di una pagina o di un profilo, in video con audio o in foto. Il pulsante MostSaver la prende nel tuo browser, dove hai già effettuato l'accesso a Facebook.",
       "steps": [
-        "Apri la storia su Facebook e copia il link dalla barra degli indirizzi o dal menu Condividi.",
-        "Incollalo qui e tocca Scarica.",
-        "Salva ogni parte della storia che vuoi tenere."
+        "Metti il pulsante MostSaver nella barra dei preferiti; sul telefono, salva invece il suo codice come preferito.",
+        "Accedi a facebook.com, apri la storia e usa il pulsante mentre scorre.",
+        "Di nuovo su MostSaver, scarica il video o la foto della storia."
       ],
       "supports": [
-        "Storie condivise pubblicamente da pagine e profili",
-        "Storie video e foto"
+        "Storie pubbliche di pagine e profili, finché sono online",
+        "Storie video in HD con audio e storie foto a grandezza piena",
+        "Computer, e browser del telefono con la versione desktop attiva"
       ],
       "limits": [
-        "Storie condivise solo con amici o elenchi personalizzati",
-        "Storie scadute o eliminate"
+        "Storie per amici, elenchi personalizzati, amici più stretti o abbonati",
+        "Storie di solo testo e storie più vecchie di 24 ore",
+        "L'app di Facebook e il sito di Facebook per telefono"
       ],
       "faq": [
         {
+          "q": "Devo aver effettuato l'accesso a Facebook?",
+          "a": "Sì, perché Facebook mostra le storie solo agli account che hanno effettuato l'accesso. Il pulsante lavora con la sessione che il tuo browser ha già: MostSaver non ti chiede mai la password di Facebook e non riceve mai la tua sessione."
+        },
+        {
+          "q": "Come lo uso sul telefono?",
+          "a": "Apri Facebook nel browser del telefono con la versione desktop attiva, perché il sito per telefono non carica i file della storia. Salva il codice del pulsante come preferito, apri la storia e tocca il preferito. L'app di Facebook non apre i preferiti."
+        },
+        {
           "q": "Quali storie di Facebook posso scaricare?",
-          "a": "Solo le storie con pubblico impostato su Pubblico. Quelle visibili solo agli amici restano private."
+          "a": "Solo quelle che l'autore ha condiviso come pubbliche, con un mappamondo accanto all'ora. Le storie per amici, elenchi personalizzati, amici più stretti o abbonati restano private, anche se puoi guardarle."
         },
         {
-          "q": "Posso scaricare tutte le parti di una storia insieme?",
-          "a": "Quando una storia ha più parti, compaiono in un elenco così puoi salvarne una o tutte."
-        },
-        {
-          "q": "Viene usato il mio account Facebook?",
-          "a": "No. Non accedi mai su MostSaver, quindi niente è collegato al tuo account."
-        },
-        {
-          "q": "Come copio il link di una storia dal telefono?",
-          "a": "Apri la storia, tocca i tre puntini o Condividi e scegli Copia link. Dal computer puoi copiarlo dalla barra degli indirizzi."
+          "q": "Comparirò tra chi ha visto la storia?",
+          "a": "Facebook conta una visualizzazione quando apri la storia, come nell'app, quindi puoi comparire tra chi l'ha vista. Il pulsante legge solo ciò che hai già sullo schermo e non aggiunge nulla."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "Il servizio di download non risponde in questo momento. Riprova tra qualche minuto.",
       "tool_disabled": "Questo strumento è temporaneamente non disponibile. Ci stiamo lavorando.",
       "unsupported": "Questo tipo di link non si può ancora scaricare qui.",
-      "login_required": "Instagram mostra le storie solo agli account che hanno effettuato l'accesso, quindi si scaricano con il pulsante MostSaver."
+      "login_required": "{network} mostra le storie solo agli account che hanno effettuato l'accesso, quindi si scaricano con il pulsante MostSaver."
     }
   },
   "storyButton": {
-    "title": "Instagram chiede di accedere",
-    "body": "Instagram mostra le storie solo agli account che hanno effettuato l'accesso. Il pulsante MostSaver legge la storia nel tuo browser, con la tua sessione, e la riporta qui.",
-    "steps": [
-      "Salva questo pulsante nei preferiti.",
-      "Apri la storia su instagram.com, con l'accesso al tuo account.",
-      "Apri il preferito MostSaver: tornerai qui con la storia pronta da scaricare."
-    ],
     "dragHint": "Trascinalo nella barra dei preferiti. Se non la vedi, mostrala con Ctrl+Maiusc+B (⌘+Maiusc+B su Mac).",
-    "phoneHint": "Sul telefono: copia il codice, aggiungi una pagina qualsiasi ai preferiti e sostituisci l'indirizzo del preferito con il codice. Apri la storia nel browser, non nell'app, e tocca il preferito. In Chrome, scrivi MostSaver nella barra degli indirizzi per trovarlo.",
-    "clicked": "Trascina piuttosto il pulsante nella barra dei preferiti: si usa sulla storia, su instagram.com.",
     "copy": "Copia codice",
     "copied": "Codice copiato",
-    "openStory": "Apri questa storia su Instagram",
     "stepTitles": [
       "Salva il pulsante",
       "Usalo sulla storia",
       "Scarica"
     ],
     "bookmarks": "Preferiti",
-    "errors": {
-      "signed_out": "Instagram non trova il tuo accesso. Accedi a instagram.com in questo browser e usa di nuovo il pulsante sulla storia.",
-      "private": "Questa storia è di un account privato o solo per gli Amici più stretti. MostSaver scarica solo storie pubbliche.",
-      "gone": "Questa storia non è più pubblicata: potrebbe essere scaduta o stata eliminata.",
-      "not_story": "Usa il pulsante con una storia aperta su instagram.com.",
-      "failed": "Instagram non ha risposto come previsto. Usa di nuovo il pulsante sulla storia tra un momento."
+    "instagram": {
+      "title": "Instagram chiede di accedere",
+      "body": "Instagram mostra le storie solo agli account che hanno effettuato l'accesso. Il pulsante MostSaver legge la storia nel tuo browser, con la tua sessione, e la riporta qui.",
+      "steps": [
+        "Salva questo pulsante nei preferiti.",
+        "Apri la storia su instagram.com, con l'accesso al tuo account.",
+        "Apri il preferito MostSaver: tornerai qui con la storia pronta da scaricare."
+      ],
+      "phoneHint": "Sul telefono: copia il codice, aggiungi una pagina qualsiasi ai preferiti e sostituisci l'indirizzo del preferito con il codice. Apri la storia nel browser, non nell'app, e tocca il preferito. In Chrome, scrivi MostSaver nella barra degli indirizzi per trovarlo.",
+      "clicked": "Trascina piuttosto il pulsante nella barra dei preferiti: si usa sulla storia, su instagram.com.",
+      "openStory": "Apri questa storia su Instagram",
+      "errors": {
+        "signed_out": "Instagram non trova il tuo accesso. Accedi a instagram.com in questo browser e usa di nuovo il pulsante sulla storia.",
+        "private": "Questa storia è di un account privato o solo per gli Amici più stretti. MostSaver scarica solo storie pubbliche.",
+        "gone": "Questa storia non è più pubblicata: potrebbe essere scaduta o stata eliminata.",
+        "not_story": "Usa il pulsante con una storia aperta su instagram.com.",
+        "failed": "Instagram non ha risposto come previsto. Usa di nuovo il pulsante sulla storia tra un momento."
+      }
+    },
+    "facebook": {
+      "title": "Facebook chiede di accedere",
+      "body": "Facebook mostra le storie solo a chi ha effettuato l'accesso a un account. Il pulsante MostSaver prende la storia che hai sullo schermo, con la sessione già aperta in questo browser, e la porta qui.",
+      "steps": [
+        "Salva questo pulsante nei preferiti: lo stesso funziona su Facebook e su Instagram.",
+        "Apri la storia su facebook.com, con l'accesso al tuo account.",
+        "Apri il preferito MostSaver mentre la storia scorre: tornerai qui con la storia pronta da scaricare."
+      ],
+      "phoneHint": "Sul telefono: copia il codice, aggiungi una pagina qualsiasi ai preferiti e sostituisci l'indirizzo del preferito con il codice. Attiva la versione desktop nel menu del browser, apri la storia su facebook.com e tocca il preferito. In Chrome, scrivi MostSaver nella barra degli indirizzi per trovarlo.",
+      "clicked": "Questo pulsante va nella barra dei preferiti: trascinalo lì e usalo sulla storia, su facebook.com.",
+      "openStory": "Apri questa storia su Facebook",
+      "errors": {
+        "signed_out": "Facebook non trova il tuo accesso. Accedi a facebook.com in questo browser e usa di nuovo il pulsante sulla storia.",
+        "private": "Questa storia non è pubblica: l'autore l'ha condivisa con amici, un elenco personalizzato, gli amici più stretti o gli abbonati. MostSaver scarica solo storie pubbliche.",
+        "gone": "Questa storia non c'è più: forse sono passate le sue 24 ore o è stata eliminata.",
+        "not_story": "Usa il pulsante con una storia aperta su facebook.com.",
+        "no_media": "Questa storia è solo testo, quindi non c'è nessuna foto né video da scaricare.",
+        "desktop_site": "Facebook ha aperto il suo sito per telefono, che non contiene la storia. Attiva la versione desktop nel menu del browser e usa di nuovo il pulsante sulla storia.",
+        "failed": "Facebook non ha risposto come previsto. Usa di nuovo il pulsante sulla storia tra un momento."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Un link serve solo a trovare il file che hai chiesto. Non viene salvato né scritto nei nostri log. Quando incolli un link nella home, il browser lo tiene per un attimo per aprire lo strumento giusto e lo cancella appena lo strumento lo legge."
         },
         {
-          "title": "Il pulsante per le storie di Instagram",
-          "body": "Il pulsante MostSaver funziona nel tuo browser, su instagram.com, con la sessione che hai già lì, e legge solo la storia che hai aperto. Riporta i link ai suoi file nella parte dell'indirizzo che i browser non inviano mai a un server, e la pagina li cancella dalla barra degli indirizzi dopo averli letti. Quei file si scaricano direttamente dai server di Instagram. La tua password, la tua sessione e il tuo account non arrivano mai a MostSaver."
+          "title": "Il pulsante MostSaver per le storie",
+          "body": "Il pulsante MostSaver funziona nel tuo browser, su instagram.com o facebook.com, con la sessione che hai già lì, e legge solo la storia che hai aperto. Riporta i link ai suoi file nella parte dell'indirizzo che i browser non inviano mai a un server, e la pagina li cancella dalla barra degli indirizzi dopo averli letti. Quei file si scaricano direttamente dai server di Instagram o di Facebook. La tua password, la tua sessione e il tuo account non arrivano mai a MostSaver."
         },
         {
           "title": "File",

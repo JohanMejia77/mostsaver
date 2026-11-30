@@ -38,7 +38,7 @@
       },
       {
         "q": "Hesaplarıma giriş yapmam gerekir mi?",
-        "a": "Yalnızca Instagram hikayeleri için ve yalnızca Instagram'ın kendisinde; Instagram onları sadece giriş yapmış hesaplara gösterir. MostSaver şifreni ya da hesabını asla istemez."
+        "a": "Yalnızca Instagram ve Facebook hikayeleri için ve yalnızca bu sitelerin kendisinde; ikisi de hikayeleri sadece giriş yapmış hesaplara gösterir. MostSaver şifreni ya da hesabını asla istemez."
       },
       {
         "q": "Bağlantıları veya dosyaları saklıyor musunuz?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Facebook indiricileri",
-      "hubLead": "Facebook'taki herkese açık videolar ve reels, ağın sunduğu biçimde.",
-      "metaTitle": "Facebook indirici: video ve reels | MostSaver",
-      "metaDescription": "MostSaver'ın Facebook araçları: herkese açık videoları ve reelsleri MP4 olarak, varsa HD indir. fb.watch bağlantılarıyla da çalışır. Ücretsiz ve hesapsız."
+      "hubLead": "Herkese açık videolar ve reels ile sayfaların ve profillerin herkese açık paylaştığı hikayeler, Facebook'un sunduğu biçimlerde.",
+      "metaTitle": "Facebook indirici: video, reels ve hikaye | MostSaver",
+      "metaDescription": "MostSaver'ın Facebook araçları: herkese açık videolar ve reels MP4 olarak, varsa HD, ve MostSaver düğmesiyle herkese açık hikayeler. Ücretsiz."
     },
     "x": {
       "hubTitle": "X (Twitter) indiricileri",
@@ -288,38 +288,40 @@
       "navName": "Facebook hikayeleri",
       "cardBlurb": "Süresi dolmadan herkese açık hikayeler",
       "metaTitle": "Facebook hikayesi indir | MostSaver",
-      "metaDescription": "Herkese açık Facebook hikayelerini kaybolmadan önce video veya fotoğraf olarak kaydet. Hikaye bağlantısını yapıştır, saniyeler içinde girişsiz indir.",
+      "metaDescription": "Sayfaların ve profillerin herkese açık Facebook hikayelerini MostSaver düğmesiyle kaydet: sesli HD video ya da tam boy fotoğraf, doğrudan tarayıcında.",
       "h1": "Facebook hikayelerini indir",
-      "lead": "Sahibinin herkese açık paylaştığı bir Facebook hikayesini, 24 saat dolmadan video ya da görsel olarak indir.",
+      "lead": "Bir sayfanın ya da profilin herkese açık Facebook hikayesini sesli video veya fotoğraf olarak kaydet. MostSaver düğmesi onu, Facebook'a zaten giriş yaptığın tarayıcında alır.",
       "steps": [
-        "Hikayeyi Facebook'ta aç ve bağlantıyı adres çubuğundan veya Paylaş menüsünden kopyala.",
-        "Buraya yapıştır ve İndir'e dokun.",
-        "Saklamak istediğin her hikaye parçasını kaydet."
+        "MostSaver düğmesini yer işaretleri çubuğuna koy; telefonda bunun yerine kodunu yer işareti olarak kaydet.",
+        "facebook.com'a giriş yap, hikayeyi aç ve hikaye oynarken düğmeyi kullan.",
+        "MostSaver'a dönünce hikayenin videosunu ya da fotoğrafını indir."
       ],
       "supports": [
-        "Sayfaların ve profillerin herkese açık paylaştığı hikayeler",
-        "Video ve fotoğraf hikayeleri"
+        "Sayfaların ve profillerin herkese açık hikayeleri, yayında oldukları sürece",
+        "Sesli HD video hikayeleri ve tam boy fotoğraf hikayeleri",
+        "Bilgisayarlar ve masaüstü sürümü açık telefon tarayıcıları"
       ],
       "limits": [
-        "Yalnızca arkadaşlara veya özel listelere açık hikayeler",
-        "Süresi dolmuş ya da silinmiş hikayeler"
+        "Arkadaşlara, özel listelere, yakın arkadaşlara veya abonelere özel hikayeler",
+        "Yalnızca metin içeren ve 24 saati geçmiş hikayeler",
+        "Facebook uygulaması ve Facebook'un telefon sitesi"
       ],
       "faq": [
         {
+          "q": "Facebook'a giriş yapmış olmam gerekiyor mu?",
+          "a": "Evet, çünkü Facebook hikayeleri yalnızca giriş yapmış hesaplara gösterir. Düğme tarayıcında zaten bulunan oturumla çalışır: MostSaver Facebook şifreni asla istemez ve oturumunu asla almaz."
+        },
+        {
+          "q": "Telefonda nasıl kullanırım?",
+          "a": "Facebook'u telefonun tarayıcısında masaüstü sürümü açıkken aç, çünkü telefon sitesi hikayenin dosyalarını yüklemez. Düğmenin kodunu yer işareti olarak kaydet, hikayeyi aç ve yer işaretine dokun. Facebook uygulaması yer işaretlerini açmaz."
+        },
+        {
           "q": "Hangi Facebook hikayelerini indirebilirim?",
-          "a": "Yalnızca hedef kitlesi Herkese Açık olarak ayarlanmış hikayeleri. Yalnızca arkadaşların görebildikleri gizli kalır."
+          "a": "Yalnızca paylaşanın Herkese Açık olarak paylaştıklarını, yani saatin yanında dünya simgesi olanları. Arkadaşlara, özel listelere, yakın arkadaşlara veya abonelere özel hikayeler, sen izleyebilsen bile gizli kalır."
         },
         {
-          "q": "Bir hikayenin tüm parçalarını tek seferde indirebilir miyim?",
-          "a": "Bir hikayenin birden çok parçası varsa bir listede görünür; birini ya da hepsini kaydedebilirsin."
-        },
-        {
-          "q": "Facebook hesabım kullanılıyor mu?",
-          "a": "Hayır. MostSaver'da asla giriş yapmazsın, bu yüzden hiçbir şey hesabına bağlanmaz."
-        },
-        {
-          "q": "Telefonda hikaye bağlantısını nasıl kopyalarım?",
-          "a": "Hikayeyi aç, üç noktaya veya Paylaş'a dokun ve Bağlantıyı kopyala'yı seç. Bilgisayarda adres çubuğundan kopyalayabilirsin."
+          "q": "Hikayeyi görenler arasında görünür müyüm?",
+          "a": "Facebook, uygulamadaki gibi hikayeyi açtığında bir görüntülenme sayar, bu yüzden görenler arasında görünebilirsin. Düğme yalnızca ekranında zaten olanı okur ve hiçbir şey eklemez."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "İndirme hizmeti şu anda yanıt vermiyor. Birkaç dakika sonra tekrar dene.",
       "tool_disabled": "Bu araç geçici olarak kullanılamıyor. Üzerinde çalışıyoruz.",
       "unsupported": "Bu tür bir bağlantı henüz burada indirilemiyor.",
-      "login_required": "Instagram hikayeleri yalnızca giriş yapmış hesaplara gösterir, bu yüzden MostSaver düğmesiyle indirilir."
+      "login_required": "{network} hikayeleri yalnızca giriş yapmış hesaplara gösterir, bu yüzden MostSaver düğmesiyle indirilir."
     }
   },
   "storyButton": {
-    "title": "Instagram giriş yapmanı istiyor",
-    "body": "Instagram hikayeleri yalnızca giriş yapmış hesaplara gösterir. MostSaver düğmesi hikayeyi tarayıcında, kendi oturumunla okur ve buraya getirir.",
-    "steps": [
-      "Bu düğmeyi yer işaretlerine kaydet.",
-      "Hikayeyi instagram.com'da, hesabına giriş yapmışken aç.",
-      "MostSaver yer işaretini aç: hikaye indirilmeye hazır şekilde buraya dönersin."
-    ],
     "dragHint": "Onu yer işaretleri çubuğuna sürükle. Çubuğu göremiyorsan Ctrl+Shift+B ile göster (Mac'te ⌘+Shift+B).",
-    "phoneHint": "Telefonda: kodu kopyala, herhangi bir sayfayı yer işaretlerine ekle ve yer işaretinin adresini bu kodla değiştir. Hikayeyi uygulamada değil tarayıcıda aç ve yer işaretine dokun. Chrome'da bulmak için adres çubuğuna MostSaver yaz.",
-    "clicked": "Düğmeyi yer işaretleri çubuğuna sürüklemen daha iyi: hikayenin üzerinde, instagram.com'da kullanılır.",
     "copy": "Kodu kopyala",
     "copied": "Kod kopyalandı",
-    "openStory": "Bu hikayeyi Instagram'da aç",
     "stepTitles": [
       "Düğmeyi kaydet",
       "Hikayede kullan",
       "İndir"
     ],
     "bookmarks": "Yer işaretleri",
-    "errors": {
-      "signed_out": "Instagram oturumunu göremiyor. Bu tarayıcıda instagram.com'a giriş yap ve düğmeyi hikayede yeniden kullan.",
-      "private": "Bu hikaye gizli bir hesaba ait ya da yalnızca Yakın Arkadaşlar için. MostSaver yalnızca herkese açık hikayeleri indirir.",
-      "gone": "Bu hikaye artık yayında değil: süresi dolmuş ya da silinmiş olabilir.",
-      "not_story": "Düğmeyi instagram.com'da bir hikaye açıkken kullan.",
-      "failed": "Instagram beklendiği gibi yanıt vermedi. Biraz sonra düğmeyi hikayede yeniden kullan."
+    "instagram": {
+      "title": "Instagram giriş yapmanı istiyor",
+      "body": "Instagram hikayeleri yalnızca giriş yapmış hesaplara gösterir. MostSaver düğmesi hikayeyi tarayıcında, kendi oturumunla okur ve buraya getirir.",
+      "steps": [
+        "Bu düğmeyi yer işaretlerine kaydet.",
+        "Hikayeyi instagram.com'da, hesabına giriş yapmışken aç.",
+        "MostSaver yer işaretini aç: hikaye indirilmeye hazır şekilde buraya dönersin."
+      ],
+      "phoneHint": "Telefonda: kodu kopyala, herhangi bir sayfayı yer işaretlerine ekle ve yer işaretinin adresini bu kodla değiştir. Hikayeyi uygulamada değil tarayıcıda aç ve yer işaretine dokun. Chrome'da bulmak için adres çubuğuna MostSaver yaz.",
+      "clicked": "Düğmeyi yer işaretleri çubuğuna sürüklemen daha iyi: hikayenin üzerinde, instagram.com'da kullanılır.",
+      "openStory": "Bu hikayeyi Instagram'da aç",
+      "errors": {
+        "signed_out": "Instagram oturumunu göremiyor. Bu tarayıcıda instagram.com'a giriş yap ve düğmeyi hikayede yeniden kullan.",
+        "private": "Bu hikaye gizli bir hesaba ait ya da yalnızca Yakın Arkadaşlar için. MostSaver yalnızca herkese açık hikayeleri indirir.",
+        "gone": "Bu hikaye artık yayında değil: süresi dolmuş ya da silinmiş olabilir.",
+        "not_story": "Düğmeyi instagram.com'da bir hikaye açıkken kullan.",
+        "failed": "Instagram beklendiği gibi yanıt vermedi. Biraz sonra düğmeyi hikayede yeniden kullan."
+      }
+    },
+    "facebook": {
+      "title": "Facebook giriş yapmanı istiyor",
+      "body": "Facebook hikayeleri yalnızca bir hesaba giriş yapmış kişilere gösterir. MostSaver düğmesi ekrandaki hikayeyi, bu tarayıcıda zaten açık olan oturumla alır ve buraya getirir.",
+      "steps": [
+        "Bu düğmeyi yer işaretlerine kaydet: aynı düğme Facebook'ta ve Instagram'da çalışır.",
+        "Hikayeyi facebook.com'da, hesabına giriş yapmışken aç.",
+        "Hikaye oynarken MostSaver yer işaretini aç: hikaye indirilmeye hazır şekilde buraya dönersin."
+      ],
+      "phoneHint": "Telefonda: kodu kopyala, herhangi bir sayfayı yer işaretlerine ekle ve yer işaretinin adresini bu kodla değiştir. Tarayıcı menüsünden masaüstü sürümünü aç, hikayeyi facebook.com'da aç ve yer işaretine dokun. Chrome'da bulmak için adres çubuğuna MostSaver yaz.",
+      "clicked": "Bu düğmenin yeri yer işaretleri çubuğu: oraya sürükle ve hikayenin üzerinde, facebook.com'da kullan.",
+      "openStory": "Bu hikayeyi Facebook'ta aç",
+      "errors": {
+        "signed_out": "Facebook oturumunu göremiyor. Bu tarayıcıda facebook.com'a giriş yap ve düğmeyi hikayede yeniden kullan.",
+        "private": "Bu hikaye herkese açık değil: paylaşan kişi onu arkadaşlarıyla, özel bir listeyle, yakın arkadaşlarıyla veya aboneleriyle paylaştı. MostSaver yalnızca herkese açık hikayeleri indirir.",
+        "gone": "Bu hikaye artık yok: 24 saati dolmuş ya da silinmiş olabilir.",
+        "not_story": "Düğmeyi facebook.com'da bir hikaye açıkken kullan.",
+        "no_media": "Bu hikaye yalnızca metinden oluşuyor, bu yüzden indirilecek fotoğraf ya da video yok.",
+        "desktop_site": "Facebook, hikayeyi içermeyen telefon sitesini açtı. Tarayıcı menüsünden masaüstü sürümünü aç ve düğmeyi hikayede yeniden kullan.",
+        "failed": "Facebook beklendiği gibi yanıt vermedi. Biraz sonra düğmeyi hikayede yeniden kullan."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Bağlantı yalnızca istediğin dosyayı bulmak için kullanılır. Kaydedilmez ve kayıtlarımıza yazılmaz. Ana sayfaya bağlantı yapıştırdığında tarayıcın doğru aracı açmak için onu kısa bir süre tutar ve araç okur okumaz siler."
         },
         {
-          "title": "Instagram hikayeleri düğmesi",
-          "body": "MostSaver düğmesi tarayıcında, instagram.com'da, orada zaten açık olan oturumunla çalışır ve yalnızca açtığın hikayeyi okur. Dosyalarının bağlantılarını adresin tarayıcıların bir sunucuya asla göndermediği kısmında getirir, sayfa da onları okuduktan sonra adres çubuğundan siler. Dosyalar doğrudan Instagram'ın sunucularından iner. Şifren, oturumun ve hesabın asla MostSaver'a ulaşmaz."
+          "title": "Hikayeler için MostSaver düğmesi",
+          "body": "MostSaver düğmesi tarayıcında, instagram.com'da veya facebook.com'da, orada zaten açık olan oturumunla çalışır ve yalnızca açtığın hikayeyi okur. Dosyalarının bağlantılarını adresin tarayıcıların bir sunucuya asla göndermediği kısmında getirir, sayfa da onları okuduktan sonra adres çubuğundan siler. Dosyalar doğrudan Instagram'ın veya Facebook'un sunucularından iner. Şifren, oturumun ve hesabın asla MostSaver'a ulaşmaz."
         },
         {
           "title": "Dosyalar",

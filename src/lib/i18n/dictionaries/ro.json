@@ -38,7 +38,7 @@
       },
       {
         "q": "Trebuie să mă conectez la conturile mele?",
-        "a": "Doar pentru poveștile de pe Instagram, și doar pe Instagram, care le arată numai conturilor conectate. MostSaver nu îți cere niciodată parola sau contul."
+        "a": "Doar pentru poveștile de pe Instagram și Facebook, și doar pe aceste site-uri, care le arată numai conturilor conectate. MostSaver nu îți cere niciodată parola sau contul."
       },
       {
         "q": "Păstrați linkurile sau fișierele?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Descărcare de pe Facebook",
-      "hubLead": "Videoclipuri și reels publice de pe Facebook, în formatul oferit de rețea.",
-      "metaTitle": "Descărcare Facebook: videoclipuri și reels | MostSaver",
-      "metaDescription": "Instrumente MostSaver pentru Facebook: descarcă videoclipuri și reels publice ca MP4, în HD când există. Merge și cu linkuri fb.watch. Gratuit și fără cont."
+      "hubLead": "Videoclipuri și reels publice, plus poveștile pe care paginile și profilurile le distribuie public, în formatele oferite de Facebook.",
+      "metaTitle": "Descărcare Facebook: video, reels și povești | MostSaver",
+      "metaDescription": "Instrumente MostSaver pentru Facebook: videoclipuri și reels publice ca MP4, în HD când există, și povești publice cu butonul MostSaver. Gratuit."
     },
     "x": {
       "hubTitle": "Descărcare de pe X (Twitter)",
@@ -288,38 +288,40 @@
       "navName": "Povești Facebook",
       "cardBlurb": "Povești publice, înainte să expire",
       "metaTitle": "Descarcă povești Facebook | MostSaver",
-      "metaDescription": "Salvează poveștile publice de pe Facebook ca video sau poză înainte să dispară. Lipește linkul poveștii și descarc-o în câteva secunde, fără conectare.",
+      "metaDescription": "Salvează povești publice ale paginilor și profilurilor de pe Facebook cu butonul MostSaver: video HD cu sunet sau poza întreagă, direct în browser.",
       "h1": "Descarcă povești de pe Facebook",
-      "lead": "Descarcă o poveste Facebook pe care autorul a distribuit-o public, ca video sau imagine, înainte să treacă cele 24 de ore.",
+      "lead": "Salvează o poveste publică de pe Facebook, a unei pagini sau a unui profil, ca video cu sunet sau ca poză. Butonul MostSaver o preia în browserul tău, unde ai deja sesiunea de Facebook deschisă.",
       "steps": [
-        "Deschide povestea pe Facebook și copiază linkul din bara de adrese sau din meniul Distribuie.",
-        "Lipește-l aici și atinge Descarcă.",
-        "Salvează fiecare parte a poveștii pe care vrei s-o păstrezi."
+        "Pune butonul MostSaver în bara de marcaje; pe telefon, salvează în schimb codul lui ca marcaj.",
+        "Conectează-te pe facebook.com, deschide povestea și folosește butonul cât rulează.",
+        "Înapoi pe MostSaver, descarcă videoclipul sau poza din poveste."
       ],
       "supports": [
-        "Povești distribuite public de pagini și profiluri",
-        "Povești video și foto"
+        "Povești publice ale paginilor și profilurilor, cât timp sunt publicate",
+        "Povești video în HD cu sunet și povești foto la dimensiune completă",
+        "Computere și browsere de telefon cu versiunea pentru desktop activată"
       ],
       "limits": [
-        "Povești doar pentru prieteni sau liste personalizate",
-        "Povești expirate sau șterse"
+        "Povești pentru prieteni, liste personalizate, prieteni apropiați sau abonați",
+        "Povești doar cu text și povești mai vechi de 24 de ore",
+        "Aplicația Facebook și site-ul Facebook pentru telefon"
       ],
       "faq": [
         {
+          "q": "Trebuie să am sesiunea de Facebook deschisă?",
+          "a": "Da, pentru că Facebook arată poveștile doar conturilor conectate. Butonul lucrează cu sesiunea pe care browserul tău o are deja: MostSaver nu îți cere niciodată parola de Facebook și nu primește niciodată sesiunea ta."
+        },
+        {
+          "q": "Cum îl folosesc pe telefon?",
+          "a": "Deschide Facebook în browserul telefonului cu versiunea pentru desktop activată, pentru că site-ul pentru telefon nu încarcă fișierele poveștii. Salvează codul butonului ca marcaj, deschide povestea și atinge marcajul. Aplicația Facebook nu deschide marcaje."
+        },
+        {
           "q": "Ce povești de pe Facebook pot descărca?",
-          "a": "Doar poveștile cu publicul setat pe Public. Cele vizibile doar prietenilor rămân private."
+          "a": "Doar pe cele pe care autorul le-a distribuit ca publice, cu un glob lângă oră. Poveștile pentru prieteni, liste personalizate, prieteni apropiați sau abonați rămân private, chiar dacă le poți vedea."
         },
         {
-          "q": "Pot descărca toate părțile unei povești odată?",
-          "a": "Când o poveste are mai multe părți, apar într-o listă ca să salvezi una sau pe toate."
-        },
-        {
-          "q": "Este folosit contul meu de Facebook?",
-          "a": "Nu. Nu te conectezi niciodată pe MostSaver, deci nimic nu e legat de contul tău."
-        },
-        {
-          "q": "Cum copiez linkul unei povești pe telefon?",
-          "a": "Deschide povestea, atinge cele trei puncte sau Distribuie și alege Copiază linkul. Pe calculator îl copiezi din bara de adrese."
+          "q": "Voi apărea printre cei care au văzut povestea?",
+          "a": "Facebook numără o vizualizare când deschizi povestea, ca în aplicație, deci poți apărea printre cei care au văzut-o. Butonul doar citește ce ai deja pe ecran și nu adaugă nimic."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "Serviciul de descărcare nu răspunde acum. Încearcă din nou peste câteva minute.",
       "tool_disabled": "Acest instrument e temporar indisponibil. Lucrăm la el.",
       "unsupported": "Acest tip de link nu poate fi încă descărcat aici.",
-      "login_required": "Instagram arată poveștile doar conturilor conectate, așa că se descarcă cu butonul MostSaver."
+      "login_required": "{network} arată poveștile doar conturilor conectate, așa că se descarcă cu butonul MostSaver."
     }
   },
   "storyButton": {
-    "title": "Instagram îți cere să te conectezi",
-    "body": "Instagram arată poveștile doar conturilor conectate. Butonul MostSaver citește povestea în browserul tău, cu propria ta sesiune, și o aduce aici.",
-    "steps": [
-      "Salvează acest buton în marcaje.",
-      "Deschide povestea pe instagram.com, cu sesiunea contului tău deschisă.",
-      "Deschide marcajul MostSaver: revii aici cu povestea gata de descărcat."
-    ],
     "dragHint": "Trage-l în bara de marcaje. Dacă nu o vezi, afișeaz-o cu Ctrl+Shift+B (⌘+Shift+B pe Mac).",
-    "phoneHint": "Pe telefon: copiază codul, adaugă orice pagină la marcaje și înlocuiește adresa marcajului cu codul. Deschide povestea în browser, nu în aplicație, și atinge marcajul. În Chrome, scrie MostSaver în bara de adrese ca să-l găsești.",
-    "clicked": "Mai bine trage butonul în bara de marcaje: se folosește pe poveste, pe instagram.com.",
     "copy": "Copiază codul",
     "copied": "Cod copiat",
-    "openStory": "Deschide povestea pe Instagram",
     "stepTitles": [
       "Salvează butonul",
       "Folosește-l pe poveste",
       "Descarcă"
     ],
     "bookmarks": "Marcaje",
-    "errors": {
-      "signed_out": "Instagram nu găsește sesiunea ta. Conectează-te pe instagram.com în acest browser și folosește din nou butonul pe poveste.",
-      "private": "Povestea e dintr-un cont privat sau doar pentru Prieteni apropiați. MostSaver descarcă doar povești publice.",
-      "gone": "Povestea nu mai e publicată: poate a expirat sau a fost ștearsă.",
-      "not_story": "Folosește butonul cu o poveste deschisă pe instagram.com.",
-      "failed": "Instagram nu a răspuns cum ne așteptam. Folosește din nou butonul pe poveste peste câteva clipe."
+    "instagram": {
+      "title": "Instagram îți cere să te conectezi",
+      "body": "Instagram arată poveștile doar conturilor conectate. Butonul MostSaver citește povestea în browserul tău, cu propria ta sesiune, și o aduce aici.",
+      "steps": [
+        "Salvează acest buton în marcaje.",
+        "Deschide povestea pe instagram.com, cu sesiunea contului tău deschisă.",
+        "Deschide marcajul MostSaver: revii aici cu povestea gata de descărcat."
+      ],
+      "phoneHint": "Pe telefon: copiază codul, adaugă orice pagină la marcaje și înlocuiește adresa marcajului cu codul. Deschide povestea în browser, nu în aplicație, și atinge marcajul. În Chrome, scrie MostSaver în bara de adrese ca să-l găsești.",
+      "clicked": "Mai bine trage butonul în bara de marcaje: se folosește pe poveste, pe instagram.com.",
+      "openStory": "Deschide povestea pe Instagram",
+      "errors": {
+        "signed_out": "Instagram nu găsește sesiunea ta. Conectează-te pe instagram.com în acest browser și folosește din nou butonul pe poveste.",
+        "private": "Povestea e dintr-un cont privat sau doar pentru Prieteni apropiați. MostSaver descarcă doar povești publice.",
+        "gone": "Povestea nu mai e publicată: poate a expirat sau a fost ștearsă.",
+        "not_story": "Folosește butonul cu o poveste deschisă pe instagram.com.",
+        "failed": "Instagram nu a răspuns cum ne așteptam. Folosește din nou butonul pe poveste peste câteva clipe."
+      }
+    },
+    "facebook": {
+      "title": "Facebook îți cere să te conectezi",
+      "body": "Facebook arată poveștile doar celor conectați la un cont. Butonul MostSaver preia povestea de pe ecranul tău, cu sesiunea deja deschisă în acest browser, și o aduce aici.",
+      "steps": [
+        "Salvează acest buton în marcaje: același merge pe Facebook și pe Instagram.",
+        "Deschide povestea pe facebook.com, cu sesiunea contului tău deschisă.",
+        "Deschide marcajul MostSaver cât rulează povestea: revii aici cu ea gata de descărcat."
+      ],
+      "phoneHint": "Pe telefon: copiază codul, adaugă orice pagină la marcaje și înlocuiește adresa marcajului cu codul. Activează versiunea pentru desktop din meniul browserului, deschide povestea pe facebook.com și atinge marcajul. În Chrome, scrie MostSaver în bara de adrese ca să-l găsești.",
+      "clicked": "Acest buton stă în bara de marcaje: trage-l acolo și folosește-l pe poveste, pe facebook.com.",
+      "openStory": "Deschide povestea pe Facebook",
+      "errors": {
+        "signed_out": "Facebook nu găsește sesiunea ta. Conectează-te pe facebook.com în acest browser și folosește din nou butonul pe poveste.",
+        "private": "Povestea nu e publică: autorul a distribuit-o prietenilor, unei liste personalizate, prietenilor apropiați sau abonaților. MostSaver descarcă doar povești publice.",
+        "gone": "Povestea nu mai e acolo: poate i-au trecut cele 24 de ore sau a fost ștearsă.",
+        "not_story": "Folosește butonul cu o poveste deschisă pe facebook.com.",
+        "no_media": "Povestea conține doar text, așa că nu există poză sau video de descărcat.",
+        "desktop_site": "Facebook a deschis site-ul pentru telefon, care nu conține povestea. Activează versiunea pentru desktop din meniul browserului și folosește din nou butonul pe poveste.",
+        "failed": "Facebook nu a răspuns cum ne așteptam. Folosește din nou butonul pe poveste peste câteva clipe."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Un link e folosit doar ca să găsim fișierul cerut. Nu se salvează și nu se scrie în jurnalele noastre. Când lipești un link pe pagina principală, browserul îl ține o clipă ca să deschidă instrumentul potrivit și îl șterge imediat ce instrumentul îl citește."
         },
         {
-          "title": "Butonul pentru poveștile de pe Instagram",
-          "body": "Butonul MostSaver rulează în browserul tău pe instagram.com, cu sesiunea pe care o ai deja acolo, și citește doar povestea pe care ai deschis-o. Aduce linkurile către fișierele ei în partea adresei pe care browserele nu o trimit niciodată unui server, iar pagina le șterge din bara de adrese după ce le citește. Fișierele se descarcă direct de pe serverele Instagram. Parola, sesiunea și contul tău nu ajung niciodată la MostSaver."
+          "title": "Butonul MostSaver pentru povești",
+          "body": "Butonul MostSaver rulează în browserul tău pe instagram.com sau facebook.com, cu sesiunea pe care o ai deja acolo, și citește doar povestea pe care ai deschis-o. Aduce linkurile către fișierele ei în partea adresei pe care browserele nu o trimit niciodată unui server, iar pagina le șterge din bara de adrese după ce le citește. Fișierele se descarcă direct de pe serverele Instagram sau Facebook. Parola, sesiunea și contul tău nu ajung niciodată la MostSaver."
         },
         {
           "title": "Fișiere",

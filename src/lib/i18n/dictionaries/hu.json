@@ -38,7 +38,7 @@
       },
       {
         "q": "Be kell jelentkeznem a fiókjaimba?",
-        "a": "Csak az Instagram-történeteknél, és csak magán az Instagramon, amely kizárólag bejelentkezett fiókoknak mutatja őket. A MostSaver soha nem kéri a jelszavadat vagy a fiókodat."
+        "a": "Csak az Instagram- és a Facebook-történeteknél, és csak magukon ezeken az oldalakon, amelyek kizárólag bejelentkezett fiókoknak mutatják őket. A MostSaver soha nem kéri a jelszavadat vagy a fiókodat."
       },
       {
         "q": "Megőrzitek a linkeket vagy a fájlokat?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Facebook-letöltők",
-      "hubLead": "Nyilvános Facebook-videók és reelsek abban a formátumban, ahogy a hálózat adja.",
-      "metaTitle": "Facebook-letöltő: videók és reelsek | MostSaver",
-      "metaDescription": "A MostSaver Facebook-eszközei: tölts le nyilvános videókat és reelseket MP4-ben, HD-ben, ha van. fb.watch linkekkel is működik. Ingyen és fiók nélkül."
+      "hubLead": "Nyilvános videók és reelsek, valamint az oldalak és profilok nyilvánosan megosztott történetei, abban a formátumban, ahogy a Facebook adja.",
+      "metaTitle": "Facebook-letöltő: videók, reelsek, történetek | MostSaver",
+      "metaDescription": "A MostSaver Facebook-eszközei: nyilvános videók és reelsek MP4-ben, HD-ben, ha van, és nyilvános történetek a MostSaver gombbal. Ingyen, app nélkül."
     },
     "x": {
       "hubTitle": "X (Twitter) letöltők",
@@ -288,38 +288,40 @@
       "navName": "Facebook-történetek",
       "cardBlurb": "Nyilvános történetek, mielőtt lejárnak",
       "metaTitle": "Facebook-történet letöltése | MostSaver",
-      "metaDescription": "Mentsd el a nyilvános Facebook-történeteket videóként vagy fotóként, mielőtt eltűnnek. Illeszd be a linket, és töltsd le másodpercek alatt, belépés nélkül.",
+      "metaDescription": "Mentsd el oldalak és profilok nyilvános Facebook-történeteit a MostSaver gombbal: HD videó hanggal vagy a teljes fotó, egyenesen a böngésződből.",
       "h1": "Facebook-történetek letöltése",
-      "lead": "Tölts le egy Facebook-történetet, amelyet a szerzője nyilvánosan osztott meg, videóként vagy képként, mielőtt letelik a 24 óra.",
+      "lead": "Ments el egy nyilvános Facebook-történetet egy oldaltól vagy profiltól, hangos videóként vagy fotóként. A MostSaver gomb a böngésződben veszi át, ahol már be vagy jelentkezve a Facebookra.",
       "steps": [
-        "Nyisd meg a történetet a Facebookon, és másold a linket a címsorból vagy a Megosztás menüből.",
-        "Illeszd be ide, és koppints a Letöltésre.",
-        "Mentsd a történet minden részét, amelyet meg akarsz tartani."
+        "Tedd a MostSaver gombot a könyvjelzősávra; telefonon inkább a kódját mentsd el könyvjelzőként.",
+        "Jelentkezz be a facebook.com-on, nyisd meg a történetet, és használd a gombot, amíg megy.",
+        "A MostSaveren töltsd le a történet videóját vagy fotóját."
       ],
       "supports": [
-        "Oldalak és profilok nyilvánosan megosztott történetei",
-        "Videós és fotós történetek"
+        "Oldalak és profilok nyilvános történetei, amíg elérhetők",
+        "Videós történetek HD-ben, hanggal, és fotós történetek teljes méretben",
+        "Számítógépek, valamint telefonos böngészők bekapcsolt asztali nézettel"
       ],
       "limits": [
-        "Csak barátoknak vagy egyéni listáknak szóló történetek",
-        "Lejárt vagy törölt történetek"
+        "Barátoknak, egyéni listáknak, közeli barátoknak vagy előfizetőknek szóló történetek",
+        "Csak szöveges és 24 óránál régebbi történetek",
+        "A Facebook app és a Facebook telefonos oldala"
       ],
       "faq": [
         {
+          "q": "Be kell lennem jelentkezve a Facebookra?",
+          "a": "Igen, mert a Facebook csak bejelentkezett fiókoknak mutatja a történeteket. A gomb a böngésződben már meglévő munkamenettel dolgozik: a MostSaver soha nem kéri a Facebook-jelszavadat, és a munkamenetedet sem kapja meg."
+        },
+        {
+          "q": "Hogyan használom telefonon?",
+          "a": "Nyisd meg a Facebookot a telefon böngészőjében bekapcsolt asztali nézettel, mert a telefonos oldal nem tölti be a történet fájljait. Mentsd el a gomb kódját könyvjelzőként, nyisd meg a történetet, és koppints a könyvjelzőre. A Facebook app nem nyit meg könyvjelzőket."
+        },
+        {
           "q": "Mely Facebook-történeteket tölthetem le?",
-          "a": "Csak azokat, amelyek közönsége Nyilvános. A csak barátoknak látható történetek privátok maradnak."
+          "a": "Csak azokat, amelyeket a szerzőjük nyilvánosan osztott meg, ezeknél földgömb látszik az időpont mellett. A barátoknak, egyéni listáknak, közeli barátoknak vagy előfizetőknek szóló történetek privátak maradnak, akkor is, ha te megnézheted őket."
         },
         {
-          "q": "Letölthetem egy történet összes részét egyszerre?",
-          "a": "Ha egy történet több részből áll, listában jelennek meg, így egyet vagy mindet mentheted."
-        },
-        {
-          "q": "Használjátok a Facebook-fiókomat?",
-          "a": "Nem. A MostSaveren soha nem jelentkezel be, így semmi sem kapcsolódik a fiókodhoz."
-        },
-        {
-          "q": "Hogyan másolom egy történet linkjét telefonon?",
-          "a": "Nyisd meg a történetet, koppints a három pontra vagy a Megosztásra, és válaszd a Link másolását. Számítógépen a címsorból másolhatod."
+          "q": "Megjelenek a történet nézői között?",
+          "a": "A Facebook megtekintést számol, amikor megnyitod a történetet, ahogy az appban is, így megjelenhetsz a nézői között. A gomb csak azt olvassa be, ami már a képernyődön van, és semmit sem tesz hozzá."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "A letöltési szolgáltatás most nem válaszol. Próbáld újra pár perc múlva.",
       "tool_disabled": "Ez az eszköz átmenetileg nem érhető el. Dolgozunk rajta.",
       "unsupported": "Ilyen típusú link itt még nem tölthető le.",
-      "login_required": "Az Instagram csak bejelentkezett fiókoknak mutatja a történeteket, ezért ezek a MostSaver gombbal tölthetők le."
+      "login_required": "{network}on a történeteket csak bejelentkezett fiókok látják, ezért ezek a MostSaver gombbal tölthetők le."
     }
   },
   "storyButton": {
-    "title": "Az Instagram bejelentkezést kér",
-    "body": "Az Instagram csak bejelentkezett fiókoknak mutatja a történeteket. A MostSaver gomb a böngésződben, a saját munkameneteddel olvassa be a történetet, és ide hozza.",
-    "steps": [
-      "Mentsd el ezt a gombot a könyvjelzőid közé.",
-      "Nyisd meg a történetet az instagram.com-on, bejelentkezve a fiókodba.",
-      "Nyisd meg a MostSaver könyvjelzőt: visszakerülsz ide a letölthető történettel."
-    ],
     "dragHint": "Húzd a könyvjelzősávra. Ha nem látod, jelenítsd meg a Ctrl+Shift+B billentyűkkel (Macen ⌘+Shift+B).",
-    "phoneHint": "Telefonon: másold ki a kódot, tegyél könyvjelzőbe egy tetszőleges oldalt, és cseréld a könyvjelző címét a kódra. Nyisd meg a történetet a böngészőben, ne az appban, és koppints a könyvjelzőre. Chrome-ban írd be a címsorba, hogy MostSaver, így megtalálod.",
-    "clicked": "Inkább húzd a gombot a könyvjelzősávra: a történeten kell használni, az instagram.com-on.",
     "copy": "Kód másolása",
     "copied": "Kód kimásolva",
-    "openStory": "Történet megnyitása az Instagramon",
     "stepTitles": [
       "Mentsd el a gombot",
       "Használd a történeten",
       "Töltsd le"
     ],
     "bookmarks": "Könyvjelzők",
-    "errors": {
-      "signed_out": "Az Instagram nem lát bejelentkezve. Jelentkezz be az instagram.com-on ebben a böngészőben, és használd újra a gombot a történeten.",
-      "private": "Ez a történet privát fiókból származik, vagy csak a Közeli barátoknak szól. A MostSaver csak nyilvános történeteket tölt le.",
-      "gone": "Ez a történet már nem érhető el: lehet, hogy lejárt vagy törölték.",
-      "not_story": "Akkor használd a gombot, amikor egy történet nyitva van az instagram.com-on.",
-      "failed": "Az Instagram nem a várt módon válaszolt. Egy pillanat múlva használd újra a gombot a történeten."
+    "instagram": {
+      "title": "Az Instagram bejelentkezést kér",
+      "body": "Az Instagram csak bejelentkezett fiókoknak mutatja a történeteket. A MostSaver gomb a böngésződben, a saját munkameneteddel olvassa be a történetet, és ide hozza.",
+      "steps": [
+        "Mentsd el ezt a gombot a könyvjelzőid közé.",
+        "Nyisd meg a történetet az instagram.com-on, bejelentkezve a fiókodba.",
+        "Nyisd meg a MostSaver könyvjelzőt: visszakerülsz ide a letölthető történettel."
+      ],
+      "phoneHint": "Telefonon: másold ki a kódot, tegyél könyvjelzőbe egy tetszőleges oldalt, és cseréld a könyvjelző címét a kódra. Nyisd meg a történetet a böngészőben, ne az appban, és koppints a könyvjelzőre. Chrome-ban írd be a címsorba, hogy MostSaver, így megtalálod.",
+      "clicked": "Inkább húzd a gombot a könyvjelzősávra: a történeten kell használni, az instagram.com-on.",
+      "openStory": "Történet megnyitása az Instagramon",
+      "errors": {
+        "signed_out": "Az Instagram nem lát bejelentkezve. Jelentkezz be az instagram.com-on ebben a böngészőben, és használd újra a gombot a történeten.",
+        "private": "Ez a történet privát fiókból származik, vagy csak a Közeli barátoknak szól. A MostSaver csak nyilvános történeteket tölt le.",
+        "gone": "Ez a történet már nem érhető el: lehet, hogy lejárt vagy törölték.",
+        "not_story": "Akkor használd a gombot, amikor egy történet nyitva van az instagram.com-on.",
+        "failed": "Az Instagram nem a várt módon válaszolt. Egy pillanat múlva használd újra a gombot a történeten."
+      }
+    },
+    "facebook": {
+      "title": "A Facebook bejelentkezést kér",
+      "body": "A Facebook csak a fiókjukba bejelentkezett embereknek mutatja a történeteket. A MostSaver gomb a képernyődön lévő történetet veszi át, a böngészőben már nyitott munkamenettel, és ide hozza.",
+      "steps": [
+        "Mentsd el ezt a gombot a könyvjelzőid közé: ugyanaz működik a Facebookon és az Instagramon.",
+        "Nyisd meg a történetet a facebook.com-on, bejelentkezve a fiókodba.",
+        "Nyisd meg a MostSaver könyvjelzőt, amíg a történet megy: visszakerülsz ide a letölthető történettel."
+      ],
+      "phoneHint": "Telefonon: másold ki a kódot, tegyél könyvjelzőbe egy tetszőleges oldalt, és cseréld a könyvjelző címét a kódra. Kapcsold be a böngésző menüjében az asztali nézetet, nyisd meg a történetet a facebook.com-on, és koppints a könyvjelzőre. Chrome-ban írd be a címsorba, hogy MostSaver, így megtalálod.",
+      "clicked": "Ennek a gombnak a könyvjelzősávon a helye: húzd oda, és használd a történeten, a facebook.com-on.",
+      "openStory": "Történet megnyitása a Facebookon",
+      "errors": {
+        "signed_out": "A Facebook nem lát bejelentkezve. Jelentkezz be a facebook.com-on ebben a böngészőben, és használd újra a gombot a történeten.",
+        "private": "Ez a történet nem nyilvános: a szerzője barátokkal, egyéni listával, közeli barátokkal vagy előfizetőkkel osztotta meg. A MostSaver csak nyilvános történeteket tölt le.",
+        "gone": "Ez a történet már nincs fent: lehet, hogy letelt a 24 órája, vagy törölték.",
+        "not_story": "Akkor használd a gombot, amikor egy történet nyitva van a facebook.com-on.",
+        "no_media": "Ez a történet csak szövegből áll, így nincs letölthető fotó vagy videó.",
+        "desktop_site": "A Facebook a telefonos oldalát nyitotta meg, amelyen nincs rajta a történet. Kapcsold be a böngésző menüjében az asztali nézetet, és használd újra a gombot a történeten.",
+        "failed": "A Facebook nem a várt módon válaszolt. Egy pillanat múlva használd újra a gombot a történeten."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "A link csak a kért fájl megtalálására szolgál. Nem mentjük, és nem kerül a naplóinkba. Ha a főoldalon illesztesz be linket, a böngésződ egy pillanatig megőrzi, hogy megnyissa a megfelelő eszközt, és törli, amint az eszköz beolvasta."
         },
         {
-          "title": "Az Instagram-történetek gombja",
-          "body": "A MostSaver gomb a böngésződben fut az instagram.com-on, az ott már meglévő munkameneteddel, és csak a megnyitott történetet olvassa be. A fájljai linkjeit a cím azon részében hozza vissza, amelyet a böngészők sosem küldenek el szervernek, és az oldal beolvasás után törli őket a címsorból. A fájlok közvetlenül az Instagram szervereiről töltődnek le. A jelszavad, a munkameneted és a fiókod sosem jut el a MostSaverhez."
+          "title": "A MostSaver gomb a történetekhez",
+          "body": "A MostSaver gomb a böngésződben fut az instagram.com-on vagy a facebook.com-on, az ott már meglévő munkameneteddel, és csak a megnyitott történetet olvassa be. A fájljai linkjeit a cím azon részében hozza vissza, amelyet a böngészők sosem küldenek el szervernek, és az oldal beolvasás után törli őket a címsorból. A fájlok közvetlenül az Instagram vagy a Facebook szervereiről töltődnek le. A jelszavad, a munkameneted és a fiókod sosem jut el a MostSaverhez."
         },
         {
           "title": "Fájlok",

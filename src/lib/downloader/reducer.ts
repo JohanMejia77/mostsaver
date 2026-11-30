@@ -35,7 +35,8 @@ export type DownloaderState =
       suggestedTool?: ToolId;
       /**
        * Links that last for days and cannot be resolved again: what the
-       * MostSaver button brought back from Instagram (src/lib/instagram/).
+       * MostSaver button brought back from Instagram or Facebook
+       * (src/lib/story-button/).
        */
       lasting?: true;
     }

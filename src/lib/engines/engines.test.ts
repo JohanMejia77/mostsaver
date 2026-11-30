@@ -275,13 +275,14 @@ describe("getEngines con yt-dlp", () => {
 });
 
 describe("getEngines", () => {
-  test("MEDIA_ENGINE=mock usa el mock en los dos motores", async () => {
+  test("MEDIA_ENGINE=mock usa el mock en los motores del servidor; el del navegador sigue pidiendo el botón", async () => {
     const engines = getEngines({ MEDIA_ENGINE: "mock" });
     expect(await engines.cobalt.resolve({ url, tool })).toMatchObject({
       status: "single",
     });
-    expect(await engines.stories.resolve({ url, tool })).toMatchObject({
-      status: "single",
+    expect(await engines.browser.resolve({ url, tool })).toEqual({
+      status: "error",
+      code: "login_required",
     });
   });
 
@@ -293,11 +294,12 @@ describe("getEngines", () => {
     });
   });
 
-  test("el motor de historias todavía no existe", async () => {
+  test("las historias de Instagram y Facebook las lee el navegador del visitante: el servidor solo lo dice", async () => {
     const engines = getEngines({ COBALT_API_URL: "http://c/", COBALT_API_KEY: "k" });
-    expect(await engines.stories.resolve({ url, tool })).toEqual({
+    expect(Object.keys(engines).sort()).toEqual(["browser", "cobalt", "ytdlp"]);
+    expect(await engines.browser.resolve({ url, tool: getTool("facebook-story") })).toEqual({
       status: "error",
-      code: "unsupported",
+      code: "login_required",
     });
   });
 });

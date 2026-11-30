@@ -38,7 +38,7 @@
       },
       {
         "q": "¿Tengo que iniciar sesión en mis redes?",
-        "a": "Solo para las historias de Instagram, y solo en el propio Instagram, que únicamente las muestra a cuentas con la sesión iniciada. MostSaver nunca te pide tu contraseña ni tu cuenta."
+        "a": "Solo para las historias de Instagram y de Facebook, y solo en esas mismas redes, que únicamente las muestran a cuentas con la sesión iniciada. MostSaver nunca te pide tu contraseña ni tu cuenta."
       },
       {
         "q": "¿Se guardan los enlaces o los archivos?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Descargas de Facebook",
-      "hubLead": "Videos y reels públicos de Facebook, en el formato que entrega la red.",
-      "metaTitle": "Descargar de Facebook: videos y reels | MostSaver",
-      "metaDescription": "Herramientas de MostSaver para Facebook: descarga videos y reels públicos en MP4, en HD cuando existe. Funciona con enlaces de fb.watch. Gratis y sin cuenta."
+      "hubLead": "Videos y reels públicos, y las historias que páginas y perfiles comparten en público, en los formatos que entrega Facebook.",
+      "metaTitle": "Descargar de Facebook: videos, reels e historias | MostSaver",
+      "metaDescription": "Herramientas de MostSaver para Facebook: videos y reels públicos en MP4, en HD cuando existe, e historias públicas con el botón MostSaver. Gratis."
     },
     "x": {
       "hubTitle": "Descargas de X (Twitter)",
@@ -288,38 +288,40 @@
       "navName": "Historias de Facebook",
       "cardBlurb": "Historias públicas, antes de que caduquen",
       "metaTitle": "Descargar historias de Facebook | MostSaver",
-      "metaDescription": "Guarda historias públicas de Facebook en video o en foto antes de que desaparezcan. Pega el enlace de la historia y descárgala sin iniciar sesión.",
+      "metaDescription": "Guarda historias públicas de páginas y perfiles de Facebook con el botón MostSaver: video HD con sonido o la foto completa, desde tu navegador con sesión.",
       "h1": "Descargar historias de Facebook",
-      "lead": "Descarga una historia de Facebook que su autor compartió en público, en video o en imagen, antes de que pasen las 24 horas.",
+      "lead": "Guarda una historia pública de Facebook, de una página o de un perfil, en video con sonido o en foto. El botón MostSaver la toma en tu navegador, donde ya tienes la sesión de Facebook iniciada.",
       "steps": [
-        "Abre la historia en Facebook y copia su enlace desde la barra de direcciones o el menú Compartir.",
-        "Pégalo aquí y toca Descargar.",
-        "Guarda cada parte de la historia que quieras conservar."
+        "Pon el botón MostSaver en la barra de marcadores; en el teléfono, guarda su código como marcador.",
+        "Inicia sesión en facebook.com, abre la historia y pulsa el botón mientras se ve.",
+        "De vuelta en MostSaver, descarga el video o la foto de la historia."
       ],
       "supports": [
-        "Historias compartidas en público por páginas y perfiles",
-        "Historias de video y de foto"
+        "Historias públicas de páginas y perfiles, mientras sigan publicadas",
+        "Historias de video en HD con sonido y de foto a tamaño completo",
+        "Computadoras, y el navegador del teléfono con el sitio de escritorio activado"
       ],
       "limits": [
-        "Historias compartidas solo con amigos o con listas personalizadas",
-        "Historias caducadas o eliminadas"
+        "Historias para amigos, listas personalizadas, mejores amigos o suscriptores",
+        "Historias de solo texto y las que ya pasaron sus 24 horas",
+        "La app de Facebook y el sitio de Facebook para teléfonos"
       ],
       "faq": [
         {
+          "q": "¿Necesito tener la sesión de Facebook iniciada?",
+          "a": "Sí, porque Facebook solo enseña las historias a cuentas con la sesión iniciada. El botón trabaja con la sesión que ya tiene tu navegador: MostSaver nunca te pide la contraseña de Facebook ni recibe tu sesión."
+        },
+        {
+          "q": "¿Cómo lo uso en el teléfono?",
+          "a": "Abre Facebook en el navegador del teléfono con el sitio de escritorio activado, porque el sitio para teléfonos no carga los archivos de la historia. Guarda el código del botón como marcador, abre la historia y toca el marcador. La app de Facebook no abre marcadores."
+        },
+        {
           "q": "¿Qué historias de Facebook puedo descargar?",
-          "a": "Solo las que tienen el público configurado como Público. Las historias visibles solo para amigos siguen siendo privadas."
+          "a": "Solo las que su autor compartió como públicas, las que llevan un globo junto a la hora. Las historias para amigos, listas personalizadas, mejores amigos o suscriptores siguen siendo privadas, aunque tú puedas verlas."
         },
         {
-          "q": "¿Puedo descargar todas las partes de una historia a la vez?",
-          "a": "Cuando una historia tiene varias partes, aparecen en una lista para que guardes una o todas."
-        },
-        {
-          "q": "¿Se usa mi cuenta de Facebook?",
-          "a": "No. Nunca inicias sesión en MostSaver, así que nada queda vinculado a tu cuenta."
-        },
-        {
-          "q": "¿Cómo copio el enlace de una historia en el teléfono?",
-          "a": "Abre la historia, toca los tres puntos o Compartir y elige Copiar enlace. En la computadora puedes copiarlo de la barra de direcciones."
+          "q": "¿Apareceré entre quienes vieron la historia?",
+          "a": "Facebook cuenta una visita cuando abres la historia, igual que en la app, así que puedes aparecer entre quienes la vieron. Pulsar el botón solo lee lo que ya tienes en pantalla y no suma nada."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "El servicio de descarga no responde ahora mismo. Inténtalo de nuevo en unos minutos.",
       "tool_disabled": "Esta herramienta no está disponible temporalmente. Estamos en ello.",
       "unsupported": "Este tipo de enlace todavía no se puede descargar aquí.",
-      "login_required": "Instagram solo muestra las historias a cuentas con la sesión iniciada, así que se descargan con el botón MostSaver."
+      "login_required": "{network} solo muestra las historias a cuentas con la sesión iniciada, así que se descargan con el botón MostSaver."
     }
   },
   "storyButton": {
-    "title": "Instagram pide iniciar sesión",
-    "body": "Instagram solo muestra las historias a cuentas con la sesión iniciada. El botón MostSaver lee la historia en tu navegador, con tu propia sesión, y la trae aquí.",
-    "steps": [
-      "Guarda este botón en tus marcadores.",
-      "Abre la historia en instagram.com, con tu sesión iniciada.",
-      "Pulsa el marcador MostSaver: volverás aquí con la historia lista para descargar."
-    ],
     "dragHint": "Arrástralo a la barra de marcadores. Si no la ves, muéstrala con Ctrl+Mayús+B (⌘+Mayús+B en Mac).",
-    "phoneHint": "En el teléfono: copia el código, guarda cualquier página en marcadores y cambia la dirección del marcador por el código. Abre la historia en el navegador, no en la app, y toca el marcador. En Chrome, escribe MostSaver en la barra de direcciones para encontrarlo.",
-    "clicked": "Mejor arrástralo a la barra de marcadores: se pulsa en la historia, en instagram.com.",
     "copy": "Copiar código",
     "copied": "Código copiado",
-    "openStory": "Abrir esta historia en Instagram",
     "stepTitles": [
       "Guarda el botón",
       "Púlsalo en la historia",
       "Descárgala"
     ],
     "bookmarks": "Marcadores",
-    "errors": {
-      "signed_out": "Instagram no te ve con la sesión iniciada. Inicia sesión en instagram.com en este navegador y vuelve a pulsar el botón en la historia.",
-      "private": "Esa historia es de una cuenta privada o solo para Mejores amigos. MostSaver solo descarga historias públicas.",
-      "gone": "Esa historia ya no está publicada: puede haber caducado o haberse borrado.",
-      "not_story": "Pulsa el botón con una historia abierta en instagram.com.",
-      "failed": "Instagram no respondió como esperábamos. Vuelve a pulsar el botón en la historia en un momento."
+    "instagram": {
+      "title": "Instagram pide iniciar sesión",
+      "body": "Instagram solo muestra las historias a cuentas con la sesión iniciada. El botón MostSaver lee la historia en tu navegador, con tu propia sesión, y la trae aquí.",
+      "steps": [
+        "Guarda este botón en tus marcadores.",
+        "Abre la historia en instagram.com, con tu sesión iniciada.",
+        "Pulsa el marcador MostSaver: volverás aquí con la historia lista para descargar."
+      ],
+      "phoneHint": "En el teléfono: copia el código, guarda cualquier página en marcadores y cambia la dirección del marcador por el código. Abre la historia en el navegador, no en la app, y toca el marcador. En Chrome, escribe MostSaver en la barra de direcciones para encontrarlo.",
+      "clicked": "Mejor arrástralo a la barra de marcadores: se pulsa en la historia, en instagram.com.",
+      "openStory": "Abrir esta historia en Instagram",
+      "errors": {
+        "signed_out": "Instagram no te ve con la sesión iniciada. Inicia sesión en instagram.com en este navegador y vuelve a pulsar el botón en la historia.",
+        "private": "Esa historia es de una cuenta privada o solo para Mejores amigos. MostSaver solo descarga historias públicas.",
+        "gone": "Esa historia ya no está publicada: puede haber caducado o haberse borrado.",
+        "not_story": "Pulsa el botón con una historia abierta en instagram.com.",
+        "failed": "Instagram no respondió como esperábamos. Vuelve a pulsar el botón en la historia en un momento."
+      }
+    },
+    "facebook": {
+      "title": "Facebook pide iniciar sesión",
+      "body": "Facebook solo enseña las historias a quien tiene la sesión iniciada. El botón MostSaver toma la historia que tienes en pantalla, con la sesión que ya está abierta en este navegador, y la trae aquí.",
+      "steps": [
+        "Guarda este botón en tus marcadores: el mismo sirve para Facebook y para Instagram.",
+        "Abre la historia en facebook.com, con tu sesión iniciada.",
+        "Pulsa el marcador MostSaver mientras se ve la historia: volverás aquí con ella lista para descargar."
+      ],
+      "phoneHint": "En el teléfono: copia el código, guarda cualquier página en marcadores y cambia la dirección del marcador por el código. Activa el sitio de escritorio en el menú del navegador, abre la historia en facebook.com y toca el marcador. En Chrome, escribe MostSaver en la barra de direcciones para encontrarlo.",
+      "clicked": "Este botón va en la barra de marcadores: arrástralo allí y púlsalo en la historia, en facebook.com.",
+      "openStory": "Abrir esta historia en Facebook",
+      "errors": {
+        "signed_out": "Facebook no te ve con la sesión iniciada. Inicia sesión en facebook.com en este navegador y vuelve a pulsar el botón en la historia.",
+        "private": "Esa historia no es pública: su autor la compartió con amigos, una lista personalizada, mejores amigos o suscriptores. MostSaver solo descarga historias públicas.",
+        "gone": "Esa historia ya no está: puede haber pasado sus 24 horas o haberse borrado.",
+        "not_story": "Pulsa el botón con una historia abierta en facebook.com.",
+        "no_media": "Esa historia es solo texto, así que no hay foto ni video que descargar.",
+        "desktop_site": "Facebook abrió su sitio para teléfonos, que no trae la historia. Activa el sitio de escritorio en el menú del navegador y vuelve a pulsar el botón en la historia.",
+        "failed": "Facebook no respondió como esperábamos. Vuelve a pulsar el botón en la historia en un momento."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Un enlace solo se usa para encontrar el archivo que pediste. No se guarda ni se escribe en nuestros registros. Cuando pegas un enlace en la página de inicio, tu navegador lo conserva un momento para abrir la herramienta adecuada y lo borra en cuanto esa herramienta lo lee."
         },
         {
-          "title": "El botón de historias de Instagram",
-          "body": "El botón MostSaver funciona en tu navegador, en instagram.com, con la sesión que ya tienes allí, y solo lee la historia que abriste. Trae los enlaces de sus archivos en la parte de la dirección que los navegadores nunca envían a un servidor, y la página los borra de la barra de direcciones al leerlos. Esos archivos se descargan directamente de los servidores de Instagram. Tu contraseña, tu sesión y tu cuenta nunca llegan a MostSaver."
+          "title": "El botón MostSaver para historias",
+          "body": "El botón MostSaver funciona en tu navegador, en instagram.com o facebook.com, con la sesión que ya tienes allí, y solo lee la historia que tienes abierta. Trae los enlaces de sus archivos en la parte de la dirección que los navegadores nunca envían a un servidor, y la página los borra de la barra de direcciones al leerlos. Esos archivos se descargan directamente de los servidores de Instagram o de Facebook. Tu contraseña, tu sesión y tu cuenta nunca llegan a MostSaver."
         },
         {
           "title": "Los archivos",

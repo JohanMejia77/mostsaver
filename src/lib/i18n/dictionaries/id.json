@@ -38,7 +38,7 @@
       },
       {
         "q": "Apakah saya harus masuk ke akun saya?",
-        "a": "Hanya untuk story Instagram, dan hanya di Instagram sendiri, yang menampilkannya khusus untuk akun yang sudah masuk. MostSaver tidak pernah meminta kata sandi atau akunmu."
+        "a": "Hanya untuk story Instagram dan Facebook, dan hanya di situs-situs itu sendiri, yang menampilkannya khusus untuk akun yang sudah masuk. MostSaver tidak pernah meminta kata sandi atau akunmu."
       },
       {
         "q": "Apakah tautan atau file disimpan?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Pengunduh Facebook",
-      "hubLead": "Video dan reels publik dari Facebook, dalam format yang diberikan jaringan.",
-      "metaTitle": "Pengunduh Facebook: video dan reels | MostSaver",
-      "metaDescription": "Alat MostSaver untuk Facebook: unduh video dan reels publik sebagai MP4, dalam HD jika ada. Bisa juga dengan tautan fb.watch. Gratis dan tanpa akun."
+      "hubLead": "Video dan reels publik, serta story yang dibagikan halaman dan profil secara publik, dalam format yang diberikan Facebook.",
+      "metaTitle": "Pengunduh Facebook: video, reels, dan story | MostSaver",
+      "metaDescription": "Alat MostSaver untuk Facebook: video dan reels publik sebagai MP4, dalam HD jika ada, serta story publik dengan tombol MostSaver. Gratis, tanpa aplikasi."
     },
     "x": {
       "hubTitle": "Pengunduh X (Twitter)",
@@ -288,38 +288,40 @@
       "navName": "Story Facebook",
       "cardBlurb": "Story publik, sebelum kedaluwarsa",
       "metaTitle": "Unduh story Facebook | MostSaver",
-      "metaDescription": "Simpan story Facebook publik sebagai video atau foto sebelum menghilang. Tempel tautan story dan unduh dalam hitungan detik, tanpa masuk ke akunmu.",
+      "metaDescription": "Simpan story Facebook publik dari halaman dan profil dengan tombol MostSaver: video HD bersuara atau foto utuh, langsung di browser milikmu sendiri.",
       "h1": "Unduh story Facebook",
-      "lead": "Unduh story Facebook yang dibagikan pembuatnya secara publik, sebagai video atau gambar, sebelum 24 jam berakhir.",
+      "lead": "Simpan story Facebook publik dari sebuah halaman atau profil, sebagai video bersuara atau foto. Tombol MostSaver mengambilnya di browsermu, tempat kamu sudah masuk ke Facebook.",
       "steps": [
-        "Buka story di Facebook dan salin tautannya dari bilah alamat atau menu Bagikan.",
-        "Tempel di sini dan ketuk Unduh.",
-        "Simpan setiap bagian story yang ingin kamu simpan."
+        "Taruh tombol MostSaver di bilah bookmark; di ponsel, simpan kodenya sebagai bookmark.",
+        "Masuk ke facebook.com, buka story-nya, lalu pakai tombolnya selagi story diputar.",
+        "Kembali di MostSaver, unduh video atau foto dari story itu."
       ],
       "supports": [
-        "Story yang dibagikan publik oleh halaman dan profil",
-        "Story video dan foto"
+        "Story publik dari halaman dan profil, selama masih tayang",
+        "Story video HD bersuara dan story foto berukuran penuh",
+        "Komputer, serta browser ponsel dengan mode desktop aktif"
       ],
       "limits": [
-        "Story khusus teman atau daftar khusus",
-        "Story yang kedaluwarsa atau dihapus"
+        "Story untuk teman, daftar khusus, teman dekat, atau pelanggan",
+        "Story yang hanya berisi teks dan story yang lewat 24 jam",
+        "Aplikasi Facebook dan situs Facebook versi ponsel"
       ],
       "faq": [
         {
-          "q": "Story Facebook mana yang bisa diunduh?",
-          "a": "Hanya story dengan pemirsa diatur ke Publik. Story yang hanya terlihat oleh teman tetap privat."
+          "q": "Apakah saya harus masuk ke Facebook?",
+          "a": "Ya, karena Facebook hanya menampilkan story ke akun yang sudah masuk. Tombol ini bekerja dengan sesi yang sudah ada di browsermu: MostSaver tidak pernah meminta kata sandi Facebook dan tidak pernah menerima sesimu."
         },
         {
-          "q": "Bisakah mengunduh semua bagian story sekaligus?",
-          "a": "Jika story punya beberapa bagian, semuanya muncul dalam daftar agar kamu bisa menyimpan satu atau semuanya."
+          "q": "Bagaimana cara memakainya di ponsel?",
+          "a": "Buka Facebook di browser ponsel dengan mode desktop aktif, karena situs versi ponsel tidak memuat file story. Simpan kode tombol sebagai bookmark, buka story-nya, lalu ketuk bookmark itu. Aplikasi Facebook tidak bisa membuka bookmark."
         },
         {
-          "q": "Apakah akun Facebook saya dipakai?",
-          "a": "Tidak. Kamu tidak pernah masuk di MostSaver, jadi tidak ada yang terhubung ke akunmu."
+          "q": "Story Facebook mana yang bisa saya unduh?",
+          "a": "Hanya yang dibagikan pembuatnya sebagai Publik, yang ada ikon bola dunia di samping waktunya. Story untuk teman, daftar khusus, teman dekat, atau pelanggan tetap privat, meskipun kamu bisa menontonnya."
         },
         {
-          "q": "Bagaimana menyalin tautan story di ponsel?",
-          "a": "Buka story, ketuk tiga titik atau Bagikan, lalu pilih Salin tautan. Di komputer, salin dari bilah alamat."
+          "q": "Apakah saya akan muncul di daftar penonton story?",
+          "a": "Facebook menghitung tayangan saat kamu membuka story, sama seperti di aplikasi, jadi kamu bisa muncul di daftar penontonnya. Tombol ini hanya membaca apa yang sudah ada di layarmu dan tidak menambahkan apa pun."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "Layanan unduhan sedang tidak merespons. Coba lagi beberapa menit lagi.",
       "tool_disabled": "Alat ini sementara tidak tersedia. Kami sedang mengerjakannya.",
       "unsupported": "Jenis tautan ini belum bisa diunduh di sini.",
-      "login_required": "Instagram hanya menampilkan story ke akun yang sudah masuk, jadi story diunduh dengan tombol MostSaver."
+      "login_required": "{network} hanya menampilkan story ke akun yang sudah masuk, jadi story diunduh dengan tombol MostSaver."
     }
   },
   "storyButton": {
-    "title": "Instagram memintamu masuk",
-    "body": "Instagram hanya menampilkan story ke akun yang sudah masuk. Tombol MostSaver membaca story di browsermu, dengan sesimu sendiri, lalu membawanya ke sini.",
-    "steps": [
-      "Simpan tombol ini ke bookmark.",
-      "Buka story di instagram.com dalam keadaan sudah masuk ke akunmu.",
-      "Buka bookmark MostSaver: kamu kembali ke sini dengan story yang siap diunduh."
-    ],
     "dragHint": "Seret tombol ke bilah bookmark. Kalau bilahnya tidak terlihat, tampilkan dengan Ctrl+Shift+B (⌘+Shift+B di Mac).",
-    "phoneHint": "Di ponsel: salin kodenya, simpan halaman apa saja sebagai bookmark, lalu ganti alamat bookmark itu dengan kode tadi. Buka story di browser, bukan di aplikasi, lalu ketuk bookmark-nya. Di Chrome, ketik MostSaver di bilah alamat untuk menemukannya.",
-    "clicked": "Sebaiknya seret tombol ke bilah bookmark: tombol ini dipakai di story, di instagram.com.",
     "copy": "Salin kode",
     "copied": "Kode disalin",
-    "openStory": "Buka story ini di Instagram",
     "stepTitles": [
       "Simpan tombolnya",
       "Pakai di story",
       "Unduh"
     ],
     "bookmarks": "Bookmark",
-    "errors": {
-      "signed_out": "Instagram tidak melihatmu masuk. Masuk ke instagram.com di browser ini, lalu pakai lagi tombolnya di story.",
-      "private": "Story itu dari akun privat atau khusus Teman Dekat. MostSaver hanya mengunduh story publik.",
-      "gone": "Story itu sudah tidak ada: mungkin sudah kedaluwarsa atau dihapus.",
-      "not_story": "Pakai tombolnya saat ada story yang terbuka di instagram.com.",
-      "failed": "Instagram tidak menjawab seperti biasanya. Pakai lagi tombolnya di story sebentar lagi."
+    "instagram": {
+      "title": "Instagram memintamu masuk",
+      "body": "Instagram hanya menampilkan story ke akun yang sudah masuk. Tombol MostSaver membaca story di browsermu, dengan sesimu sendiri, lalu membawanya ke sini.",
+      "steps": [
+        "Simpan tombol ini ke bookmark.",
+        "Buka story di instagram.com dalam keadaan sudah masuk ke akunmu.",
+        "Buka bookmark MostSaver: kamu kembali ke sini dengan story yang siap diunduh."
+      ],
+      "phoneHint": "Di ponsel: salin kodenya, simpan halaman apa saja sebagai bookmark, lalu ganti alamat bookmark itu dengan kode tadi. Buka story di browser, bukan di aplikasi, lalu ketuk bookmark-nya. Di Chrome, ketik MostSaver di bilah alamat untuk menemukannya.",
+      "clicked": "Sebaiknya seret tombol ke bilah bookmark: tombol ini dipakai di story, di instagram.com.",
+      "openStory": "Buka story ini di Instagram",
+      "errors": {
+        "signed_out": "Instagram tidak melihatmu masuk. Masuk ke instagram.com di browser ini, lalu pakai lagi tombolnya di story.",
+        "private": "Story itu dari akun privat atau khusus Teman Dekat. MostSaver hanya mengunduh story publik.",
+        "gone": "Story itu sudah tidak ada: mungkin sudah kedaluwarsa atau dihapus.",
+        "not_story": "Pakai tombolnya saat ada story yang terbuka di instagram.com.",
+        "failed": "Instagram tidak menjawab seperti biasanya. Pakai lagi tombolnya di story sebentar lagi."
+      }
+    },
+    "facebook": {
+      "title": "Facebook memintamu masuk",
+      "body": "Facebook hanya menampilkan story ke orang yang sudah masuk ke akun. Tombol MostSaver mengambil story yang ada di layarmu, dengan sesi yang sudah terbuka di browser ini, lalu membawanya ke sini.",
+      "steps": [
+        "Simpan tombol ini ke bookmark: tombol yang sama bisa dipakai di Facebook dan Instagram.",
+        "Buka story di facebook.com dalam keadaan sudah masuk ke akunmu.",
+        "Buka bookmark MostSaver selagi story diputar: kamu kembali ke sini dengan story yang siap diunduh."
+      ],
+      "phoneHint": "Di ponsel: salin kodenya, simpan halaman apa saja sebagai bookmark, lalu ganti alamat bookmark itu dengan kode tadi. Aktifkan mode desktop di menu browser, buka story di facebook.com, lalu ketuk bookmark-nya. Di Chrome, ketik MostSaver di bilah alamat untuk menemukannya.",
+      "clicked": "Tempat tombol ini di bilah bookmark: seret ke sana, lalu pakai di story, di facebook.com.",
+      "openStory": "Buka story ini di Facebook",
+      "errors": {
+        "signed_out": "Facebook tidak melihatmu masuk. Masuk ke facebook.com di browser ini, lalu pakai lagi tombolnya di story.",
+        "private": "Story itu tidak publik: pembuatnya membagikannya ke teman, daftar khusus, teman dekat, atau pelanggan. MostSaver hanya mengunduh story publik.",
+        "gone": "Story itu sudah tidak ada: mungkin sudah lewat 24 jam atau dihapus.",
+        "not_story": "Pakai tombolnya saat ada story yang terbuka di facebook.com.",
+        "no_media": "Story itu hanya berisi teks, jadi tidak ada foto atau video untuk diunduh.",
+        "desktop_site": "Facebook membuka situs versi ponselnya, yang tidak memuat story. Aktifkan mode desktop di menu browser, lalu pakai lagi tombolnya di story.",
+        "failed": "Facebook tidak menjawab seperti biasanya. Pakai lagi tombolnya di story sebentar lagi."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Tautan hanya dipakai untuk menemukan file yang kamu minta. Tautan tidak disimpan dan tidak ditulis ke log kami. Saat kamu menempel tautan di beranda, browsermu menyimpannya sesaat untuk membuka alat yang tepat dan menghapusnya begitu alat itu membacanya."
         },
         {
-          "title": "Tombol story Instagram",
-          "body": "Tombol MostSaver berjalan di browsermu di instagram.com, dengan sesi yang sudah kamu punya di sana, dan hanya membaca story yang kamu buka. Tautan file-nya dibawa kembali di bagian alamat yang tidak pernah dikirim browser ke server, dan halaman menghapusnya dari bilah alamat setelah dibaca. File-nya diunduh langsung dari server Instagram. Kata sandi, sesi, dan akunmu tidak pernah sampai ke MostSaver."
+          "title": "Tombol MostSaver untuk story",
+          "body": "Tombol MostSaver berjalan di browsermu di instagram.com atau facebook.com, dengan sesi yang sudah kamu punya di sana, dan hanya membaca story yang sedang kamu buka. Tautan file-nya dibawa kembali di bagian alamat yang tidak pernah dikirim browser ke server, dan halaman menghapusnya dari bilah alamat setelah dibaca. File-nya diunduh langsung dari server Instagram atau Facebook. Kata sandi, sesi, dan akunmu tidak pernah sampai ke MostSaver."
         },
         {
           "title": "File",

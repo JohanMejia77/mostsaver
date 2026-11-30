@@ -102,8 +102,9 @@ describe("pickToolForUrl", () => {
     expect(pick("https://www.tiktok.com/@u/photo/1")).toBe("tiktok-photo");
   });
 
-  test("una historia de Instagram va a su herramienta; la de Facebook no tiene mientras esté oculta", () => {
+  test("las historias de Instagram y de Facebook van a su herramienta", () => {
     expect(pick("https://www.instagram.com/stories/user/123/")).toBe("instagram-story");
-    expect(pick("https://www.facebook.com/stories/123/abc/")).toBeUndefined();
+    expect(pick("https://www.facebook.com/stories/123/abc/")).toBe("facebook-story");
+    expect(pick("https://m.facebook.com/stories/123/")).toBe("facebook-story");
   });
 });

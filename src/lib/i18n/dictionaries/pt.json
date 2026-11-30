@@ -38,7 +38,7 @@
       },
       {
         "q": "Preciso entrar nas minhas contas?",
-        "a": "Só para stories do Instagram, e só no próprio Instagram, que mostra esses stories apenas para contas conectadas. O MostSaver nunca pede a sua senha nem a sua conta."
+        "a": "Só para stories do Instagram e do Facebook, e só nesses próprios sites, que mostram stories apenas para contas conectadas. O MostSaver nunca pede a sua senha nem a sua conta."
       },
       {
         "q": "Vocês guardam os links ou os arquivos?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Downloaders do Facebook",
-      "hubLead": "Vídeos e reels públicos do Facebook, no formato que a rede entrega.",
-      "metaTitle": "Baixar do Facebook: vídeos e reels | MostSaver",
-      "metaDescription": "Ferramentas MostSaver para Facebook: baixe vídeos e reels públicos em MP4, em HD quando existir. Funciona com links fb.watch também. Grátis e sem conta."
+      "hubLead": "Vídeos e reels públicos, e os stories que páginas e perfis compartilham em público, nos formatos que o Facebook entrega.",
+      "metaTitle": "Baixar do Facebook: vídeos, reels e stories | MostSaver",
+      "metaDescription": "Ferramentas MostSaver para Facebook: vídeos e reels públicos em MP4, em HD quando existir, e stories públicos com o botão MostSaver. Grátis e sem app."
     },
     "x": {
       "hubTitle": "Downloaders do X (Twitter)",
@@ -288,38 +288,40 @@
       "navName": "Stories do Facebook",
       "cardBlurb": "Stories públicos, antes que expirem",
       "metaTitle": "Baixar stories do Facebook | MostSaver",
-      "metaDescription": "Salve stories públicos do Facebook como vídeo ou foto antes que sumam. Cole o link do story e baixe em segundos, sem entrar na sua conta. Grátis.",
+      "metaDescription": "Salve stories públicos de páginas e perfis do Facebook com o botão MostSaver: vídeo HD com som ou a foto inteira, direto do seu navegador conectado.",
       "h1": "Baixar stories do Facebook",
-      "lead": "Baixe um story do Facebook que o autor compartilhou publicamente, como vídeo ou imagem, antes que as 24 horas acabem.",
+      "lead": "Salve um story público do Facebook, de uma página ou de um perfil, em vídeo com som ou em foto. O botão MostSaver pega o story no seu navegador, onde a sua conta do Facebook já está conectada.",
       "steps": [
-        "Abra o story no Facebook e copie o link pela barra de endereço ou pelo menu Compartilhar.",
-        "Cole aqui e toque em Baixar.",
-        "Salve cada parte do story que quiser guardar."
+        "Coloque o botão MostSaver na barra de favoritos; no celular, salve o código dele como favorito.",
+        "Entre em facebook.com, abra o story e use o botão enquanto ele passa.",
+        "De volta ao MostSaver, baixe o vídeo ou a foto do story."
       ],
       "supports": [
-        "Stories compartilhados publicamente por páginas e perfis",
-        "Stories em vídeo e em foto"
+        "Stories públicos de páginas e perfis, enquanto estiverem no ar",
+        "Stories em vídeo HD com som e em foto no tamanho inteiro",
+        "Computadores, e o navegador do celular com a versão para computador ativada"
       ],
       "limits": [
-        "Stories só para amigos ou listas personalizadas",
-        "Stories expirados ou apagados"
+        "Stories para amigos, listas personalizadas, amigos próximos ou assinantes",
+        "Stories só de texto e stories com mais de 24 horas",
+        "O app do Facebook e o site do Facebook para celular"
       ],
       "faq": [
         {
+          "q": "Preciso estar conectado ao Facebook?",
+          "a": "Sim, porque o Facebook só mostra stories para contas conectadas. O botão trabalha com a sessão que o seu navegador já tem: o MostSaver nunca pede a sua senha do Facebook e nunca recebe a sua sessão."
+        },
+        {
+          "q": "Como uso no celular?",
+          "a": "Abra o Facebook no navegador do celular com a versão para computador ativada, porque o site para celular não carrega os arquivos do story. Salve o código do botão como favorito, abra o story e toque no favorito. O app do Facebook não abre favoritos."
+        },
+        {
           "q": "Quais stories do Facebook posso baixar?",
-          "a": "Só stories com público definido como Público. Os visíveis só para amigos continuam privados."
+          "a": "Só os que o autor compartilhou como públicos, com um globo ao lado do horário. Stories para amigos, listas personalizadas, amigos próximos ou assinantes continuam privados, mesmo que você consiga assistir."
         },
         {
-          "q": "Posso baixar todas as partes de um story de uma vez?",
-          "a": "Quando um story tem várias partes, elas aparecem numa lista para você salvar uma ou todas."
-        },
-        {
-          "q": "Minha conta do Facebook é usada?",
-          "a": "Não. Você nunca faz login no MostSaver, então nada fica ligado à sua conta."
-        },
-        {
-          "q": "Como copio o link de um story no celular?",
-          "a": "Abra o story, toque nos três pontos ou em Compartilhar e escolha Copiar link. No computador, copie pela barra de endereço."
+          "q": "Vou aparecer entre quem viu o story?",
+          "a": "O Facebook conta uma visualização quando você abre o story, como no app, então você pode aparecer entre quem viu. Usar o botão só lê o que já está na sua tela e não acrescenta nada."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "O serviço de download não está respondendo agora. Tente de novo em alguns minutos.",
       "tool_disabled": "Esta ferramenta está temporariamente indisponível. Estamos trabalhando nisso.",
       "unsupported": "Esse tipo de link ainda não pode ser baixado aqui.",
-      "login_required": "O Instagram só mostra stories para contas conectadas, então eles são baixados com o botão MostSaver."
+      "login_required": "O {network} só mostra stories para contas conectadas, então eles são baixados com o botão MostSaver."
     }
   },
   "storyButton": {
-    "title": "O Instagram pede para entrar na conta",
-    "body": "O Instagram só mostra stories para contas conectadas. O botão MostSaver lê o story no seu navegador, com a sua própria sessão, e traz o story de volta para cá.",
-    "steps": [
-      "Salve este botão nos seus favoritos.",
-      "Abra o story em instagram.com, com a sua conta conectada.",
-      "Abra o favorito MostSaver: você volta para cá com o story pronto para baixar."
-    ],
     "dragHint": "Arraste o botão para a barra de favoritos. Se ela não aparecer, mostre com Ctrl+Shift+B (⌘+Shift+B no Mac).",
-    "phoneHint": "No celular: copie o código, adicione qualquer página aos favoritos e troque o endereço do favorito pelo código. Abra o story no navegador, não no app, e toque no favorito. No Chrome, digite MostSaver na barra de endereço para encontrá-lo.",
-    "clicked": "Melhor arrastar o botão para a barra de favoritos: ele é usado no story, em instagram.com.",
     "copy": "Copiar código",
     "copied": "Código copiado",
-    "openStory": "Abrir este story no Instagram",
     "stepTitles": [
       "Salve o botão",
       "Use no story",
       "Baixe"
     ],
     "bookmarks": "Favoritos",
-    "errors": {
-      "signed_out": "O Instagram não encontrou a sua sessão. Entre em instagram.com neste navegador e use o botão no story de novo.",
-      "private": "Esse story é de uma conta privada ou só para Melhores Amigos. O MostSaver só baixa stories públicos.",
-      "gone": "Esse story não está mais no ar: pode ter expirado ou sido apagado.",
-      "not_story": "Use o botão com um story aberto em instagram.com.",
-      "failed": "O Instagram não respondeu como esperado. Use o botão no story de novo daqui a pouco."
+    "instagram": {
+      "title": "O Instagram pede para entrar na conta",
+      "body": "O Instagram só mostra stories para contas conectadas. O botão MostSaver lê o story no seu navegador, com a sua própria sessão, e traz o story de volta para cá.",
+      "steps": [
+        "Salve este botão nos seus favoritos.",
+        "Abra o story em instagram.com, com a sua conta conectada.",
+        "Abra o favorito MostSaver: você volta para cá com o story pronto para baixar."
+      ],
+      "phoneHint": "No celular: copie o código, adicione qualquer página aos favoritos e troque o endereço do favorito pelo código. Abra o story no navegador, não no app, e toque no favorito. No Chrome, digite MostSaver na barra de endereço para encontrá-lo.",
+      "clicked": "Melhor arrastar o botão para a barra de favoritos: ele é usado no story, em instagram.com.",
+      "openStory": "Abrir este story no Instagram",
+      "errors": {
+        "signed_out": "O Instagram não encontrou a sua sessão. Entre em instagram.com neste navegador e use o botão no story de novo.",
+        "private": "Esse story é de uma conta privada ou só para Melhores Amigos. O MostSaver só baixa stories públicos.",
+        "gone": "Esse story não está mais no ar: pode ter expirado ou sido apagado.",
+        "not_story": "Use o botão com um story aberto em instagram.com.",
+        "failed": "O Instagram não respondeu como esperado. Use o botão no story de novo daqui a pouco."
+      }
+    },
+    "facebook": {
+      "title": "O Facebook pede para entrar na conta",
+      "body": "O Facebook só mostra stories para quem está conectado a uma conta. O botão MostSaver pega o story que está na sua tela, com a sessão já aberta neste navegador, e traz para cá.",
+      "steps": [
+        "Salve este botão nos seus favoritos: o mesmo funciona no Facebook e no Instagram.",
+        "Abra o story em facebook.com, com a sua conta conectada.",
+        "Abra o favorito MostSaver enquanto o story passa: você volta para cá com ele pronto para baixar."
+      ],
+      "phoneHint": "No celular: copie o código, adicione qualquer página aos favoritos e troque o endereço do favorito pelo código. Ative a versão para computador no menu do navegador, abra o story em facebook.com e toque no favorito. No Chrome, digite MostSaver na barra de endereço para encontrá-lo.",
+      "clicked": "Este botão fica na barra de favoritos: arraste para lá e use no story, em facebook.com.",
+      "openStory": "Abrir este story no Facebook",
+      "errors": {
+        "signed_out": "O Facebook não encontrou a sua sessão. Entre em facebook.com neste navegador e use o botão no story de novo.",
+        "private": "Esse story não é público: o autor compartilhou com amigos, uma lista personalizada, amigos próximos ou assinantes. O MostSaver só baixa stories públicos.",
+        "gone": "Esse story não está mais lá: as 24 horas dele podem ter passado, ou ele foi apagado.",
+        "not_story": "Use o botão com um story aberto em facebook.com.",
+        "no_media": "Esse story é só texto, então não há foto nem vídeo para baixar.",
+        "desktop_site": "O Facebook abriu o site para celular, que não traz o story. Ative a versão para computador no menu do navegador e use o botão no story de novo.",
+        "failed": "O Facebook não respondeu como esperado. Use o botão no story de novo daqui a pouco."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Um link só serve para encontrar o arquivo pedido. Ele não é salvo nem escrito nos nossos registros. Quando você cola um link na página inicial, o navegador guarda por um instante para abrir a ferramenta certa e apaga assim que ela o lê."
         },
         {
-          "title": "O botão de stories do Instagram",
-          "body": "O botão MostSaver funciona no seu navegador, em instagram.com, com a sessão que você já tem lá, e só lê o story que você abriu. Ele traz os links dos arquivos na parte do endereço que os navegadores nunca enviam a um servidor, e a página apaga esses links da barra de endereço depois de lê-los. Os arquivos são baixados direto dos servidores do Instagram. A sua senha, a sua sessão e a sua conta nunca chegam ao MostSaver."
+          "title": "O botão MostSaver para stories",
+          "body": "O botão MostSaver funciona no seu navegador, em instagram.com ou facebook.com, com a sessão que você já tem lá, e só lê o story que você abriu. Ele traz os links dos arquivos na parte do endereço que os navegadores nunca enviam a um servidor, e a página apaga esses links da barra de endereço depois de lê-los. Os arquivos são baixados direto dos servidores do Instagram ou do Facebook. A sua senha, a sua sessão e a sua conta nunca chegam ao MostSaver."
         },
         {
           "title": "Arquivos",

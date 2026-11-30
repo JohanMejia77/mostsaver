@@ -93,10 +93,12 @@ docker compose up -d web
 ```
 
 Identificadores: `tiktok-video`, `tiktok-photo`, `tiktok-story`,
-`facebook-video`, `instagram-photo`, `instagram-reel` y `x-video`
-(`facebook-story` e `instagram-story` siguen ocultas). Para volver a
-encenderla, quítala de la lista y repite el comando. Con `tiktok-story`
-apagada, una historia de TikTok tampoco se descarga desde Videos o Fotos.
+`facebook-video`, `facebook-story`, `instagram-photo`, `instagram-reel`,
+`instagram-story` y `x-video`. Para volver a encenderla, quítala de la lista y
+repite el comando. Con `tiktok-story` apagada, una historia de TikTok tampoco
+se descarga desde Videos o Fotos. Apagar `instagram-story` o `facebook-story`
+solo afecta a los enlaces pegados en la web: el botón MostSaver no pasa por el
+servidor.
 
 ## Herramientas ocultas
 
@@ -105,13 +107,15 @@ Una herramienta solo se publica (`status: "live"` en
 reales. Al ocultarla desaparece de la portada, los menús y el sitemap, su URL
 responde 404 y los textos generales dejan de nombrar su red.
 
-| Herramienta | Estado | Motivo |
-|---|---|---|
-| `facebook-story` | Oculta | Facebook solo entrega historias con sesión y el dueño eligió no usar una cuenta (22 de noviembre de 2026) |
+Desde el 29 de noviembre de 2026 no hay ninguna oculta. `facebook-story`
+estuvo oculta del 22 al 29 de noviembre: Facebook solo entrega historias con
+sesión y el dueño no quería usar una cuenta.
 
-`instagram-story` está publicada desde el 24 de noviembre de 2026 sin pasar
-por ningún servicio de esta pila: la lee el navegador del visitante con el
-botón MostSaver (ver [Fase 2](#fase-2-historias-de-instagram)).
+`instagram-story` (desde el 24 de noviembre de 2026) y `facebook-story` (desde
+el 29) están publicadas sin pasar por ningún servicio de esta pila: las lee el
+navegador del visitante con el botón MostSaver (ver
+[Fase 2](#fase-2-historias-de-instagram) y
+[Fase 3](#fase-3-historias-de-facebook)).
 
 Las tres herramientas de TikTok (`tiktok-video`, `tiktok-photo` y
 `tiktok-story`) usan el servicio `ytdlp`, no Cobalt: Cobalt 11.7.1 falla con
@@ -390,7 +394,7 @@ noviembre de 2026: sin sesión, su web mostraba un muro de registro, Cobalt
 respondía `error.api.link.unsupported` y yt-dlp pedía iniciar sesión). Desde
 el 24 de noviembre de 2026, por decisión del dueño, es el visitante quien
 inicia sesión, en el propio Instagram: el botón MostSaver (un marcador,
-`src/lib/instagram/story-button.ts`) lee la historia en su navegador y vuelve
+`src/lib/story-button/instagram.ts`) lee la historia en su navegador y vuelve
 a la herramienta con los enlaces del CDN de Instagram, que se descargan
 directamente con `&dl=1`. El servidor no recibe la sesión ni los enlaces, y
 ningún servicio de esta pila interviene: `/api/resolve` responde
@@ -409,14 +413,23 @@ además esa sesión con fotos y reels cuando no los consigue sin ella.
 
 ## Fase 3: historias de Facebook
 
-La herramienta `facebook-story` sigue oculta por decisión del dueño (22 de
-noviembre de 2026): Facebook solo entrega una historia a una sesión iniciada.
-Ese día, con dos historias activas (una de video y otra de foto) y sin sesión,
-sus enlaces llevaban al login en www, m y mbasic, el plugin de inserción
-respondía que no estaba disponible, yt-dlp no reconocía el enlace y Cobalt
-respondía `error.api.link.unsupported`. Ningún motor abierto lee historias de
-Facebook: si algún día se retoma, hace falta el servicio de historias de la
-especificación (§5) con las cookies de una cuenta dedicada.
+Facebook solo entrega una historia a una sesión iniciada (comprobado el 18 y el
+22 de noviembre de 2026: sin sesión, sus enlaces llevaban al login en www, m y
+mbasic, el plugin de inserción respondía que no estaba disponible, yt-dlp no
+reconocía el enlace y Cobalt respondía `error.api.link.unsupported`). Desde el
+29 de noviembre de 2026, por decisión del dueño, las lee el mismo botón
+MostSaver que las de Instagram (`src/lib/story-button/facebook.ts`): en
+facebook.com toma la historia que está en pantalla, pide su página con la
+sesión del visitante, la lee del JSON de la propia página y vuelve a la
+herramienta con los enlaces del CDN de Facebook, que se descargan
+directamente con `&dl=1`. Solo entrega historias públicas. El servidor no
+recibe la sesión ni los enlaces, y ningún servicio de esta pila interviene:
+`/api/resolve` responde `login_required`. En el teléfono hace falta el sitio
+de escritorio del navegador, porque el sitio de Facebook para teléfonos no
+trae los datos de la historia. `check:tools` no puede comprobar esta
+herramienta; para probarla hace falta una sesión de Facebook en el navegador
+y una historia pública activa
+(`docs/superpowers/specs/2026-11-29-facebook-historias-design.md`).
 
 ## Runtime
 

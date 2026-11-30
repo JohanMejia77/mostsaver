@@ -38,7 +38,7 @@
       },
       {
         "q": "Perlukah saya log masuk ke akaun saya?",
-        "a": "Hanya untuk cerita Instagram, dan hanya di Instagram sendiri, yang menunjukkannya kepada akaun yang telah log masuk sahaja. MostSaver tidak pernah meminta kata laluan atau akaun anda."
+        "a": "Hanya untuk cerita Instagram dan Facebook, dan hanya di laman-laman itu sendiri, yang menunjukkannya kepada akaun yang telah log masuk sahaja. MostSaver tidak pernah meminta kata laluan atau akaun anda."
       },
       {
         "q": "Adakah pautan atau fail disimpan?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Pemuat turun Facebook",
-      "hubLead": "Video dan reels awam daripada Facebook, dalam format yang diberikan rangkaian.",
-      "metaTitle": "Pemuat turun Facebook: video dan reels | MostSaver",
-      "metaDescription": "Alat MostSaver untuk Facebook: muat turun video dan reels awam sebagai MP4, dalam HD jika ada. Berfungsi juga dengan pautan fb.watch. Percuma, tanpa akaun."
+      "hubLead": "Video dan reels awam, serta cerita yang dikongsi secara awam oleh halaman dan profil, dalam format yang diberikan Facebook.",
+      "metaTitle": "Pemuat turun Facebook: video, reels, cerita | MostSaver",
+      "metaDescription": "Alat MostSaver untuk Facebook: video dan reels awam sebagai MP4, dalam HD jika ada, serta cerita awam dengan butang MostSaver. Percuma, tanpa aplikasi."
     },
     "x": {
       "hubTitle": "Pemuat turun X (Twitter)",
@@ -288,38 +288,40 @@
       "navName": "Cerita Facebook",
       "cardBlurb": "Cerita awam, sebelum tamat tempoh",
       "metaTitle": "Muat turun cerita Facebook | MostSaver",
-      "metaDescription": "Simpan cerita Facebook awam sebagai video atau foto sebelum hilang. Tampal pautan cerita dan muat turun dalam beberapa saat, tanpa log masuk ke akaun anda.",
+      "metaDescription": "Simpan cerita Facebook awam daripada halaman dan profil dengan butang MostSaver: video HD bersuara atau foto penuh, terus dalam pelayar anda sendiri.",
       "h1": "Muat turun cerita Facebook",
-      "lead": "Muat turun cerita Facebook yang dikongsi penciptanya secara awam, sebagai video atau imej, sebelum 24 jam berakhir.",
+      "lead": "Simpan cerita Facebook awam daripada halaman atau profil, sebagai video bersuara atau foto. Butang MostSaver mengambilnya dalam pelayar anda, tempat anda sudah log masuk ke Facebook.",
       "steps": [
-        "Buka cerita di Facebook dan salin pautannya dari bar alamat atau menu Kongsi.",
-        "Tampal di sini dan ketik Muat turun.",
-        "Simpan setiap bahagian cerita yang anda mahu."
+        "Letakkan butang MostSaver pada bar penanda halaman; pada telefon, simpan kodnya sebagai penanda halaman.",
+        "Log masuk ke facebook.com, buka cerita dan guna butang semasa cerita dimainkan.",
+        "Kembali di MostSaver, muat turun video atau foto daripada cerita itu."
       ],
       "supports": [
-        "Cerita yang dikongsi secara awam oleh halaman dan profil",
-        "Cerita video dan foto"
+        "Cerita awam daripada halaman dan profil, selagi masih disiarkan",
+        "Cerita video HD bersuara dan cerita foto bersaiz penuh",
+        "Komputer, serta pelayar telefon dengan versi desktop dihidupkan"
       ],
       "limits": [
-        "Cerita untuk rakan sahaja atau senarai tersuai",
-        "Cerita yang tamat tempoh atau dipadam"
+        "Cerita untuk rakan, senarai tersuai, rakan rapat atau pelanggan",
+        "Cerita teks sahaja dan cerita yang melebihi 24 jam",
+        "Aplikasi Facebook dan laman Facebook untuk telefon"
       ],
       "faq": [
         {
+          "q": "Perlukah saya log masuk ke Facebook?",
+          "a": "Ya, kerana Facebook hanya menunjukkan cerita kepada akaun yang telah log masuk. Butang ini bekerja dengan sesi yang sudah ada dalam pelayar anda: MostSaver tidak pernah meminta kata laluan Facebook dan tidak pernah menerima sesi anda."
+        },
+        {
+          "q": "Bagaimana menggunakannya pada telefon?",
+          "a": "Buka Facebook dalam pelayar telefon dengan versi desktop dihidupkan, kerana laman untuk telefon tidak memuatkan fail cerita. Simpan kod butang sebagai penanda halaman, buka cerita dan ketik penanda halaman itu. Aplikasi Facebook tidak membuka penanda halaman."
+        },
+        {
           "q": "Cerita Facebook yang mana boleh saya muat turun?",
-          "a": "Hanya cerita yang khalayaknya ditetapkan kepada Awam. Cerita yang hanya dilihat rakan kekal peribadi."
+          "a": "Hanya cerita yang dikongsi pemiliknya sebagai Awam, iaitu yang ada ikon glob di sebelah masa. Cerita untuk rakan, senarai tersuai, rakan rapat atau pelanggan kekal peribadi, walaupun anda boleh menontonnya."
         },
         {
-          "q": "Bolehkah saya muat turun semua bahagian cerita sekali gus?",
-          "a": "Apabila cerita mempunyai beberapa bahagian, ia dipaparkan dalam senarai supaya anda boleh simpan satu atau semuanya."
-        },
-        {
-          "q": "Adakah akaun Facebook saya digunakan?",
-          "a": "Tidak. Anda tidak pernah log masuk di MostSaver, jadi tiada apa-apa dikaitkan dengan akaun anda."
-        },
-        {
-          "q": "Bagaimana menyalin pautan cerita di telefon?",
-          "a": "Buka cerita, ketik tiga titik atau Kongsi dan pilih Salin pautan. Pada komputer, salin dari bar alamat."
+          "q": "Adakah saya akan muncul dalam senarai penonton cerita?",
+          "a": "Facebook mengira satu tontonan apabila anda membuka cerita, sama seperti dalam aplikasi, jadi anda mungkin muncul dalam senarai penontonnya. Butang ini hanya membaca apa yang sudah ada pada skrin anda dan tidak menambah apa-apa."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "Perkhidmatan muat turun tidak bertindak balas sekarang. Cuba lagi dalam beberapa minit.",
       "tool_disabled": "Alat ini tidak tersedia buat sementara. Kami sedang mengusahakannya.",
       "unsupported": "Jenis pautan ini belum boleh dimuat turun di sini.",
-      "login_required": "Instagram hanya menunjukkan cerita kepada akaun yang telah log masuk, jadi ia dimuat turun dengan butang MostSaver."
+      "login_required": "{network} hanya menunjukkan cerita kepada akaun yang telah log masuk, jadi ia dimuat turun dengan butang MostSaver."
     }
   },
   "storyButton": {
-    "title": "Instagram meminta anda log masuk",
-    "body": "Instagram hanya menunjukkan cerita kepada akaun yang telah log masuk. Butang MostSaver membaca cerita dalam pelayar anda, dengan sesi anda sendiri, dan membawanya ke sini.",
-    "steps": [
-      "Simpan butang ini dalam penanda halaman anda.",
-      "Buka cerita di instagram.com semasa log masuk ke akaun anda.",
-      "Buka penanda halaman MostSaver: anda kembali ke sini dengan cerita sedia untuk dimuat turun."
-    ],
     "dragHint": "Seret butang ke bar penanda halaman. Jika bar itu tidak kelihatan, paparkannya dengan Ctrl+Shift+B (⌘+Shift+B pada Mac).",
-    "phoneHint": "Pada telefon: salin kod, simpan mana-mana halaman sebagai penanda halaman dan gantikan alamatnya dengan kod tersebut. Buka cerita dalam pelayar, bukan dalam aplikasi, dan ketik penanda halaman itu. Dalam Chrome, taip MostSaver di bar alamat untuk mencarinya.",
-    "clicked": "Lebih baik seret butang ke bar penanda halaman: ia digunakan pada cerita, di instagram.com.",
     "copy": "Salin kod",
     "copied": "Kod disalin",
-    "openStory": "Buka cerita ini di Instagram",
     "stepTitles": [
       "Simpan butang",
       "Guna pada cerita",
       "Muat turun"
     ],
     "bookmarks": "Penanda halaman",
-    "errors": {
-      "signed_out": "Instagram tidak nampak anda log masuk. Log masuk ke instagram.com dalam pelayar ini dan guna butang pada cerita sekali lagi.",
-      "private": "Cerita itu daripada akaun peribadi atau hanya untuk Rakan Rapat. MostSaver hanya memuat turun cerita awam.",
-      "gone": "Cerita itu sudah tiada: mungkin telah tamat tempoh atau dipadam.",
-      "not_story": "Guna butang semasa cerita dibuka di instagram.com.",
-      "failed": "Instagram tidak menjawab seperti dijangka. Guna butang pada cerita sekali lagi sebentar nanti."
+    "instagram": {
+      "title": "Instagram meminta anda log masuk",
+      "body": "Instagram hanya menunjukkan cerita kepada akaun yang telah log masuk. Butang MostSaver membaca cerita dalam pelayar anda, dengan sesi anda sendiri, dan membawanya ke sini.",
+      "steps": [
+        "Simpan butang ini dalam penanda halaman anda.",
+        "Buka cerita di instagram.com semasa log masuk ke akaun anda.",
+        "Buka penanda halaman MostSaver: anda kembali ke sini dengan cerita sedia untuk dimuat turun."
+      ],
+      "phoneHint": "Pada telefon: salin kod, simpan mana-mana halaman sebagai penanda halaman dan gantikan alamatnya dengan kod tersebut. Buka cerita dalam pelayar, bukan dalam aplikasi, dan ketik penanda halaman itu. Dalam Chrome, taip MostSaver di bar alamat untuk mencarinya.",
+      "clicked": "Lebih baik seret butang ke bar penanda halaman: ia digunakan pada cerita, di instagram.com.",
+      "openStory": "Buka cerita ini di Instagram",
+      "errors": {
+        "signed_out": "Instagram tidak nampak anda log masuk. Log masuk ke instagram.com dalam pelayar ini dan guna butang pada cerita sekali lagi.",
+        "private": "Cerita itu daripada akaun peribadi atau hanya untuk Rakan Rapat. MostSaver hanya memuat turun cerita awam.",
+        "gone": "Cerita itu sudah tiada: mungkin telah tamat tempoh atau dipadam.",
+        "not_story": "Guna butang semasa cerita dibuka di instagram.com.",
+        "failed": "Instagram tidak menjawab seperti dijangka. Guna butang pada cerita sekali lagi sebentar nanti."
+      }
+    },
+    "facebook": {
+      "title": "Facebook meminta anda log masuk",
+      "body": "Facebook hanya menunjukkan cerita kepada orang yang telah log masuk ke akaun. Butang MostSaver mengambil cerita pada skrin anda, dengan sesi yang sudah terbuka dalam pelayar ini, dan membawanya ke sini.",
+      "steps": [
+        "Simpan butang ini dalam penanda halaman anda: butang yang sama berfungsi di Facebook dan Instagram.",
+        "Buka cerita di facebook.com semasa log masuk ke akaun anda.",
+        "Buka penanda halaman MostSaver semasa cerita dimainkan: anda kembali ke sini dengan cerita sedia untuk dimuat turun."
+      ],
+      "phoneHint": "Pada telefon: salin kod, simpan mana-mana halaman sebagai penanda halaman dan gantikan alamatnya dengan kod tersebut. Hidupkan versi desktop dalam menu pelayar, buka cerita di facebook.com dan ketik penanda halaman itu. Dalam Chrome, taip MostSaver di bar alamat untuk mencarinya.",
+      "clicked": "Tempat butang ini ialah bar penanda halaman: seret ke sana dan guna pada cerita, di facebook.com.",
+      "openStory": "Buka cerita ini di Facebook",
+      "errors": {
+        "signed_out": "Facebook tidak nampak anda log masuk. Log masuk ke facebook.com dalam pelayar ini dan guna butang pada cerita sekali lagi.",
+        "private": "Cerita itu bukan awam: pemiliknya berkongsi dengan rakan, senarai tersuai, rakan rapat atau pelanggan. MostSaver hanya memuat turun cerita awam.",
+        "gone": "Cerita itu sudah tiada: mungkin sudah melepasi 24 jam atau dipadam.",
+        "not_story": "Guna butang semasa cerita dibuka di facebook.com.",
+        "no_media": "Cerita itu hanya teks, jadi tiada foto atau video untuk dimuat turun.",
+        "desktop_site": "Facebook membuka laman untuk telefonnya, yang tidak mengandungi cerita itu. Hidupkan versi desktop dalam menu pelayar dan guna butang pada cerita sekali lagi.",
+        "failed": "Facebook tidak menjawab seperti dijangka. Guna butang pada cerita sekali lagi sebentar nanti."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Pautan hanya digunakan untuk mencari fail yang anda minta. Ia tidak disimpan dan tidak ditulis ke log kami. Apabila anda menampal pautan di laman utama, pelayar anda menyimpannya seketika untuk membuka alat yang betul dan memadamnya sebaik alat itu membacanya."
         },
         {
-          "title": "Butang cerita Instagram",
-          "body": "Butang MostSaver berjalan dalam pelayar anda di instagram.com, dengan sesi yang sudah anda miliki di sana, dan hanya membaca cerita yang anda buka. Pautan failnya dibawa balik dalam bahagian alamat yang tidak pernah dihantar oleh pelayar kepada pelayan, dan halaman memadamkannya dari bar alamat selepas dibaca. Fail dimuat turun terus dari pelayan Instagram. Kata laluan, sesi dan akaun anda tidak pernah sampai ke MostSaver."
+          "title": "Butang MostSaver untuk cerita",
+          "body": "Butang MostSaver berjalan dalam pelayar anda di instagram.com atau facebook.com, dengan sesi yang sudah anda miliki di sana, dan hanya membaca cerita yang sedang anda buka. Pautan failnya dibawa balik dalam bahagian alamat yang tidak pernah dihantar oleh pelayar kepada pelayan, dan halaman memadamkannya dari bar alamat selepas dibaca. Fail dimuat turun terus dari pelayan Instagram atau Facebook. Kata laluan, sesi dan akaun anda tidak pernah sampai ke MostSaver."
         },
         {
           "title": "Fail",

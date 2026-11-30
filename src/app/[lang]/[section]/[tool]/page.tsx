@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckGlyph } from "@/components/downloader/glyphs";
-import { Downloader } from "@/components/downloader/downloader";
+import { Downloader, type StoryButton } from "@/components/downloader/downloader";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { FaqList } from "@/components/site/faq";
 import { JsonLd } from "@/components/site/json-ld";
@@ -12,6 +12,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { breadcrumbLd, faqLd, webApplicationLd } from "@/lib/seo/jsonld";
 import { toolMetadata } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/seo/site";
+import { isButtonNetwork } from "@/lib/story-button/story-button";
 import {
   findTool,
   getNetwork,
@@ -48,8 +49,17 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
   const toolLinks = Object.fromEntries(
     liveTools().map((t) => [t.id, { href: toolPath(lang, t), name: dict.tools[t.id].navName }]),
   );
-  // Read in the visitor's own browser with the MostSaver button (Instagram stories).
-  const storyButton = tool.engine === "browser" ? dict.storyButton : undefined;
+  // Read in the visitor's own browser with the MostSaver button (Instagram and
+  // Facebook stories). The button knows every tool it serves, in this language.
+  const buttonPaths = Object.fromEntries(
+    liveTools()
+      .filter((t) => t.engine === "browser" && isButtonNetwork(t.network))
+      .map((t) => [t.network, toolPath(lang, t)]),
+  );
+  const storyButton: StoryButton | undefined =
+    tool.engine === "browser" && isButtonNetwork(tool.network)
+      ? { network: tool.network, labels: dict.storyButton, paths: buttonPaths }
+      : undefined;
 
   return (
     <PageShell
@@ -81,6 +91,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
         <div className="wrap">
           <Downloader
             toolId={tool.id}
+            networkName={network.name}
             labels={dict.downloader}
             toolLinks={toolLinks}
             storyButton={storyButton}

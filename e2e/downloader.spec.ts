@@ -174,9 +174,15 @@ test("una historia pegada en videos de TikTok se descarga y lleva a Historias de
 });
 
 const STORY_TOOL = "/es/instagram/descargar-historias";
+const FB_STORY_TOOL = "/es/facebook/descargar-historias";
 const CDN = "https://instagram.fmad1-1.fna.fbcdn.net";
+const FB_CDN = "https://scontent.fmad1-1.fna.fbcdn.net";
 /** What the MostSaver button hands back to the tool in the fragment. */
 const handOver = (data: object) => `${STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 1, ...data }))}`;
+const fbHandOver = (data: object) => `${FB_STORY_TOOL}#fb=${encodeURIComponent(JSON.stringify({ v: 1, ...data }))}`;
+/** A Facebook story card's id, as its links write it. */
+const FB_CARD = "UzpfSVNDOjE4Mjk5NDg1MDEyODUyMzk=";
+const FB_BUCKET = "170300091126641";
 const steps = (page: Page) => page.locator('.hero-art[data-state="button"]');
 // A 1 × 2 PNG: a vertical picture, as a story's.
 const PICTURE = Buffer.from(
@@ -192,8 +198,11 @@ test("historias de Instagram → los pasos del botón MostSaver; una historia pe
   }
   await expect(steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" })).toBeVisible();
   const button = steps(page).getByRole("link", { name: "MostSaver" });
-  await expect(button).toHaveAttribute("href", /^javascript:void%20\(async/);
-  expect(decodeURIComponent((await button.getAttribute("href"))!)).toContain(`"http://localhost:3100${STORY_TOOL}"`);
+  await expect(button).toHaveAttribute("href", /^javascript:void%20\(\(backs%2C%20home\)/);
+  // The same button reads Facebook stories too, and comes back to each network's tool.
+  const code = decodeURIComponent((await button.getAttribute("href"))!);
+  expect(code).toContain(`"instagram":"http://localhost:3100${STORY_TOOL}"`);
+  expect(code).toContain(`"facebook":"http://localhost:3100${FB_STORY_TOOL}"`);
   // On a phone the button is copied into a bookmark.
   await expect(steps(page).getByText("En el teléfono: copia el código")).toBeVisible();
   await expect(steps(page).getByRole("button", { name: "Copiar código" })).toBeVisible();
@@ -241,6 +250,63 @@ test("una historia de Instagram pegada en Reels lleva a Historias de Instagram",
   const status = page.getByRole("status");
   await expect(status.filter({ hasText: "se descargan con el botón MostSaver" })).toBeVisible();
   await expect(status.getByRole("link", { name: "Ir a Historias de Instagram" })).toHaveAttribute("href", STORY_TOOL);
+});
+
+test("historias de Facebook → los pasos del mismo botón; una historia pegada pide iniciar sesión", async ({ page }) => {
+  await page.goto(FB_STORY_TOOL);
+  for (const locator of [field(page), submit(page)]) {
+    const box = await locator.boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(667);
+  }
+  await expect(steps(page).getByRole("heading", { name: "Facebook pide iniciar sesión" })).toBeVisible();
+  const code = decodeURIComponent((await steps(page).getByRole("link", { name: "MostSaver" }).getAttribute("href"))!);
+  expect(code).toContain(`"facebook":"http://localhost:3100${FB_STORY_TOOL}"`);
+  expect(code).toContain(`"instagram":"http://localhost:3100${STORY_TOOL}"`);
+  expect(code.endsWith(`, "facebook");`)).toBe(true);
+  // On a phone, Facebook's own site for phones carries no story: the hint asks for the desktop site.
+  await expect(steps(page).getByText("Activa el sitio de escritorio")).toBeVisible();
+
+  const story = `https://www.facebook.com/stories/${FB_BUCKET}/${FB_CARD}/?view_single=1&source=shared_permalink`;
+  await field(page).fill(story);
+  await submit(page).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Facebook solo muestra las historias a cuentas con la sesión iniciada" }),
+  ).toBeVisible();
+  await expect(steps(page).getByRole("link", { name: "Abrir esta historia en Facebook" })).toHaveAttribute("href", story);
+  await expect(result(page)).toHaveCount(0);
+});
+
+test("el botón vuelve con una historia de Facebook → el video HD se descarga del CDN, con su miniatura", async ({ page }) => {
+  await page.route(`${FB_CDN}/**`, (route) =>
+    route.fulfill({ status: 200, headers: { "content-type": "image/png" }, body: PICTURE }),
+  );
+  const video = `${FB_CDN}/o1/v/t2/f2/m366/AQMhd-story.mp4?_nc_cat=109&oh=00_sig&oe=6B126C5F`;
+  const frame = `${FB_CDN}/v/t15.5256-10/thumb_n.jpg?stp=dst-jpg_tt6&oh=00_sig`;
+  await page.goto(fbHandOver({ b: FB_BUCKET, i: [{ t: "video", u: video, p: frame, id: FB_CARD }] }));
+  const link = result(page).getByRole("link", { name: "Descargar" });
+  await expect(link).toHaveAttribute("href", `${video}&dl=1`);
+  await expect(result(page).getByRole("img", { name: "Miniatura: AQMhd-story.mp4" })).toHaveAttribute("src", frame);
+  await expect(page).toHaveURL(new RegExp(`${FB_STORY_TOOL}$`));
+  await expect(field(page)).toHaveValue(`https://www.facebook.com/stories/${FB_BUCKET}/${FB_CARD}/`);
+  await expect(steps(page)).toHaveCount(0);
+});
+
+test("el botón vuelve del sitio de Facebook para teléfonos → pide el sitio de escritorio", async ({ page }) => {
+  await page.goto(fbHandOver({ e: "desktop_site" }));
+  await expect(page.getByRole("status").filter({ hasText: "Facebook abrió su sitio para teléfonos" })).toBeVisible();
+  await expect(steps(page).getByRole("heading", { name: "Facebook pide iniciar sesión" })).toBeVisible();
+  // An Instagram hand-over is not read on Facebook's tool.
+  await page.goto(`${FB_STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 1, e: "private" }))}`);
+  await expect(page.getByRole("status").filter({ hasText: "no es pública" })).toHaveCount(0);
+});
+
+test("una historia de Facebook pegada en Videos lleva a Historias de Facebook", async ({ page }) => {
+  await page.goto("/es/facebook/descargar-videos");
+  await field(page).fill(`https://www.facebook.com/stories/${FB_BUCKET}/${FB_CARD}/`);
+  await submit(page).click();
+  const status = page.getByRole("status");
+  await expect(status.filter({ hasText: "Facebook solo muestra las historias" })).toBeVisible();
+  await expect(status.getByRole("link", { name: "Ir a Historias de Facebook" })).toHaveAttribute("href", FB_STORY_TOOL);
 });
 
 test('enlace "private" → mensaje de contenido privado o eliminado', async ({ page }) => {

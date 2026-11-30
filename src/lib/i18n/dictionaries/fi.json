@@ -38,7 +38,7 @@
       },
       {
         "q": "Pitääkö minun kirjautua tileilleni?",
-        "a": "Vain Instagram-tarinoissa ja vain itse Instagramissa, joka näyttää ne ainoastaan kirjautuneille tileille. MostSaver ei koskaan pyydä salasanaasi tai tiliäsi."
+        "a": "Vain Instagramin ja Facebookin tarinoissa ja vain itse näillä sivustoilla, jotka näyttävät ne ainoastaan kirjautuneille tileille. MostSaver ei koskaan pyydä salasanaasi tai tiliäsi."
       },
       {
         "q": "Säilytättekö linkit tai tiedostot?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Facebook-lataajat",
-      "hubLead": "Julkiset Facebook-videot ja -reelsit siinä muodossa kuin palvelu ne antaa.",
-      "metaTitle": "Facebook-lataaja: videot ja reelsit | MostSaver",
-      "metaDescription": "MostSaverin Facebook-työkalut: lataa julkisia videoita ja reelsejä MP4-muodossa, HD-laatuisina jos sellainen on. Toimii myös fb.watch-linkeillä. Ilmainen."
+      "hubLead": "Julkiset videot ja reelsit sekä tarinat, joita sivut ja profiilit jakavat julkisesti, siinä muodossa kuin Facebook ne antaa.",
+      "metaTitle": "Facebook-lataaja: videot, reelsit ja tarinat | MostSaver",
+      "metaDescription": "MostSaverin Facebook-työkalut: julkiset videot ja reelsit MP4-muodossa, HD-laatuisina jos sellainen on, ja julkiset tarinat MostSaver-painikkeella."
     },
     "x": {
       "hubTitle": "X (Twitter) -lataajat",
@@ -288,38 +288,40 @@
       "navName": "Facebook-tarinat",
       "cardBlurb": "Julkiset tarinat ennen kuin ne vanhenevat",
       "metaTitle": "Lataa Facebook-tarinoita | MostSaver",
-      "metaDescription": "Tallenna julkisia Facebook-tarinoita videona tai kuvana ennen kuin ne katoavat. Liitä tarinan linkki ja lataa se sekunneissa kirjautumatta tilillesi.",
+      "metaDescription": "Tallenna sivujen ja profiilien julkisia Facebook-tarinoita MostSaver-painikkeella: HD-video äänineen tai koko kuva, suoraan omassa selaimessasi.",
       "h1": "Lataa Facebook-tarinoita",
-      "lead": "Lataa Facebook-tarina, jonka tekijä on jakanut julkisesti, videona tai kuvana ennen kuin 24 tuntia on kulunut.",
+      "lead": "Tallenna sivun tai profiilin julkinen Facebook-tarina äänelliseksi videoksi tai kuvaksi. MostSaver-painike noutaa sen selaimessasi, jossa olet jo kirjautunut Facebookiin.",
       "steps": [
-        "Avaa tarina Facebookissa ja kopioi linkki osoiteriviltä tai Jaa-valikosta.",
-        "Liitä se tähän ja napauta Lataa.",
-        "Tallenna jokainen tarinan osa, jonka haluat pitää."
+        "Laita MostSaver-painike kirjanmerkkipalkkiin; puhelimessa tallenna sen sijaan sen koodi kirjanmerkiksi.",
+        "Kirjaudu facebook.comiin, avaa tarina ja käytä painiketta sen pyöriessä.",
+        "Takaisin MostSaverissa lataa tarinan video tai kuva."
       ],
       "supports": [
-        "Sivujen ja profiilien julkisesti jakamat tarinat",
-        "Video- ja kuvatarinat"
+        "Sivujen ja profiilien julkiset tarinat niin kauan kuin ne ovat esillä",
+        "Videotarinat HD-laatuisina äänineen ja kuvatarinat täysikokoisina",
+        "Tietokoneet sekä puhelimen selaimet, joissa työpöytäversio on päällä"
       ],
       "limits": [
-        "Vain kavereille tai mukautetuille listoille jaetut tarinat",
-        "Vanhentuneet tai poistetut tarinat"
+        "Tarinat kavereille, omille listoille, läheisille ystäville tai tilaajille",
+        "Pelkkää tekstiä sisältävät ja yli 24 tuntia vanhat tarinat",
+        "Facebook-sovellus ja Facebookin mobiilisivusto"
       ],
       "faq": [
         {
+          "q": "Pitääkö minun olla kirjautuneena Facebookiin?",
+          "a": "Kyllä, koska Facebook näyttää tarinat vain kirjautuneille tileille. Painike käyttää istuntoa, joka selaimellasi jo on: MostSaver ei koskaan pyydä Facebook-salasanaasi eikä saa istuntoasi."
+        },
+        {
+          "q": "Miten käytän sitä puhelimessa?",
+          "a": "Avaa Facebook puhelimen selaimessa työpöytäversio päällä, koska mobiilisivusto ei lataa tarinan tiedostoja. Tallenna painikkeen koodi kirjanmerkiksi, avaa tarina ja napauta kirjanmerkkiä. Facebook-sovellus ei avaa kirjanmerkkejä."
+        },
+        {
           "q": "Mitä Facebook-tarinoita voin ladata?",
-          "a": "Vain tarinoita, joiden yleisöksi on asetettu Julkinen. Vain kavereille näkyvät tarinat pysyvät yksityisinä."
+          "a": "Vain ne, jotka julkaisija on jakanut julkisina, eli ne, joissa on maapallokuvake kellonajan vieressä. Tarinat kavereille, omille listoille, läheisille ystäville tai tilaajille pysyvät yksityisinä, vaikka voisit katsoa niitä."
         },
         {
-          "q": "Voinko ladata tarinan kaikki osat kerralla?",
-          "a": "Kun tarinassa on useita osia, ne näkyvät listana, josta voit tallentaa yhden tai kaikki."
-        },
-        {
-          "q": "Käytetäänkö Facebook-tiliäni?",
-          "a": "Ei. Et kirjaudu MostSaveriin koskaan, joten mitään ei liitetä tiliisi."
-        },
-        {
-          "q": "Miten kopioin tarinan linkin puhelimella?",
-          "a": "Avaa tarina, napauta kolmea pistettä tai Jaa ja valitse Kopioi linkki. Tietokoneella kopioit sen osoiteriviltä."
+          "q": "Näynkö tarinan katsojien joukossa?",
+          "a": "Facebook laskee katselukerran, kun avaat tarinan, aivan kuten sovelluksessa, joten voit näkyä sen katsojien joukossa. Painike lukee vain sen, mikä on jo näytölläsi, eikä lisää mitään."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "Latauspalvelu ei vastaa juuri nyt. Yritä uudelleen muutaman minuutin päästä.",
       "tool_disabled": "Tämä työkalu ei ole tilapäisesti käytettävissä. Työskentelemme asian parissa.",
       "unsupported": "Tämäntyyppistä linkkiä ei voi vielä ladata täällä.",
-      "login_required": "Instagram näyttää tarinat vain kirjautuneille tileille, joten ne ladataan MostSaver-painikkeella."
+      "login_required": "{network} näyttää tarinat vain kirjautuneille tileille, joten ne ladataan MostSaver-painikkeella."
     }
   },
   "storyButton": {
-    "title": "Instagram pyytää kirjautumaan",
-    "body": "Instagram näyttää tarinat vain kirjautuneille tileille. MostSaver-painike lukee tarinan selaimessasi, omalla istunnollasi, ja tuo sen tänne.",
-    "steps": [
-      "Tallenna tämä painike kirjanmerkkeihisi.",
-      "Avaa tarina instagram.comissa tilillesi kirjautuneena.",
-      "Avaa MostSaver-kirjanmerkki: palaat tänne, ja tarina on valmiina ladattavaksi."
-    ],
     "dragHint": "Vedä se kirjanmerkkipalkkiin. Jos et näe palkkia, tuo se esiin näppäimillä Ctrl+Vaihto+B (Macissa ⌘+Vaihto+B).",
-    "phoneHint": "Puhelimessa: kopioi koodi, lisää mikä tahansa sivu kirjanmerkkeihin ja vaihda kirjanmerkin osoitteeksi koodi. Avaa tarina selaimessa, ei sovelluksessa, ja napauta kirjanmerkkiä. Chromessa löydät sen kirjoittamalla osoiteriville MostSaver.",
-    "clicked": "Vedä painike mieluummin kirjanmerkkipalkkiin: sitä käytetään tarinassa, instagram.comissa.",
     "copy": "Kopioi koodi",
     "copied": "Koodi kopioitu",
-    "openStory": "Avaa tämä tarina Instagramissa",
     "stepTitles": [
       "Tallenna painike",
       "Käytä sitä tarinassa",
       "Lataa"
     ],
     "bookmarks": "Kirjanmerkit",
-    "errors": {
-      "signed_out": "Instagram ei näe sinua kirjautuneena. Kirjaudu instagram.comiin tässä selaimessa ja käytä painiketta tarinassa uudelleen.",
-      "private": "Tämä tarina on yksityiseltä tililtä tai vain Lähimmille ystäville. MostSaver lataa vain julkisia tarinoita.",
-      "gone": "Tätä tarinaa ei enää ole: se on voinut vanhentua tai se on poistettu.",
-      "not_story": "Käytä painiketta, kun tarina on auki instagram.comissa.",
-      "failed": "Instagram ei vastannut odotetusti. Käytä painiketta tarinassa uudelleen hetken päästä."
+    "instagram": {
+      "title": "Instagram pyytää kirjautumaan",
+      "body": "Instagram näyttää tarinat vain kirjautuneille tileille. MostSaver-painike lukee tarinan selaimessasi, omalla istunnollasi, ja tuo sen tänne.",
+      "steps": [
+        "Tallenna tämä painike kirjanmerkkeihisi.",
+        "Avaa tarina instagram.comissa tilillesi kirjautuneena.",
+        "Avaa MostSaver-kirjanmerkki: palaat tänne, ja tarina on valmiina ladattavaksi."
+      ],
+      "phoneHint": "Puhelimessa: kopioi koodi, lisää mikä tahansa sivu kirjanmerkkeihin ja vaihda kirjanmerkin osoitteeksi koodi. Avaa tarina selaimessa, ei sovelluksessa, ja napauta kirjanmerkkiä. Chromessa löydät sen kirjoittamalla osoiteriville MostSaver.",
+      "clicked": "Vedä painike mieluummin kirjanmerkkipalkkiin: sitä käytetään tarinassa, instagram.comissa.",
+      "openStory": "Avaa tämä tarina Instagramissa",
+      "errors": {
+        "signed_out": "Instagram ei näe sinua kirjautuneena. Kirjaudu instagram.comiin tässä selaimessa ja käytä painiketta tarinassa uudelleen.",
+        "private": "Tämä tarina on yksityiseltä tililtä tai vain Lähimmille ystäville. MostSaver lataa vain julkisia tarinoita.",
+        "gone": "Tätä tarinaa ei enää ole: se on voinut vanhentua tai se on poistettu.",
+        "not_story": "Käytä painiketta, kun tarina on auki instagram.comissa.",
+        "failed": "Instagram ei vastannut odotetusti. Käytä painiketta tarinassa uudelleen hetken päästä."
+      }
+    },
+    "facebook": {
+      "title": "Facebook pyytää kirjautumaan",
+      "body": "Facebook näyttää tarinat vain tilille kirjautuneille. MostSaver-painike noutaa näytölläsi olevan tarinan tähän selaimeen jo avatulla istunnolla ja tuo sen tänne.",
+      "steps": [
+        "Tallenna tämä painike kirjanmerkkeihisi: sama painike toimii Facebookissa ja Instagramissa.",
+        "Avaa tarina facebook.comissa tilillesi kirjautuneena.",
+        "Avaa MostSaver-kirjanmerkki tarinan pyöriessä: palaat tänne, ja tarina on valmiina ladattavaksi."
+      ],
+      "phoneHint": "Puhelimessa: kopioi koodi, lisää mikä tahansa sivu kirjanmerkkeihin ja vaihda kirjanmerkin osoitteeksi koodi. Laita selaimen valikosta työpöytäversio päälle, avaa tarina facebook.comissa ja napauta kirjanmerkkiä. Chromessa löydät sen kirjoittamalla osoiteriville MostSaver.",
+      "clicked": "Tämän painikkeen paikka on kirjanmerkkipalkissa: vedä se sinne ja käytä sitä tarinassa, facebook.comissa.",
+      "openStory": "Avaa tämä tarina Facebookissa",
+      "errors": {
+        "signed_out": "Facebook ei näe sinua kirjautuneena. Kirjaudu facebook.comiin tässä selaimessa ja käytä painiketta tarinassa uudelleen.",
+        "private": "Tämä tarina ei ole julkinen: julkaisija jakoi sen kavereille, omalle listalle, läheisille ystäville tai tilaajille. MostSaver lataa vain julkisia tarinoita.",
+        "gone": "Tätä tarinaa ei enää ole: sen 24 tuntia ovat voineet kulua umpeen, tai se on poistettu.",
+        "not_story": "Käytä painiketta, kun tarina on auki facebook.comissa.",
+        "no_media": "Tämä tarina on pelkkää tekstiä, joten ladattavaa kuvaa tai videota ei ole.",
+        "desktop_site": "Facebook avasi mobiilisivustonsa, jolla tarinaa ei ole. Laita selaimen valikosta työpöytäversio päälle ja käytä painiketta tarinassa uudelleen.",
+        "failed": "Facebook ei vastannut odotetusti. Käytä painiketta tarinassa uudelleen hetken päästä."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Linkkiä käytetään vain pyytämäsi tiedoston löytämiseen. Sitä ei tallenneta eikä kirjata lokeihimme. Kun liität linkin etusivulle, selaimesi pitää sen hetken avatakseen oikean työkalun ja poistaa sen heti, kun työkalu on lukenut sen."
         },
         {
-          "title": "Instagram-tarinoiden painike",
-          "body": "MostSaver-painike toimii selaimessasi instagram.comissa sillä istunnolla, joka sinulla siellä jo on, ja lukee vain avaamasi tarinan. Sen tiedostojen linkit se tuo osoitteen siinä osassa, jota selaimet eivät koskaan lähetä palvelimelle, ja sivu poistaa ne osoiteriviltä luettuaan ne. Tiedostot latautuvat suoraan Instagramin palvelimilta. Salasanasi, istuntosi ja tilisi eivät koskaan päädy MostSaverille."
+          "title": "MostSaver-painike tarinoille",
+          "body": "MostSaver-painike toimii selaimessasi instagram.comissa tai facebook.comissa sillä istunnolla, joka sinulla siellä jo on, ja lukee vain auki olevan tarinan. Sen tiedostojen linkit se tuo osoitteen siinä osassa, jota selaimet eivät koskaan lähetä palvelimelle, ja sivu poistaa ne osoiteriviltä luettuaan ne. Tiedostot latautuvat suoraan Instagramin tai Facebookin palvelimilta. Salasanasi, istuntosi ja tilisi eivät koskaan päädy MostSaverille."
         },
         {
           "title": "Tiedostot",

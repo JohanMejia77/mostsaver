@@ -38,7 +38,7 @@
       },
       {
         "q": "Tôi có phải đăng nhập tài khoản không?",
-        "a": "Chỉ với story Instagram, và chỉ trên chính Instagram, nơi story chỉ hiện với tài khoản đã đăng nhập. MostSaver không bao giờ hỏi mật khẩu hay tài khoản của bạn."
+        "a": "Chỉ với story Instagram và Facebook, và chỉ trên chính các trang này, nơi story chỉ hiện với tài khoản đã đăng nhập. MostSaver không bao giờ hỏi mật khẩu hay tài khoản của bạn."
       },
       {
         "q": "Các bạn có lưu liên kết hay tệp không?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Trình tải Facebook",
-      "hubLead": "Video và reels công khai trên Facebook, theo định dạng mạng này cung cấp.",
-      "metaTitle": "Tải Facebook: video và reels | MostSaver",
-      "metaDescription": "Công cụ MostSaver cho Facebook: tải video và reels công khai dạng MP4, chất lượng HD nếu có. Dùng được cả liên kết fb.watch. Miễn phí, không cần tài khoản."
+      "hubLead": "Video và reels công khai, cùng story mà trang và trang cá nhân chia sẻ công khai, theo định dạng Facebook cung cấp.",
+      "metaTitle": "Tải Facebook: video, reels và story | MostSaver",
+      "metaDescription": "Công cụ MostSaver cho Facebook: video và reels công khai dạng MP4, chất lượng HD nếu có, cùng story công khai bằng nút MostSaver. Miễn phí, không cần app."
     },
     "x": {
       "hubTitle": "Trình tải X (Twitter)",
@@ -288,38 +288,40 @@
       "navName": "Story Facebook",
       "cardBlurb": "Story công khai, trước khi hết hạn",
       "metaTitle": "Tải story Facebook | MostSaver",
-      "metaDescription": "Lưu story Facebook công khai dạng video hoặc ảnh trước khi biến mất. Dán liên kết story và tải trong vài giây, không cần đăng nhập tài khoản của bạn.",
+      "metaDescription": "Lưu story Facebook công khai của trang và trang cá nhân bằng nút MostSaver: video HD có tiếng hoặc ảnh đầy đủ, ngay trong trình duyệt của bạn.",
       "h1": "Tải story Facebook",
-      "lead": "Tải story Facebook mà tác giả đã chia sẻ công khai, dưới dạng video hoặc hình ảnh, trước khi hết 24 giờ.",
+      "lead": "Lưu một story Facebook công khai, của trang hoặc trang cá nhân, dưới dạng video có tiếng hoặc ảnh. Nút MostSaver lấy story ngay trong trình duyệt mà bạn đã đăng nhập Facebook.",
       "steps": [
-        "Mở story trên Facebook và sao chép liên kết từ thanh địa chỉ hoặc menu Chia sẻ.",
-        "Dán vào đây và chạm Tải xuống.",
-        "Lưu từng phần của story mà bạn muốn giữ."
+        "Đặt nút MostSaver lên thanh dấu trang; trên điện thoại, hãy lưu mã của nút thành dấu trang.",
+        "Đăng nhập facebook.com, mở story và dùng nút khi story đang phát.",
+        "Quay lại MostSaver, tải video hoặc ảnh của story về."
       ],
       "supports": [
-        "Story được trang và trang cá nhân chia sẻ công khai",
-        "Story video và ảnh"
+        "Story công khai của trang và trang cá nhân, khi vẫn còn đăng",
+        "Story video HD có tiếng và story ảnh ở kích thước đầy đủ",
+        "Máy tính, và trình duyệt điện thoại đã bật phiên bản dành cho máy tính"
       ],
       "limits": [
-        "Story chỉ dành cho bạn bè hoặc danh sách tùy chỉnh",
-        "Story đã hết hạn hoặc bị xóa"
+        "Story dành cho bạn bè, danh sách tùy chỉnh, bạn thân hoặc người đăng ký",
+        "Story chỉ có chữ và story đã quá 24 giờ",
+        "Ứng dụng Facebook và trang Facebook dành cho điện thoại"
       ],
       "faq": [
         {
-          "q": "Tôi có thể tải những story Facebook nào?",
-          "a": "Chỉ những story có đối tượng là Công khai. Story chỉ bạn bè xem được vẫn là riêng tư."
+          "q": "Tôi có cần đăng nhập Facebook không?",
+          "a": "Có, vì Facebook chỉ hiển thị story cho tài khoản đã đăng nhập. Nút dùng phiên đăng nhập mà trình duyệt của bạn đã có: MostSaver không bao giờ hỏi mật khẩu Facebook và không bao giờ nhận phiên đăng nhập của bạn."
         },
         {
-          "q": "Tôi có tải được mọi phần của story cùng lúc không?",
-          "a": "Khi story có nhiều phần, chúng hiện trong một danh sách để bạn lưu một phần hoặc tất cả."
+          "q": "Dùng trên điện thoại thế nào?",
+          "a": "Mở Facebook trong trình duyệt điện thoại với phiên bản dành cho máy tính đã bật, vì trang dành cho điện thoại không tải các tệp của story. Lưu mã của nút thành dấu trang, mở story rồi chạm vào dấu trang. Ứng dụng Facebook không mở được dấu trang."
         },
         {
-          "q": "Tài khoản Facebook của tôi có được dùng không?",
-          "a": "Không. Bạn không bao giờ đăng nhập trên MostSaver, nên không có gì liên kết với tài khoản của bạn."
+          "q": "Tôi tải được những story Facebook nào?",
+          "a": "Chỉ những story mà người đăng chia sẻ ở chế độ Công khai, có biểu tượng quả địa cầu cạnh giờ đăng. Story dành cho bạn bè, danh sách tùy chỉnh, bạn thân hoặc người đăng ký vẫn là riêng tư, dù bạn xem được."
         },
         {
-          "q": "Làm sao sao chép liên kết story trên điện thoại?",
-          "a": "Mở story, chạm dấu ba chấm hoặc Chia sẻ và chọn Sao chép liên kết. Trên máy tính, hãy sao chép từ thanh địa chỉ."
+          "q": "Tôi có hiện trong danh sách người xem story không?",
+          "a": "Facebook tính một lượt xem khi bạn mở story, giống như trong ứng dụng, nên bạn có thể có tên trong danh sách người xem. Nút chỉ đọc những gì đã có trên màn hình và không thêm gì cả."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "Dịch vụ tải xuống hiện không phản hồi. Hãy thử lại sau vài phút.",
       "tool_disabled": "Công cụ này tạm thời không khả dụng. Chúng tôi đang xử lý.",
       "unsupported": "Loại liên kết này chưa tải được ở đây.",
-      "login_required": "Instagram chỉ hiển thị story cho tài khoản đã đăng nhập, nên story được tải bằng nút MostSaver."
+      "login_required": "{network} chỉ hiển thị story cho tài khoản đã đăng nhập, nên story được tải bằng nút MostSaver."
     }
   },
   "storyButton": {
-    "title": "Instagram yêu cầu đăng nhập",
-    "body": "Instagram chỉ hiển thị story cho tài khoản đã đăng nhập. Nút MostSaver đọc story ngay trong trình duyệt của bạn, bằng phiên đăng nhập của chính bạn, rồi mang nó về đây.",
-    "steps": [
-      "Lưu nút này vào dấu trang.",
-      "Mở story trên instagram.com khi đã đăng nhập tài khoản của bạn.",
-      "Mở dấu trang MostSaver: bạn sẽ quay lại đây với story sẵn sàng để tải."
-    ],
     "dragHint": "Kéo nút vào thanh dấu trang. Nếu không thấy thanh này, hãy hiện nó bằng Ctrl+Shift+B (⌘+Shift+B trên Mac).",
-    "phoneHint": "Trên điện thoại: sao chép mã, lưu một trang bất kỳ vào dấu trang rồi thay địa chỉ của dấu trang bằng mã. Mở story trong trình duyệt, không phải trong ứng dụng, rồi chạm vào dấu trang. Trong Chrome, gõ MostSaver vào thanh địa chỉ để tìm nó.",
-    "clicked": "Hãy kéo nút vào thanh dấu trang: nút được dùng trên story, tại instagram.com.",
     "copy": "Sao chép mã",
     "copied": "Đã sao chép mã",
-    "openStory": "Mở story này trên Instagram",
     "stepTitles": [
       "Lưu nút",
       "Dùng nút trên story",
       "Tải về"
     ],
     "bookmarks": "Dấu trang",
-    "errors": {
-      "signed_out": "Instagram không thấy bạn đăng nhập. Hãy đăng nhập instagram.com trong trình duyệt này rồi dùng lại nút trên story.",
-      "private": "Story này thuộc tài khoản riêng tư hoặc chỉ dành cho Bạn thân. MostSaver chỉ tải story công khai.",
-      "gone": "Story này không còn nữa: có thể đã hết hạn hoặc bị xóa.",
-      "not_story": "Hãy dùng nút khi đang mở một story trên instagram.com.",
-      "failed": "Instagram không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên story."
+    "instagram": {
+      "title": "Instagram yêu cầu đăng nhập",
+      "body": "Instagram chỉ hiển thị story cho tài khoản đã đăng nhập. Nút MostSaver đọc story ngay trong trình duyệt của bạn, bằng phiên đăng nhập của chính bạn, rồi mang nó về đây.",
+      "steps": [
+        "Lưu nút này vào dấu trang.",
+        "Mở story trên instagram.com khi đã đăng nhập tài khoản của bạn.",
+        "Mở dấu trang MostSaver: bạn sẽ quay lại đây với story sẵn sàng để tải."
+      ],
+      "phoneHint": "Trên điện thoại: sao chép mã, lưu một trang bất kỳ vào dấu trang rồi thay địa chỉ của dấu trang bằng mã. Mở story trong trình duyệt, không phải trong ứng dụng, rồi chạm vào dấu trang. Trong Chrome, gõ MostSaver vào thanh địa chỉ để tìm nó.",
+      "clicked": "Hãy kéo nút vào thanh dấu trang: nút được dùng trên story, tại instagram.com.",
+      "openStory": "Mở story này trên Instagram",
+      "errors": {
+        "signed_out": "Instagram không thấy bạn đăng nhập. Hãy đăng nhập instagram.com trong trình duyệt này rồi dùng lại nút trên story.",
+        "private": "Story này thuộc tài khoản riêng tư hoặc chỉ dành cho Bạn thân. MostSaver chỉ tải story công khai.",
+        "gone": "Story này không còn nữa: có thể đã hết hạn hoặc bị xóa.",
+        "not_story": "Hãy dùng nút khi đang mở một story trên instagram.com.",
+        "failed": "Instagram không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên story."
+      }
+    },
+    "facebook": {
+      "title": "Facebook yêu cầu đăng nhập",
+      "body": "Facebook chỉ hiển thị story cho người đã đăng nhập tài khoản. Nút MostSaver lấy story đang hiện trên màn hình của bạn, bằng phiên đăng nhập đã mở sẵn trong trình duyệt này, rồi mang nó về đây.",
+      "steps": [
+        "Lưu nút này vào dấu trang: cùng một nút dùng được cho cả Facebook và Instagram.",
+        "Mở story trên facebook.com khi đã đăng nhập tài khoản của bạn.",
+        "Mở dấu trang MostSaver khi story đang phát: bạn sẽ quay lại đây với story sẵn sàng để tải."
+      ],
+      "phoneHint": "Trên điện thoại: sao chép mã, lưu một trang bất kỳ vào dấu trang rồi thay địa chỉ của dấu trang bằng mã. Bật phiên bản dành cho máy tính trong menu trình duyệt, mở story trên facebook.com rồi chạm vào dấu trang. Trong Chrome, gõ MostSaver vào thanh địa chỉ để tìm nó.",
+      "clicked": "Nút này nằm trên thanh dấu trang: kéo nó vào đó rồi dùng trên story, tại facebook.com.",
+      "openStory": "Mở story này trên Facebook",
+      "errors": {
+        "signed_out": "Facebook không thấy bạn đăng nhập. Hãy đăng nhập facebook.com trong trình duyệt này rồi dùng lại nút trên story.",
+        "private": "Story này không công khai: người đăng đã chia sẻ cho bạn bè, một danh sách tùy chỉnh, bạn thân hoặc người đăng ký. MostSaver chỉ tải story công khai.",
+        "gone": "Story này không còn nữa: có thể đã quá 24 giờ hoặc đã bị xóa.",
+        "not_story": "Hãy dùng nút khi đang mở một story trên facebook.com.",
+        "no_media": "Story này chỉ có chữ, nên không có ảnh hay video nào để tải.",
+        "desktop_site": "Facebook đã mở trang dành cho điện thoại, nơi không có story. Hãy bật phiên bản dành cho máy tính trong menu trình duyệt rồi dùng lại nút trên story.",
+        "failed": "Facebook không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên story."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Liên kết chỉ dùng để tìm tệp bạn yêu cầu. Nó không được lưu và không được ghi vào nhật ký của chúng tôi. Khi bạn dán liên kết ở trang chủ, trình duyệt giữ nó trong chốc lát để mở đúng công cụ và xóa ngay khi công cụ đã đọc."
         },
         {
-          "title": "Nút tải story Instagram",
-          "body": "Nút MostSaver chạy trong trình duyệt của bạn trên instagram.com, với phiên đăng nhập bạn đã có ở đó, và chỉ đọc story bạn đã mở. Nút mang các liên kết tệp của story về trong phần địa chỉ mà trình duyệt không bao giờ gửi tới máy chủ, và trang sẽ xóa chúng khỏi thanh địa chỉ sau khi đọc. Các tệp được tải thẳng từ máy chủ của Instagram. Mật khẩu, phiên đăng nhập và tài khoản của bạn không bao giờ đến MostSaver."
+          "title": "Nút MostSaver cho story",
+          "body": "Nút MostSaver chạy trong trình duyệt của bạn trên instagram.com hoặc facebook.com, với phiên đăng nhập bạn đã có ở đó, và chỉ đọc story bạn đang mở. Nút mang các liên kết tệp của story về trong phần địa chỉ mà trình duyệt không bao giờ gửi tới máy chủ, và trang sẽ xóa chúng khỏi thanh địa chỉ sau khi đọc. Các tệp được tải thẳng từ máy chủ của Instagram hoặc Facebook. Mật khẩu, phiên đăng nhập và tài khoản của bạn không bao giờ đến MostSaver."
         },
         {
           "title": "Tệp",

@@ -9,7 +9,7 @@ export const RESOLVE_ERROR_CODES = [
   "engine_down",
   "tool_disabled",
   "unsupported",
-  /** Only a signed-in session sees it (Instagram stories): the visitor's own browser fetches it. */
+  /** Only a signed-in session sees it (Instagram and Facebook stories): the visitor's own browser fetches it. */
   "login_required",
 ] as const;
 
@@ -21,7 +21,7 @@ export type MediaFile = {
   url: string;
   filename: string;
   type: MediaType;
-  /** A picture of a video, when its source gives one (an Instagram story). */
+  /** A picture of a video, when its source gives one (an Instagram or Facebook story). */
   thumb?: string;
 };
 

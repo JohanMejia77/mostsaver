@@ -38,7 +38,7 @@
       },
       {
         "q": "Muss ich mich bei meinen Konten anmelden?",
-        "a": "Nur für Instagram-Storys und nur auf Instagram selbst, das sie ausschließlich angemeldeten Konten zeigt. MostSaver fragt nie nach deinem Passwort oder deinem Konto."
+        "a": "Nur für Instagram- und Facebook-Storys und nur auf diesen Seiten selbst, die sie ausschließlich angemeldeten Konten zeigen. MostSaver fragt nie nach deinem Passwort oder deinem Konto."
       },
       {
         "q": "Speichert ihr die Links oder Dateien?",
@@ -85,9 +85,9 @@
     },
     "facebook": {
       "hubTitle": "Facebook-Downloader",
-      "hubLead": "Öffentliche Videos und Reels von Facebook, im Format, das das Netzwerk liefert.",
-      "metaTitle": "Facebook-Downloader: Videos und Reels | MostSaver",
-      "metaDescription": "MostSaver-Tools für Facebook: Öffentliche Videos und Reels als MP4 laden, in HD, wenn vorhanden. Funktioniert auch mit fb.watch. Kostenlos, ohne Konto."
+      "hubLead": "Öffentliche Videos und Reels sowie die Storys, die Seiten und Profile öffentlich teilen, in den Formaten, die Facebook liefert.",
+      "metaTitle": "Facebook-Downloader: Videos, Reels und Storys | MostSaver",
+      "metaDescription": "MostSaver-Tools für Facebook: öffentliche Videos und Reels als MP4, in HD, wenn vorhanden, und öffentliche Storys mit dem MostSaver-Button. Kostenlos."
     },
     "x": {
       "hubTitle": "X-(Twitter-)Downloader",
@@ -288,38 +288,40 @@
       "navName": "Facebook-Storys",
       "cardBlurb": "Öffentliche Storys, bevor sie ablaufen",
       "metaTitle": "Facebook-Story herunterladen | MostSaver",
-      "metaDescription": "Speichere öffentliche Facebook-Storys als Video oder Foto, bevor sie verschwinden. Story-Link einfügen und in Sekunden laden, ohne Login in dein Konto.",
+      "metaDescription": "Speichere öffentliche Facebook-Storys von Seiten und Profilen mit dem MostSaver-Button: HD-Video mit Ton oder das ganze Foto, direkt in deinem Browser.",
       "h1": "Facebook-Storys herunterladen",
-      "lead": "Lade eine Facebook-Story herunter, die ihr Autor öffentlich geteilt hat, als Video oder Bild, bevor die 24 Stunden um sind.",
+      "lead": "Speichere eine öffentliche Facebook-Story einer Seite oder eines Profils als Video mit Ton oder als Foto. Der MostSaver-Button holt sie in deinem Browser ab, in dem du bei Facebook schon angemeldet bist.",
       "steps": [
-        "Öffne die Story auf Facebook und kopiere ihren Link aus der Adressleiste oder dem Teilen-Menü.",
-        "Füge ihn hier ein und tippe auf Herunterladen.",
-        "Speichere jeden Teil der Story, den du behalten willst."
+        "Leg den MostSaver-Button in die Lesezeichenleiste; auf dem Handy speicherst du stattdessen seinen Code als Lesezeichen.",
+        "Melde dich auf facebook.com an, öffne die Story und nutze den Button, während sie läuft.",
+        "Zurück bei MostSaver lädst du das Video oder das Foto der Story herunter."
       ],
       "supports": [
-        "Öffentlich geteilte Storys von Seiten und Profilen",
-        "Video- und Foto-Storys"
+        "Öffentliche Storys von Seiten und Profilen, solange sie online sind",
+        "Video-Storys in HD mit Ton und Foto-Storys in voller Größe",
+        "Computer sowie Handy-Browser mit aktivierter Desktop-Version"
       ],
       "limits": [
-        "Storys nur für Freunde oder eigene Listen",
-        "Abgelaufene oder gelöschte Storys"
+        "Storys für Freunde, eigene Listen, enge Freunde oder Abonnenten",
+        "Reine Text-Storys und Storys, die älter als 24 Stunden sind",
+        "Die Facebook-App und die Handy-Seite von Facebook"
       ],
       "faq": [
         {
-          "q": "Welche Facebook-Storys kann ich laden?",
-          "a": "Nur Storys, deren Publikum auf Öffentlich steht. Storys nur für Freunde bleiben privat."
+          "q": "Muss ich bei Facebook angemeldet sein?",
+          "a": "Ja, denn Facebook zeigt Storys nur angemeldeten Konten. Der Button arbeitet mit der Sitzung, die dein Browser schon hat: MostSaver fragt nie nach deinem Facebook-Passwort und bekommt deine Sitzung nie."
         },
         {
-          "q": "Kann ich alle Teile einer Story auf einmal laden?",
-          "a": "Hat eine Story mehrere Teile, erscheinen sie in einer Liste, sodass du einen oder alle speichern kannst."
+          "q": "Wie nutze ich ihn auf dem Handy?",
+          "a": "Öffne Facebook im Browser deines Handys mit aktivierter Desktop-Version, denn die Handy-Seite von Facebook lädt die Dateien der Story nicht. Speichere den Code des Buttons als Lesezeichen, öffne die Story und tippe auf das Lesezeichen. Die Facebook-App öffnet keine Lesezeichen."
         },
         {
-          "q": "Wird mein Facebook-Konto genutzt?",
-          "a": "Nein. Du meldest dich bei MostSaver nie an, also ist nichts mit deinem Konto verknüpft."
+          "q": "Welche Facebook-Storys kann ich herunterladen?",
+          "a": "Nur Storys, die ihr Autor öffentlich geteilt hat, also die mit einer Weltkugel neben der Uhrzeit. Storys für Freunde, eigene Listen, enge Freunde oder Abonnenten bleiben privat, auch wenn du sie ansehen kannst."
         },
         {
-          "q": "Wie kopiere ich einen Story-Link am Handy?",
-          "a": "Öffne die Story, tippe auf die drei Punkte oder Teilen und wähle Link kopieren. Am Computer kopierst du ihn aus der Adressleiste."
+          "q": "Tauche ich bei den Zuschauern der Story auf?",
+          "a": "Facebook zählt einen Aufruf, sobald du die Story öffnest, wie in der App, also kannst du bei ihren Zuschauern erscheinen. Der Button liest nur, was schon auf deinem Bildschirm ist, und fügt nichts hinzu."
         }
       ]
     },
@@ -532,35 +534,58 @@
       "engine_down": "Der Download-Dienst antwortet gerade nicht. Versuch es in ein paar Minuten erneut.",
       "tool_disabled": "Dieses Tool ist vorübergehend nicht verfügbar. Wir arbeiten daran.",
       "unsupported": "Diese Art von Link kann hier noch nicht heruntergeladen werden.",
-      "login_required": "Instagram zeigt Storys nur angemeldeten Konten, deshalb lädst du sie mit dem MostSaver-Button herunter."
+      "login_required": "{network} zeigt Storys nur angemeldeten Konten, deshalb lädst du sie mit dem MostSaver-Button herunter."
     }
   },
   "storyButton": {
-    "title": "Instagram verlangt eine Anmeldung",
-    "body": "Instagram zeigt Storys nur angemeldeten Konten. Der MostSaver-Button liest die Story in deinem Browser, mit deiner eigenen Sitzung, und bringt sie hierher zurück.",
-    "steps": [
-      "Speichere diesen Button in deinen Lesezeichen.",
-      "Öffne die Story auf instagram.com, angemeldet mit deinem Konto.",
-      "Öffne das Lesezeichen MostSaver: Du kommst mit der Story zum Herunterladen hierher zurück."
-    ],
     "dragHint": "Zieh ihn in die Lesezeichenleiste. Wenn du sie nicht siehst, blende sie mit Strg+Umschalt+B ein (⌘+Umschalt+B auf dem Mac).",
-    "phoneHint": "Auf dem Handy: Kopiere den Code, setze ein Lesezeichen für eine beliebige Seite und ersetze dessen Adresse durch den Code. Öffne die Story im Browser, nicht in der App, und tippe auf das Lesezeichen. In Chrome gibst du MostSaver in die Adressleiste ein, um es zu finden.",
-    "clicked": "Zieh den Button lieber in die Lesezeichenleiste: Benutzt wird er in der Story, auf instagram.com.",
     "copy": "Code kopieren",
     "copied": "Code kopiert",
-    "openStory": "Diese Story auf Instagram öffnen",
     "stepTitles": [
       "Button speichern",
       "In der Story nutzen",
       "Herunterladen"
     ],
     "bookmarks": "Lesezeichen",
-    "errors": {
-      "signed_out": "Instagram sieht dich nicht angemeldet. Melde dich in diesem Browser auf instagram.com an und nutze den Button in der Story erneut.",
-      "private": "Diese Story stammt von einem privaten Konto oder ist nur für Enge Freunde. MostSaver lädt nur öffentliche Storys.",
-      "gone": "Diese Story ist nicht mehr online: Sie ist vielleicht abgelaufen oder wurde gelöscht.",
-      "not_story": "Nutze den Button, während eine Story auf instagram.com geöffnet ist.",
-      "failed": "Instagram hat nicht wie erwartet geantwortet. Nutze den Button in der Story gleich noch einmal."
+    "instagram": {
+      "title": "Instagram verlangt eine Anmeldung",
+      "body": "Instagram zeigt Storys nur angemeldeten Konten. Der MostSaver-Button liest die Story in deinem Browser, mit deiner eigenen Sitzung, und bringt sie hierher zurück.",
+      "steps": [
+        "Speichere diesen Button in deinen Lesezeichen.",
+        "Öffne die Story auf instagram.com, angemeldet mit deinem Konto.",
+        "Öffne das Lesezeichen MostSaver: Du kommst mit der Story zum Herunterladen hierher zurück."
+      ],
+      "phoneHint": "Auf dem Handy: Kopiere den Code, setze ein Lesezeichen für eine beliebige Seite und ersetze dessen Adresse durch den Code. Öffne die Story im Browser, nicht in der App, und tippe auf das Lesezeichen. In Chrome gibst du MostSaver in die Adressleiste ein, um es zu finden.",
+      "clicked": "Zieh den Button lieber in die Lesezeichenleiste: Benutzt wird er in der Story, auf instagram.com.",
+      "openStory": "Diese Story auf Instagram öffnen",
+      "errors": {
+        "signed_out": "Instagram sieht dich nicht angemeldet. Melde dich in diesem Browser auf instagram.com an und nutze den Button in der Story erneut.",
+        "private": "Diese Story stammt von einem privaten Konto oder ist nur für Enge Freunde. MostSaver lädt nur öffentliche Storys.",
+        "gone": "Diese Story ist nicht mehr online: Sie ist vielleicht abgelaufen oder wurde gelöscht.",
+        "not_story": "Nutze den Button, während eine Story auf instagram.com geöffnet ist.",
+        "failed": "Instagram hat nicht wie erwartet geantwortet. Nutze den Button in der Story gleich noch einmal."
+      }
+    },
+    "facebook": {
+      "title": "Facebook verlangt eine Anmeldung",
+      "body": "Facebook zeigt Storys nur Personen, die bei einem Konto angemeldet sind. Der MostSaver-Button holt die Story auf deinem Bildschirm ab, mit der Sitzung, die in diesem Browser schon offen ist, und bringt sie hierher.",
+      "steps": [
+        "Speichere diesen Button in deinen Lesezeichen: Derselbe funktioniert auf Facebook und Instagram.",
+        "Öffne die Story auf facebook.com, angemeldet mit deinem Konto.",
+        "Öffne das Lesezeichen MostSaver, während die Story läuft: Du kommst mit ihr zum Herunterladen hierher zurück."
+      ],
+      "phoneHint": "Auf dem Handy: Kopiere den Code, setze ein Lesezeichen für eine beliebige Seite und ersetze dessen Adresse durch den Code. Aktiviere im Browsermenü die Desktop-Version, öffne die Story auf facebook.com und tippe auf das Lesezeichen. In Chrome gibst du MostSaver in die Adressleiste ein, um es zu finden.",
+      "clicked": "Dieser Button gehört in die Lesezeichenleiste: Zieh ihn dorthin und nutze ihn in der Story, auf facebook.com.",
+      "openStory": "Diese Story auf Facebook öffnen",
+      "errors": {
+        "signed_out": "Facebook sieht dich nicht angemeldet. Melde dich in diesem Browser auf facebook.com an und nutze den Button in der Story erneut.",
+        "private": "Diese Story ist nicht öffentlich: Ihr Autor hat sie mit Freunden, einer eigenen Liste, engen Freunden oder Abonnenten geteilt. MostSaver lädt nur öffentliche Storys.",
+        "gone": "Diese Story ist nicht mehr da: Vielleicht sind ihre 24 Stunden um oder sie wurde gelöscht.",
+        "not_story": "Nutze den Button, während eine Story auf facebook.com geöffnet ist.",
+        "no_media": "Diese Story besteht nur aus Text, es gibt also kein Foto und kein Video zum Herunterladen.",
+        "desktop_site": "Facebook hat seine Handy-Seite geöffnet, die die Story nicht enthält. Aktiviere im Browsermenü die Desktop-Version und nutze den Button in der Story erneut.",
+        "failed": "Facebook hat nicht wie erwartet geantwortet. Nutze den Button in der Story gleich noch einmal."
+      }
     }
   },
   "legal": {
@@ -607,8 +632,8 @@
           "body": "Ein Link dient nur dazu, die angefragte Datei zu finden. Er wird weder gespeichert noch in unsere Logs geschrieben. Fügst du auf der Startseite einen Link ein, behält dein Browser ihn kurz, um das passende Tool zu öffnen, und löscht ihn, sobald das Tool ihn gelesen hat."
         },
         {
-          "title": "Der Button für Instagram-Storys",
-          "body": "Der MostSaver-Button läuft in deinem Browser auf instagram.com, mit der Sitzung, die du dort schon hast, und liest nur die Story, die du geöffnet hast. Die Links zu ihren Dateien bringt er in dem Teil der Adresse zurück, den Browser nie an einen Server senden, und die Seite löscht sie nach dem Lesen aus der Adressleiste. Die Dateien kommen direkt von den Servern von Instagram. Dein Passwort, deine Sitzung und dein Konto erreichen MostSaver nie."
+          "title": "Der MostSaver-Button für Storys",
+          "body": "Der MostSaver-Button läuft in deinem Browser auf instagram.com oder facebook.com, mit der Sitzung, die du dort schon hast, und liest nur die Story, die du geöffnet hast. Die Links zu ihren Dateien bringt er in dem Teil der Adresse zurück, den Browser nie an einen Server senden, und die Seite löscht sie nach dem Lesen aus der Adressleiste. Die Dateien kommen direkt von den Servern von Instagram oder Facebook. Dein Passwort, deine Sitzung und dein Konto erreichen MostSaver nie."
         },
         {
           "title": "Dateien",

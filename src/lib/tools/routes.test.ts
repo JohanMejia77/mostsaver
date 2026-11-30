@@ -26,6 +26,9 @@ describe("isKnownPath", () => {
     "/es/instagram/descargar-historias",
     "/en/instagram/story-downloader",
     "/fr/instagram/story-downloader",
+    "/es/facebook/descargar-historias",
+    "/en/facebook/story-downloader",
+    "/de/facebook/story-downloader",
     "/es/opengraph-image",
     "/es/instagram/descargar-reels/opengraph-image",
   ])("conoce %s", (path) => {
@@ -33,8 +36,8 @@ describe("isKnownPath", () => {
   });
 
   test.each([
-    "/es/facebook/descargar-historias",
-    "/en/facebook/story-downloader",
+    "/es/facebook/story-downloader",
+    "/en/facebook/descargar-historias",
     "/es/instagram/story-downloader",
     "/es/tiktok/story-downloader",
     "/en/terminos",
@@ -53,7 +56,7 @@ describe("isKnownPath", () => {
 describe("redirectFor", () => {
   test("una red sin hub lleva a su única herramienta", () => {
     expect(redirectFor(parts("/es/x"))).toBe("/es/x/descargar-videos");
-    expect(redirectFor(parts("/en/facebook"))).toBe("/en/facebook/video-downloader");
+    expect(redirectFor(parts("/en/x"))).toBe("/en/x/video-downloader");
   });
 
   test("lo demás no redirige", () => {
