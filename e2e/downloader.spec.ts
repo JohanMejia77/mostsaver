@@ -184,18 +184,28 @@ const fbHandOver = (data: object) => `${FB_STORY_TOOL}#fb=${encodeURIComponent(J
 const FB_CARD = "UzpfSVNDOjE4Mjk5NDg1MDEyODUyMzk=";
 const FB_BUCKET = "170300091126641";
 const steps = (page: Page) => page.locator('.hero-art[data-state="button"]');
+const explainer = (page: Page) => page.locator(".hero video");
+/** A story link pasted on the landing, which hands it over to the story tool. */
+async function pasteOnLanding(page: Page, link: string) {
+  await page.goto("/es");
+  await page.getByLabel("Pega cualquier enlace").fill(link);
+  await page.getByRole("button", { name: "Continuar" }).click();
+}
 // A 1 × 2 PNG: a vertical picture, as a story's.
 const PICTURE = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAACCAIAAAAW4yFwAAAADklEQVR4nGM4aNrCAMQADFIC9T5AMpkAAAAASUVORK5CYII=",
   "base64",
 );
 
-test("historias de Instagram → los pasos del botón MostSaver; una historia pegada pide iniciar sesión", async ({ page }) => {
+test("historias de Instagram → sin campo: el video del botón y sus pasos; una historia pegada pide iniciar sesión", async ({ page }) => {
   await page.goto(STORY_TOOL);
-  for (const locator of [field(page), submit(page)]) {
-    const box = await locator.boundingBox();
-    expect(box!.y + box!.height).toBeLessThanOrEqual(667);
-  }
+  // A pasted link cannot read a story: the button's explainer takes the field's place.
+  await expect(field(page)).toHaveCount(0);
+  await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/instagram-es.mp4");
+  await expect(explainer(page)).toHaveAttribute("poster", "/videos/story-button/instagram-es.webp");
+  await expect(explainer(page)).toHaveAttribute("aria-label", "Cómo se descarga");
+  const top = (await explainer(page).boundingBox())!.y;
+  expect(top).toBeLessThan(667);
   await expect(steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" })).toBeVisible();
   const button = steps(page).getByRole("link", { name: "MostSaver" });
   await expect(button).toHaveAttribute("href", /^javascript:void%20\(\(backs%2C%20home\)/);
@@ -208,13 +218,21 @@ test("historias de Instagram → los pasos del botón MostSaver; una historia pe
   await expect(steps(page).getByRole("button", { name: "Copiar código" })).toBeVisible();
 
   const story = "https://www.instagram.com/stories/natgeo/3489000000000000001/";
-  await field(page).fill(story);
-  await submit(page).click();
+  await pasteOnLanding(page, story);
+  await expect(page).toHaveURL(new RegExp(`${STORY_TOOL}$`));
   await expect(
     page.getByRole("status").filter({ hasText: "Instagram solo muestra las historias a cuentas con la sesión iniciada" }),
   ).toBeVisible();
   await expect(steps(page).getByRole("link", { name: "Abrir esta historia en Instagram" })).toHaveAttribute("href", story);
+  await expect(steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" })).toBeFocused();
   await expect(result(page)).toHaveCount(0);
+});
+
+test("historias en un idioma sin video propio → sin campo ni video de otro idioma", async ({ page }) => {
+  await page.goto("/en/instagram/story-downloader");
+  await expect(page.locator('input[inputmode="url"]')).toHaveCount(0);
+  await expect(explainer(page)).toHaveCount(0);
+  await expect(steps(page).getByRole("heading", { name: "Instagram asks you to sign in" })).toBeVisible();
 });
 
 test("el botón MostSaver vuelve con una historia → lista para descargar del CDN, sin el fragmento", async ({ page }) => {
@@ -228,10 +246,10 @@ test("el botón MostSaver vuelve con una historia → lista para descargar del C
   await expect(link).toHaveAttribute("href", `${video}&dl=1`);
   await expect(result(page).getByRole("img", { name: "Miniatura: AQNstory.mp4" })).toHaveAttribute("src", frame);
   await expect(page).toHaveURL(new RegExp(`${STORY_TOOL}$`));
-  await expect(field(page)).toHaveValue("https://www.instagram.com/stories/natgeo/3489000000000000001/");
   await expect(steps(page)).toHaveCount(0);
+  await expect(explainer(page)).toBeVisible();
   await result(page).getByRole("button", { name: "Descargar otro" }).click();
-  await expect(steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" })).toBeVisible();
+  await expect(steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" })).toBeFocused();
 });
 
 test("el botón MostSaver vuelve sin sesión o con un enlace ajeno → lo dice y no muestra nada más", async ({ page }) => {
@@ -252,12 +270,10 @@ test("una historia de Instagram pegada en Reels lleva a Historias de Instagram",
   await expect(status.getByRole("link", { name: "Ir a Historias de Instagram" })).toHaveAttribute("href", STORY_TOOL);
 });
 
-test("historias de Facebook → los pasos del mismo botón; una historia pegada pide iniciar sesión", async ({ page }) => {
+test("historias de Facebook → sin campo: su video y los pasos del mismo botón; una historia pegada pide iniciar sesión", async ({ page }) => {
   await page.goto(FB_STORY_TOOL);
-  for (const locator of [field(page), submit(page)]) {
-    const box = await locator.boundingBox();
-    expect(box!.y + box!.height).toBeLessThanOrEqual(667);
-  }
+  await expect(field(page)).toHaveCount(0);
+  await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/facebook-es.mp4");
   await expect(steps(page).getByRole("heading", { name: "Facebook pide iniciar sesión" })).toBeVisible();
   const code = decodeURIComponent((await steps(page).getByRole("link", { name: "MostSaver" }).getAttribute("href"))!);
   expect(code).toContain(`"facebook":"http://localhost:3100${FB_STORY_TOOL}"`);
@@ -267,8 +283,8 @@ test("historias de Facebook → los pasos del mismo botón; una historia pegada 
   await expect(steps(page).getByText("Activa el sitio de escritorio")).toBeVisible();
 
   const story = `https://www.facebook.com/stories/${FB_BUCKET}/${FB_CARD}/?view_single=1&source=shared_permalink`;
-  await field(page).fill(story);
-  await submit(page).click();
+  await pasteOnLanding(page, story);
+  await expect(page).toHaveURL(new RegExp(`${FB_STORY_TOOL}$`));
   await expect(
     page.getByRole("status").filter({ hasText: "Facebook solo muestra las historias a cuentas con la sesión iniciada" }),
   ).toBeVisible();
@@ -287,7 +303,6 @@ test("el botón vuelve con una historia de Facebook → el video HD se descarga 
   await expect(link).toHaveAttribute("href", `${video}&dl=1`);
   await expect(result(page).getByRole("img", { name: "Miniatura: AQMhd-story.mp4" })).toHaveAttribute("src", frame);
   await expect(page).toHaveURL(new RegExp(`${FB_STORY_TOOL}$`));
-  await expect(field(page)).toHaveValue(`https://www.facebook.com/stories/${FB_BUCKET}/${FB_CARD}/`);
   await expect(steps(page)).toHaveCount(0);
 });
 

@@ -56,3 +56,10 @@ infra/keys.json
 infra/cookies.json
 !.env.example
 !infra/.env.example
+
+# HyperFrames video projects: local state, snapshots, Studio thumbnails and
+# full-size renders
+# (the web copies live in public/videos/)
+/video/*/.hyperframes/
+/video/*/.thumbnails/
+/video/*/renders/

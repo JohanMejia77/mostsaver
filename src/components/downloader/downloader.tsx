@@ -24,22 +24,29 @@ import {
   readHandOver,
   storyPageUrl,
 } from "@/lib/story-button/story-button";
+import type { StoryVideo as StoryVideoFile } from "@/lib/story-button/video";
 import type { ToolId } from "@/lib/tools/types";
 import { classifyUrl } from "@/lib/url/classify";
 import { extractUrl } from "@/lib/url/extract";
 import { BusyLabel } from "./busy-label";
 import { type DownloadTarget, PickerResult, SingleResult, type VideoState } from "./result-panels";
 import { StoryButtonPanel } from "./story-button-panel";
+import { StoryVideo } from "./story-video";
 
 const MULTI_DOWNLOAD_GAP_MS = 700;
 
 type Labels = Dictionary["downloader"];
 
-/** A tool read by the MostSaver button: its network, the button's texts and each story tool's page. */
+/**
+ * A tool read by the MostSaver button: its network, the button's texts, each
+ * story tool's page and, in a language that has one, the button's explainer
+ * video with its accessible name.
+ */
 export type StoryButton = {
   network: ButtonNetwork;
   labels: Dictionary["storyButton"];
   paths: Partial<Record<ButtonNetwork, string>>;
+  video?: { file: StoryVideoFile; label: string };
 };
 
 function startDownload(href: string) {
@@ -89,8 +96,9 @@ function bringIntoView(heading: HTMLElement | null) {
  * The tool's one client island: the form in the hero's text column and, once
  * a link resolves, the result with its preview in the hero's frame. A tool
  * read by the MostSaver button (`storyButton`, Instagram and Facebook stories)
- * shows the button's steps in that frame until the button comes back with a
- * story.
+ * has no form, since a pasted link cannot read a story: its text column shows
+ * the button's explainer video, and its frame the button's steps until the
+ * button comes back with a story.
  */
 export function Downloader({
   toolId,
@@ -110,8 +118,14 @@ export function Downloader({
 }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [input, setInput] = useState("");
+  const buttonNetwork = storyButton?.network;
   // Why the MostSaver button came back without a story, until the next action.
   const [buttonError, setButtonError] = useState<ButtonError | null>(null);
+  // A story link handed over to the button's tool (from the landing or another
+  // tool): the steps open it on its network, where the button reads it.
+  const [pendingStory, setPendingStory] = useState<string | null>(null);
+  // "Descargar otro" on the button's tool takes focus back to its steps.
+  const focusSteps = useRef(false);
   const busy = useRef(false);
   // One silent refresh at a time: a second tap while it runs is ignored.
   const refreshing = useRef(false);
@@ -158,14 +172,20 @@ export function Downloader({
     }
   }
 
-  // A link handed over from the landing page or another tool resolves at once.
+  // A link handed over from the landing page or another tool resolves at once;
+  // on the button's tool, a story link is kept for its steps instead, since
+  // no server can read it.
   useEffect(() => {
     const pending = takePendingUrl();
     if (!pending) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off hand-over read from storage on mount
+    if (buttonNetwork) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off hand-over read from storage on mount
+      setPendingStory(storyLink(buttonNetwork, pending) ?? null);
+      return;
+    }
     setInput(pending);
     void resolve(pending);
-    // resolve only reads refs and stable values
+    // resolve only reads refs and stable values; the network is fixed per page
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -173,7 +193,6 @@ export function Downloader({
   // network in the fragment (#ig=… or #fb=…), which no server receives. It is
   // read once and cleared from the address bar, also when the button is
   // pressed on this very page and only the fragment changes.
-  const buttonNetwork = storyButton?.network;
   useEffect(() => {
     if (!buttonNetwork) return;
     const network = buttonNetwork;
@@ -181,6 +200,7 @@ export function Downloader({
       const handOver = readHandOver(network, window.location.hash);
       if (!handOver) return;
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setPendingStory(null);
       if (handOver.status === "error") {
         dispatch({ type: "reset" });
         setButtonError(handOver.error);
@@ -188,7 +208,6 @@ export function Downloader({
       }
       const url = storyPageUrl(handOver);
       setButtonError(null);
-      setInput(url);
       dispatch({ type: "handedOver", result: handOverResult(handOver), at: Date.now(), url });
     }
     takeHandOver();
@@ -199,10 +218,14 @@ export function Downloader({
   const hasResult = state.phase === "single" || state.phase === "picker";
   useEffect(() => {
     if (hasResult) bringIntoView(resultRef.current);
+    else if (focusSteps.current) {
+      focusSteps.current = false;
+      bringIntoView(stepsRef.current);
+    }
   }, [hasResult]);
 
-  // A story link pasted on the button's tool brings up its steps.
-  const askedToSignIn = Boolean(storyButton) && state.phase === "error" && state.code === "login_required";
+  // A story link handed over to the button's tool brings up its steps.
+  const askedToSignIn = pendingStory !== null;
   useEffect(() => {
     if (askedToSignIn) bringIntoView(stepsRef.current);
   }, [askedToSignIn]);
@@ -307,6 +330,11 @@ export function Downloader({
     stopVideo();
     setButtonError(null);
     dispatch({ type: "reset" });
+    if (buttonNetwork) {
+      // The steps come back in the result's place once it is gone.
+      focusSteps.current = true;
+      return;
+    }
     setInput("");
     inputRef.current?.focus();
   }
@@ -336,6 +364,8 @@ export function Downloader({
         ? labels.refreshing
       : buttonError && buttonErrors
         ? (buttonErrors[buttonError] ?? buttonErrors.failed ?? "")
+      : pendingStory
+        ? formatMessage(labels.errors.login_required, { network: networkName })
       : state.phase === "error"
         ? formatMessage(labels.errors[state.code], { network: networkName })
         : videoStatus || (hasResult ? labels.readyTitle : "");
@@ -346,84 +376,94 @@ export function Downloader({
     state.phase === "loading" ||
     (hasResult && !refreshingNow && video.phase !== "preparing" && video.phase !== "started");
   const pendingUrl = state.phase === "loading" ? state.url : input;
-  const storyUrl = storyButton ? storyLink(storyButton.network, pendingUrl) : undefined;
+  const statusLine = statusText ? (
+    // keyed by its words: each new message fades in
+    <p key={statusText} className={statusShownElsewhere ? "sr-only" : "fade-in"}>
+      {statusText}
+    </p>
+  ) : null;
 
   return (
     <div className="hero-grid grid gap-8 lg:grid-cols-12 lg:gap-6">
       <div className="grid content-start gap-6 lg:col-span-5">
         {children}
-        <form
-          id="downloader"
-          data-rise
-          style={{ ["--rise" as string]: 2 }}
-          noValidate
-          aria-busy={state.phase === "loading"}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void resolve(input);
-          }}
-          className="grid gap-3"
-        >
-          <label htmlFor={inputId} className="text-sm font-medium text-ink-soft">
-            {labels.inputLabel}
-          </label>
-          <div className="field-glass flex h-14 items-center rounded-full ps-5 pe-1.5 focus-within:border-[color-mix(in_oklab,var(--accent-to)_80%,white)] focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent-to)_25%,transparent)]">
-            <input
-              ref={inputRef}
-              id={inputId}
-              type="text"
-              inputMode="url"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              enterKeyHint="go"
-              placeholder={labels.placeholder}
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              aria-invalid={state.phase === "error" && state.code === "invalid_url"}
-              aria-describedby={statusId}
-              className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted-ink"
-            />
-            {canPaste ? (
-              <button
-                type="button"
-                onClick={onPaste}
-                className="btn btn-glass inline-flex h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium"
-              >
-                {labels.paste}
-              </button>
-            ) : null}
+        {storyButton ? (
+          <div data-rise style={{ ["--rise" as string]: 2 }}>
+            {/* Present from the start, so what the button comes back with is announced. */}
+            <div id={statusId} role="status" className="text-sm leading-6 text-ink-soft [&>p:not(.sr-only)]:mb-5">
+              {statusLine}
+            </div>
+            {storyButton.video ? <StoryVideo video={storyButton.video.file} label={storyButton.video.label} /> : null}
           </div>
-          <button
-            type="submit"
-            className="btn btn-accent inline-flex h-14 items-center justify-center rounded-full px-8 text-base font-medium sm:justify-self-start"
+        ) : (
+          <form
+            id="downloader"
+            data-rise
+            style={{ ["--rise" as string]: 2 }}
+            noValidate
+            aria-busy={state.phase === "loading"}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void resolve(input);
+            }}
+            className="grid gap-3"
           >
-            <BusyLabel busy={state.phase === "loading"} busyLabel={labels.loading}>
-              {labels.submit}
-            </BusyLabel>
-          </button>
-          <div id={statusId} role="status" className="grid min-h-6 gap-1 text-sm text-ink-soft">
-            {statusText ? (
-              // keyed by its words: each new message fades in
-              <p key={statusText} className={statusShownElsewhere ? "sr-only" : "fade-in"}>
-                {statusText}
-              </p>
-            ) : null}
-            {suggestion ? (
-              <p>
-                {state.phase === "error" ? null : formatMessage(labels.suggestion, { tool: suggestion.name })}{" "}
-                <a
-                  href={suggestion.href}
-                  onClick={() => rememberPendingUrl(pendingUrl)}
-                  className="link font-medium text-ink"
+            <label htmlFor={inputId} className="text-sm font-medium text-ink-soft">
+              {labels.inputLabel}
+            </label>
+            <div className="field-glass flex h-14 items-center rounded-full ps-5 pe-1.5 focus-within:border-[color-mix(in_oklab,var(--accent-to)_80%,white)] focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent-to)_25%,transparent)]">
+              <input
+                ref={inputRef}
+                id={inputId}
+                type="text"
+                inputMode="url"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="go"
+                placeholder={labels.placeholder}
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                aria-invalid={state.phase === "error" && state.code === "invalid_url"}
+                aria-describedby={statusId}
+                className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-muted-ink"
+              />
+              {canPaste ? (
+                <button
+                  type="button"
+                  onClick={onPaste}
+                  className="btn btn-glass inline-flex h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium"
                 >
-                  {formatMessage(labels.goTo, { tool: suggestion.name })}
-                </a>
-              </p>
-            ) : null}
-          </div>
-        </form>
+                  {labels.paste}
+                </button>
+              ) : null}
+            </div>
+            <button
+              type="submit"
+              className="btn btn-accent inline-flex h-14 items-center justify-center rounded-full px-8 text-base font-medium sm:justify-self-start"
+            >
+              <BusyLabel busy={state.phase === "loading"} busyLabel={labels.loading}>
+                {labels.submit}
+              </BusyLabel>
+            </button>
+            <div id={statusId} role="status" className="grid min-h-6 gap-1 text-sm text-ink-soft">
+              {statusLine}
+              {suggestion ? (
+                <p>
+                  {state.phase === "error" ? null : formatMessage(labels.suggestion, { tool: suggestion.name })}{" "}
+                  <a
+                    href={suggestion.href}
+                    onClick={() => rememberPendingUrl(pendingUrl)}
+                    className="link font-medium text-ink"
+                  >
+                    {formatMessage(labels.goTo, { tool: suggestion.name })}
+                  </a>
+                </p>
+              ) : null}
+            </div>
+          </form>
+        )}
       </div>
 
       {storyButton && !hasResult ? (
@@ -431,7 +471,7 @@ export function Downloader({
           labels={storyButton.labels}
           network={storyButton.network}
           paths={storyButton.paths}
-          storyUrl={storyUrl}
+          storyUrl={pendingStory ?? undefined}
           headingRef={stepsRef}
         />
       ) : null}
@@ -439,7 +479,7 @@ export function Downloader({
       {state.phase === "single" || state.phase === "picker" ? (
         <div
           data-state="result"
-          className="hero-art relative min-h-[220px] scroll-mt-[calc(var(--nav)+16px)] overflow-hidden rounded-[2rem] lg:col-span-6 lg:col-start-7"
+          className={`hero-art relative min-h-[220px] scroll-mt-[calc(var(--nav)+16px)] overflow-hidden rounded-[2rem] lg:col-span-6 lg:col-start-7 ${storyButton ? "lg:self-start" : ""}`}
           style={{ background: "var(--ground-bg)" }}
         >
           <div className="grid gap-5 p-5 sm:p-8">

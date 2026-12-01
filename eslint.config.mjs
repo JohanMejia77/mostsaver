@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     ".superpowers/**",
     // The design kit's own files, copied unchanged.
     "public/assets/**",
+    // HyperFrames video sources (compositions rendered to public/videos/), not app code.
+    "video/**",
   ]),
   {
     rules: {
