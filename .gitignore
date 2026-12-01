@@ -60,6 +60,6 @@ infra/cookies.json
 # HyperFrames video projects: local state, snapshots, Studio thumbnails and
 # full-size renders
 # (the web copies live in public/videos/)
-/video/*/.hyperframes/
-/video/*/.thumbnails/
-/video/*/renders/
+/video/**/.hyperframes/
+/video/**/.thumbnails/
+/video/**/renders/

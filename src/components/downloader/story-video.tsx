@@ -1,49 +1,79 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { StoryVideo as StoryVideoFile } from "@/lib/story-button/video";
+import { type Ref, useEffect, useRef } from "react";
+import type { StoryVideoFile, StoryVideos } from "@/lib/story-button/video";
 
-/** How much of the video is on screen before it starts by itself. */
+/** How much of a video is on screen before it starts by itself. */
 const VISIBLE_TO_PLAY = 0.35;
 
 /**
- * The MostSaver button's explainer, where other tools have their link field.
- * It has no sound and nothing loads but its poster until it plays. It starts
- * by itself, muted and once, when it comes into view, unless the visitor asks
- * for reduced motion; its own controls pause and replay it.
+ * The MostSaver button's explainer, where other tools have their link field:
+ * on a touch screen the phone flow (vertical), elsewhere the computer flow
+ * (horizontal), picked by the same `pointer: coarse` query as the panel's
+ * hint, so the page renders both and CSS shows one. Neither has sound, and
+ * nothing loads but a poster until one plays. The one on screen starts by
+ * itself, muted and once, when it comes into view, unless the visitor asks for
+ * reduced motion; its own controls pause and replay it.
  */
-export function StoryVideo({ video, label }: { video: StoryVideoFile; label: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
+export function StoryVideo({ videos, label }: { videos: StoryVideos; label: string }) {
+  const phone = useRef<HTMLVideoElement>(null);
+  const desktop = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // A hidden video never intersects, so only the one shown starts.
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        element.play().catch(() => {});
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          (entry.target as HTMLVideoElement).play().catch(() => {});
+        }
       },
       { threshold: VISIBLE_TO_PLAY },
     );
-    observer.observe(element);
+    for (const element of [phone.current, desktop.current]) if (element) observer.observe(element);
     return () => observer.disconnect();
-  }, [video.src]);
+  }, [videos.phone.src, videos.desktop.src]);
 
+  return (
+    <>
+      <Video
+        ref={phone}
+        file={videos.phone}
+        label={label}
+        className="hidden max-w-[340px] pointer-coarse:block lg:max-w-[300px]"
+      />
+      <Video ref={desktop} file={videos.desktop} label={label} className="block pointer-coarse:hidden" />
+    </>
+  );
+}
+
+function Video({
+  ref,
+  file,
+  label,
+  className,
+}: {
+  ref: Ref<HTMLVideoElement>;
+  file: StoryVideoFile;
+  label: string;
+  className: string;
+}) {
   return (
     <video
       ref={ref}
-      src={video.src}
-      poster={video.poster}
-      width={video.width}
-      height={video.height}
+      src={file.src}
+      poster={file.poster}
+      width={file.width}
+      height={file.height}
       muted
       loop
       playsInline
       controls
       preload="none"
       aria-label={label}
-      className="block h-auto w-full max-w-[340px] rounded-[2rem] bg-surface-high shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] lg:max-w-[300px]"
+      className={`h-auto w-full rounded-[2rem] bg-surface-high shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] ${className}`}
     />
   );
 }

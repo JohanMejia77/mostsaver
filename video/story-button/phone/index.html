@@ -1,0 +1,1439 @@
+<!doctype html>
+<!--
+  "El botón MostSaver, paso a paso", phone version: the 30 s 9:16 explainer of
+  the phone flow (copy the code, bookmark any page and give the bookmark the
+  code as its address, open the story in the browser, type MostSaver in the
+  address bar and tap the bookmark), shown on the Instagram and Facebook story
+  tools to visitors on a touch screen; ../desktop/ has the computer flow.
+  Facebook's variant also turns on the desktop site first (`desktopSite`).
+  Words, colours and icon come from variants/<network>-<lang>.json (see
+  ../README.md); SPEC.md has the shots and their timings.
+-->
+<html
+  lang="es"
+  data-resolution="portrait"
+  data-composition-variables='[
+    {"id":"hookTitle","type":"string","label":"Hook title","default":"¿Quieres guardar esta historia?"},
+    {"id":"hookSub","type":"string","label":"Hook line","default":"Así se hace desde el teléfono"},
+    {"id":"c1Title","type":"string","label":"Step 1a title","default":"Copia el código del botón"},
+    {"id":"c1Sub","type":"string","label":"Step 1a line","default":"Toca «Copiar código»"},
+    {"id":"c2Title","type":"string","label":"Step 1b title","default":"Guarda la página en marcadores"},
+    {"id":"c2Sub","type":"string","label":"Step 1b line","default":"En el menú, toca la estrella"},
+    {"id":"c3Title","type":"string","label":"Step 1c title","default":"Cambia su dirección por el código"},
+    {"id":"c3Sub","type":"string","label":"Step 1c line","default":"y llámalo MostSaver"},
+    {"id":"s2Title","type":"string","label":"Step 2 title","default":"Abre la historia en instagram.com"},
+    {"id":"s2Sub","type":"string","label":"Step 2 line","default":"en el navegador, no en la app"},
+    {"id":"s3Title","type":"string","label":"Step 3 title","default":"Escribe MostSaver y toca el marcador"},
+    {"id":"s3Sub","type":"string","label":"Step 3 line","default":"con la historia abierta"},
+    {"id":"s4Title","type":"string","label":"Result title","default":"Descárgala"},
+    {"id":"s4Sub","type":"string","label":"Result line","default":"Vuelves aquí con la historia lista"},
+    {"id":"endTitle","type":"string","label":"Closing title","default":"Solo historias públicas"},
+    {"id":"endSub","type":"string","label":"Closing line","default":"Tu contraseña nunca llega a MostSaver"},
+    {"id":"siteName","type":"string","label":"MostSaver in the address bar","default":"MostSaver"},
+    {"id":"storyAddress","type":"string","label":"Story address","default":"instagram.com/stories/…"},
+    {"id":"panelTitle","type":"string","label":"Panel heading","default":"Instagram pide iniciar sesión"},
+    {"id":"panelStep","type":"string","label":"Panel step 1","default":"Guarda este botón en tus marcadores."},
+    {"id":"copyCode","type":"string","label":"Copy code","default":"Copiar código"},
+    {"id":"codeCopied","type":"string","label":"Code copied","default":"Código copiado"},
+    {"id":"menuNewTab","type":"string","label":"Menu: new tab","default":"Nueva pestaña"},
+    {"id":"menuBookmarks","type":"string","label":"Menu: bookmarks","default":"Marcadores"},
+    {"id":"menuHistory","type":"string","label":"Menu: history","default":"Historial"},
+    {"id":"menuDesktopSite","type":"string","label":"Menu: desktop site","default":"Sitio de escritorio"},
+    {"id":"bookmarkAdded","type":"string","label":"Bookmark added","default":"Marcador añadido"},
+    {"id":"editAction","type":"string","label":"Edit","default":"Editar"},
+    {"id":"editTitle","type":"string","label":"Edit bookmark","default":"Editar marcador"},
+    {"id":"fieldName","type":"string","label":"Name field","default":"Nombre"},
+    {"id":"fieldUrl","type":"string","label":"URL field","default":"URL"},
+    {"id":"pageTitle","type":"string","label":"Tool page title","default":"Descargar historias de Instagram | MostSaver"},
+    {"id":"pageAddress","type":"string","label":"Tool page address","default":"…/es/instagram/descargar-historias"},
+    {"id":"paste","type":"string","label":"Paste","default":"Pegar"},
+    {"id":"codePreview","type":"string","label":"Button code","default":"javascript:void((backs, home) => {…"},
+    {"id":"keyGo","type":"string","label":"Keyboard go key","default":"Ir"},
+    {"id":"searchSuggestion","type":"string","label":"Search suggestion","default":"mostsaver"},
+    {"id":"readyTitle","type":"string","label":"Result heading","default":"Listo para descargar"},
+    {"id":"download","type":"string","label":"Download","default":"Descargar"},
+    {"id":"fileName","type":"string","label":"File name","default":"video.mp4"},
+    {"id":"fileType","type":"string","label":"File type","default":"Video"},
+    {"id":"openAction","type":"string","label":"Open","default":"Abrir"},
+    {"id":"storyUser","type":"string","label":"Story account","default":"cuenta.publica"},
+    {"id":"storyAge","type":"string","label":"Story age","default":"2 h"},
+    {"id":"networkIcon","type":"string","label":"Network icon","default":"assets/icons/instagram.svg"},
+    {"id":"desktopSite","type":"boolean","label":"Turn on the desktop site first (Facebook)","default":false},
+    {"id":"accentFrom","type":"color","label":"Accent from","default":"#C13584"},
+    {"id":"accentVia","type":"color","label":"Accent via","default":"#833AB4"},
+    {"id":"accentTo","type":"color","label":"Accent to","default":"#405DE6"},
+    {"id":"glowA","type":"color","label":"Glow A","default":"#F58529"},
+    {"id":"glowB","type":"color","label":"Glow B","default":"#DD2A7B"},
+    {"id":"glowC","type":"color","label":"Glow C","default":"#FEDA77"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* The site's own face (next/font's latin and latin-ext files), variable 200-800. */
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        font-style: normal;
+        font-weight: 200 800;
+        src: url("assets/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+        unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329,
+          U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        font-style: normal;
+        font-weight: 200 800;
+        src: url("assets/fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2");
+        unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329,
+          U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+          U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      :root {
+        --ink: #1b1831;
+        --ink-soft: #474554;
+        --muted: #5b5675;
+        --line: rgb(27 24 49 / 0.12);
+        --picture: #14121f;
+        --card-shadow: 0 24px 60px -28px rgb(74 58 128 / 0.35);
+        --font: "Plus Jakarta Sans", system-ui, sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #f8f7ff;
+      }
+      #root {
+        /* Built from the render's variables, so declared where they are set (not :root). */
+        --accent: linear-gradient(
+          135deg,
+          var(--accentFrom, #c13584),
+          var(--accentVia, #833ab4) 55%,
+          var(--accentTo, #405de6)
+        );
+        --accent-shadow: 0 10px 28px color-mix(in oklab, var(--accentTo, #405de6) 30%, transparent);
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: var(--font);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      svg.glyph {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .pill {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .accent {
+        background: var(--accent);
+        color: #ffffff;
+        box-shadow: var(--accent-shadow);
+      }
+      .badge {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      /* ------------------------------------------------ the stage and its ground */
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+      /* The tool's hero ground (globals.css .hero__bg), tinted with the network's glows. */
+      #ground {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(50% 45% at 90% 15%, color-mix(in oklab, var(--glowB, #dd2a7b) 38%, transparent), transparent 72%),
+          radial-gradient(45% 40% at 5% 85%, color-mix(in oklab, var(--glowA, #f58529) 32%, transparent), transparent 72%),
+          radial-gradient(35% 30% at 55% 100%, color-mix(in oklab, var(--glowC, #feda77) 30%, transparent), transparent 70%),
+          linear-gradient(180deg, #f8f7ff, #ebe8fc);
+      }
+
+      /* ------------------------------------------------ the phone (its foot runs off the frame) */
+      #phone {
+        position: absolute;
+        left: 110px;
+        top: 540px;
+        width: 860px;
+        height: 1640px;
+        border-radius: 120px;
+        background: #121019;
+        box-shadow:
+          0 60px 120px -50px rgb(40 30 80 / 0.55),
+          inset 0 0 0 3px rgb(255 255 255 / 0.08);
+      }
+      #screen {
+        position: absolute;
+        left: 16px;
+        top: 16px;
+        width: 828px;
+        height: 1608px;
+        border-radius: 104px;
+        overflow: hidden;
+        background: #ffffff;
+      }
+      #statusbar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 828px;
+        height: 96px;
+        z-index: 9;
+      }
+      #clock {
+        position: absolute;
+        left: 76px;
+        top: 22px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        font-size: 36px;
+        font-weight: 600;
+      }
+      #island {
+        position: absolute;
+        left: 314px;
+        top: 22px;
+        width: 200px;
+        height: 58px;
+        border-radius: 29px;
+        background: #0b0a10;
+      }
+      #sys-icons {
+        position: absolute;
+        right: 64px;
+        top: 34px;
+      }
+
+      /* The browser's own bar: the address and its menu. */
+      #topbar {
+        position: absolute;
+        left: 0;
+        top: 96px;
+        width: 828px;
+        height: 128px;
+        background: #ffffff;
+        z-index: 3;
+        border-bottom: 2px solid rgb(27 24 49 / 0.06);
+      }
+      #addr {
+        position: absolute;
+        left: 28px;
+        top: 16px;
+        width: 680px;
+        height: 96px;
+        border-radius: 48px;
+        background: #f1eff6;
+      }
+      #addr-focus {
+        position: absolute;
+        inset: -6px;
+        border-radius: 54px;
+        border: 4px solid var(--accentTo, #405de6);
+        opacity: 0;
+      }
+      .favicon {
+        position: absolute;
+        left: 22px;
+        top: 24px;
+        width: 48px;
+        height: 48px;
+      }
+      .addr-text {
+        position: absolute;
+        left: 86px;
+        top: 0;
+        height: 96px;
+        display: flex;
+        align-items: center;
+        font-size: 40px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+      /* Text the browser selects when it is tapped. */
+      .sel {
+        border-radius: 8px;
+        padding: 2px 6px;
+        margin-left: -6px;
+        background-color: rgba(66, 133, 244, 0);
+      }
+      /* Typed text, revealed from its start. */
+      #addr-typed,
+      #addr-query,
+      #ed-name-new {
+        clip-path: inset(0% 100% 0% 0%);
+      }
+      #menu-btn {
+        position: absolute;
+        left: 724px;
+        top: 16px;
+        width: 80px;
+        height: 96px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+      }
+      #menu-btn i {
+        display: block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--ink-soft);
+      }
+      #loadbar {
+        position: absolute;
+        left: 0;
+        top: 222px;
+        width: 828px;
+        height: 8px;
+        z-index: 4;
+        background: var(--accent);
+        transform-origin: 0 50%;
+      }
+
+      /* ------------------------------------------------ the page */
+      #page {
+        position: absolute;
+        left: 0;
+        top: 224px;
+        width: 828px;
+        height: 1384px;
+        overflow: hidden;
+        /* The network's story viewer: a dark page with the story in it. */
+        background: #16141f;
+      }
+      .view {
+        position: absolute;
+        inset: 0;
+      }
+      .site-ground {
+        background:
+          radial-gradient(60% 70% at 85% 10%, color-mix(in oklab, var(--glowB, #dd2a7b) 30%, transparent), transparent 70%),
+          radial-gradient(55% 60% at 10% 95%, color-mix(in oklab, var(--glowA, #f58529) 26%, transparent), transparent 70%),
+          linear-gradient(160deg, #fdfbff, #eae5ff);
+      }
+      .card {
+        position: absolute;
+        background: #ffffff;
+        border-radius: 52px;
+        box-shadow: var(--card-shadow);
+      }
+      .heading {
+        position: absolute;
+        left: 52px;
+        top: 52px;
+        right: 52px;
+        font-size: 46px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+      }
+
+      /* MostSaver's panel: the button's steps (StoryButtonPanel), on a phone. */
+      #ms-card {
+        left: 32px;
+        top: 140px;
+        width: 764px;
+        height: 500px;
+      }
+      #ms-badge {
+        position: absolute;
+        left: 40px;
+        top: 42px;
+        width: 64px;
+        height: 64px;
+        font-size: 34px;
+      }
+      #ms-step {
+        position: absolute;
+        left: 124px;
+        top: 40px;
+        right: 40px;
+        font-size: 42px;
+        line-height: 1.4;
+      }
+      #ms-btn {
+        position: absolute;
+        left: 124px;
+        top: 200px;
+        height: 108px;
+        padding: 0 48px 0 40px;
+        gap: 16px;
+        font-size: 48px;
+        font-weight: 500;
+      }
+      #ms-copy {
+        position: absolute;
+        left: 124px;
+        top: 336px;
+        width: 470px;
+        height: 108px;
+        border: 3px solid var(--line);
+        background: #ffffff;
+        color: #302d47;
+        font-size: 44px;
+        font-weight: 500;
+      }
+      #ms-copy > span {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+      #ms-copy-b {
+        opacity: 0;
+      }
+
+      /* The story, full screen as a phone shows it. */
+      #story {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 828px;
+        height: 1472px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--picture);
+      }
+      #story-art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transform-origin: 50% 62%;
+      }
+      #story-prog {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        top: 20px;
+        display: flex;
+        gap: 8px;
+      }
+      #story-prog > div {
+        flex: 1;
+        height: 8px;
+        border-radius: 4px;
+        background: rgb(255 255 255 / 0.35);
+        overflow: hidden;
+      }
+      #story-prog i {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: #ffffff;
+        transform-origin: 0 50%;
+      }
+      #story-head {
+        position: absolute;
+        left: 24px;
+        top: 46px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: #ffffff;
+        text-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
+        white-space: nowrap;
+      }
+      #story-avatar {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        padding: 5px;
+        background: var(--accent);
+      }
+      #story-avatar span {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 4px solid #ffffff;
+        background: linear-gradient(160deg, #ffd9a8, #f7a6c4);
+      }
+      #story-user {
+        font-size: 38px;
+        font-weight: 600;
+      }
+      #story-age {
+        font-size: 34px;
+        font-weight: 500;
+        opacity: 0.8;
+      }
+
+      /* MostSaver's result on a phone: the picture in its dark frame, the file, Descargar. */
+      #res-card {
+        left: 32px;
+        top: 136px;
+        width: 764px;
+        height: 880px;
+      }
+      #res-slot {
+        position: absolute;
+        left: 232px;
+        top: 40px;
+        width: 300px;
+        height: 533px;
+        background: var(--picture);
+      }
+      #res-name {
+        position: absolute;
+        left: 44px;
+        top: 600px;
+        font-size: 44px;
+        font-weight: 500;
+      }
+      #res-type {
+        position: absolute;
+        left: 44px;
+        top: 658px;
+        font-size: 36px;
+        color: var(--muted);
+      }
+      #res-btn {
+        position: absolute;
+        left: 44px;
+        right: 44px;
+        top: 716px;
+        height: 108px;
+        gap: 16px;
+        font-size: 48px;
+        font-weight: 500;
+      }
+
+      /* ------------------------------------------------ the browser's menu */
+      #menu {
+        position: absolute;
+        left: 300px;
+        top: 110px;
+        width: 504px;
+        height: 540px;
+        border-radius: 28px;
+        background: #ffffff;
+        box-shadow: 0 30px 80px -20px rgb(27 24 49 / 0.45);
+        z-index: 6;
+        transform-origin: 100% 0;
+        opacity: 0;
+      }
+      #menu-icons {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 504px;
+        height: 112px;
+        display: flex;
+        border-bottom: 2px solid var(--line);
+      }
+      #menu-icons > div {
+        position: relative;
+        flex: 1;
+        display: grid;
+        place-items: center;
+        color: var(--ink-soft);
+      }
+      #star-on {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        opacity: 0;
+      }
+      .mrow {
+        position: absolute;
+        left: 40px;
+        right: 34px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        font-size: 40px;
+        white-space: nowrap;
+      }
+      #m-check {
+        position: relative;
+        margin-left: auto;
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        border: 3px solid #787586;
+      }
+      #m-check-on {
+        position: absolute;
+        inset: -3px;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        opacity: 0;
+      }
+
+      /* ------------------------------------------------ what the browser shows over the page */
+      .snack {
+        position: absolute;
+        left: 28px;
+        width: 772px;
+        top: 1196px;
+        height: 104px;
+        padding: 0 36px;
+        border-radius: 24px;
+        background: #302d47;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 38px;
+        z-index: 5;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .snack .act {
+        margin-left: auto;
+        color: #c6bfff;
+        font-weight: 600;
+      }
+      .snack .done {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+
+      /* The address bar's suggestions while typing: the bookmark first. */
+      #sugg {
+        position: absolute;
+        left: 0;
+        top: 224px;
+        width: 828px;
+        height: 276px;
+        background: #ffffff;
+        border-bottom: 2px solid var(--line);
+        z-index: 4;
+        opacity: 0;
+      }
+      .sg-row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        padding: 0 44px;
+      }
+      #sg-bm {
+        top: 0;
+        height: 164px;
+      }
+      #sg-press {
+        position: absolute;
+        inset: 0;
+        background: #f0ebff;
+        opacity: 0;
+      }
+      #sg-search {
+        top: 164px;
+        height: 110px;
+        font-size: 40px;
+        color: var(--ink-soft);
+      }
+      .sg-text {
+        position: relative;
+        min-width: 0;
+      }
+      .sg-name {
+        font-size: 42px;
+        font-weight: 500;
+      }
+      .sg-url {
+        margin-top: 4px;
+        max-width: 640px;
+        font-size: 32px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* The keyboard (its lower rows run off the frame with the phone's foot). */
+      #kbd {
+        position: absolute;
+        left: 0;
+        top: 960px;
+        width: 828px;
+        height: 520px;
+        background: #e8e5f0;
+        z-index: 8;
+      }
+      .krow {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        height: 80px;
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+      }
+      .krow span {
+        width: 69px;
+        height: 80px;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 2px 0 rgb(27 24 49 / 0.18);
+        display: grid;
+        place-items: center;
+        font-size: 34px;
+        color: var(--ink);
+      }
+      .krow span.k-dark {
+        width: 100px;
+        background: #d3cfdf;
+      }
+      .krow span.k-space {
+        width: 330px;
+      }
+      .krow span.k-go {
+        width: 164px;
+        background: var(--accentTo, #405de6);
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      /* The bookmark editor, a screen of its own. */
+      #editor {
+        position: absolute;
+        left: 0;
+        top: 96px;
+        width: 828px;
+        height: 1512px;
+        background: #ffffff;
+        z-index: 7;
+        opacity: 0;
+      }
+      #ed-head {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 828px;
+        height: 120px;
+        border-bottom: 2px solid var(--line);
+      }
+      #ed-back {
+        position: absolute;
+        left: 36px;
+        top: 36px;
+        color: var(--ink);
+      }
+      #ed-title {
+        position: absolute;
+        left: 118px;
+        top: 0;
+        height: 120px;
+        display: flex;
+        align-items: center;
+        font-size: 44px;
+        font-weight: 500;
+      }
+      #ed-save {
+        position: absolute;
+        right: 36px;
+        top: 24px;
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+      }
+      .f-label {
+        position: absolute;
+        left: 48px;
+        font-size: 34px;
+        color: var(--muted);
+      }
+      .f-val {
+        position: absolute;
+        left: 48px;
+        right: 48px;
+        height: 62px;
+        display: flex;
+        align-items: center;
+        font-size: 42px;
+        white-space: nowrap;
+      }
+      .f-val > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .f-line {
+        position: absolute;
+        left: 48px;
+        right: 48px;
+        height: 2px;
+        background: #c8c4d7;
+      }
+      .f-line i {
+        display: block;
+        width: 100%;
+        height: 4px;
+        margin-top: -1px;
+        background: var(--accentTo, #405de6);
+        transform-origin: 0 50%;
+      }
+      #paste {
+        position: absolute;
+        left: 300px;
+        top: 262px;
+        height: 84px;
+        padding: 0 40px;
+        border-radius: 42px;
+        background: #ffffff;
+        box-shadow: 0 16px 40px -10px rgb(27 24 49 / 0.45);
+        display: flex;
+        align-items: center;
+        font-size: 38px;
+        font-weight: 500;
+        transform-origin: 50% 100%;
+        opacity: 0;
+      }
+
+      /* ------------------------------------------------ the finger: where the screen is touched */
+      #touch {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+        z-index: 20;
+      }
+      #touch i {
+        position: absolute;
+        left: -58px;
+        top: -58px;
+        width: 116px;
+        height: 116px;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.5);
+        border: 5px solid rgb(27 24 49 / 0.4);
+        box-shadow: 0 8px 24px rgb(27 24 49 / 0.25);
+        opacity: 0;
+      }
+
+      /* ------------------------------------------------ the words above */
+      .tgroup {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 130px;
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        column-gap: 28px;
+        row-gap: 26px;
+        align-items: start;
+      }
+      .tgroup.plain {
+        grid-template-columns: 1fr;
+      }
+      .tgroup .badge {
+        width: 96px;
+        height: 96px;
+        font-size: 50px;
+        margin-top: 2px;
+      }
+      .tgroup .title {
+        font-size: 80px;
+        font-weight: 500;
+        line-height: 1.08;
+        letter-spacing: -0.028em;
+        text-wrap: balance;
+      }
+      .tgroup .sub {
+        grid-column: 2;
+        font-size: 50px;
+        line-height: 1.3;
+        color: var(--ink-soft);
+        text-wrap: balance;
+      }
+      .tgroup.plain .sub {
+        grid-column: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- ============================================ the phone, in one take -->
+      <div
+        id="stage"
+        class="clip"
+        data-start="0"
+        data-duration="30"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-layout-allow-overflow
+      >
+        <div id="ground"></div>
+        <div id="phone">
+          <div id="screen">
+            <div id="statusbar">
+              <div id="clock">9:41</div>
+              <div id="island"></div>
+              <svg id="sys-icons" viewBox="0 0 150 34" width="150" height="34" aria-hidden="true">
+                <g fill="#1b1831">
+                  <rect x="0" y="22" width="7" height="12" rx="2" />
+                  <rect x="11" y="16" width="7" height="18" rx="2" />
+                  <rect x="22" y="9" width="7" height="25" rx="2" />
+                  <rect x="33" y="2" width="7" height="32" rx="2" />
+                </g>
+                <g fill="none" stroke="#1b1831" stroke-width="4" stroke-linecap="round">
+                  <path d="M56 13 q15 -12 30 0" />
+                  <path d="M62 21 q9 -7 18 0" />
+                </g>
+                <circle cx="71" cy="29" r="4" fill="#1b1831" />
+                <rect x="100" y="5" width="42" height="24" rx="7" fill="none" stroke="#1b1831" stroke-width="3" />
+                <rect x="104" y="9" width="30" height="16" rx="4" fill="#1b1831" />
+                <rect x="144" y="12" width="4" height="10" rx="2" fill="#1b1831" />
+              </svg>
+            </div>
+
+            <div id="topbar">
+              <div id="addr">
+                <img id="fav-net" class="favicon" src="assets/icons/instagram.svg" data-var-src="networkIcon" alt="" />
+                <img id="fav-ms" class="favicon" src="assets/icons/mostsaver.svg" alt="" style="opacity: 0" />
+                <div id="addr-story" class="addr-text"><span class="sel" data-var-text="storyAddress">instagram.com/stories/…</span></div>
+                <div id="addr-ms" class="addr-text" style="opacity: 0"><span id="addr-ms-t" class="sel" data-var-text="siteName">MostSaver</span></div>
+                <div id="addr-typed" class="addr-text" style="opacity: 0"><span id="addr-typed-t" class="sel" data-var-text="storyAddress">instagram.com/stories/…</span></div>
+                <div id="addr-query" class="addr-text" style="opacity: 0"><span>MostSaver</span></div>
+                <div id="addr-focus"></div>
+              </div>
+              <div id="menu-btn"><i></i><i></i><i></i></div>
+            </div>
+            <div id="loadbar"></div>
+
+            <div id="page">
+              <!-- MostSaver: the tool's panel, as a phone shows it -->
+              <div id="v-ms" class="view site-ground" style="opacity: 0">
+                <h2 class="heading" data-var-text="panelTitle">Instagram pide iniciar sesión</h2>
+                <div id="ms-card" class="card">
+                  <div id="ms-badge" class="badge">1</div>
+                  <p id="ms-step" data-var-text="panelStep">Guarda este botón en tus marcadores.</p>
+                  <div id="ms-btn" class="pill accent">
+                    <svg class="glyph" viewBox="0 0 24 24" width="42" height="42"><path d="M7.5 4.5h9a1 1 0 0 1 1 1v14l-5.5-3.6-5.5 3.6v-14a1 1 0 0 1 1-1z" /></svg>
+                    <span>MostSaver</span>
+                  </div>
+                  <div id="ms-copy" class="pill">
+                    <span id="ms-copy-a" data-var-text="copyCode">Copiar código</span>
+                    <span id="ms-copy-b">
+                      <svg class="glyph" viewBox="0 0 24 24" width="40" height="40" style="stroke-width: 2.5; color: var(--accentTo, #405de6)"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                      <b data-var-text="codeCopied" style="font-weight: 500">Código copiado</b>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MostSaver: the result the button brings back -->
+              <div id="v-result" class="view site-ground" style="opacity: 0">
+                <h2 id="res-heading" class="heading" data-var-text="readyTitle" style="opacity: 0">Listo para descargar</h2>
+                <div id="res-card" class="card" style="opacity: 0">
+                  <div id="res-slot"></div>
+                  <p id="res-name" data-var-text="fileName">video.mp4</p>
+                  <p id="res-type" data-var-text="fileType">Video</p>
+                  <div id="res-btn" class="pill accent">
+                    <svg class="glyph" viewBox="0 0 24 24" width="42" height="42"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" /></svg>
+                    <span data-var-text="download">Descargar</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- The story: it plays here, then is carried into MostSaver's result -->
+              <div id="story">
+                <svg id="story-art" viewBox="0 0 540 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#2a1b5c" />
+                      <stop offset="0.38" stop-color="#7b3a9e" />
+                      <stop offset="0.6" stop-color="#e8617a" />
+                      <stop offset="0.72" stop-color="#ffb070" />
+                    </linearGradient>
+                    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#e0708a" />
+                      <stop offset="0.35" stop-color="#7a3489" />
+                      <stop offset="1" stop-color="#241446" />
+                    </linearGradient>
+                    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+                      <stop offset="0" stop-color="#ffd58a" stop-opacity="0.75" />
+                      <stop offset="1" stop-color="#ffb070" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <rect width="540" height="960" fill="url(#sky)" />
+                  <circle cx="270" cy="600" r="200" fill="url(#halo)" />
+                  <circle cx="270" cy="612" r="104" fill="#ffd98c" />
+                  <path d="M0 640 C 90 560 170 590 240 628 C 320 560 430 548 540 612 L 540 700 L 0 700 Z" fill="#5b2b80" />
+                  <path d="M0 676 C 120 630 220 650 300 676 C 380 640 470 642 540 664 L 540 700 L 0 700 Z" fill="#3c1d63" />
+                  <rect y="698" width="540" height="262" fill="url(#sea)" />
+                  <g fill="#ffd98c">
+                    <rect x="196" y="722" width="148" height="7" rx="3.5" opacity="0.85" />
+                    <rect x="214" y="750" width="112" height="6" rx="3" opacity="0.7" />
+                    <rect x="230" y="778" width="80" height="6" rx="3" opacity="0.55" />
+                    <rect x="244" y="806" width="52" height="5" rx="2.5" opacity="0.4" />
+                    <rect x="254" y="832" width="32" height="5" rx="2.5" opacity="0.3" />
+                  </g>
+                  <g fill="none" stroke="#2a1b5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75">
+                    <path d="M150 330 q 16 -14 30 0 q 14 -14 30 0" />
+                    <path d="M330 268 q 12 -10 22 0 q 10 -10 22 0" />
+                  </g>
+                </svg>
+                <div id="story-prog">
+                  <div><i id="prog1"></i></div>
+                  <div><i id="prog2"></i></div>
+                  <div><i id="prog3"></i></div>
+                </div>
+                <div id="story-head">
+                  <div id="story-avatar"><span></span></div>
+                  <span id="story-user" data-var-text="storyUser">cuenta.publica</span>
+                  <span id="story-age" data-var-text="storyAge">2 h</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- The address bar's suggestions: the MostSaver bookmark, then a search -->
+            <div id="sugg" data-layout-allow-occlusion data-layout-allow-overlap>
+              <div id="sg-bm" class="sg-row">
+                <div id="sg-press"></div>
+                <svg viewBox="0 0 24 24" width="50" height="50" style="position: relative; flex: none" aria-hidden="true">
+                  <path
+                    d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
+                    fill="var(--accentTo, #405de6)"
+                    stroke="var(--accentTo, #405de6)"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <div class="sg-text">
+                  <div class="sg-name">MostSaver</div>
+                  <div class="sg-url" data-var-text="codePreview">javascript:void((backs, home) => {…</div>
+                </div>
+              </div>
+              <div id="sg-search" class="sg-row">
+                <svg class="glyph" viewBox="0 0 24 24" width="46" height="46" style="stroke-width: 2"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></svg>
+                <span data-var-text="searchSuggestion">mostsaver</span>
+              </div>
+            </div>
+
+            <!-- The browser's menu -->
+            <div id="menu" data-layout-allow-occlusion data-layout-allow-overlap>
+              <div id="menu-icons">
+                <div><svg class="glyph" viewBox="0 0 24 24" width="48" height="48"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></div>
+                <div id="m-star">
+                  <svg class="glyph" viewBox="0 0 24 24" width="50" height="50"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>
+                  <div id="star-on">
+                    <svg viewBox="0 0 24 24" width="50" height="50" aria-hidden="true">
+                      <path
+                        d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
+                        fill="var(--accentTo, #405de6)"
+                        stroke="var(--accentTo, #405de6)"
+                        stroke-width="1.75"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div><svg class="glyph" viewBox="0 0 24 24" width="48" height="48"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" /></svg></div>
+                <div><svg class="glyph" viewBox="0 0 24 24" width="48" height="48"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.8v.4" /></svg></div>
+                <div><svg class="glyph" viewBox="0 0 24 24" width="48" height="48"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" /></svg></div>
+              </div>
+              <div class="mrow" style="top: 122px" data-var-text="menuNewTab">Nueva pestaña</div>
+              <div class="mrow" style="top: 222px" data-var-text="menuBookmarks">Marcadores</div>
+              <div class="mrow" style="top: 322px" data-var-text="menuHistory">Historial</div>
+              <div class="mrow" style="top: 422px">
+                <span data-var-text="menuDesktopSite">Sitio de escritorio</span>
+                <div id="m-check">
+                  <div id="m-check-on">
+                    <svg class="glyph" viewBox="0 0 24 24" width="34" height="34" style="stroke-width: 3"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- What the browser says at the bottom -->
+            <div id="snack-bm" class="snack" data-layout-allow-occlusion>
+              <span data-var-text="bookmarkAdded">Marcador añadido</span>
+              <span class="act" data-var-text="editAction">Editar</span>
+            </div>
+            <div id="snack-dl" class="snack" data-layout-allow-occlusion>
+              <span class="done">
+                <svg class="glyph" viewBox="0 0 24 24" width="30" height="30" style="stroke-width: 3"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+              </span>
+              <span data-var-text="fileName">video.mp4</span>
+              <span class="act" data-var-text="openAction">Abrir</span>
+            </div>
+
+            <!-- The bookmark editor: the name becomes MostSaver, the address the button's code -->
+            <div id="editor" data-layout-allow-occlusion data-layout-allow-overlap>
+              <div id="ed-head">
+                <svg id="ed-back" class="glyph" viewBox="0 0 24 24" width="48" height="48" style="stroke-width: 2.25"><path d="M15 5l-7 7 7 7" /></svg>
+                <div id="ed-title" data-var-text="editTitle">Editar marcador</div>
+                <div id="ed-save" class="badge">
+                  <svg class="glyph" viewBox="0 0 24 24" width="40" height="40" style="stroke-width: 2.75"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                </div>
+              </div>
+              <div class="f-label" style="top: 160px" data-var-text="fieldName">Nombre</div>
+              <div id="ed-name-old" class="f-val" style="top: 208px"><span id="ed-name-old-t" class="sel" data-var-text="pageTitle">Descargar historias de Instagram | MostSaver</span></div>
+              <div id="ed-name-new" class="f-val" style="top: 208px; opacity: 0"><span>MostSaver</span></div>
+              <div class="f-line" style="top: 282px"><i id="ed-name-line"></i></div>
+              <div class="f-label" style="top: 330px" data-var-text="fieldUrl">URL</div>
+              <div id="ed-url-old" class="f-val" style="top: 378px"><span id="ed-url-old-t" class="sel" data-var-text="pageAddress">…/es/instagram/descargar-historias</span></div>
+              <div id="ed-url-new" class="f-val" style="top: 378px; opacity: 0"><span data-var-text="codePreview">javascript:void((backs, home) => {…</span></div>
+              <div class="f-line" style="top: 452px"><i id="ed-url-line"></i></div>
+              <div id="paste" data-var-text="paste">Pegar</div>
+            </div>
+
+            <!-- The keyboard -->
+            <div id="kbd" data-layout-allow-occlusion>
+              <div class="krow" style="top: 24px"><span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span></div>
+              <div class="krow" style="top: 120px"><span>a</span><span>s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span><span>ñ</span></div>
+              <div class="krow" style="top: 216px"><span class="k-dark"></span><span>z</span><span>x</span><span>c</span><span>v</span><span>b</span><span>n</span><span>m</span><span class="k-dark"></span></div>
+              <div class="krow" style="top: 312px"><span class="k-dark">123</span><span>/</span><span class="k-space"></span><span>.</span><span class="k-go" data-var-text="keyGo">Ir</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- The finger -->
+        <div id="touch"><i></i></div>
+      </div>
+
+      <!-- ============================================ the words, one group per beat -->
+      <div id="t-hook" class="tgroup plain clip" data-start="0" data-duration="2.4" data-track-index="1" data-track-kind="graphics">
+        <h1 id="t-hook-title" class="title" data-var-text="hookTitle">¿Quieres guardar esta historia?</h1>
+        <p id="t-hook-sub" class="sub" data-var-text="hookSub">Así se hace desde el teléfono</p>
+      </div>
+
+      <div id="t-c1" class="tgroup clip" data-start="2.4" data-duration="2.8" data-track-index="1" data-track-kind="graphics">
+        <div id="t-c1-badge" class="badge">1</div>
+        <h1 id="t-c1-title" class="title" data-var-text="c1Title">Copia el código del botón</h1>
+        <p id="t-c1-sub" class="sub" data-var-text="c1Sub">Toca «Copiar código»</p>
+      </div>
+
+      <div id="t-c2" class="tgroup clip" data-start="5.2" data-duration="3.2" data-track-index="1" data-track-kind="graphics">
+        <div class="badge">1</div>
+        <h1 id="t-c2-title" class="title" data-var-text="c2Title">Guarda la página en marcadores</h1>
+        <p id="t-c2-sub" class="sub" data-var-text="c2Sub">En el menú, toca la estrella</p>
+      </div>
+
+      <div id="t-c3" class="tgroup clip" data-start="8.4" data-duration="5" data-track-index="1" data-track-kind="graphics">
+        <div id="t-c3-badge" class="badge">1</div>
+        <h1 id="t-c3-title" class="title" data-var-text="c3Title">Cambia su dirección por el código</h1>
+        <p id="t-c3-sub" class="sub" data-var-text="c3Sub">y llámalo MostSaver</p>
+      </div>
+
+      <div id="t-s2" class="tgroup clip" data-start="13.4" data-duration="4.6" data-track-index="1" data-track-kind="graphics">
+        <div id="t-s2-badge" class="badge">2</div>
+        <h1 id="t-s2-title" class="title" data-var-text="s2Title">Abre la historia en instagram.com</h1>
+        <p id="t-s2-sub" class="sub" data-var-text="s2Sub">en el navegador, no en la app</p>
+      </div>
+
+      <div id="t-s3" class="tgroup clip" data-start="18" data-duration="5" data-track-index="1" data-track-kind="graphics">
+        <div id="t-s3-badge" class="badge">3</div>
+        <h1 id="t-s3-title" class="title" data-var-text="s3Title">Escribe MostSaver y toca el marcador</h1>
+        <p id="t-s3-sub" class="sub" data-var-text="s3Sub">con la historia abierta</p>
+      </div>
+
+      <div id="t-s4" class="tgroup clip" data-start="23" data-duration="4" data-track-index="1" data-track-kind="graphics">
+        <div id="t-s4-badge" class="badge">
+          <svg class="glyph" viewBox="0 0 24 24" width="56" height="56" style="stroke-width: 2.5"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+        </div>
+        <h1 id="t-s4-title" class="title" data-var-text="s4Title">Descárgala</h1>
+        <p id="t-s4-sub" class="sub" data-var-text="s4Sub">Vuelves aquí con la historia lista</p>
+      </div>
+
+      <div
+        id="t-end"
+        class="tgroup plain clip"
+        data-start="27"
+        data-duration="3"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-hold
+      >
+        <h1 id="t-end-title" class="title" data-var-text="endTitle">Solo historias públicas</h1>
+        <p id="t-end-sub" class="sub" data-var-text="endSub">Tu contraseña nunca llega a MostSaver</p>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      // Facebook's phone site carries no story: its variant turns on the desktop site first.
+      const desktopSite = vars.desktopSite === true || vars.desktopSite === "true";
+      const SELECTED = "rgba(66, 133, 244, 0.28)";
+      const UNSELECTED = "rgba(66, 133, 244, 0)";
+
+      // ---------------------------------------------------------------- helpers
+      /** A word group arrives whole: blur 8 -> 0 and opacity in, no translate. */
+      function blurIn(targets, at, duration = 0.2) {
+        tl.fromTo(
+          targets,
+          { opacity: 0, filter: "blur(8px)" },
+          { opacity: 1, filter: "blur(0px)", duration, ease: "power4.out" },
+          at,
+        );
+      }
+      /** The same, for what has been on screen before: its from-state is not drawn early. */
+      function blurInAgain(targets, at, duration = 0.2) {
+        tl.fromTo(
+          targets,
+          { opacity: 0, filter: "blur(8px)" },
+          { opacity: 1, filter: "blur(0px)", duration, ease: "power4.out", immediateRender: false },
+          at,
+        );
+      }
+      function blurOut(targets, at, duration = 0.18) {
+        tl.fromTo(
+          targets,
+          { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(8px)", duration, ease: "power3.in", immediateRender: false },
+          at,
+        );
+      }
+      function badgeIn(target, at) {
+        tl.fromTo(target, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.42, ease: "expo.out" }, at);
+      }
+      /**
+       * A finger on the screen at x, y (frame pixels): it presses for `hold`
+       * seconds and lifts, and what it presses gives a little.
+       */
+      function tap(x, y, at, { hold = 0.12, target } = {}) {
+        tl.set("#touch", { x, y }, at - 0.02);
+        tl.fromTo(
+          "#touch i",
+          { opacity: 0, scale: 0.78 },
+          { opacity: 1, scale: 1, duration: 0.1, ease: "power2.out", immediateRender: false },
+          at,
+        );
+        tl.to("#touch i", { opacity: 0, duration: 0.18, ease: "power2.in" }, at + 0.1 + hold);
+        if (target) {
+          tl.to(target, { scale: 0.96, duration: 0.08, ease: "power2.out" }, at);
+          tl.to(target, { scale: 1, duration: 0.16, ease: "power2.out" }, at + 0.1 + hold);
+        }
+      }
+      /** Typed text: revealed from its start, a step per letter or so. */
+      function type(target, at, duration, steps) {
+        tl.set(target, { opacity: 1 }, at);
+        tl.to(target, { clipPath: "inset(0% 0% 0% 0%)", duration, ease: `steps(${steps})` }, at);
+      }
+      function keyboard(up, at) {
+        tl.to("#kbd", { yPercent: up ? 0 : 100, duration: up ? 0.3 : 0.24, ease: up ? "power3.out" : "power3.in" }, at);
+      }
+
+      // ---------------------------------------------------------------- start state (frame 0 is the poster)
+      gsap.set("#prog1", { scaleX: 0.3 });
+      gsap.set(["#prog2", "#prog3"], { scaleX: 0 });
+      gsap.set("#story-art", { scale: 1.02 });
+      gsap.set("#loadbar", { scaleX: 0 });
+      gsap.set("#menu", { scale: 0.92 });
+      gsap.set("#editor", { xPercent: 100 });
+      gsap.set("#kbd", { yPercent: 100 });
+      gsap.set(["#ed-name-line", "#ed-url-line"], { scaleX: 0 });
+
+      // ---------------------------------------------------------------- 0.0-2.4 hook: a story playing on a phone
+      tl.to("#prog1", { scaleX: 1, duration: 2.2, ease: "none" }, 0);
+      tl.to("#story-art", { scale: 1.07, duration: 2.4, ease: "none" }, 0);
+      blurOut(["#t-hook-title", "#t-hook-sub"], 2.16);
+
+      // ---------------------------------------------------------------- 2.4-5.2 step 1a: copy the code
+      // The phone loads MostSaver's page.
+      tl.to("#story", { opacity: 0, scale: 0.97, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 2.26);
+      tl.to("#page", { backgroundColor: "#efeafb", duration: 0.2, ease: "power2.inOut" }, 2.3);
+      blurOut(["#fav-net", "#addr-story"], 2.3, 0.15);
+      blurIn(["#fav-ms", "#addr-ms"], 2.46, 0.18);
+      tl.fromTo("#v-ms", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 2.42);
+      badgeIn("#t-c1-badge", 2.4);
+      blurIn("#t-c1-title", 2.44);
+      blurIn("#t-c1-sub", 2.64);
+
+      tap(500, 1310, 3.55, { target: "#ms-copy" });
+      tl.to("#ms-copy-a", { opacity: 0, duration: 0.16, ease: "power2.out" }, 3.64);
+      tl.fromTo("#ms-copy-b", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 3.7);
+      blurOut(["#t-c1-title", "#t-c1-sub"], 5.0);
+
+      // ---------------------------------------------------------------- 5.2-8.4 step 1b: bookmark the page
+      blurIn("#t-c2-title", 5.2);
+      blurIn("#t-c2-sub", 5.4);
+      tap(890, 716, 5.7);
+      tl.to("#menu", { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 5.98);
+      // "Código copiado" turns back after 2.5 s, as the panel's button does.
+      tl.to("#ms-copy-b", { opacity: 0, duration: 0.16, ease: "power2.out" }, 6.15);
+      tl.to("#ms-copy-a", { opacity: 1, duration: 0.2, ease: "power2.out" }, 6.2);
+      tap(577, 722, 6.55);
+      tl.fromTo("#star-on", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "expo.out" }, 6.62);
+      tl.to("#menu", { opacity: 0, scale: 0.96, duration: 0.2, ease: "power3.in" }, 6.95);
+      tl.fromTo("#snack-bm", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, 7.15);
+      tap(836, 1804, 7.8);
+      tl.to("#snack-bm", { opacity: 0, duration: 0.15, ease: "power2.out" }, 8.0);
+      tl.set("#editor", { opacity: 1 }, 8.0);
+      tl.to("#editor", { xPercent: 0, duration: 0.42, ease: "power3.out" }, 8.0);
+      blurOut(["#t-c2-title", "#t-c2-sub"], 8.2);
+
+      // ---------------------------------------------------------------- 8.4-13.4 step 1c: the bookmark's name and address
+      blurIn("#t-c3-title", 8.4);
+      blurIn("#t-c3-sub", 8.6);
+      // Its name becomes MostSaver.
+      tap(440, 894, 9.0);
+      tl.to("#ed-name-line", { scaleX: 1, duration: 0.25, ease: "power3.out" }, 9.08);
+      tl.to("#ed-name-old-t", { backgroundColor: SELECTED, duration: 0.08, ease: "none" }, 9.12);
+      tl.to("#ed-name-old", { opacity: 0, duration: 0.06, ease: "none" }, 9.34);
+      type("#ed-name-new", 9.38, 0.45, 9);
+      tl.to("#ed-name-line", { scaleX: 0, duration: 0.2, ease: "power2.in" }, 9.95);
+      // Its address becomes the button's code: held, selected, pasted over.
+      tap(470, 1064, 10.1, { hold: 0.45 });
+      tl.to("#ed-url-line", { scaleX: 1, duration: 0.25, ease: "power3.out" }, 10.18);
+      tl.to("#ed-url-old-t", { backgroundColor: SELECTED, duration: 0.08, ease: "none" }, 10.3);
+      tl.fromTo("#paste", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.25, ease: "expo.out" }, 10.45);
+      tap(518, 956, 10.95, { target: "#paste" });
+      tl.to("#paste", { opacity: 0, duration: 0.12, ease: "power2.in" }, 11.12);
+      blurOut("#ed-url-old", 11.12, 0.12);
+      blurIn("#ed-url-new", 11.2, 0.18);
+      tl.to("#ed-url-line", { scaleX: 0, duration: 0.2, ease: "power2.in" }, 11.6);
+      // Saved: back to MostSaver's page.
+      tap(882, 712, 12.0, { target: "#ed-save" });
+      tl.to("#editor", { xPercent: 100, duration: 0.35, ease: "power3.in" }, 12.2);
+      tl.set("#editor", { opacity: 0 }, 12.56);
+      blurOut(["#t-c3-badge", "#t-c3-title", "#t-c3-sub"], 13.2);
+
+      // ---------------------------------------------------------------- 13.4-18.0 step 2: open the story in the browser
+      badgeIn("#t-s2-badge", 13.4);
+      blurIn("#t-s2-title", 13.44);
+      blurIn("#t-s2-sub", 13.64);
+      let t = 13.85;
+      if (desktopSite) {
+        // Facebook: the desktop site, from the same menu.
+        tap(890, 716, 13.8);
+        tl.to("#menu", { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 14.06);
+        tap(640, 1138, 14.42);
+        tl.fromTo("#m-check-on", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.2, ease: "expo.out" }, 14.5);
+        tl.to("#menu", { opacity: 0, scale: 0.96, duration: 0.2, ease: "power3.in" }, 14.68);
+        t = 14.9;
+      }
+      tap(500, 716, t);
+      tl.to("#addr-focus", { opacity: 1, duration: 0.15, ease: "power2.out" }, t + 0.08);
+      tl.to("#addr-ms-t", { backgroundColor: SELECTED, duration: 0.08, ease: "none" }, t + 0.12);
+      tl.to("#fav-ms", { opacity: 0, duration: 0.12, ease: "none" }, t + 0.12);
+      keyboard(true, t + 0.14);
+      tl.to("#addr-ms", { opacity: 0, duration: 0.06, ease: "none" }, t + 0.38);
+      type("#addr-typed", t + 0.42, 0.7, 22);
+      tap(848, 1866, t + 1.3);
+      keyboard(false, t + 1.42);
+      tl.to("#addr-focus", { opacity: 0, duration: 0.2, ease: "power2.out" }, t + 1.42);
+      blurInAgain("#fav-net", t + 1.45, 0.18);
+      // The story opens, signed in, and plays.
+      tl.to("#v-ms", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, t + 1.45);
+      tl.to("#page", { backgroundColor: "#16141f", duration: 0.25, ease: "power2.inOut" }, t + 1.45);
+      tl.set("#prog1", { scaleX: 0 }, t + 1.45);
+      tl.set("#story-art", { scale: 1.02 }, t + 1.45);
+      tl.fromTo(
+        "#story",
+        { opacity: 0, scale: 0.97, filter: "blur(8px)" },
+        { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.42, ease: "expo.out", immediateRender: false },
+        t + 1.55,
+      );
+      tl.to("#prog1", { scaleX: 1, duration: 18.0 - (t + 1.65), ease: "none" }, t + 1.65);
+      tl.to("#story-art", { scale: 1.09, duration: 21.4 - (t + 1.55), ease: "none" }, t + 1.55);
+      blurOut(["#t-s2-badge", "#t-s2-title", "#t-s2-sub"], 17.8);
+
+      // ---------------------------------------------------------------- 18.0-23.0 step 3: type MostSaver, tap the bookmark
+      badgeIn("#t-s3-badge", 18.0);
+      blurIn("#t-s3-title", 18.04);
+      blurIn("#t-s3-sub", 18.24);
+      tl.to("#prog2", { scaleX: 0.12, duration: 3.2, ease: "none" }, 18.0);
+      tap(500, 716, 18.45);
+      tl.to("#addr-focus", { opacity: 1, duration: 0.15, ease: "power2.out" }, 18.53);
+      tl.to("#addr-typed-t", { backgroundColor: SELECTED, duration: 0.08, ease: "none" }, 18.57);
+      tl.to("#fav-net", { opacity: 0, duration: 0.12, ease: "none" }, 18.57);
+      keyboard(true, 18.6);
+      tl.to("#addr-typed", { opacity: 0, duration: 0.06, ease: "none" }, 18.82);
+      type("#addr-query", 18.86, 0.45, 9);
+      tl.fromTo("#sugg", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.25, ease: "expo.out" }, 19.05);
+      tap(460, 860, 20.2);
+      tl.to("#sg-press", { opacity: 1, duration: 0.08, ease: "none" }, 20.22);
+      // The bookmark runs on the story's page: the address comes back, the button reads the story...
+      tl.to("#sugg", { opacity: 0, duration: 0.16, ease: "power2.in" }, 20.42);
+      keyboard(false, 20.42);
+      tl.to("#addr-focus", { opacity: 0, duration: 0.2, ease: "power2.out" }, 20.42);
+      tl.to("#addr-query", { opacity: 0, duration: 0.08, ease: "none" }, 20.44);
+      tl.set("#addr-typed-t", { backgroundColor: UNSELECTED }, 20.44);
+      tl.to("#addr-typed", { opacity: 1, duration: 0.12, ease: "none" }, 20.48);
+      tl.to("#fav-net", { opacity: 1, duration: 0.12, ease: "none" }, 20.48);
+      tl.to("#loadbar", { scaleX: 1, duration: 0.85, ease: "power1.inOut" }, 20.55);
+      // ...and comes back to MostSaver with it.
+      tl.to("#loadbar", { opacity: 0, duration: 0.15, ease: "none" }, 21.4);
+      blurOut(["#fav-net", "#addr-typed"], 21.4, 0.15);
+      blurInAgain(["#fav-ms", "#addr-ms"], 21.56, 0.18);
+      tl.set("#addr-ms-t", { backgroundColor: UNSELECTED }, 21.4);
+      tl.to("#page", { backgroundColor: "#efeafb", duration: 0.3, ease: "power2.inOut" }, 21.42);
+      tl.fromTo("#v-result", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, 21.44);
+      // Carry across: the story shrinks into the result's picture frame, blurred mid-flight.
+      tl.to("#story", { x: 264, y: 176, scale: 0.3623, duration: 0.95, ease: "power3.inOut" }, 21.44);
+      tl.to("#story", { filter: "blur(6px)", duration: 0.47, ease: "power2.in" }, 21.44);
+      tl.to("#story", { filter: "blur(0px)", duration: 0.48, ease: "power2.out" }, 21.91);
+      tl.to(["#story-prog", "#story-head"], { opacity: 0, duration: 0.25, ease: "power2.out" }, 21.48);
+      tl.fromTo("#res-card", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 21.8);
+      blurIn("#res-heading", 22.0);
+      tl.fromTo(
+        ["#res-name", "#res-type", "#res-btn"],
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "expo.out", stagger: 0.07 },
+        22.15,
+      );
+      blurOut(["#t-s3-badge", "#t-s3-title", "#t-s3-sub"], 22.8);
+
+      // ---------------------------------------------------------------- 23.0-27.0 download it
+      badgeIn("#t-s4-badge", 23.0);
+      blurIn("#t-s4-title", 23.04);
+      blurIn("#t-s4-sub", 23.24);
+      tap(540, 1686, 24.5, { target: "#res-btn" });
+      tl.fromTo("#snack-dl", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, 24.75);
+      blurOut(["#t-s4-badge", "#t-s4-title", "#t-s4-sub"], 26.8);
+
+      // ---------------------------------------------------------------- 27.0-30.0 the one line, held
+      blurIn("#t-end-title", 27.0);
+      blurIn("#t-end-sub", 27.22);
+      tl.to("#snack-dl", { opacity: 0, duration: 0.3, ease: "power2.out" }, 27.3);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

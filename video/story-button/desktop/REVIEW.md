@@ -1,0 +1,49 @@
+# Review — desktop version (16:9), Instagram and Facebook, Spanish
+
+2026-12-01. First made as the vertical video; the owner asked for the vertical
+one to teach the phone flow (`../phone/`) and for this computer flow to be
+horizontal 16:9. Recomposed: words in a column on the left, the browser window
+on the right; same beats and timings.
+
+## Creative calls
+
+- Storyline A (one browser window, one take, a cursor doing the work); B and C
+  in STORYLINES.md were not built.
+- Shown only where the pointer is not coarse, so the computer flow never
+  reaches a phone; step 1 still names the phone way in one line.
+- Silent on purpose: it plays muted on the page (`film_silent` kept).
+- Sized for about 450-520 px on the page: titles 80 px, lines 50 px,
+  interface words >= 40 px.
+- The result is drawn as the site lays it out on a computer: the picture,
+  then video.mp4 beside Descargar.
+- The address bar shows "MostSaver" for the site: its public domain is not in
+  the repo; set `siteName` per variant once it is fixed.
+- One file instead of sub-compositions, so `--variables-file` sets every word,
+  colour and icon of a render.
+
+## Measured
+
+- `check`: 0 errors. Kept warnings: `composition_file_too_large`,
+  `timeline_track_too_dense`, `nested_structure_needs_subcomposition` (one
+  file, see above), `film_silent`, `content_overlap` at ~5 s (the dragged link
+  over its own button, as a browser draws it).
+- Snapshots at the SPEC's QA times; drop alignment and the push-in framing
+  checked frame by frame. Renders: 1920 x 1080, 900 frames, 30.0 s. Web
+  copies: 1280 x 720 H.264 CRF 27, no audio, moov first, 533 KB (Instagram)
+  and 542 KB (Facebook); posters 16 KB WebP.
+- On the page at 1280 x 800 with a mouse: 453 x 255 px under the lead, whole
+  within the first screen; it plays muted, the phone one is never
+  downloaded.
+
+## Fixed in the 16:9 pass
+
+- The story's "2 h" broke onto two lines in the narrower story card.
+- The bookmarks bar's other bookmarks touched "Marcadores".
+- The cursor covered the end of "Descargar".
+- Lines left a lone word at their end (now balanced).
+
+## Not checked
+
+- No sound. No other language or right-to-left layout yet (see ../README.md).
+- Real Instagram/Facebook pages were not captured (they need a signed-in
+  session); the story is drawn.

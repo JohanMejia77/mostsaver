@@ -13,7 +13,7 @@ import { breadcrumbLd, faqLd, webApplicationLd } from "@/lib/seo/jsonld";
 import { toolMetadata } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/seo/site";
 import { isButtonNetwork } from "@/lib/story-button/story-button";
-import { storyVideo } from "@/lib/story-button/video";
+import { storyVideos } from "@/lib/story-button/video";
 import {
   findTool,
   getNetwork,
@@ -52,7 +52,8 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
   );
   // Read in the visitor's own browser with the MostSaver button (Instagram and
   // Facebook stories). The button knows every tool it serves, in this language;
-  // its explainer video takes the place of the link field where one exists.
+  // its explainer videos (phone and computer) take the place of the link
+  // field where they exist.
   const buttonPaths = Object.fromEntries(
     liveTools()
       .filter((t) => t.engine === "browser" && isButtonNetwork(t.network))
@@ -60,12 +61,12 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
   );
   let storyButton: StoryButton | undefined;
   if (tool.engine === "browser" && isButtonNetwork(tool.network)) {
-    const video = storyVideo(tool.network, lang);
+    const videos = storyVideos(tool.network, lang);
     storyButton = {
       network: tool.network,
       labels: dict.storyButton,
       paths: buttonPaths,
-      ...(video ? { video: { file: video, label: dict.toolPage.howTitle } } : {}),
+      ...(videos ? { video: { files: videos, label: dict.toolPage.howTitle } } : {}),
     };
   }
 

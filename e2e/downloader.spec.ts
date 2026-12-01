@@ -184,7 +184,9 @@ const fbHandOver = (data: object) => `${FB_STORY_TOOL}#fb=${encodeURIComponent(J
 const FB_CARD = "UzpfSVNDOjE4Mjk5NDg1MDEyODUyMzk=";
 const FB_BUCKET = "170300091126641";
 const steps = (page: Page) => page.locator('.hero-art[data-state="button"]');
-const explainer = (page: Page) => page.locator(".hero video");
+/** The button's explainer on screen: the phone flow on a touch screen, the computer flow elsewhere. */
+const explainer = (page: Page) => page.locator(".hero video:visible");
+const explainers = (page: Page) => page.locator(".hero video");
 /** A story link pasted on the landing, which hands it over to the story tool. */
 async function pasteOnLanding(page: Page, link: string) {
   await page.goto("/es");
@@ -199,10 +201,13 @@ const PICTURE = Buffer.from(
 
 test("historias de Instagram → sin campo: el video del botón y sus pasos; una historia pegada pide iniciar sesión", async ({ page }) => {
   await page.goto(STORY_TOOL);
-  // A pasted link cannot read a story: the button's explainer takes the field's place.
+  // A pasted link cannot read a story: the button's explainer takes the field's place,
+  // on a phone the one that shows the phone flow.
   await expect(field(page)).toHaveCount(0);
-  await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/instagram-es.mp4");
-  await expect(explainer(page)).toHaveAttribute("poster", "/videos/story-button/instagram-es.webp");
+  await expect(explainers(page)).toHaveCount(2);
+  await expect(explainer(page)).toHaveCount(1);
+  await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/instagram-es-phone.mp4");
+  await expect(explainer(page)).toHaveAttribute("poster", "/videos/story-button/instagram-es-phone.webp");
   await expect(explainer(page)).toHaveAttribute("aria-label", "Cómo se descarga");
   const top = (await explainer(page).boundingBox())!.y;
   expect(top).toBeLessThan(667);
@@ -231,8 +236,23 @@ test("historias de Instagram → sin campo: el video del botón y sus pasos; una
 test("historias en un idioma sin video propio → sin campo ni video de otro idioma", async ({ page }) => {
   await page.goto("/en/instagram/story-downloader");
   await expect(page.locator('input[inputmode="url"]')).toHaveCount(0);
-  await expect(explainer(page)).toHaveCount(0);
+  await expect(explainers(page)).toHaveCount(0);
   await expect(steps(page).getByRole("heading", { name: "Instagram asks you to sign in" })).toBeVisible();
+});
+
+test.describe("en una computadora", () => {
+  test.use({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 800 } });
+
+  test("historias de Instagram → el video del flujo de escritorio, horizontal y en la primera pantalla", async ({ page }) => {
+    await page.goto(STORY_TOOL);
+    await expect(explainer(page)).toHaveCount(1);
+    await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/instagram-es-desktop.mp4");
+    await expect(explainer(page)).toHaveAttribute("poster", "/videos/story-button/instagram-es-desktop.webp");
+    const box = (await explainer(page).boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(800);
+    await expect(steps(page).getByText("Arrástralo a la barra de marcadores")).toBeVisible();
+  });
 });
 
 test("el botón MostSaver vuelve con una historia → lista para descargar del CDN, sin el fragmento", async ({ page }) => {
@@ -273,7 +293,7 @@ test("una historia de Instagram pegada en Reels lleva a Historias de Instagram",
 test("historias de Facebook → sin campo: su video y los pasos del mismo botón; una historia pegada pide iniciar sesión", async ({ page }) => {
   await page.goto(FB_STORY_TOOL);
   await expect(field(page)).toHaveCount(0);
-  await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/facebook-es.mp4");
+  await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/facebook-es-phone.mp4");
   await expect(steps(page).getByRole("heading", { name: "Facebook pide iniciar sesión" })).toBeVisible();
   const code = decodeURIComponent((await steps(page).getByRole("link", { name: "MostSaver" }).getAttribute("href"))!);
   expect(code).toContain(`"facebook":"http://localhost:3100${FB_STORY_TOOL}"`);

@@ -1,14 +1,16 @@
 <!doctype html>
 <!--
-  "El botón MostSaver, paso a paso": the 30 s vertical explainer shown in place
-  of the link field on the Instagram and Facebook story tools. One composition
-  for every network and language: each render takes its words, colours and
-  icon from a variants/<network>-<lang>.json file (see README.md).
-  SPEC.md has the shots and their timings.
+  "El botón MostSaver, paso a paso", desktop version: the 30 s 16:9 explainer
+  of the computer flow (drag the button to the bookmarks bar, press it on the
+  story), shown on the Instagram and Facebook story tools to visitors with a
+  mouse; ../phone/ has the phone flow. One composition for every network and
+  language: each render takes its words, colours and icon from a
+  variants/<network>-<lang>.json file (see ../README.md). SPEC.md has the shots
+  and their timings.
 -->
 <html
   lang="es"
-  data-resolution="portrait"
+  data-resolution="landscape"
   data-composition-variables='[
     {"id":"hookTitle","type":"string","label":"Hook title","default":"¿Quieres guardar esta historia?"},
     {"id":"hookSub","type":"string","label":"Hook line","default":"Guárdala en 3 pasos con el botón MostSaver"},
@@ -47,7 +49,7 @@
 >
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1080, height=1920" />
+    <meta name="viewport" content="width=1920, height=1080" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       /* The site's own face (next/font's latin and latin-ext files), variable 200-800. */
@@ -87,8 +89,8 @@
       }
       html,
       body {
-        width: 1080px;
-        height: 1920px;
+        width: 1920px;
+        height: 1080px;
         overflow: hidden;
         background: #f8f7ff;
       }
@@ -102,8 +104,8 @@
         );
         --accent-shadow: 0 10px 28px color-mix(in oklab, var(--accentTo, #405de6) 30%, transparent);
         position: relative;
-        width: 1080px;
-        height: 1920px;
+        width: 1920px;
+        height: 1080px;
         overflow: hidden;
         font-family: var(--font);
         color: var(--ink);
@@ -140,60 +142,60 @@
       /* ------------------------------------------------ the browser window */
       #browser {
         position: absolute;
-        left: 60px;
-        top: 610px;
-        width: 960px;
-        height: 1250px;
-        border-radius: 48px;
+        left: 900px;
+        top: 90px;
+        width: 930px;
+        height: 900px;
+        border-radius: 44px;
         background: #ffffff;
         overflow: hidden;
         box-shadow:
-          0 48px 120px -48px rgb(74 58 128 / 0.45),
-          0 0 0 2px rgb(255 255 255 / 0.9);
+        0 48px 120px -48px rgb(74 58 128 / 0.45),
+        0 0 0 2px rgb(255 255 255 / 0.9);
       }
       #toolbar {
         position: absolute;
         left: 0;
         top: 0;
-        width: 960px;
-        height: 260px;
+        width: 930px;
+        height: 230px;
         z-index: 2;
         background: #f3effb;
         border-bottom: 2px solid rgb(27 24 49 / 0.08);
       }
       #addr {
         position: absolute;
-        left: 28px;
-        top: 28px;
-        width: 808px;
-        height: 96px;
-        border-radius: 48px;
+        left: 26px;
+        top: 26px;
+        width: 782px;
+        height: 88px;
+        border-radius: 44px;
         background: #ffffff;
         border: 2px solid rgb(27 24 49 / 0.1);
       }
       #addr-focus {
         position: absolute;
         inset: -8px;
-        border-radius: 56px;
+        border-radius: 52px;
         border: 4px solid var(--accentTo, #405de6);
         box-shadow: 0 0 0 8px color-mix(in oklab, var(--accentTo, #405de6) 22%, transparent);
         opacity: 0;
       }
       .favicon {
         position: absolute;
-        left: 22px;
-        top: 20px;
+        left: 20px;
+        top: 16px;
         width: 52px;
         height: 52px;
       }
       .addr-text {
         position: absolute;
-        left: 94px;
+        left: 88px;
         top: 0;
-        height: 92px;
+        height: 84px;
         display: flex;
         align-items: center;
-        font-size: 42px;
+        font-size: 44px;
         font-weight: 500;
         letter-spacing: -0.01em;
         color: var(--ink-soft);
@@ -205,9 +207,9 @@
       }
       #addr-select {
         position: absolute;
-        left: 88px;
-        top: 20px;
-        width: 236px;
+        left: 82px;
+        top: 16px;
+        width: 232px;
         height: 52px;
         border-radius: 10px;
         background: color-mix(in oklab, var(--accentTo, #405de6) 24%, transparent);
@@ -216,8 +218,8 @@
       /* The toolbar's download button, empty until the file arrives. */
       #dl {
         position: absolute;
-        left: 852px;
-        top: 36px;
+        left: 826px;
+        top: 30px;
         width: 80px;
         height: 80px;
         opacity: 0;
@@ -252,9 +254,9 @@
       #dl-bubble {
         position: absolute;
         right: 24px;
-        top: 276px;
-        height: 96px;
-        padding: 0 36px 0 28px;
+        top: 246px;
+        height: 92px;
+        padding: 0 34px 0 26px;
         border-radius: 32px;
         background: #ffffff;
         box-shadow: 0 24px 60px -20px rgb(74 58 128 / 0.45);
@@ -279,27 +281,27 @@
       /* The bookmarks bar, as the tool's own drawing labels it. */
       #bar {
         position: absolute;
-        left: 28px;
-        top: 146px;
-        width: 904px;
-        height: 92px;
+        left: 26px;
+        top: 128px;
+        width: 878px;
+        height: 84px;
       }
       #bar-label {
         position: absolute;
         left: 12px;
         top: 0;
-        height: 92px;
+        height: 84px;
         display: flex;
         align-items: center;
-        font-size: 38px;
+        font-size: 40px;
         font-weight: 500;
         color: var(--muted);
       }
       #bar-ph {
         position: absolute;
-        left: 290px;
+        left: 270px;
         top: 0;
-        height: 92px;
+        height: 84px;
         display: flex;
         align-items: center;
         gap: 40px;
@@ -324,10 +326,10 @@
       }
       #bar-caret {
         position: absolute;
-        left: 284px;
-        top: 14px;
+        left: 266px;
+        top: 12px;
         width: 6px;
-        height: 64px;
+        height: 60px;
         border-radius: 3px;
         background: var(--accentTo, #405de6);
         opacity: 0;
@@ -346,12 +348,12 @@
       }
       #bm {
         position: absolute;
-        left: 312px;
-        top: 10px;
-        height: 72px;
-        padding: 0 30px 0 24px;
+        left: 286px;
+        top: 8px;
+        height: 68px;
+        padding: 0 28px 0 22px;
         gap: 12px;
-        font-size: 40px;
+        font-size: 42px;
         font-weight: 500;
         opacity: 0;
       }
@@ -367,9 +369,9 @@
       #content {
         position: absolute;
         left: 0;
-        top: 262px;
-        width: 960px;
-        height: 988px;
+        top: 232px;
+        width: 930px;
+        height: 668px;
         overflow: hidden;
         /* The network's story viewer: a dark page with the story in it. */
         background: #16141f;
@@ -392,10 +394,10 @@
       }
       .heading {
         position: absolute;
-        left: 56px;
-        top: 48px;
-        right: 56px;
-        font-size: 48px;
+        left: 50px;
+        top: 40px;
+        right: 50px;
+        font-size: 46px;
         font-weight: 500;
         letter-spacing: -0.01em;
         line-height: 1.25;
@@ -403,10 +405,10 @@
 
       /* MostSaver's panel: the button's steps (StoryButtonPanel). */
       #ms-card {
-        left: 40px;
-        top: 150px;
-        width: 880px;
-        height: 560px;
+        left: 36px;
+        top: 120px;
+        width: 858px;
+        height: 470px;
       }
       .badge {
         display: grid;
@@ -419,39 +421,39 @@
       #ms-badge {
         position: absolute;
         left: 40px;
-        top: 44px;
-        width: 64px;
-        height: 64px;
-        font-size: 34px;
+        top: 40px;
+        width: 60px;
+        height: 60px;
+        font-size: 32px;
       }
       #ms-step {
         position: absolute;
-        left: 128px;
-        top: 44px;
+        left: 124px;
+        top: 36px;
         right: 40px;
-        font-size: 44px;
+        font-size: 42px;
         line-height: 1.4;
       }
       #ms-btn {
         position: absolute;
-        left: 128px;
-        top: 196px;
-        height: 112px;
-        padding: 0 52px 0 44px;
-        gap: 18px;
-        font-size: 50px;
+        left: 124px;
+        top: 178px;
+        height: 104px;
+        padding: 0 48px 0 40px;
+        gap: 16px;
+        font-size: 48px;
         font-weight: 500;
       }
       #ms-copy {
         position: absolute;
-        left: 128px;
-        top: 336px;
-        width: 480px;
-        height: 112px;
+        left: 124px;
+        top: 306px;
+        width: 460px;
+        height: 104px;
         border: 3px solid var(--line);
         background: #ffffff;
         color: #302d47;
-        font-size: 46px;
+        font-size: 44px;
         font-weight: 500;
       }
       #ms-copy span {
@@ -469,11 +471,11 @@
       /* The story, as any story viewer shows one. */
       #story {
         position: absolute;
-        left: 218px;
-        top: 30px;
-        width: 523px;
-        height: 930px;
-        border-radius: 32px;
+        left: 288px;
+        top: 20px;
+        width: 353px;
+        height: 628px;
+        border-radius: 28px;
         overflow: hidden;
         transform-origin: 0 0;
         background: var(--picture);
@@ -487,16 +489,16 @@
       }
       #story-prog {
         position: absolute;
-        left: 24px;
-        right: 24px;
-        top: 22px;
+        left: 18px;
+        right: 18px;
+        top: 16px;
         display: flex;
-        gap: 8px;
+        gap: 6px;
       }
       #story-prog > div {
         flex: 1;
-        height: 8px;
-        border-radius: 4px;
+        height: 6px;
+        border-radius: 3px;
         background: rgb(255 255 255 / 0.35);
         overflow: hidden;
       }
@@ -509,19 +511,19 @@
       }
       #story-head {
         position: absolute;
-        left: 24px;
-        top: 50px;
+        left: 18px;
+        top: 34px;
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 14px;
         color: #ffffff;
         text-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
       }
       #story-avatar {
-        width: 72px;
-        height: 72px;
+        width: 56px;
+        height: 56px;
         border-radius: 50%;
-        padding: 5px;
+        padding: 4px;
         background: var(--accent);
       }
       #story-avatar span {
@@ -529,56 +531,58 @@
         width: 100%;
         height: 100%;
         border-radius: 50%;
-        border: 4px solid #ffffff;
+        border: 3px solid #ffffff;
         background: linear-gradient(160deg, #ffd9a8, #f7a6c4);
       }
       #story-user {
-        font-size: 36px;
+        font-size: 28px;
         font-weight: 600;
+        white-space: nowrap;
       }
       #story-age {
-        font-size: 34px;
+        white-space: nowrap;
+        font-size: 26px;
         font-weight: 500;
         opacity: 0.8;
       }
 
       /* MostSaver's result: the picture in its dark frame, the file and Descargar. */
       #res-card {
-        left: 40px;
-        top: 130px;
-        width: 880px;
-        height: 820px;
+        left: 36px;
+        top: 112px;
+        width: 858px;
+        height: 530px;
       }
       #res-slot {
         position: absolute;
-        left: 305px;
-        top: 40px;
-        width: 270px;
-        height: 480px;
+        left: 329px;
+        top: 24px;
+        width: 200px;
+        height: 356px;
         background: var(--picture);
       }
       #res-name {
         position: absolute;
         left: 40px;
-        top: 552px;
+        top: 404px;
         font-size: 44px;
         font-weight: 500;
       }
       #res-type {
         position: absolute;
         left: 40px;
-        top: 612px;
+        top: 460px;
         font-size: 36px;
         color: var(--muted);
       }
       #res-btn {
         position: absolute;
-        left: 40px;
-        right: 40px;
-        top: 668px;
-        height: 112px;
-        gap: 18px;
-        font-size: 50px;
+        left: 438px;
+        top: 404px;
+        width: 380px;
+        height: 100px;
+        gap: 16px;
+        font-size: 48px;
         font-weight: 500;
       }
 
@@ -595,14 +599,14 @@
       /* What a browser drags along: the MostSaver link, see-through. */
       #ghost {
         position: absolute;
-        left: -72px;
-        top: -56px;
-        height: 112px;
-        padding: 0 52px 0 44px;
-        gap: 18px;
-        font-size: 50px;
+        left: -61px;
+        top: -52px;
+        height: 104px;
+        padding: 0 48px 0 40px;
+        gap: 16px;
+        font-size: 48px;
         font-weight: 500;
-        transform-origin: 72px 56px;
+        transform-origin: 61px 52px;
         opacity: 0;
       }
       #arrow {
@@ -615,26 +619,26 @@
         filter: drop-shadow(0 6px 10px rgb(27 24 49 / 0.3));
       }
 
-      /* ------------------------------------------------ the words above */
+      /* ------------------------------------------------ the words, left of the window */
       .tgroup {
         position: absolute;
-        left: 96px;
-        right: 96px;
-        top: 150px;
-        display: grid;
-        grid-template-columns: 96px 1fr;
-        column-gap: 28px;
-        row-gap: 26px;
-        align-items: start;
+        left: 110px;
+        top: 0;
+        bottom: 0;
+        width: 720px;
+        padding-bottom: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
       }
       .tgroup.plain {
-        grid-template-columns: 1fr;
+        padding-bottom: 60px;
       }
       .tgroup .badge {
         width: 96px;
         height: 96px;
         font-size: 50px;
-        margin-top: 2px;
+        margin-bottom: 32px;
       }
       .tgroup .title {
         font-size: 80px;
@@ -644,22 +648,22 @@
         text-wrap: balance;
       }
       .tgroup .sub {
-        grid-column: 2;
+        margin-top: 26px;
         font-size: 50px;
         line-height: 1.3;
         color: var(--ink-soft);
-        text-wrap: pretty;
+        text-wrap: balance;
       }
       .tgroup.plain .sub {
-        grid-column: 1;
+        margin-top: 26px;
       }
       /* Two lines that share one place: the drag hint, then the phone note. */
       .tgroup .subs {
-        grid-column: 2;
         display: grid;
       }
       .tgroup .subs > .sub {
         grid-area: 1 / 1;
+        margin-top: 26px;
       }
     </style>
   </head>
@@ -669,8 +673,8 @@
       data-composition-id="main"
       data-start="0"
       data-duration="30"
-      data-width="1080"
-      data-height="1920"
+      data-width="1920"
+      data-height="1080"
     >
       <!-- ============================================ the browser, in one take -->
       <div
@@ -727,7 +731,7 @@
                 </div>
                 <div id="bar-caret"></div>
                 <div id="bm" class="pill accent">
-                  <svg class="glyph" viewBox="0 0 24 24" width="36" height="36"><path d="M7.5 4.5h9a1 1 0 0 1 1 1v14l-5.5-3.6-5.5 3.6v-14a1 1 0 0 1 1-1z" /></svg>
+                  <svg class="glyph" viewBox="0 0 24 24" width="34" height="34"><path d="M7.5 4.5h9a1 1 0 0 1 1 1v14l-5.5-3.6-5.5 3.6v-14a1 1 0 0 1 1-1z" /></svg>
                   <span>MostSaver</span>
                   <div id="bm-ring"></div>
                 </div>
@@ -748,7 +752,7 @@
                   <div id="ms-badge" class="badge">1</div>
                   <p id="ms-step" data-var-text="panelStep">Guarda este botón en tus marcadores.</p>
                   <div id="ms-btn" class="pill accent">
-                    <svg class="glyph" viewBox="0 0 24 24" width="44" height="44"><path d="M7.5 4.5h9a1 1 0 0 1 1 1v14l-5.5-3.6-5.5 3.6v-14a1 1 0 0 1 1-1z" /></svg>
+                    <svg class="glyph" viewBox="0 0 24 24" width="42" height="42"><path d="M7.5 4.5h9a1 1 0 0 1 1 1v14l-5.5-3.6-5.5 3.6v-14a1 1 0 0 1 1-1z" /></svg>
                     <span>MostSaver</span>
                   </div>
                   <div id="ms-copy" class="pill">
@@ -769,7 +773,7 @@
                   <p id="res-name" data-var-text="fileName">video.mp4</p>
                   <p id="res-type" data-var-text="fileType">Video</p>
                   <div id="res-btn" class="pill accent">
-                    <svg class="glyph" viewBox="0 0 24 24" width="44" height="44"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" /></svg>
+                    <svg class="glyph" viewBox="0 0 24 24" width="42" height="42"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" /></svg>
                     <span data-var-text="download">Descargar</span>
                   </div>
                 </div>
@@ -830,7 +834,7 @@
           <!-- The cursor, and the link it drags (its tip is the pointer's origin) -->
           <div id="pointer">
             <div id="ghost" class="pill accent">
-              <svg class="glyph" viewBox="0 0 24 24" width="44" height="44"><path d="M7.5 4.5h9a1 1 0 0 1 1 1v14l-5.5-3.6-5.5 3.6v-14a1 1 0 0 1 1-1z" /></svg>
+              <svg class="glyph" viewBox="0 0 24 24" width="42" height="42"><path d="M7.5 4.5h9a1 1 0 0 1 1 1v14l-5.5-3.6-5.5 3.6v-14a1 1 0 0 1 1-1z" /></svg>
               <span>MostSaver</span>
             </div>
             <svg id="arrow" viewBox="0 0 32 32" aria-hidden="true">
@@ -945,11 +949,11 @@
 
       // ---------------------------------------------------------------- start state (frame 0 is the poster)
       // What is hidden at frame 0 is hidden in the markup; transforms start here.
-      gsap.set("#pointer", { x: 1140, y: 1990 });
+      gsap.set("#pointer", { x: 1990, y: 1150 });
       gsap.set("#prog1", { scaleX: 0.32 });
       gsap.set(["#prog2", "#prog3"], { scaleX: 0 });
       gsap.set("#story-art", { scale: 1.02 });
-      gsap.set("#cam", { transformOrigin: "240px 802px" });
+      gsap.set("#cam", { transformOrigin: "930px 260px" });
 
       // ---------------------------------------------------------------- 0.0-3.0 hook: a story playing
       tl.to("#prog1", { scaleX: 1, duration: 2.85, ease: "none" }, 0);
@@ -969,16 +973,16 @@
       blurIn("#t-s1-sub", 3.24);
 
       // The cursor comes to the MostSaver button and takes it.
-      moveTo(300, 1274, 3.45, 0.95, "power3.out");
+      moveTo(1121, 672, 3.45, 0.95, "power3.out");
       tl.to("#arrow", { scale: 0.88, duration: 0.1, ease: "power2.out" }, 4.45);
       tl.to("#ms-btn", { scale: 0.96, duration: 0.1, ease: "power2.out" }, 4.45);
-      tl.fromTo("#ghost", { opacity: 0, scale: 1 }, { opacity: 0.88, scale: 0.72, duration: 0.3, ease: "power3.out" }, 4.6);
+      tl.fromTo("#ghost", { opacity: 0, scale: 1 }, { opacity: 0.88, scale: 0.654, duration: 0.3, ease: "power3.out" }, 4.6);
       tl.to("#ms-btn", { scale: 1, duration: 0.2, ease: "power2.out" }, 4.65);
 
       // ...drags it up to the bookmarks bar, which opens a place for it...
-      tl.to("#pointer", { x: 454, duration: 1.15, ease: "power2.inOut" }, 4.72);
-      tl.to("#pointer", { y: 802, duration: 1.15, ease: "power3.inOut" }, 4.72);
-      tl.to("#bar-ph", { x: 354, duration: 0.38, ease: "power3.out" }, 5.45);
+      tl.to("#pointer", { x: 1277, duration: 1.15, ease: "power2.inOut" }, 4.72);
+      tl.to("#pointer", { y: 260, duration: 1.15, ease: "power3.inOut" }, 4.72);
+      tl.to("#bar-ph", { x: 349, duration: 0.38, ease: "power3.out" }, 5.45);
       tl.fromTo("#bar-caret", { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "none" }, 5.5);
       tl.to("#bar-caret", { opacity: 0, duration: 0.1, ease: "none" }, 5.9);
 
@@ -986,16 +990,16 @@
       tl.to("#arrow", { scale: 1, duration: 0.12, ease: "power2.out" }, 5.88);
       tl.to("#ghost", { opacity: 0, duration: 0.16, ease: "power2.out" }, 5.9);
       tl.fromTo("#bm", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.42, ease: "expo.out" }, 5.9);
-      moveTo(860, 1250, 6.35, 0.6, "power3.out");
+      moveTo(1640, 690, 6.35, 0.6, "power3.out");
 
       // On a phone the code goes into a bookmark: the same panel's other button.
       blurOut("#t-s1-sub", 6.98, 0.16);
       blurIn("#t-s1-phone", 7.16);
-      moveTo(440, 1414, 7.35, 0.75, "power3.inOut");
+      moveTo(1170, 802, 7.35, 0.75, "power3.inOut");
       click(8.2, "#ms-copy");
       tl.to("#ms-copy-a", { opacity: 0, duration: 0.16, ease: "power2.out" }, 8.3);
       tl.fromTo("#ms-copy-b", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 8.36);
-      moveTo(760, 1560, 8.75, 0.7, "power3.out");
+      moveTo(1640, 860, 8.75, 0.7, "power3.out");
       tl.to("#ms-copy-b", { opacity: 0, duration: 0.16, ease: "power2.out" }, 10.7);
       tl.to("#ms-copy-a", { opacity: 1, duration: 0.2, ease: "power2.out" }, 10.76);
       blurOut(["#t-s1-badge", "#t-s1-title", "#t-s1-phone"], 10.78);
@@ -1006,14 +1010,14 @@
       blurIn("#t-s2-sub", 11.24);
 
       // Into the address bar: the address is selected, typed over, and sent.
-      moveTo(560, 690, 11.05, 0.6, "power3.inOut");
+      moveTo(1400, 162, 11.05, 0.6, "power3.inOut");
       click(11.68);
       tl.to("#addr-focus", { opacity: 1, duration: 0.15, ease: "power2.out" }, 11.72);
       tl.to("#addr-select", { opacity: 1, duration: 0.08, ease: "none" }, 11.76);
       tl.to(["#addr-select", "#addr-ms", "#fav-ms"], { opacity: 0, duration: 0.08, ease: "none" }, 11.98);
       tl.set("#addr-typed", { opacity: 1 }, 12.0);
       tl.to("#addr-typed", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.72, ease: "steps(22)" }, 12.0);
-      moveTo(900, 1500, 12.1, 0.7, "power3.out");
+      moveTo(1720, 820, 12.1, 0.7, "power3.out");
       tl.to("#addr-focus", { opacity: 0, duration: 0.2, ease: "power2.out" }, 12.8);
 
       // Enter: the story opens and plays.
@@ -1037,8 +1041,8 @@
       blurIn("#t-s3-title", 16.24);
       blurIn("#t-s3-sub", 16.44);
 
-      tl.to("#cam", { scale: 1.32, duration: 0.7, ease: "power2.inOut" }, 16.2);
-      moveTo(454, 806, 16.35, 0.75, "power3.inOut");
+      tl.to("#cam", { scale: 1.3, duration: 0.7, ease: "power2.inOut" }, 16.2);
+      moveTo(1272, 264, 16.35, 0.75, "power3.inOut");
       click(17.15, "#bm");
       tl.fromTo("#bm-ring", { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "power2.out" }, 17.15);
       tl.to("#bm-ring", { opacity: 0, duration: 0.3, ease: "power2.out" }, 17.5);
@@ -1046,13 +1050,13 @@
 
       // The button reads the story and comes back to MostSaver with it.
       tl.to("#cam", { scale: 1, duration: 0.7, ease: "power2.inOut" }, 17.45);
-      moveTo(880, 1600, 17.5, 0.8, "power3.inOut");
+      moveTo(1720, 880, 17.5, 0.8, "power3.inOut");
       blurOut(["#fav-net", "#addr-typed"], 17.5, 0.15);
       blurInAgain(["#fav-ms", "#addr-ms"], 17.66, 0.18);
       tl.to("#content", { backgroundColor: "#efeafb", duration: 0.3, ease: "power2.inOut" }, 17.6);
       tl.fromTo("#view-result", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, 17.62);
       // Carry across: the story shrinks into the result's picture frame, blurred mid-flight.
-      tl.to("#story", { x: 127, y: 140, scale: 0.5163, borderRadius: 0, duration: 0.9, ease: "power3.inOut" }, 17.62);
+      tl.to("#story", { x: 77, y: 116, scale: 0.5666, borderRadius: 0, duration: 0.9, ease: "power3.inOut" }, 17.62);
       tl.to("#story", { filter: "blur(6px)", duration: 0.45, ease: "power2.in" }, 17.62);
       tl.to("#story", { filter: "blur(0px)", duration: 0.45, ease: "power2.out" }, 18.07);
       tl.to(["#story-prog", "#story-head"], { opacity: 0, duration: 0.25, ease: "power2.out" }, 17.66);
@@ -1071,20 +1075,20 @@
       blurIn("#t-s4-title", 19.64);
       blurIn("#t-s4-sub", 19.84);
 
-      moveTo(800, 1726, 20.55, 0.85, "power3.inOut");
+      moveTo(1736, 896, 20.55, 0.85, "power3.inOut");
       click(21.6, "#res-btn");
       tl.fromTo("#dl", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "expo.out" }, 21.75);
       tl.to("#dl-arc", { strokeDashoffset: 0, duration: 0.85, ease: "power1.inOut" }, 21.9);
       tl.fromTo("#dl-check", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 22.75);
       tl.fromTo("#dl-bubble", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 22.8);
-      moveTo(840, 1660, 22.4, 0.7, "power3.out");
+      moveTo(1680, 975, 22.4, 0.7, "power3.out");
       blurOut(["#t-s4-badge", "#t-s4-title", "#t-s4-sub"], 25.38);
 
       // ---------------------------------------------------------------- 25.6-30.0 the one line, held
       blurIn("#t-end-title", 25.6);
       blurIn("#t-end-sub", 25.82);
       tl.to("#dl-bubble", { opacity: 0, duration: 0.3, ease: "power2.out" }, 25.7);
-      moveTo(1140, 1990, 25.7, 0.7, "power3.in");
+      moveTo(1990, 1150, 25.7, 0.7, "power3.in");
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;

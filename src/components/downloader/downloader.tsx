@@ -24,7 +24,7 @@ import {
   readHandOver,
   storyPageUrl,
 } from "@/lib/story-button/story-button";
-import type { StoryVideo as StoryVideoFile } from "@/lib/story-button/video";
+import type { StoryVideos } from "@/lib/story-button/video";
 import type { ToolId } from "@/lib/tools/types";
 import { classifyUrl } from "@/lib/url/classify";
 import { extractUrl } from "@/lib/url/extract";
@@ -39,14 +39,14 @@ type Labels = Dictionary["downloader"];
 
 /**
  * A tool read by the MostSaver button: its network, the button's texts, each
- * story tool's page and, in a language that has one, the button's explainer
- * video with its accessible name.
+ * story tool's page and, in a language that has them, the button's explainer
+ * videos (the phone flow and the computer flow) with their accessible name.
  */
 export type StoryButton = {
   network: ButtonNetwork;
   labels: Dictionary["storyButton"];
   paths: Partial<Record<ButtonNetwork, string>>;
-  video?: { file: StoryVideoFile; label: string };
+  video?: { files: StoryVideos; label: string };
 };
 
 function startDownload(href: string) {
@@ -97,8 +97,9 @@ function bringIntoView(heading: HTMLElement | null) {
  * a link resolves, the result with its preview in the hero's frame. A tool
  * read by the MostSaver button (`storyButton`, Instagram and Facebook stories)
  * has no form, since a pasted link cannot read a story: its text column shows
- * the button's explainer video, and its frame the button's steps until the
- * button comes back with a story.
+ * the button's explainer video (the phone flow on touch screens, the computer
+ * flow elsewhere), and its frame the button's steps until the button comes
+ * back with a story.
  */
 export function Downloader({
   toolId,
@@ -393,7 +394,7 @@ export function Downloader({
             <div id={statusId} role="status" className="text-sm leading-6 text-ink-soft [&>p:not(.sr-only)]:mb-5">
               {statusLine}
             </div>
-            {storyButton.video ? <StoryVideo video={storyButton.video.file} label={storyButton.video.label} /> : null}
+            {storyButton.video ? <StoryVideo videos={storyButton.video.files} label={storyButton.video.label} /> : null}
           </div>
         ) : (
           <form
