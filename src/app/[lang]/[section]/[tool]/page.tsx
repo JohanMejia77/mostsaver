@@ -53,7 +53,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
   // Read in the visitor's own browser with the MostSaver button (Instagram and
   // Facebook stories). The button knows every tool it serves, in this language;
   // its explainer videos (phone and computer) take the place of the link
-  // field where they exist.
+  // field, in the page's language or else in English.
   const buttonPaths = Object.fromEntries(
     liveTools()
       .filter((t) => t.engine === "browser" && isButtonNetwork(t.network))
@@ -61,12 +61,11 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
   );
   let storyButton: StoryButton | undefined;
   if (tool.engine === "browser" && isButtonNetwork(tool.network)) {
-    const videos = storyVideos(tool.network, lang);
     storyButton = {
       network: tool.network,
       labels: dict.storyButton,
       paths: buttonPaths,
-      ...(videos ? { video: { files: videos, label: dict.toolPage.howTitle } } : {}),
+      video: { files: storyVideos(tool.network, lang), label: dict.toolPage.howTitle },
     };
   }
 

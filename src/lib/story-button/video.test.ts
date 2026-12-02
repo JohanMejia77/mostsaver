@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { LOCALES } from "@/lib/tools/registry";
 import { BUTTON_NETWORKS } from "./story-button";
-import { STORY_VIDEO_LOCALES, storyVideos } from "./video";
+import { STORY_VIDEO_FALLBACK, STORY_VIDEO_LOCALES, storyVideoLanguage, storyVideos } from "./video";
 
 const PUBLIC = join(import.meta.dir, "../../../public");
 
@@ -12,8 +12,7 @@ describe("storyVideos", () => {
     for (const network of BUTTON_NETWORKS) {
       for (const locale of STORY_VIDEO_LOCALES[network]) {
         const videos = storyVideos(network, locale);
-        expect(videos).toBeDefined();
-        for (const video of [videos!.phone, videos!.desktop]) {
+        for (const video of [videos.phone, videos.desktop]) {
           expect(existsSync(join(PUBLIC, video.src))).toBe(true);
           expect(existsSync(join(PUBLIC, video.poster))).toBe(true);
         }
@@ -21,12 +20,20 @@ describe("storyVideos", () => {
     }
   });
 
-  test("un idioma sin videos propios no recibe los de otro", () => {
+  test("un idioma sin videos propios muestra los ingleses", () => {
+    expect(STORY_VIDEO_FALLBACK).toBe("en");
     for (const network of BUTTON_NETWORKS) {
-      for (const locale of LOCALES.filter((l) => !STORY_VIDEO_LOCALES[network].includes(l))) {
-        expect(storyVideos(network, locale)).toBeUndefined();
+      expect(STORY_VIDEO_LOCALES[network]).toContain(STORY_VIDEO_FALLBACK);
+      for (const locale of LOCALES) {
+        const own = STORY_VIDEO_LOCALES[network].includes(locale);
+        expect(storyVideoLanguage(network, locale)).toBe(own ? locale : "en");
+        expect(storyVideos(network, locale).phone.src).toBe(
+          `/videos/story-button/${network}-${own ? locale : "en"}-phone.mp4`,
+        );
       }
     }
+    expect(storyVideos("facebook", "fr").desktop.src).toBe("/videos/story-button/facebook-en-desktop.mp4");
+    expect(storyVideos("instagram", "es").phone.src).toBe("/videos/story-button/instagram-es-phone.mp4");
   });
 
   test("el del teléfono es vertical 9:16 y el de escritorio horizontal 16:9", () => {
@@ -44,7 +51,7 @@ describe("storyVideos", () => {
         height: 720,
       },
     });
-    const { phone, desktop } = storyVideos("facebook", "es")!;
+    const { phone, desktop } = storyVideos("facebook", "es");
     expect(phone.src).toBe("/videos/story-button/facebook-es-phone.mp4");
     expect(phone.width / phone.height).toBe(9 / 16);
     expect(desktop.width / desktop.height).toBe(16 / 9);

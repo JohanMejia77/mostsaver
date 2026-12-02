@@ -8,13 +8,21 @@ import type { ButtonNetwork } from "./story-button";
  * copied into a bookmark, found by typing MostSaver in the address bar) and the
  * computer flow (horizontal: the button dragged to the bookmarks bar). Made
  * from video/story-button/ (see its README) and served from
- * public/videos/story-button/. A language without its own videos shows none,
- * never another language's.
+ * public/videos/story-button/. The languages listed here have their own; every
+ * other language shows the English ones, the site's default language.
  */
 export const STORY_VIDEO_LOCALES: Record<ButtonNetwork, readonly Locale[]> = {
-  instagram: ["es"],
-  facebook: ["es"],
+  instagram: ["es", "en"],
+  facebook: ["es", "en"],
 };
+
+/** What a language without its own videos shows. */
+export const STORY_VIDEO_FALLBACK: Locale = "en";
+
+/** The language a page's videos speak: the page's own, or English. */
+export function storyVideoLanguage(network: ButtonNetwork, locale: Locale): Locale {
+  return STORY_VIDEO_LOCALES[network].includes(locale) ? locale : STORY_VIDEO_FALLBACK;
+}
 
 export type StoryVideoFile = {
   /** H.264 MP4 without sound, its index first (faststart). */
@@ -33,10 +41,10 @@ const SIZES = {
   desktop: { width: 1280, height: 720 },
 } as const;
 
-export function storyVideos(network: ButtonNetwork, locale: Locale): StoryVideos | undefined {
-  if (!STORY_VIDEO_LOCALES[network].includes(locale)) return undefined;
+export function storyVideos(network: ButtonNetwork, locale: Locale): StoryVideos {
+  const language = storyVideoLanguage(network, locale);
   const file = (version: keyof typeof SIZES): StoryVideoFile => {
-    const base = `/videos/story-button/${network}-${locale}-${version}`;
+    const base = `/videos/story-button/${network}-${language}-${version}`;
     return { src: `${base}.mp4`, poster: `${base}.webp`, ...SIZES[version] };
   };
   return { phone: file("phone"), desktop: file("desktop") };

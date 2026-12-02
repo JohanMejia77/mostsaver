@@ -49,6 +49,7 @@
     {"id":"paste","type":"string","label":"Paste","default":"Pegar"},
     {"id":"codePreview","type":"string","label":"Button code","default":"javascript:void((backs, home) => {…"},
     {"id":"keyGo","type":"string","label":"Keyboard go key","default":"Ir"},
+    {"id":"keyExtra","type":"string","label":"Extra key at the end of the middle row (empty hides it)","default":"ñ"},
     {"id":"searchSuggestion","type":"string","label":"Search suggestion","default":"mostsaver"},
     {"id":"readyTitle","type":"string","label":"Result heading","default":"Listo para descargar"},
     {"id":"download","type":"string","label":"Download","default":"Descargar"},
@@ -1124,7 +1125,7 @@
             <!-- The keyboard -->
             <div id="kbd" data-layout-allow-occlusion>
               <div class="krow" style="top: 24px"><span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span></div>
-              <div class="krow" style="top: 120px"><span>a</span><span>s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span><span>ñ</span></div>
+              <div class="krow" style="top: 120px"><span>a</span><span>s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span><span id="key-extra" data-var-text="keyExtra">ñ</span></div>
               <div class="krow" style="top: 216px"><span class="k-dark"></span><span>z</span><span>x</span><span>c</span><span>v</span><span>b</span><span>n</span><span>m</span><span class="k-dark"></span></div>
               <div class="krow" style="top: 312px"><span class="k-dark">123</span><span>/</span><span class="k-space"></span><span>.</span><span class="k-go" data-var-text="keyGo">Ir</span></div>
             </div>
@@ -1198,6 +1199,8 @@
       const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
       // Facebook's phone site carries no story: its variant turns on the desktop site first.
       const desktopSite = vars.desktopSite === true || vars.desktopSite === "true";
+      // A keyboard without the language's extra letter (ñ) keeps its middle row centred.
+      if (vars.keyExtra === "") document.getElementById("key-extra").style.display = "none";
       const SELECTED = "rgba(66, 133, 244, 0.28)";
       const UNSELECTED = "rgba(66, 133, 244, 0)";
 

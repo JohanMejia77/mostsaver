@@ -55,3 +55,15 @@ request ("todo mundo mira historias desde el teléfono").
 - No sound. No other language or right-to-left layout yet (see ../README.md).
 - Real browsers differ (Chrome, Samsung Internet, Safari); this one is
   generic.
+
+## English (2026-12-02)
+
+The owner asked for English for every other language. `variants/*-en.json`
+carry the site's own English (en.json: "Copy code", "Instagram asks you to
+sign in", "Ready to download", "Download") and the phone flow's steps from its
+English phone hint; the browser speaks plain English ("New tab", "Bookmark
+added", "Edit bookmark", "Paste", "Desktop site", "Go"). The keyboard's ñ is
+now a variable (`keyExtra`), empty in English, so the middle row is a-l.
+Rendered both (1080 x 1920, 900 frames, 30.0 s) and looked at their frames;
+web copies 842 KB (Instagram) and 855 KB (Facebook), posters 22 KB. Every
+language but Spanish shows them (`STORY_VIDEO_FALLBACK`).

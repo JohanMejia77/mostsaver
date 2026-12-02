@@ -233,11 +233,17 @@ test("historias de Instagram → sin campo: el video del botón y sus pasos; una
   await expect(result(page)).toHaveCount(0);
 });
 
-test("historias en un idioma sin video propio → sin campo ni video de otro idioma", async ({ page }) => {
+test("historias en otros idiomas → sin campo, con los videos en inglés", async ({ page }) => {
   await page.goto("/en/instagram/story-downloader");
   await expect(page.locator('input[inputmode="url"]')).toHaveCount(0);
-  await expect(explainers(page)).toHaveCount(0);
+  await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/instagram-en-phone.mp4");
+  await expect(explainer(page)).toHaveAttribute("aria-label", "How to download");
   await expect(steps(page).getByRole("heading", { name: "Instagram asks you to sign in" })).toBeVisible();
+  // A language without its own videos shows the English ones.
+  await page.goto("/fr/facebook/story-downloader");
+  await expect(page.locator('input[inputmode="url"]')).toHaveCount(0);
+  await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/facebook-en-phone.mp4");
+  await expect(explainer(page)).toHaveAttribute("poster", "/videos/story-button/facebook-en-phone.webp");
 });
 
 test.describe("en una computadora", () => {

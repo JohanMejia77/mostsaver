@@ -23,9 +23,10 @@ revisión).
 ## Versiones publicadas
 
 `public/videos/story-button/<red>-<idioma>-<phone|desktop>.mp4`, con su póster
-`.webp` (primer fotograma). Hoy: Instagram y Facebook en español. La página
-solo muestra videos si su idioma está en `STORY_VIDEO_LOCALES`
-(`src/lib/story-button/video.ts`); en los demás idiomas no hay campo ni video.
+`.webp` (primer fotograma). Hoy: Instagram y Facebook en español y en inglés.
+Una página muestra los videos de su idioma si están en `STORY_VIDEO_LOCALES`
+(`src/lib/story-button/video.ts`); los otros 28 idiomas muestran los ingleses
+(`STORY_VIDEO_FALLBACK`), el idioma por defecto del sitio.
 
 ## Renderizar una versión
 
@@ -62,15 +63,19 @@ ffmpeg -i video/story-button/desktop/renders/instagram-es.mp4 -frames:v 1 -vf "s
 
 `renders/`, `.hyperframes/` y `.thumbnails/` no se versionan.
 
-## Añadir un idioma
+## Dar a un idioma sus propios videos
 
-1. En `phone/variants/` y `desktop/variants/`, copiar los archivos `-es.json`
+Hasta entonces ve los ingleses.
+
+1. En `phone/variants/` y `desktop/variants/`, copiar los archivos `-en.json`
    de cada red como `<red>-<idioma>.json` y traducir los textos. Los de la
    interfaz de MostSaver (panel, "Copiar código", "Listo para descargar",
    "Descargar", "Marcadores") deben ser los del diccionario del sitio
    (`storyButton`, `downloader`); los del navegador, los que use ese idioma.
    Los títulos van cortos: los videos se ven a unos 300 px (teléfono) y
-   450 px (escritorio) de ancho.
+   450 px (escritorio) de ancho. En el teléfono, `keyExtra` es la tecla que
+   el teclado de ese idioma añade al final de la fila del medio (la ñ en
+   español; vacía la quita).
 2. Renderizar, codificar y crear el póster de los cuatro, como arriba, y mirar
    sus fotogramas.
 3. Añadir el idioma a `STORY_VIDEO_LOCALES`; `bun test src/lib` comprueba que

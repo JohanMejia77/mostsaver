@@ -47,3 +47,12 @@ on the right; same beats and timings.
 - No sound. No other language or right-to-left layout yet (see ../README.md).
 - Real Instagram/Facebook pages were not captured (they need a signed-in
   session); the story is drawn.
+
+## English (2026-12-02)
+
+`variants/*-en.json`, from the site's English copy. "Press the MostSaver
+bookmark" broke into three lines in the 720 px column, so step 3 reads
+"Press MostSaver in the bar" (the shot is the bar, zoomed in on it). Rendered
+both (1920 x 1080, 900 frames, 30.0 s) and looked at their frames; web copies
+525 KB (Instagram) and 536 KB (Facebook), posters 15 KB. Every language but
+Spanish shows them (`STORY_VIDEO_FALLBACK`).
