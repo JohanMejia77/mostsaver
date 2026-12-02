@@ -265,7 +265,7 @@ describe("the button on a story", () => {
     expect(handOver).toMatchObject({ status: "stories", stories: [{ type: "video", url: hd("1835122380867477") }] });
   });
 
-  test("a bucket's link without a card brings back its public stories, up to the limit", async () => {
+  test("a bucket's link without a card brings back its stories, up to the limit", async () => {
     const many = bucket(
       BUCKET,
       Array.from({ length: MAX_STORIES + 5 }, (_, n) => photoCard(String(1008594962303000 + n))),
@@ -298,18 +298,22 @@ describe("the button on a story", () => {
   });
 });
 
-describe("the button keeps to public stories", () => {
-  test("friends, friends and connections or a custom audience answer private, even when the visitor sees the story", async () => {
+describe("the button brings every story the page carries, whatever its audience", () => {
+  test("stories for friends, friends and connections or a custom list come back like public ones", async () => {
     for (const audience of ["FRIENDS", "FRIENDS_AND_CONNECTIONS", "CUSTOM", "SOMETHING_NEW"]) {
       const { handOver } = await press({
         pathname: `/stories/${BUCKET}/${card("1829948501285239")}/`,
-        buckets: [bucket(BUCKET, [videoCard("1829948501285239")], audience)],
+        buckets: [bucket(BUCKET, [videoCard("1829948501285239", { bucket: { audience_mode: audience, id: BUCKET } })], audience)],
       });
-      expect(handOver, audience).toEqual({ status: "error", error: "private" });
+      expect(handOver, audience).toMatchObject({
+        status: "stories",
+        owner: BUCKET,
+        stories: [{ type: "video", url: hd("1829948501285239"), id: card("1829948501285239") }],
+      });
     }
   });
 
-  test("a Close Friends or subscribers-only card, or one with its own audience, answers private; a bucket keeps the others", async () => {
+  test("Close Friends, subscribers-only cards and cards with their own audience come back, alone or with the whole bucket", async () => {
     const cards = [
       videoCard("1", { story_audience_mode: "CLOSE_FRIENDS" }),
       videoCard("2", { story_audience_mode: "SUBSCRIBERS" }),
@@ -319,11 +323,13 @@ describe("the button keeps to public stories", () => {
       photoCard("6"),
     ];
     for (const n of ["1", "2", "3", "4"]) {
-      const { handOver } = await press({ pathname: `/stories/${BUCKET}/${card(n)}/`, buckets: [bucket(BUCKET, cards)] });
-      expect(handOver, n).toEqual({ status: "error", error: "private" });
+      const { handOver } = await press({ pathname: `/stories/${BUCKET}/${card(n)}/`, buckets: [bucket(BUCKET, cards, "FRIENDS")] });
+      expect(handOver, n).toMatchObject({ status: "stories", stories: [{ type: "video", url: hd(n), id: card(n) }] });
     }
-    const all = await press({ pathname: `/stories/${BUCKET}/`, buckets: [bucket(BUCKET, cards)] });
-    expect(all.handOver?.status === "stories" && all.handOver.stories.map((s) => s.id)).toEqual([card("5"), card("6")]);
+    const all = await press({ pathname: `/stories/${BUCKET}/`, buckets: [bucket(BUCKET, cards, "CUSTOM")] });
+    expect(all.handOver?.status === "stories" && all.handOver.stories.map((s) => s.id)).toEqual(
+      ["1", "2", "3", "4", "5", "6"].map(card),
+    );
   });
 });
 
@@ -339,7 +345,9 @@ describe("the button's errors", () => {
       },
     });
     expect(errorPage.handOver).toEqual({ status: "error", error: "gone" });
-    const empty = await press({ pathname: `/stories/${OTHER_BUCKET}/`, buckets: [NBA] });
+    const elsewhere = await press({ pathname: `/stories/${OTHER_BUCKET}/`, buckets: [NBA] });
+    expect(elsewhere.handOver).toEqual({ status: "error", error: "gone" });
+    const empty = await press({ pathname: `/stories/${BUCKET}/`, buckets: [bucket(BUCKET, [])] });
     expect(empty.handOver).toEqual({ status: "error", error: "gone" });
   });
 

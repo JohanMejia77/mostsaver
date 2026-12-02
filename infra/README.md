@@ -422,7 +422,10 @@ MostSaver que las de Instagram (`src/lib/story-button/facebook.ts`): en
 facebook.com toma la historia que está en pantalla, pide su página con la
 sesión del visitante, la lee del JSON de la propia página y vuelve a la
 herramienta con los enlaces del CDN de Facebook, que se descargan
-directamente con `&dl=1`. Solo entrega historias públicas. El servidor no
+directamente con `&dl=1`. ~~Solo entrega historias públicas.~~ Desde el 1 de
+diciembre de 2026 entrega, en las dos redes, toda historia que la cuenta del
+visitante puede ver, también las privadas
+(`docs/superpowers/specs/2026-12-01-historias-privadas-design.md`). El servidor no
 recibe la sesión ni los enlaces, y ningún servicio de esta pila interviene:
 `/api/resolve` responde `login_required`. En el teléfono hace falta el sitio
 de escritorio del navegador, porque el sitio de Facebook para teléfonos no

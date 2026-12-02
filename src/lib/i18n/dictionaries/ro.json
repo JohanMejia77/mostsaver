@@ -50,7 +50,7 @@
       },
       {
         "q": "Pot descărca orice vreau?",
-        "a": "Doar conținut public, iar tu răspunzi de felul în care îl folosești. Respectă drepturile autorilor și cere permisiunea înainte să republici."
+        "a": "Conținut public și, cu butonul MostSaver, poveștile de pe Instagram și Facebook pe care contul tău le poate vedea deja. Tu răspunzi de felul în care le folosești: respectă drepturile și intimitatea autorilor și cere permisiunea înainte să republici."
       }
     ],
     "subline": "Videoclipuri, poze și reels de pe {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Fără cont",
-        "body": "Doar conținut public. MostSaver nu îți cere niciodată parola și nu primește niciodată sesiunea ta."
+        "body": "MostSaver nu îți cere niciodată parola și nu primește niciodată sesiunea ta, nici pentru povești."
       },
       {
         "title": "Nimic păstrat",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Descărcare de pe Instagram",
-      "hubLead": "Poze, carusele întregi, reels și povești din conturi publice. Alege ce vrei să păstrezi.",
+      "hubLead": "Poze, carusele și reels din conturi publice, plus poveștile pe care le vezi, și private. Alege ce vrei să păstrezi.",
       "metaTitle": "Descărcare Instagram: poze și reels | MostSaver",
-      "metaDescription": "Instrumente MostSaver pentru Instagram: poze și carusele întregi sau parțial, reels ca MP4 cu sunet și povești publice cu butonul MostSaver. Gratuit."
+      "metaDescription": "Instrumente MostSaver pentru Instagram: poze și carusele întregi sau parțial, reels ca MP4 cu sunet și povești, inclusiv din conturi private urmărite."
     },
     "facebook": {
       "hubTitle": "Descărcare de pe Facebook",
-      "hubLead": "Videoclipuri și reels publice, plus poveștile pe care paginile și profilurile le distribuie public, în formatele oferite de Facebook.",
+      "hubLead": "Videoclipuri și reels publice, plus poveștile pe care le vede contul tău, inclusiv ale prietenilor, în formatele oferite de Facebook.",
       "metaTitle": "Descărcare Facebook: video, reels și povești | MostSaver",
-      "metaDescription": "Instrumente MostSaver pentru Facebook: videoclipuri și reels publice ca MP4, în HD când există, și povești publice cu butonul MostSaver. Gratuit."
+      "metaDescription": "Instrumente MostSaver pentru Facebook: videoclipuri și reels publice ca MP4, în HD când există, și povești, inclusiv ale prietenilor, cu butonul MostSaver."
     },
     "x": {
       "hubTitle": "Descărcare de pe X (Twitter)",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Povești",
       "navName": "Povești Facebook",
-      "cardBlurb": "Povești publice, înainte să expire",
+      "cardBlurb": "Povești pe care le vezi, și ale prietenilor",
       "metaTitle": "Descarcă povești Facebook | MostSaver",
-      "metaDescription": "Salvează povești publice ale paginilor și profilurilor de pe Facebook cu butonul MostSaver: video HD cu sunet sau poza întreagă, direct în browser.",
+      "metaDescription": "Salvează povești ale paginilor, profilurilor și prietenilor de pe Facebook cu butonul MostSaver: video HD cu sunet sau poza întreagă, direct în browser.",
       "h1": "Descarcă povești de pe Facebook",
-      "lead": "Salvează o poveste publică de pe Facebook, a unei pagini sau a unui profil, ca video cu sunet sau ca poză. Butonul MostSaver o preia în browserul tău, unde ai deja sesiunea de Facebook deschisă.",
+      "lead": "Salvează o poveste de pe Facebook pe care o poți vedea, a unei pagini, a unui profil sau a unui prieten, ca video cu sunet sau poză. Butonul MostSaver o preia în browserul tău conectat.",
       "steps": [
         "Pune butonul MostSaver în bara de marcaje; pe telefon, salvează în schimb codul lui ca marcaj.",
         "Conectează-te pe facebook.com, deschide povestea și folosește butonul cât rulează.",
         "Înapoi pe MostSaver, descarcă videoclipul sau poza din poveste."
       ],
       "supports": [
-        "Povești publice ale paginilor și profilurilor, cât timp sunt publicate",
+        "Povești pe care contul tău le poate vedea, cât timp sunt publicate: publice sau pentru prieteni, liste personalizate, prieteni apropiați ori abonați",
         "Povești video în HD cu sunet și povești foto la dimensiune completă",
         "Computere și browsere de telefon cu versiunea pentru desktop activată"
       ],
       "limits": [
-        "Povești pentru prieteni, liste personalizate, prieteni apropiați sau abonați",
+        "Povești pe care autorul nu le-a distribuit contului tău",
         "Povești doar cu text și povești mai vechi de 24 de ore",
         "Aplicația Facebook și site-ul Facebook pentru telefon"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Ce povești de pe Facebook pot descărca?",
-          "a": "Doar pe cele pe care autorul le-a distribuit ca publice, cu un glob lângă oră. Poveștile pentru prieteni, liste personalizate, prieteni apropiați sau abonați rămân private, chiar dacă le poți vedea."
+          "a": "Toate cele pe care contul tău le poate vedea: cele publice, cu un glob lângă oră, și cele pe care autorul le-a distribuit prietenilor, unei liste personalizate, prietenilor apropiați sau abonaților. Butonul lucrează cu propria ta sesiune, așa că nu aduce niciodată o poveste pe care Facebook nu ți-o arată. Dacă nu e publică, ți-a fost distribuită ție: nu o republica și nu o da mai departe fără permisiunea autorului."
         },
         {
           "q": "Voi apărea printre cei care au văzut povestea?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Povești",
       "navName": "Povești Instagram",
-      "cardBlurb": "Povești publice, poză sau video",
+      "cardBlurb": "Povești pe care le vezi, și din conturi private",
       "metaTitle": "Descarcă povești Instagram | MostSaver",
-      "metaDescription": "Salvează povești publice de pe Instagram ca video sau poză cu butonul MostSaver. Merge în browserul tău, cu sesiunea ta, și nu-ți vede niciodată parola.",
+      "metaDescription": "Salvează povești de pe Instagram ca video sau poză, inclusiv din conturi private pe care le urmărești, cu butonul MostSaver. Folosește sesiunea ta, nu parola.",
       "h1": "Descarcă povești de pe Instagram",
-      "lead": "Salvează o poveste dintr-un cont public de Instagram, video sau poză, cu butonul MostSaver. Citește povestea în propriul tău browser, unde ai deja sesiunea de Instagram deschisă.",
+      "lead": "Salvează poveștile de pe Instagram pe care le vezi, și din conturi private sau pentru Prieteni apropiați, ca video sau poză. Butonul MostSaver le citește în browserul tău conectat.",
       "steps": [
         "Salvează butonul MostSaver în marcaje: trage-l în bara de marcaje sau, pe telefon, copiază-i codul într-un marcaj.",
         "Deschide povestea pe instagram.com, cu sesiunea deschisă, și deschide marcajul MostSaver.",
         "MostSaver se deschide cu povestea gata: descarcă videoclipul sau poza."
       ],
       "supports": [
-        "Povești din conturi publice care sunt încă publicate",
+        "Povești pe care contul tău le poate vedea, cât timp sunt publicate: din conturi publice, din conturi private pe care le urmărești și pentru Prieteni apropiați",
         "Povești video și foto, la cea mai mare dimensiune oferită de Instagram",
         "Orice browser în care te poți conecta la instagram.com, pe computer sau pe telefon"
       ],
       "limits": [
-        "Povești din conturi private sau pentru Prieteni apropiați",
+        "Povești pe care contul tău nu le poate vedea, cum sunt cele din conturi private pe care nu le urmărești",
         "Evidențieri și povești expirate",
         "Aplicația Instagram: deschide povestea în browser"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Pot descărca povești pentru Prieteni apropiați sau din conturi private?",
-          "a": "Nu. Chiar dacă le poți vedea, nu sunt publice, așa că butonul nu le descarcă."
+          "a": "Da, dacă le poate vedea contul tău: poveștile din conturi private pe care le urmărești și cele pentru Prieteni apropiați în care ai fost inclus. Butonul folosește propria ta sesiune, așa că nu aduce niciodată o poveste pe care contul tău nu o poate vedea. Ți-au fost distribuite ție: nu le republica și nu le da mai departe fără permisiunea autorului."
         },
         {
           "q": "Va ști autorul că i-am văzut povestea?",
@@ -560,10 +560,11 @@
       "openStory": "Deschide povestea pe Instagram",
       "errors": {
         "signed_out": "Instagram nu găsește sesiunea ta. Conectează-te pe instagram.com în acest browser și folosește din nou butonul pe poveste.",
-        "private": "Povestea e dintr-un cont privat sau doar pentru Prieteni apropiați. MostSaver descarcă doar povești publice.",
+        "private": "Contul tău nu poate vedea poveștile acestui cont: e privat și nu îl urmărești, sau autorul ți le ascunde.",
         "gone": "Povestea nu mai e publicată: poate a expirat sau a fost ștearsă.",
         "not_story": "Folosește butonul cu o poveste deschisă pe instagram.com.",
-        "failed": "Instagram nu a răspuns cum ne așteptam. Folosește din nou butonul pe poveste peste câteva clipe."
+        "failed": "Instagram nu a răspuns cum ne așteptam. Folosește din nou butonul pe poveste peste câteva clipe.",
+        "outdated": "Marcajul tău MostSaver e o versiune mai veche, care aducea doar povești publice. Salvează din nou butonul de pe această pagină, în locul celui vechi, și deschide-l iar pe poveste."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Deschide povestea pe Facebook",
       "errors": {
         "signed_out": "Facebook nu găsește sesiunea ta. Conectează-te pe facebook.com în acest browser și folosește din nou butonul pe poveste.",
-        "private": "Povestea nu e publică: autorul a distribuit-o prietenilor, unei liste personalizate, prietenilor apropiați sau abonaților. MostSaver descarcă doar povești publice.",
         "gone": "Povestea nu mai e acolo: poate i-au trecut cele 24 de ore sau a fost ștearsă.",
         "not_story": "Folosește butonul cu o poveste deschisă pe facebook.com.",
         "no_media": "Povestea conține doar text, așa că nu există poză sau video de descărcat.",
         "desktop_site": "Facebook a deschis site-ul pentru telefon, care nu conține povestea. Activează versiunea pentru desktop din meniul browserului și folosește din nou butonul pe poveste.",
-        "failed": "Facebook nu a răspuns cum ne așteptam. Folosește din nou butonul pe poveste peste câteva clipe."
+        "failed": "Facebook nu a răspuns cum ne așteptam. Folosește din nou butonul pe poveste peste câteva clipe.",
+        "outdated": "Marcajul tău MostSaver e o versiune mai veche, care aducea doar povești publice. Salvează din nou butonul de pe această pagină, în locul celui vechi, și deschide-l iar pe poveste."
       }
     }
   },
   "legal": {
-    "updated": "Ultima actualizare: 24 noiembrie 2026",
+    "updated": "Ultima actualizare: 1 decembrie 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Termeni de utilizare",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Ce face MostSaver",
-          "body": "MostSaver găsește fișierul din spatele unui link public de pe TikTok, Instagram, Facebook sau X și te lasă să-l descarci. Nu găzduiește, nu stochează și nu publică conținut."
+          "body": "MostSaver găsește fișierul din spatele unui link public de pe TikTok, Instagram, Facebook sau X și te lasă să-l descarci. Cu butonul MostSaver preia și poveștile de pe Instagram și Facebook pe care contul tău le poate vedea, în propriul tău browser. Nu găzduiește, nu stochează și nu publică conținut."
         },
         {
           "title": "Responsabilitatea ta",
-          "body": "Poți descărca doar conținut public și răspunzi de felul în care îl folosești. Multe videoclipuri și poze sunt protejate de drepturi de autor: păstrează-le pentru uz personal și cere acordul autorului înainte să le republici."
+          "body": "Tu răspunzi de felul în care folosești ce descarci. Multe videoclipuri și poze sunt protejate de drepturi de autor: păstrează-le pentru uz personal și cere acordul autorului înainte să le republici. Poveștile care nu sunt publice ți-au fost distribuite ție: nu le republica și nu le da mai departe fără permisiunea autorului."
         },
         {
           "title": "Nicio afiliere",
@@ -658,6 +659,6 @@
     "privacy": "Confidențialitate",
     "copyright": "© {year} MostSaver",
     "trademarks": "Numele și siglele produselor sunt mărci ale proprietarilor lor.",
-    "disclaimer": "MostSaver nu este afiliat cu TikTok, Instagram, Facebook sau X. Descarcă doar conținut public și respectă drepturile autorilor."
+    "disclaimer": "MostSaver nu este afiliat cu TikTok, Instagram, Facebook sau X. Respectă drepturile și intimitatea celor al căror conținut îl descarci."
   }
 }

@@ -220,29 +220,36 @@ describe("the button on a story", () => {
   });
 });
 
-describe("the button keeps to public stories", () => {
-  test("a private account answers private, even when the visitor follows it", async () => {
+describe("the button brings what the visitor's account can see", () => {
+  test("a private account the visitor follows comes back like a public one", async () => {
     const { handOver } = await press({
       pathname: "/stories/someone/3489000000000000001/",
-      graphql: graphql([videoItem("3489000000000000001")], { is_private: true }),
+      graphql: graphql([videoItem("3489000000000000001")], { username: "someone", is_private: true }),
     });
-    expect(handOver).toEqual({ status: "error", error: "private" });
+    expect(handOver).toMatchObject({
+      status: "stories",
+      owner: "someone",
+      stories: [{ type: "video", url: `${CDN}/o1/v/t2/f2/m86/large-3489000000000000001.mp4?_nc_ht=x&oh=sig`, id: "3489000000000000001" }],
+    });
   });
 
-  test("an author the visitor cannot see answers private", async () => {
+  test("a Close Friends story comes back on its own, and with the rest of the reel", async () => {
+    const items = [videoItem("3489000000000000001", { audience: "besties" }), photoItem("3489000000000000002")];
+    const one = await press({ pathname: "/stories/natgeo/3489000000000000001/", graphql: graphql(items) });
+    expect(one.handOver?.status === "stories" && one.handOver.stories.map((s) => s.id)).toEqual(["3489000000000000001"]);
+    const all = await press({ pathname: "/stories/natgeo/", graphql: graphql(items, { is_private: true }) });
+    expect(all.handOver?.status === "stories" && all.handOver.stories.map((s) => s.id)).toEqual([
+      "3489000000000000001",
+      "3489000000000000002",
+    ]);
+  });
+
+  test("an author whose stories the visitor's account cannot see answers private", async () => {
     const { handOver } = await press({
       pathname: "/stories/someone/",
       graphql: graphql(null, {}, [{ author_id: OWNER, reason: "PRIVATE" }]),
     });
     expect(handOver).toEqual({ status: "error", error: "private" });
-  });
-
-  test("a Close Friends story answers private; from the whole reel only the others come back", async () => {
-    const items = [videoItem("3489000000000000001", { audience: "besties" }), photoItem("3489000000000000002")];
-    const one = await press({ pathname: "/stories/natgeo/3489000000000000001/", graphql: graphql(items) });
-    expect(one.handOver).toEqual({ status: "error", error: "private" });
-    const all = await press({ pathname: "/stories/natgeo/", graphql: graphql(items) });
-    expect(all.handOver?.status === "stories" && all.handOver.stories.map((s) => s.id)).toEqual(["3489000000000000002"]);
   });
 });
 

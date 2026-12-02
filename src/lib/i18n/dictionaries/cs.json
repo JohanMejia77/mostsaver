@@ -50,7 +50,7 @@
       },
       {
         "q": "Můžu stáhnout cokoli chci?",
-        "a": "Jen veřejný obsah a za jeho použití odpovídáte vy. Respektujte práva autorů a před dalším zveřejněním je požádejte o svolení."
+        "a": "Veřejný obsah a s tlačítkem MostSaver také příběhy z Instagramu a Facebooku, které váš účet už vidí. Za jejich použití odpovídáte vy: respektujte práva a soukromí autorů a před dalším zveřejněním je požádejte o svolení."
       }
     ],
     "subline": "Videa, fotky a reels z {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Bez účtu",
-        "body": "Jen veřejný obsah. MostSaver po vás nikdy nechce heslo a nikdy nedostane vaše přihlášení."
+        "body": "MostSaver po vás nikdy nechce heslo a nikdy nedostane vaše přihlášení, ani kvůli příběhům."
       },
       {
         "title": "Nic neuchováváme",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Stahování z Instagramu",
-      "hubLead": "Fotky, celé karusely, reels a příběhy z veřejných účtů. Vyberte, co si chcete nechat.",
+      "hubLead": "Fotky, karusely a reels z veřejných účtů a příběhy, které vidíte, i soukromé. Vyberte, co si chcete nechat.",
       "metaTitle": "Stahování z Instagramu: fotky a reels | MostSaver",
-      "metaDescription": "Nástroje MostSaver pro Instagram: fotky a karusely celé nebo po částech, reels jako MP4 se zvukem a veřejné příběhy s tlačítkem MostSaver. Zdarma."
+      "metaDescription": "Nástroje MostSaver pro Instagram: fotky a karusely celé nebo po částech, reels jako MP4 se zvukem a příběhy, i ze soukromých účtů, které sledujete. Zdarma."
     },
     "facebook": {
       "hubTitle": "Stahování z Facebooku",
-      "hubLead": "Veřejná videa a reels a také příběhy, které stránky a profily sdílejí veřejně, ve formátech, které Facebook poskytuje.",
+      "hubLead": "Veřejná videa a reels a také příběhy, které váš účet vidí, i ty od vašich přátel, ve formátech, které Facebook poskytuje.",
       "metaTitle": "Stahování z Facebooku: videa, reels a příběhy | MostSaver",
-      "metaDescription": "Nástroje MostSaver pro Facebook: veřejná videa a reels jako MP4, v HD, pokud existuje, a veřejné příběhy s tlačítkem MostSaver. Zdarma a bez aplikace."
+      "metaDescription": "Nástroje MostSaver pro Facebook: veřejná videa a reels jako MP4, v HD, pokud existuje, a příběhy, i ty od přátel, s tlačítkem MostSaver. Zdarma a bez aplikace."
     },
     "x": {
       "hubTitle": "Stahování z X (Twitteru)",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Příběhy",
       "navName": "Příběhy z Facebooku",
-      "cardBlurb": "Veřejné příběhy, než vyprší",
+      "cardBlurb": "Příběhy, které vidíte, i od přátel",
       "metaTitle": "Stáhnout příběh z Facebooku | MostSaver",
-      "metaDescription": "Ukládejte veřejné příběhy stránek a profilů z Facebooku tlačítkem MostSaver: HD video se zvukem nebo celou fotku, přímo ve vašem prohlížeči.",
+      "metaDescription": "Ukládejte příběhy stránek, profilů a přátel z Facebooku tlačítkem MostSaver: HD video se zvukem nebo celou fotku, přímo ve vašem prohlížeči.",
       "h1": "Stahujte příběhy z Facebooku",
-      "lead": "Uložte si veřejný příběh z Facebooku, od stránky nebo profilu, jako video se zvukem nebo fotku. Tlačítko MostSaver si ho vezme ve vašem prohlížeči, kde jste k Facebooku už přihlášeni.",
+      "lead": "Uložte si příběh z Facebooku, který vidíte, od stránky, profilu nebo přítele, jako video se zvukem nebo fotku. Tlačítko MostSaver si ho vezme ve vašem přihlášeném prohlížeči.",
       "steps": [
         "Dejte si tlačítko MostSaver na lištu záložek; na telefonu si místo toho uložte jeho kód jako záložku.",
         "Přihlaste se na facebook.com, otevřete příběh a použijte tlačítko, zatímco běží.",
         "Zpátky na MostSaver stáhněte video nebo fotku z příběhu."
       ],
       "supports": [
-        "Veřejné příběhy stránek a profilů, dokud jsou zveřejněné",
+        "Příběhy, které váš účet vidí, dokud jsou zveřejněné: veřejné nebo pro přátele, vlastní seznamy, blízké přátele či odběratele",
         "Video příběhy v HD se zvukem a foto příběhy v plné velikosti",
         "Počítače a prohlížeče v telefonu se zapnutou verzí pro počítač"
       ],
       "limits": [
-        "Příběhy pro přátele, vlastní seznamy, blízké přátele nebo odběratele",
+        "Příběhy, které autor s vaším účtem nesdílel",
         "Příběhy jen s textem a příběhy starší než 24 hodin",
         "Aplikace Facebook a mobilní web Facebooku"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Které příběhy z Facebooku můžu stáhnout?",
-          "a": "Jen ty, které autor sdílel jako veřejné, s ikonou zeměkoule vedle času. Příběhy pro přátele, vlastní seznamy, blízké přátele nebo odběratele zůstávají soukromé, i když je můžete sledovat."
+          "a": "Všechny, které váš účet vidí: veřejné, s ikonou zeměkoule vedle času, i ty, které autor sdílel s přáteli, vlastním seznamem, blízkými přáteli nebo odběrateli. Tlačítko pracuje s vaším vlastním přihlášením, takže nikdy nepřinese příběh, který vám Facebook neukazuje. Pokud veřejný není, sdíleli ho s vámi: nezveřejňujte ho znovu a nepředávejte ho dál bez svolení autora."
         },
         {
           "q": "Objevím se mezi diváky příběhu?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Příběhy",
       "navName": "Příběhy z Instagramu",
-      "cardBlurb": "Veřejné příběhy, fotka nebo video",
+      "cardBlurb": "Příběhy, které vidíte, i ze soukromých účtů",
       "metaTitle": "Stáhnout příběh z Instagramu | MostSaver",
-      "metaDescription": "Ukládejte veřejné příběhy z Instagramu jako video nebo fotku tlačítkem MostSaver. Funguje ve vašem přihlášeném prohlížeči a nikdy nevidí vaše heslo.",
+      "metaDescription": "Ukládejte příběhy z Instagramu jako video nebo fotku, i ze soukromých účtů, které sledujete, tlačítkem MostSaver. Použije vaše přihlášení, heslo nikdy nevidí.",
       "h1": "Stahujte příběhy z Instagramu",
-      "lead": "Uložte si příběh z veřejného účtu na Instagramu, video nebo fotku, tlačítkem MostSaver. Přečte příběh ve vašem vlastním prohlížeči, kde jste k Instagramu přihlášeni.",
+      "lead": "Ukládejte příběhy z Instagramu, které vidíte, i ze soukromých účtů a pro Blízké přátele, jako video nebo fotku. Tlačítko MostSaver je přečte ve vašem přihlášeném prohlížeči.",
       "steps": [
         "Uložte si tlačítko MostSaver do záložek: přetáhněte ho na lištu záložek, nebo na telefonu zkopírujte jeho kód do záložky.",
         "Otevřete příběh na instagram.com, kde jste přihlášeni, a otevřete záložku MostSaver.",
         "MostSaver se otevře s připraveným příběhem: stáhněte video nebo fotku."
       ],
       "supports": [
-        "Příběhy z veřejných účtů, které jsou stále zveřejněné",
+        "Příběhy, které váš účet vidí, dokud jsou zveřejněné: z veřejných účtů, ze soukromých účtů, které sledujete, a pro Blízké přátele",
         "Video i foto příběhy v největší velikosti, kterou Instagram nabízí",
         "Jakýkoli prohlížeč, ve kterém se přihlásíte na instagram.com, na počítači i na telefonu"
       ],
       "limits": [
-        "Příběhy ze soukromých účtů nebo pro Blízké přátele",
+        "Příběhy, které váš účet nevidí, třeba ze soukromých účtů, které nesledujete",
         "Výběry a vypršené příběhy",
         "Aplikace Instagram: otevřete příběh raději v prohlížeči"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Můžu stáhnout příběhy pro Blízké přátele nebo ze soukromých účtů?",
-          "a": "Ne. I když je vidíte, nejsou veřejné, takže je tlačítko nestáhne."
+          "a": "Ano, pokud je váš účet vidí: příběhy soukromých účtů, které sledujete, a příběhy pro Blízké přátele, do kterých vás přidali. Tlačítko používá vaše vlastní přihlášení, takže nikdy nepřinese příběh, který váš účet nevidí. Sdíleli je s vámi: nezveřejňujte je znovu a nepředávejte je dál bez svolení autora."
         },
         {
           "q": "Uvidí mě autor mezi diváky příběhu?",
@@ -560,10 +560,11 @@
       "openStory": "Otevřít tento příběh na Instagramu",
       "errors": {
         "signed_out": "Instagram nevidí vaše přihlášení. Přihlaste se na instagram.com v tomto prohlížeči a znovu použijte tlačítko na příběhu.",
-        "private": "Ten příběh je ze soukromého účtu nebo jen pro Blízké přátele. MostSaver stahuje jen veřejné příběhy.",
+        "private": "Váš účet nevidí příběhy tohoto účtu: je soukromý a nesledujete ho, nebo před vámi autor příběhy skrývá.",
         "gone": "Ten příběh už není zveřejněný: možná vypršel nebo byl smazán.",
         "not_story": "Použijte tlačítko, když máte na instagram.com otevřený příběh.",
-        "failed": "Instagram neodpověděl podle očekávání. Za chvíli znovu použijte tlačítko na příběhu."
+        "failed": "Instagram neodpověděl podle očekávání. Za chvíli znovu použijte tlačítko na příběhu.",
+        "outdated": "Vaše záložka MostSaver je starší verze, která přinášela jen veřejné příběhy. Uložte tlačítko znovu z této stránky místo starého a otevřete ho na příběhu ještě jednou."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Otevřít tento příběh na Facebooku",
       "errors": {
         "signed_out": "Facebook nevidí vaše přihlášení. Přihlaste se na facebook.com v tomto prohlížeči a znovu použijte tlačítko na příběhu.",
-        "private": "Ten příběh není veřejný: autor ho sdílel s přáteli, vlastním seznamem, blízkými přáteli nebo odběrateli. MostSaver stahuje jen veřejné příběhy.",
         "gone": "Ten příběh už tu není: možná uplynulo jeho 24 hodin, nebo byl smazán.",
         "not_story": "Použijte tlačítko, když máte na facebook.com otevřený příběh.",
         "no_media": "Ten příběh obsahuje jen text, takže v něm není žádná fotka ani video ke stažení.",
         "desktop_site": "Facebook otevřel svůj mobilní web, který příběh neobsahuje. V nabídce prohlížeče zapněte verzi pro počítač a znovu použijte tlačítko na příběhu.",
-        "failed": "Facebook neodpověděl podle očekávání. Za chvíli znovu použijte tlačítko na příběhu."
+        "failed": "Facebook neodpověděl podle očekávání. Za chvíli znovu použijte tlačítko na příběhu.",
+        "outdated": "Vaše záložka MostSaver je starší verze, která přinášela jen veřejné příběhy. Uložte tlačítko znovu z této stránky místo starého a otevřete ho na příběhu ještě jednou."
       }
     }
   },
   "legal": {
-    "updated": "Naposledy aktualizováno: 24. listopadu 2026",
+    "updated": "Naposledy aktualizováno: 1. prosince 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Podmínky užívání",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Co MostSaver dělá",
-          "body": "MostSaver najde soubor za veřejným odkazem z TikToku, Instagramu, Facebooku nebo X a umožní vám ho stáhnout. Obsah nehostuje, neukládá ani nezveřejňuje."
+          "body": "MostSaver najde soubor za veřejným odkazem z TikToku, Instagramu, Facebooku nebo X a umožní vám ho stáhnout. S tlačítkem MostSaver vezme i příběhy z Instagramu a Facebooku, které váš účet vidí, ve vašem vlastním prohlížeči. Obsah nehostuje, neukládá ani nezveřejňuje."
         },
         {
           "title": "Vaše odpovědnost",
-          "body": "Stahovat můžete jen veřejný obsah a za jeho použití odpovídáte vy. Mnoho videí a fotek chrání autorské právo: ponechte si je pro osobní potřebu a před dalším zveřejněním požádejte autora."
+          "body": "Za použití toho, co stáhnete, odpovídáte vy. Mnoho videí a fotek chrání autorské právo: ponechte si je pro osobní potřebu a před dalším zveřejněním požádejte autora. Příběhy, které nejsou veřejné, sdíleli s vámi: nezveřejňujte je znovu a nepředávejte je dál bez svolení autora."
         },
         {
           "title": "Žádné propojení",
@@ -658,6 +659,6 @@
     "privacy": "Soukromí",
     "copyright": "© {year} MostSaver",
     "trademarks": "Názvy a loga produktů jsou ochranné známky jejich vlastníků.",
-    "disclaimer": "MostSaver není spojen s TikTokem, Instagramem, Facebookem ani X. Stahujte jen veřejný obsah a respektujte práva jeho autorů."
+    "disclaimer": "MostSaver není spojen s TikTokem, Instagramem, Facebookem ani X. Respektujte práva a soukromí lidí, jejichž obsah stahujete."
   }
 }

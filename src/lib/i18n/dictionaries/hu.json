@@ -50,7 +50,7 @@
       },
       {
         "q": "Bármit letölthetek?",
-        "a": "Csak nyilvános tartalmat, és a felhasználásáért te felelsz. Tiszteld a szerzők jogait, és kérj engedélyt, mielőtt újra közzéteszed."
+        "a": "Nyilvános tartalmat, a MostSaver gombbal pedig azokat az Instagram- és Facebook-történeteket is, amelyeket a fiókod már lát. A felhasználásukért te felelsz: tiszteld a szerzők jogait és magánszféráját, és kérj engedélyt, mielőtt újra közzéteszed."
       }
     ],
     "subline": "Videók, fotók és reelsek innen: {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Fiók nélkül",
-        "body": "Csak nyilvános tartalom. A MostSaver soha nem kéri a jelszavadat, és soha nem kapja meg a munkamenetedet."
+        "body": "A MostSaver soha nem kéri a jelszavadat, és soha nem kapja meg a munkamenetedet, a történetekhez sem."
       },
       {
         "title": "Semmit nem őrzünk",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Instagram-letöltők",
-      "hubLead": "Fotók, teljes körhinták, reelsek és történetek nyilvános fiókokból. Válaszd ki, mit szeretnél megtartani.",
+      "hubLead": "Fotók, körhinták és reelsek nyilvános fiókokból, valamint a látott történetek, privátak is. Válaszd ki, mit tartasz meg.",
       "metaTitle": "Instagram-letöltő: fotók és reelsek | MostSaver",
-      "metaDescription": "A MostSaver Instagram-eszközei: fotók és körhinták egészben vagy részben, reelsek MP4-ben hanggal és nyilvános történetek a MostSaver gombbal. Ingyen."
+      "metaDescription": "A MostSaver Instagram-eszközei: fotók és körhinták egészben vagy részben, reelsek MP4-ben hanggal és történetek, a követett privát fiókokból is. Ingyen."
     },
     "facebook": {
       "hubTitle": "Facebook-letöltők",
-      "hubLead": "Nyilvános videók és reelsek, valamint az oldalak és profilok nyilvánosan megosztott történetei, abban a formátumban, ahogy a Facebook adja.",
+      "hubLead": "Nyilvános videók és reelsek, valamint a fiókod által látott történetek, a barátaidéi is, abban a formátumban, ahogy a Facebook adja.",
       "metaTitle": "Facebook-letöltő: videók, reelsek, történetek | MostSaver",
-      "metaDescription": "A MostSaver Facebook-eszközei: nyilvános videók és reelsek MP4-ben, HD-ben, ha van, és nyilvános történetek a MostSaver gombbal. Ingyen, app nélkül."
+      "metaDescription": "A MostSaver Facebook-eszközei: nyilvános videók és reelsek MP4-ben, HD-ben, ha van, és történetek, a barátaidéi is, a MostSaver gombbal. Ingyen, app nélkül."
     },
     "x": {
       "hubTitle": "X (Twitter) letöltők",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Történetek",
       "navName": "Facebook-történetek",
-      "cardBlurb": "Nyilvános történetek, mielőtt lejárnak",
+      "cardBlurb": "Az általad látott történetek, a barátaidéi is",
       "metaTitle": "Facebook-történet letöltése | MostSaver",
-      "metaDescription": "Mentsd el oldalak és profilok nyilvános Facebook-történeteit a MostSaver gombbal: HD videó hanggal vagy a teljes fotó, egyenesen a böngésződből.",
+      "metaDescription": "Mentsd el oldalak, profilok és barátok Facebook-történeteit a MostSaver gombbal: HD videó hanggal vagy a teljes fotó, egyenesen a böngésződből.",
       "h1": "Facebook-történetek letöltése",
-      "lead": "Ments el egy nyilvános Facebook-történetet egy oldaltól vagy profiltól, hangos videóként vagy fotóként. A MostSaver gomb a böngésződben veszi át, ahol már be vagy jelentkezve a Facebookra.",
+      "lead": "Ments el egy látott Facebook-történetet oldaltól, profiltól vagy baráttól, hangos videóként vagy fotóként. A MostSaver gomb a böngésződben veszi át, ahol be vagy jelentkezve.",
       "steps": [
         "Tedd a MostSaver gombot a könyvjelzősávra; telefonon inkább a kódját mentsd el könyvjelzőként.",
         "Jelentkezz be a facebook.com-on, nyisd meg a történetet, és használd a gombot, amíg megy.",
         "A MostSaveren töltsd le a történet videóját vagy fotóját."
       ],
       "supports": [
-        "Oldalak és profilok nyilvános történetei, amíg elérhetők",
+        "A fiókod által látott történetek, amíg elérhetők: nyilvánosak, vagy barátoknak, egyéni listáknak, közeli barátoknak, előfizetőknek szólók",
         "Videós történetek HD-ben, hanggal, és fotós történetek teljes méretben",
         "Számítógépek, valamint telefonos böngészők bekapcsolt asztali nézettel"
       ],
       "limits": [
-        "Barátoknak, egyéni listáknak, közeli barátoknak vagy előfizetőknek szóló történetek",
+        "Történetek, amelyeket a szerzőjük nem osztott meg a fiókoddal",
         "Csak szöveges és 24 óránál régebbi történetek",
         "A Facebook app és a Facebook telefonos oldala"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Mely Facebook-történeteket tölthetem le?",
-          "a": "Csak azokat, amelyeket a szerzőjük nyilvánosan osztott meg, ezeknél földgömb látszik az időpont mellett. A barátoknak, egyéni listáknak, közeli barátoknak vagy előfizetőknek szóló történetek privátak maradnak, akkor is, ha te megnézheted őket."
+          "a": "Mindet, amelyet a fiókod lát: a nyilvánosakat, amelyeknél földgömb látszik az időpont mellett, és azokat, amelyeket a szerzőjük barátokkal, egyéni listával, közeli barátokkal vagy előfizetőkkel osztott meg. A gomb a saját munkamenetedet használja, így soha nem hoz olyan történetet, amelyet a Facebook nem mutat neked. Ha nem nyilvános, veled osztották meg: ne tedd közzé újra, és ne add tovább a szerzője engedélye nélkül."
         },
         {
           "q": "Megjelenek a történet nézői között?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Történetek",
       "navName": "Instagram-történetek",
-      "cardBlurb": "Nyilvános történetek, fotó vagy videó",
+      "cardBlurb": "Az általad látott történetek, privát fiókokból is",
       "metaTitle": "Instagram-történet letöltése | MostSaver",
-      "metaDescription": "Mentsd el a nyilvános Instagram-történeteket videóként vagy fotóként a MostSaver gombbal. A bejelentkezett böngésződben fut, a jelszavadat sosem látja.",
+      "metaDescription": "Mentsd el az Instagram-történeteket videóként vagy fotóként, a követett privát fiókokból is, a MostSaver gombbal. A munkamenetedet használja, nem a jelszavad.",
       "h1": "Instagram-történetek letöltése",
-      "lead": "Ments el egy nyilvános Instagram-fiók történetét, videót vagy fotót, a MostSaver gombbal. A gomb a saját böngésződben olvassa be a történetet, ahol be vagy jelentkezve az Instagramra.",
+      "lead": "Mentsd el a látott Instagram-történeteket, privát fiókokból és a Közeli barátoknak szólókat is, videóként vagy fotóként. A MostSaver gomb a bejelentkezett böngésződben olvassa be őket.",
       "steps": [
         "Mentsd el a MostSaver gombot a könyvjelzők közé: húzd a könyvjelzősávra, vagy telefonon másold a kódját egy könyvjelzőbe.",
         "Nyisd meg a történetet az instagram.com-on bejelentkezve, és nyisd meg a MostSaver könyvjelzőt.",
         "A MostSaver megnyílik a kész történettel: töltsd le a videót vagy a fotót."
       ],
       "supports": [
-        "Nyilvános fiókok még elérhető történetei",
+        "A fiókod által látott történetek, amíg elérhetők: nyilvános fiókokból, követett privát fiókokból és a Közeli barátoknak szólók",
         "Videós és fotós történetek, az Instagram által adott legnagyobb méretben",
         "Bármely böngésző, amelyben bejelentkezhetsz az instagram.com-ra, számítógépen vagy telefonon"
       ],
       "limits": [
-        "Privát fiókok vagy a Közeli barátok történetei",
+        "Történetek, amelyeket a fiókod nem lát, például a nem követett privát fiókokéi",
         "Kiemelések és lejárt történetek",
         "Az Instagram app: nyisd meg inkább a böngészőben a történetet"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Letölthetem a Közeli barátoknak szóló vagy privát fiókok történeteit?",
-          "a": "Nem. Még ha te látod is őket, nem nyilvánosak, ezért a gomb nem tölti le őket."
+          "a": "Igen, ha a fiókod látja őket: a követett privát fiókok történeteit és azokat a Közeli barátoknak szóló történeteket, amelyekbe felvettek. A gomb a saját munkamenetedet használja, így soha nem hoz olyan történetet, amelyet a fiókod nem lát. Veled osztották meg őket: ne tedd közzé újra, és ne add tovább őket a szerzőjük engedélye nélkül."
         },
         {
           "q": "Megtudja a szerző, hogy megnéztem a történetét?",
@@ -560,10 +560,11 @@
       "openStory": "Történet megnyitása az Instagramon",
       "errors": {
         "signed_out": "Az Instagram nem lát bejelentkezve. Jelentkezz be az instagram.com-on ebben a böngészőben, és használd újra a gombot a történeten.",
-        "private": "Ez a történet privát fiókból származik, vagy csak a Közeli barátoknak szól. A MostSaver csak nyilvános történeteket tölt le.",
+        "private": "A fiókod nem látja ennek a fióknak a történeteit: privát, és nem követed, vagy a tulajdonosa elrejti előled őket.",
         "gone": "Ez a történet már nem érhető el: lehet, hogy lejárt vagy törölték.",
         "not_story": "Akkor használd a gombot, amikor egy történet nyitva van az instagram.com-on.",
-        "failed": "Az Instagram nem a várt módon válaszolt. Egy pillanat múlva használd újra a gombot a történeten."
+        "failed": "Az Instagram nem a várt módon válaszolt. Egy pillanat múlva használd újra a gombot a történeten.",
+        "outdated": "A MostSaver könyvjelződ egy régebbi verzió, amely csak nyilvános történeteket hozott. Mentsd el újra a gombot erről az oldalról a régi helyett, és nyisd meg ismét a történeten."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Történet megnyitása a Facebookon",
       "errors": {
         "signed_out": "A Facebook nem lát bejelentkezve. Jelentkezz be a facebook.com-on ebben a böngészőben, és használd újra a gombot a történeten.",
-        "private": "Ez a történet nem nyilvános: a szerzője barátokkal, egyéni listával, közeli barátokkal vagy előfizetőkkel osztotta meg. A MostSaver csak nyilvános történeteket tölt le.",
         "gone": "Ez a történet már nincs fent: lehet, hogy letelt a 24 órája, vagy törölték.",
         "not_story": "Akkor használd a gombot, amikor egy történet nyitva van a facebook.com-on.",
         "no_media": "Ez a történet csak szövegből áll, így nincs letölthető fotó vagy videó.",
         "desktop_site": "A Facebook a telefonos oldalát nyitotta meg, amelyen nincs rajta a történet. Kapcsold be a böngésző menüjében az asztali nézetet, és használd újra a gombot a történeten.",
-        "failed": "A Facebook nem a várt módon válaszolt. Egy pillanat múlva használd újra a gombot a történeten."
+        "failed": "A Facebook nem a várt módon válaszolt. Egy pillanat múlva használd újra a gombot a történeten.",
+        "outdated": "A MostSaver könyvjelződ egy régebbi verzió, amely csak nyilvános történeteket hozott. Mentsd el újra a gombot erről az oldalról a régi helyett, és nyisd meg ismét a történeten."
       }
     }
   },
   "legal": {
-    "updated": "Utolsó frissítés: 2026. november 24.",
+    "updated": "Utolsó frissítés: 2026. december 1.",
     "contact": "Kapcsolat: {email}",
     "terms": {
       "title": "Felhasználási feltételek",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Mit csinál a MostSaver",
-          "body": "A MostSaver megkeresi a fájlt egy nyilvános TikTok-, Instagram-, Facebook- vagy X-link mögött, és lehetővé teszi a letöltését. Nem tárol, nem hosztol és nem tesz közzé tartalmat."
+          "body": "A MostSaver megkeresi a fájlt egy nyilvános TikTok-, Instagram-, Facebook- vagy X-link mögött, és lehetővé teszi a letöltését. A MostSaver gombbal a fiókod által látott Instagram- és Facebook-történeteket is letölti, a saját böngésződben. Nem tárol, nem hosztol és nem tesz közzé tartalmat."
         },
         {
           "title": "A te felelősséged",
-          "body": "Csak nyilvános tartalmat tölthetsz le, és a felhasználásáért te felelsz. Sok videót és fotót szerzői jog véd: tartsd meg őket személyes használatra, és kérdezd meg a szerzőt, mielőtt újra közzéteszed."
+          "body": "A letöltött tartalom felhasználásáért te felelsz. Sok videót és fotót szerzői jog véd: tartsd meg őket személyes használatra, és kérdezd meg a szerzőt, mielőtt újra közzéteszed. A nem nyilvános történeteket veled osztották meg: ne tedd közzé újra, és ne add tovább őket a szerzőjük engedélye nélkül."
         },
         {
           "title": "Nincs kapcsolat",
@@ -658,6 +659,6 @@
     "privacy": "Adatvédelem",
     "copyright": "© {year} MostSaver",
     "trademarks": "A termékek nevei és logói a tulajdonosaik védjegyei.",
-    "disclaimer": "A MostSaver nem áll kapcsolatban a TikTokkal, az Instagrammal, a Facebookkal vagy az X-szel. Csak nyilvános tartalmat tölts le, és tiszteld a szerzők jogait."
+    "disclaimer": "A MostSaver nem áll kapcsolatban a TikTokkal, az Instagrammal, a Facebookkal vagy az X-szel. Tiszteld azok jogait és magánszféráját, akiknek a tartalmát letöltöd."
   }
 }

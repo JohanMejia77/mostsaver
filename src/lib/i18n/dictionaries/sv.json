@@ -50,7 +50,7 @@
       },
       {
         "q": "Får jag ladda ner vad jag vill?",
-        "a": "Bara offentligt innehåll, och du ansvarar för hur du använder det. Respektera upphovspersonernas rättigheter och be om lov innan du publicerar igen."
+        "a": "Offentligt innehåll och, med MostSaver-knappen, de Instagram- och Facebook-stories som ditt konto redan kan se. Du ansvarar för hur du använder det: respektera upphovspersonernas rättigheter och integritet, och be om lov innan du publicerar igen."
       }
     ],
     "subline": "Videor, foton och reels från {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Inget konto",
-        "body": "Bara offentligt innehåll. MostSaver ber aldrig om ditt lösenord och får aldrig din session."
+        "body": "MostSaver ber aldrig om ditt lösenord och får aldrig din session, inte ens för stories."
       },
       {
         "title": "Inget sparas",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Nedladdare för Instagram",
-      "hubLead": "Foton, hela karuseller, reels och stories från offentliga konton. Välj vad du vill behålla.",
+      "hubLead": "Foton, karuseller och reels från offentliga konton, och stories du ser, även privata. Välj vad du vill behålla.",
       "metaTitle": "Instagram-nedladdare: foton och reels | MostSaver",
-      "metaDescription": "MostSaver-verktyg för Instagram: foton och karuseller helt eller delvis, reels som MP4 med ljud och offentliga stories med MostSaver-knappen. Gratis."
+      "metaDescription": "MostSaver-verktyg för Instagram: foton och karuseller helt eller delvis, reels som MP4 med ljud och stories, även från privata konton du följer. Gratis."
     },
     "facebook": {
       "hubTitle": "Nedladdare för Facebook",
-      "hubLead": "Offentliga videor och reels, och stories som sidor och profiler delar offentligt, i de format Facebook levererar.",
+      "hubLead": "Offentliga videor och reels, och de stories ditt konto kan se, även dina vänners, i de format Facebook levererar.",
       "metaTitle": "Facebook-nedladdare: videor, reels och stories | MostSaver",
-      "metaDescription": "MostSaver-verktyg för Facebook: offentliga videor och reels som MP4, i HD när det finns, och offentliga stories med MostSaver-knappen. Gratis."
+      "metaDescription": "MostSaver-verktyg för Facebook: offentliga videor och reels som MP4, i HD när det finns, och stories, även dina vänners, med MostSaver-knappen. Gratis."
     },
     "x": {
       "hubTitle": "Nedladdare för X (Twitter)",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Stories",
       "navName": "Facebook-stories",
-      "cardBlurb": "Offentliga stories, innan de går ut",
+      "cardBlurb": "Stories du ser, även dina vänners",
       "metaTitle": "Ladda ner Facebook-stories | MostSaver",
-      "metaDescription": "Spara offentliga Facebook-stories från sidor och profiler med MostSaver-knappen: HD-video med ljud eller hela fotot, direkt i din egen webbläsare.",
+      "metaDescription": "Spara Facebook-stories från sidor, profiler och vänner med MostSaver-knappen: HD-video med ljud eller hela fotot, direkt i din egen webbläsare.",
       "h1": "Ladda ner Facebook-stories",
-      "lead": "Spara en offentlig Facebook-story från en sida eller profil som video med ljud eller som foto. MostSaver-knappen hämtar den i din webbläsare, där du redan är inloggad på Facebook.",
+      "lead": "Spara en Facebook-story du kan se, från en sida, en profil eller en vän, som video med ljud eller foto. MostSaver-knappen hämtar den i din webbläsare, där du är inloggad.",
       "steps": [
         "Lägg MostSaver-knappen i bokmärkesfältet; på mobilen sparar du i stället koden som ett bokmärke.",
         "Logga in på facebook.com, öppna storyn och använd knappen medan den spelas.",
         "Tillbaka på MostSaver laddar du ner videon eller fotot från storyn."
       ],
       "supports": [
-        "Offentliga stories från sidor och profiler, så länge de ligger uppe",
+        "Stories som ditt konto kan se, så länge de ligger uppe: offentliga eller för vänner, egna listor, nära vänner eller prenumeranter",
         "Videostories i HD med ljud och fotostories i full storlek",
         "Datorer, och mobilwebbläsare med datorversionen påslagen"
       ],
       "limits": [
-        "Stories för vänner, egna listor, nära vänner eller prenumeranter",
+        "Stories som skaparen inte har delat med ditt konto",
         "Stories med bara text och stories äldre än 24 timmar",
         "Facebook-appen och Facebooks mobilsajt"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Vilka Facebook-stories kan jag ladda ner?",
-          "a": "Bara de som skaparen har delat offentligt, med en jordglob bredvid klockslaget. Stories för vänner, egna listor, nära vänner eller prenumeranter förblir privata, även om du kan titta på dem."
+          "a": "Alla som ditt konto kan se: de offentliga, med en jordglob bredvid klockslaget, och de som skaparen har delat med vänner, en egen lista, nära vänner eller prenumeranter. Knappen arbetar med din egen session, så den hämtar aldrig en story som Facebook inte visar dig. Om den inte är offentlig har den delats med dig: publicera den inte igen och skicka inte vidare den utan upphovspersonens tillstånd."
         },
         {
           "q": "Syns jag bland dem som har sett storyn?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Stories",
       "navName": "Instagram-stories",
-      "cardBlurb": "Offentliga stories, foto eller video",
+      "cardBlurb": "Stories du ser, även från privata konton",
       "metaTitle": "Ladda ner Instagram-stories | MostSaver",
-      "metaDescription": "Spara offentliga Instagram-stories som video eller foto med MostSaver-knappen. Den fungerar i din inloggade webbläsare och ser aldrig ditt lösenord.",
+      "metaDescription": "Spara Instagram-stories som video eller foto, även från privata konton du följer, med MostSaver-knappen. Den använder din session, aldrig ditt lösenord.",
       "h1": "Ladda ner Instagram-stories",
-      "lead": "Spara en story från ett offentligt Instagram-konto, video eller foto, med MostSaver-knappen. Den läser storyn i din egen webbläsare, där du är inloggad på Instagram.",
+      "lead": "Spara Instagram-stories du ser, även från privata konton och Nära vänner, som video eller foto. MostSaver-knappen läser dem i din webbläsare, där du är inloggad.",
       "steps": [
         "Spara MostSaver-knappen bland dina bokmärken: dra den till bokmärkesfältet eller kopiera dess kod till ett bokmärke på mobilen.",
         "Öppna storyn på instagram.com, inloggad på ditt konto, och öppna bokmärket MostSaver.",
         "MostSaver öppnas med storyn klar: ladda ner videon eller fotot."
       ],
       "supports": [
-        "Stories från offentliga konton som fortfarande ligger uppe",
+        "Stories som ditt konto kan se, så länge de ligger uppe: från offentliga konton, från privata konton du följer och för Nära vänner",
         "Video- och fotostories i den största storlek Instagram levererar",
         "Alla webbläsare där du kan logga in på instagram.com, på dator eller mobil"
       ],
       "limits": [
-        "Stories från privata konton eller Nära vänner",
+        "Stories som ditt konto inte kan se, som de från privata konton du inte följer",
         "Höjdpunkter och utgångna stories",
         "Instagram-appen: öppna storyn i webbläsaren i stället"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Kan jag ladda ner stories för Nära vänner eller från privata konton?",
-          "a": "Nej. Även om du kan se dem är de inte offentliga, så knappen laddar inte ner dem."
+          "a": "Ja, om ditt konto kan se dem: stories från privata konton du följer och stories för Nära vänner som du har lagts till i. Knappen använder din egen session, så den hämtar aldrig en story som ditt konto inte kan se. De har delats med dig: publicera dem inte igen och skicka inte vidare dem utan upphovspersonens tillstånd."
         },
         {
           "q": "Får skaparen veta att jag har sett storyn?",
@@ -560,10 +560,11 @@
       "openStory": "Öppna den här storyn på Instagram",
       "errors": {
         "signed_out": "Instagram ser dig inte som inloggad. Logga in på instagram.com i den här webbläsaren och använd knappen på storyn igen.",
-        "private": "Den här storyn kommer från ett privat konto eller är bara för Nära vänner. MostSaver laddar bara ner offentliga stories.",
+        "private": "Ditt konto kan inte se det kontots stories: det är privat och du följer det inte, eller så döljer skaparen dem för dig.",
         "gone": "Den här storyn finns inte längre: den kan ha gått ut eller tagits bort.",
         "not_story": "Använd knappen när en story är öppen på instagram.com.",
-        "failed": "Instagram svarade inte som väntat. Använd knappen på storyn igen om en liten stund."
+        "failed": "Instagram svarade inte som väntat. Använd knappen på storyn igen om en liten stund.",
+        "outdated": "Ditt MostSaver-bokmärke är en äldre version, som bara hämtade offentliga stories. Spara knappen igen från den här sidan, i stället för den gamla, och öppna den på storyn en gång till."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Öppna den här storyn på Facebook",
       "errors": {
         "signed_out": "Facebook ser dig inte som inloggad. Logga in på facebook.com i den här webbläsaren och använd knappen på storyn igen.",
-        "private": "Den här storyn är inte offentlig: skaparen delade den med vänner, en egen lista, nära vänner eller prenumeranter. MostSaver laddar bara ner offentliga stories.",
         "gone": "Den här storyn finns inte kvar: dess 24 timmar kan ha gått, eller så har den tagits bort.",
         "not_story": "Använd knappen när en story är öppen på facebook.com.",
         "no_media": "Den här storyn består bara av text, så det finns inget foto eller video att ladda ner.",
         "desktop_site": "Facebook öppnade sin mobilsajt, där storyn inte finns med. Slå på datorversionen i webbläsarens meny och använd knappen på storyn igen.",
-        "failed": "Facebook svarade inte som väntat. Använd knappen på storyn igen om en liten stund."
+        "failed": "Facebook svarade inte som väntat. Använd knappen på storyn igen om en liten stund.",
+        "outdated": "Ditt MostSaver-bokmärke är en äldre version, som bara hämtade offentliga stories. Spara knappen igen från den här sidan, i stället för den gamla, och öppna den på storyn en gång till."
       }
     }
   },
   "legal": {
-    "updated": "Senast uppdaterad: 24 november 2026",
+    "updated": "Senast uppdaterad: 1 december 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Användarvillkor",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Vad MostSaver gör",
-          "body": "MostSaver hittar filen bakom en offentlig länk från TikTok, Instagram, Facebook eller X och låter dig ladda ner den. Tjänsten varken lagrar, hostar eller publicerar innehåll."
+          "body": "MostSaver hittar filen bakom en offentlig länk från TikTok, Instagram, Facebook eller X och låter dig ladda ner den. Med MostSaver-knappen hämtar tjänsten också de Instagram- och Facebook-stories som ditt konto kan se, i din egen webbläsare. Tjänsten varken lagrar, hostar eller publicerar innehåll."
         },
         {
           "title": "Ditt ansvar",
-          "body": "Du får bara ladda ner offentligt innehåll och ansvarar för hur du använder det. Många videor och foton är upphovsrättsskyddade: behåll dem för personligt bruk och fråga upphovspersonen innan du publicerar dem igen."
+          "body": "Du ansvarar för hur du använder det du laddar ner. Många videor och foton är upphovsrättsskyddade: behåll dem för personligt bruk och fråga upphovspersonen innan du publicerar dem igen. Stories som inte är offentliga har delats med dig: publicera dem inte igen och skicka inte vidare dem utan upphovspersonens tillstånd."
         },
         {
           "title": "Ingen koppling",
@@ -658,6 +659,6 @@
     "privacy": "Integritet",
     "copyright": "© {year} MostSaver",
     "trademarks": "Produktnamn och logotyper är varumärken som tillhör sina ägare.",
-    "disclaimer": "MostSaver är inte kopplat till TikTok, Instagram, Facebook eller X. Ladda bara ner offentligt innehåll och respektera upphovspersonernas rättigheter."
+    "disclaimer": "MostSaver är inte kopplat till TikTok, Instagram, Facebook eller X. Respektera rättigheterna och integriteten hos dem vars innehåll du laddar ner."
   }
 }

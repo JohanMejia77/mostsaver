@@ -1,7 +1,8 @@
 # MostSaver
 
-Descargador de contenido público de TikTok, Facebook, Instagram y X, en
-español e inglés.
+Descargador de contenido público de TikTok, Facebook, Instagram y X, y de las
+historias de Instagram y Facebook que la cuenta del visitante puede ver, en 30
+idiomas.
 
 ## Desarrollo
 

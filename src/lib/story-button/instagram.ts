@@ -14,14 +14,20 @@
  * the GraphQL query `PolarisStoriesV3ReelPageStandaloneQuery`, whose document
  * id and provided variables it reads from the page's own modules, so a new
  * version of the query keeps working; the id of that day is the fallback.
- * Private accounts, authors the visitor cannot see and Close Friends stories
- * ("besties") come back as `private`: MostSaver keeps to public content even
- * when the visitor can see more. It only reads: nothing is marked as seen.
+ *
+ * It brings back what the visitor's own account can see, as Instagram shows
+ * it to them: stories of public accounts, of private accounts they follow and
+ * for Close Friends (`audience: "besties"`). That is so since 2026-12-01, at
+ * the owner's request; until then it kept to public accounts. Instagram never
+ * hands it more than that: an author whose stories the account cannot see (a
+ * private account it does not follow, or one that hides its stories from it)
+ * comes in `unviewable_authors_infos`, and the button answers `private`.
+ * It only reads: nothing is marked as seen.
  * It comes back with `#ig=` and its JSON: the username (`u`) and the stories.
  */
 export const INSTAGRAM_CORE = String.raw`async (location, fetch, document, back, require) => {
   const send = (data) => {
-    data.v = 1;
+    data.v = 2;
     location.assign(back + "#ig=" + encodeURIComponent(JSON.stringify(data)));
   };
   const signedIn = /(?:^|;\s*)ds_user_id=\d/.test(document.cookie);
@@ -72,13 +78,10 @@ export const INSTAGRAM_CORE = String.raw`async (location, fetch, document, back,
     if (!response.ok || !media) throw "failed";
     const reel = (media.reels_media || []).find((one) => String(one.id) === owner[1]);
     if (!reel) throw (media.unviewable_authors_infos || []).length ? "private" : "gone";
-    if (reel.user && reel.user.is_private) throw "private";
     const found = (reel.items || []).filter((item) => !path[2] || idOf(item) === path[2]);
     if (!found.length) throw "gone";
-    const open = found.filter((item) => item.audience !== "besties");
-    if (!open.length) throw "private";
     const stories = [];
-    for (const item of open.slice(0, 20)) {
+    for (const item of found.slice(0, 20)) {
       const picture = largest(item.image_versions2 && item.image_versions2.candidates);
       const video = largest(item.video_versions);
       if (video) stories.push({ t: "video", u: video.url, p: picture ? picture.url : undefined, id: idOf(item) });

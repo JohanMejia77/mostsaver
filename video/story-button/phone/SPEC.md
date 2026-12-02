@@ -58,7 +58,8 @@ SHOTS:
             the story carried into its picture frame (21.44-22.4).
   23.0-27.0 Descárgala (check badge). Tap Descargar (24.5); "video.mp4 ·
             Abrir" (24.75).
-  27.0-30.0 "Solo historias públicas" / "Tu contraseña nunca llega a
+  27.0-30.0 "Públicas o privadas, si puedes verlas" (until 2026-12-01
+            "Solo historias públicas") / "Tu contraseña nunca llega a
             MostSaver". Held (data-hold).
 BANNED:  as the desktop version, plus: a browser's or a network's own logo in
          the browser chrome; a real person's account; expanding tap rings.

@@ -48,7 +48,10 @@ inglés.
   el posicionamiento más que una que no existe.
 - Sacrificar la velocidad en móvil por efectos visuales.
 - Prometer en los textos algo que la herramienta no hace (contenido privado,
-  "calidad 4K", etc.).
+  "calidad 4K", etc.). Desde el 2026-12-01 el botón MostSaver sí entrega las
+  historias privadas de Instagram y Facebook que la cuenta del visitante ve
+  (`2026-12-01-historias-privadas-design.md`), y los textos lo dicen con ese
+  límite.
 
 **Límite honesto sobre el SEO.** Ser el primer resultado de Google no se puede
 garantizar desde el código: depende también de la autoridad del dominio, los
@@ -90,9 +93,14 @@ Reglas:
   2026-11-29 (Facebook), por decisión del dueño, las historias de esas dos
   redes piden iniciar sesión en la propia red, que solo las enseña a una sesión
   iniciada: el botón MostSaver las lee en el navegador del visitante. MostSaver
-  sigue sin pedir ni recibir contraseñas, cookies ni sesiones, y entrega solo
+  sigue sin pedir ni recibir contraseñas, cookies ni sesiones~~, y entrega solo
   historias públicas (ni de cuentas privadas, ni de Mejores amigos, ni para
-  amigos, listas personalizadas o suscriptores). Las cuentas dedicadas que
+  amigos, listas personalizadas o suscriptores)~~. Desde el 2026-12-01, por
+  decisión del dueño, el botón entrega cualquier historia que la cuenta del
+  visitante pueda ver, también las de cuentas privadas que sigue, Mejores
+  amigos, amigos, listas personalizadas o suscriptores; nunca una que esa
+  cuenta no vea (`2026-12-01-historias-privadas-design.md`). Fuera del botón,
+  "solo contenido público" sigue siendo la regla. Las cuentas dedicadas que
   aportan cookies no siguen a nadie, de modo que solo ven lo que es público.
 - **Contenido que no coincide con la herramienta** **(mi decisión)**: dentro
   de la misma red se entrega igualmente. Un reel pegado en "Fotos de

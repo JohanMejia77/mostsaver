@@ -50,7 +50,7 @@
       },
       {
         "q": "İstediğim her şeyi indirebilir miyim?",
-        "a": "Yalnızca herkese açık içerikleri ve nasıl kullandığından sen sorumlusun. Yaratıcıların haklarına saygı göster ve yeniden paylaşmadan önce izin iste."
+        "a": "Herkese açık içerikleri ve MostSaver düğmesiyle hesabının zaten görebildiği Instagram ve Facebook hikayelerini. Nasıl kullandığından sen sorumlusun: yaratıcıların haklarına ve gizliliğine saygı göster, yeniden paylaşmadan önce izin iste."
       }
     ],
     "subline": "{networks} videoları, fotoğrafları ve reelsleri.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Hesapsız",
-        "body": "Yalnızca herkese açık içerik. MostSaver şifreni asla istemez ve oturumunu asla almaz."
+        "body": "MostSaver şifreni asla istemez ve oturumunu asla almaz, hikayeler için bile."
       },
       {
         "title": "Hiçbir şey saklanmaz",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Instagram indiricileri",
-      "hubLead": "Herkese açık hesaplardan fotoğraflar, tam albümler, reels ve hikayeler. Saklamak istediğini seç.",
+      "hubLead": "Herkese açık hesaplardan fotoğraflar, albümler ve reels ile gördüğün hikayeler, gizli olanlar da. Saklamak istediğini seç.",
       "metaTitle": "Instagram indirici: fotoğraf ve reels | MostSaver",
-      "metaDescription": "MostSaver'ın Instagram araçları: fotoğraf ve albümler tamamen ya da kısmen, reels sesli MP4 olarak ve herkese açık hikayeler MostSaver düğmesiyle. Ücretsiz."
+      "metaDescription": "MostSaver'ın Instagram araçları: fotoğraf ve albümler tamamen ya da kısmen, sesli MP4 reels ve takip ettiğin gizli hesaplarınki dahil hikayeler. Ücretsiz."
     },
     "facebook": {
       "hubTitle": "Facebook indiricileri",
-      "hubLead": "Herkese açık videolar ve reels ile sayfaların ve profillerin herkese açık paylaştığı hikayeler, Facebook'un sunduğu biçimlerde.",
+      "hubLead": "Herkese açık videolar ve reels ile hesabının görebildiği hikayeler, arkadaşlarınınkiler de, Facebook'un sunduğu biçimlerde.",
       "metaTitle": "Facebook indirici: video, reels ve hikaye | MostSaver",
-      "metaDescription": "MostSaver'ın Facebook araçları: herkese açık videolar ve reels MP4 olarak, varsa HD, ve MostSaver düğmesiyle herkese açık hikayeler. Ücretsiz."
+      "metaDescription": "MostSaver'ın Facebook araçları: herkese açık videolar ve reels MP4 olarak, varsa HD, ve arkadaşlarınınkiler dahil hikayeler MostSaver düğmesiyle. Ücretsiz."
     },
     "x": {
       "hubTitle": "X (Twitter) indiricileri",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Hikayeler",
       "navName": "Facebook hikayeleri",
-      "cardBlurb": "Süresi dolmadan herkese açık hikayeler",
+      "cardBlurb": "Gördüğün hikayeler, arkadaşlarınınkiler de",
       "metaTitle": "Facebook hikayesi indir | MostSaver",
-      "metaDescription": "Sayfaların ve profillerin herkese açık Facebook hikayelerini MostSaver düğmesiyle kaydet: sesli HD video ya da tam boy fotoğraf, doğrudan tarayıcında.",
+      "metaDescription": "Sayfaların, profillerin ve arkadaşlarının Facebook hikayelerini MostSaver düğmesiyle kaydet: sesli HD video ya da tam boy fotoğraf, doğrudan tarayıcında.",
       "h1": "Facebook hikayelerini indir",
-      "lead": "Bir sayfanın ya da profilin herkese açık Facebook hikayesini sesli video veya fotoğraf olarak kaydet. MostSaver düğmesi onu, Facebook'a zaten giriş yaptığın tarayıcında alır.",
+      "lead": "Görebildiğin bir Facebook hikayesini, sayfadan, profilden ya da arkadaştan, sesli video veya fotoğraf olarak kaydet. MostSaver düğmesi onu giriş yaptığın tarayıcında alır.",
       "steps": [
         "MostSaver düğmesini yer işaretleri çubuğuna koy; telefonda bunun yerine kodunu yer işareti olarak kaydet.",
         "facebook.com'a giriş yap, hikayeyi aç ve hikaye oynarken düğmeyi kullan.",
         "MostSaver'a dönünce hikayenin videosunu ya da fotoğrafını indir."
       ],
       "supports": [
-        "Sayfaların ve profillerin herkese açık hikayeleri, yayında oldukları sürece",
+        "Hesabının görebildiği hikayeler, yayında oldukları sürece: herkese açık ya da arkadaşlara, özel listelere, yakın arkadaşlara veya abonelere özel",
         "Sesli HD video hikayeleri ve tam boy fotoğraf hikayeleri",
         "Bilgisayarlar ve masaüstü sürümü açık telefon tarayıcıları"
       ],
       "limits": [
-        "Arkadaşlara, özel listelere, yakın arkadaşlara veya abonelere özel hikayeler",
+        "Paylaşanın senin hesabınla paylaşmadığı hikayeler",
         "Yalnızca metin içeren ve 24 saati geçmiş hikayeler",
         "Facebook uygulaması ve Facebook'un telefon sitesi"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Hangi Facebook hikayelerini indirebilirim?",
-          "a": "Yalnızca paylaşanın Herkese Açık olarak paylaştıklarını, yani saatin yanında dünya simgesi olanları. Arkadaşlara, özel listelere, yakın arkadaşlara veya abonelere özel hikayeler, sen izleyebilsen bile gizli kalır."
+          "a": "Hesabının görebildiği hepsini: saatin yanında dünya simgesi olan herkese açık hikayeleri ve paylaşanın arkadaşlarıyla, özel bir listeyle, yakın arkadaşlarıyla veya aboneleriyle paylaştıklarını. Düğme kendi oturumunla çalışır, bu yüzden Facebook'un sana göstermediği bir hikayeyi asla getirmez. Herkese açık değilse seninle paylaşılmıştır: paylaşanın izni olmadan yeniden yayımlama ve başkalarına iletme."
         },
         {
           "q": "Hikayeyi görenler arasında görünür müyüm?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Hikayeler",
       "navName": "Instagram hikayeleri",
-      "cardBlurb": "Herkese açık hikayeler, fotoğraf veya video",
+      "cardBlurb": "Gördüğün hikayeler, gizli hesaplardakiler de",
       "metaTitle": "Instagram hikayesi indir | MostSaver",
-      "metaDescription": "Herkese açık Instagram hikayelerini MostSaver düğmesiyle video ya da fotoğraf olarak kaydet. Giriş yaptığın tarayıcıda çalışır, şifreni asla görmez.",
+      "metaDescription": "Instagram hikayelerini, takip ettiğin gizli hesaplardakiler dahil, MostSaver düğmesiyle video ya da fotoğraf olarak kaydet. Oturumunu kullanır, şifreni görmez.",
       "h1": "Instagram hikayelerini indir",
-      "lead": "Herkese açık bir Instagram hesabının hikayesini, video ya da fotoğraf olarak, MostSaver düğmesiyle kaydet. Düğme hikayeyi Instagram'a giriş yaptığın kendi tarayıcında okur.",
+      "lead": "Gördüğün Instagram hikayelerini, gizli hesaplardakiler ve Yakın Arkadaşlar dahil, video ya da fotoğraf olarak kaydet. MostSaver düğmesi onları giriş yaptığın tarayıcında okur.",
       "steps": [
         "MostSaver düğmesini yer işaretlerine kaydet: yer işaretleri çubuğuna sürükle ya da telefonda kodunu bir yer işaretine kopyala.",
         "Hikayeyi instagram.com'da hesabına giriş yapmışken aç ve MostSaver yer işaretini aç.",
         "MostSaver hikaye hazır şekilde açılır: videoyu ya da fotoğrafı indir."
       ],
       "supports": [
-        "Hâlâ yayında olan herkese açık hesap hikayeleri",
+        "Hesabının görebildiği hikayeler, yayında oldukları sürece: herkese açık hesaplardan, takip ettiğin gizli hesaplardan ve Yakın Arkadaşlar listesinden",
         "Video ve fotoğraf hikayeleri, Instagram'ın sunduğu en büyük boyutta",
         "Bilgisayarda ya da telefonda instagram.com'a giriş yapabildiğin her tarayıcı"
       ],
       "limits": [
-        "Gizli hesapların veya Yakın Arkadaşlar hikayeleri",
+        "Hesabının göremediği hikayeler, örneğin takip etmediğin gizli hesaplarınkiler",
         "Öne çıkanlar ve süresi dolmuş hikayeler",
         "Instagram uygulaması: hikayeyi bunun yerine tarayıcıda aç"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Yakın Arkadaşlar hikayelerini ya da gizli hesapların hikayelerini indirebilir miyim?",
-          "a": "Hayır. Sen görebilsen bile herkese açık değiller, bu yüzden düğme onları indirmez."
+          "a": "Evet, hesabın onları görebiliyorsa: takip ettiğin gizli hesapların hikayeleri ve seni eklediklerinde Yakın Arkadaşlar hikayeleri. Düğme kendi oturumunu kullanır, bu yüzden hesabının göremediği bir hikayeyi asla getirmez. Bunlar seninle paylaşıldı: paylaşanın izni olmadan yeniden yayımlama ve başkalarına iletme."
         },
         {
           "q": "Paylaşan kişi hikayesini izlediğimi görür mü?",
@@ -560,10 +560,11 @@
       "openStory": "Bu hikayeyi Instagram'da aç",
       "errors": {
         "signed_out": "Instagram oturumunu göremiyor. Bu tarayıcıda instagram.com'a giriş yap ve düğmeyi hikayede yeniden kullan.",
-        "private": "Bu hikaye gizli bir hesaba ait ya da yalnızca Yakın Arkadaşlar için. MostSaver yalnızca herkese açık hikayeleri indirir.",
+        "private": "Hesabın bu hesabın hikayelerini göremiyor: hesap gizli ve onu takip etmiyorsun ya da sahibi hikayelerini senden gizliyor.",
         "gone": "Bu hikaye artık yayında değil: süresi dolmuş ya da silinmiş olabilir.",
         "not_story": "Düğmeyi instagram.com'da bir hikaye açıkken kullan.",
-        "failed": "Instagram beklendiği gibi yanıt vermedi. Biraz sonra düğmeyi hikayede yeniden kullan."
+        "failed": "Instagram beklendiği gibi yanıt vermedi. Biraz sonra düğmeyi hikayede yeniden kullan.",
+        "outdated": "MostSaver yer işaretin, yalnızca herkese açık hikayeleri getiren eski bir sürüm. Düğmeyi bu sayfadan eskisinin yerine yeniden kaydet ve hikayede tekrar aç."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Bu hikayeyi Facebook'ta aç",
       "errors": {
         "signed_out": "Facebook oturumunu göremiyor. Bu tarayıcıda facebook.com'a giriş yap ve düğmeyi hikayede yeniden kullan.",
-        "private": "Bu hikaye herkese açık değil: paylaşan kişi onu arkadaşlarıyla, özel bir listeyle, yakın arkadaşlarıyla veya aboneleriyle paylaştı. MostSaver yalnızca herkese açık hikayeleri indirir.",
         "gone": "Bu hikaye artık yok: 24 saati dolmuş ya da silinmiş olabilir.",
         "not_story": "Düğmeyi facebook.com'da bir hikaye açıkken kullan.",
         "no_media": "Bu hikaye yalnızca metinden oluşuyor, bu yüzden indirilecek fotoğraf ya da video yok.",
         "desktop_site": "Facebook, hikayeyi içermeyen telefon sitesini açtı. Tarayıcı menüsünden masaüstü sürümünü aç ve düğmeyi hikayede yeniden kullan.",
-        "failed": "Facebook beklendiği gibi yanıt vermedi. Biraz sonra düğmeyi hikayede yeniden kullan."
+        "failed": "Facebook beklendiği gibi yanıt vermedi. Biraz sonra düğmeyi hikayede yeniden kullan.",
+        "outdated": "MostSaver yer işaretin, yalnızca herkese açık hikayeleri getiren eski bir sürüm. Düğmeyi bu sayfadan eskisinin yerine yeniden kaydet ve hikayede tekrar aç."
       }
     }
   },
   "legal": {
-    "updated": "Son güncelleme: 24 Kasım 2026",
+    "updated": "Son güncelleme: 1 Aralık 2026",
     "contact": "İletişim: {email}",
     "terms": {
       "title": "Kullanım koşulları",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "MostSaver ne yapar",
-          "body": "MostSaver, TikTok, Instagram, Facebook veya X'teki herkese açık bir bağlantının arkasındaki dosyayı bulur ve indirmeni sağlar. İçerik barındırmaz, depolamaz veya yayımlamaz."
+          "body": "MostSaver, TikTok, Instagram, Facebook veya X'teki herkese açık bir bağlantının arkasındaki dosyayı bulur ve indirmeni sağlar. MostSaver düğmesiyle, hesabının görebildiği Instagram ve Facebook hikayelerini de kendi tarayıcında alır. İçerik barındırmaz, depolamaz veya yayımlamaz."
         },
         {
           "title": "Senin sorumluluğun",
-          "body": "Yalnızca herkese açık içerik indirebilirsin ve onu nasıl kullandığından sen sorumlusun. Pek çok video ve fotoğraf telif hakkıyla korunur: kişisel kullanım için sakla ve yeniden paylaşmadan önce yaratıcısına sor."
+          "body": "İndirdiklerini nasıl kullandığından sen sorumlusun. Pek çok video ve fotoğraf telif hakkıyla korunur: kişisel kullanım için sakla ve yeniden paylaşmadan önce yaratıcısına sor. Herkese açık olmayan hikayeler seninle paylaşıldı: paylaşanın izni olmadan yeniden yayımlama ve başkalarına iletme."
         },
         {
           "title": "Bağlantı yok",
@@ -658,6 +659,6 @@
     "privacy": "Gizlilik",
     "copyright": "© {year} MostSaver",
     "trademarks": "Ürün adları ve logoları sahiplerinin ticari markalarıdır.",
-    "disclaimer": "MostSaver; TikTok, Instagram, Facebook veya X ile bağlantılı değildir. Yalnızca herkese açık içerik indir ve yaratıcıların haklarına saygı göster."
+    "disclaimer": "MostSaver; TikTok, Instagram, Facebook veya X ile bağlantılı değildir. İçeriğini indirdiğin kişilerin haklarına ve gizliliğine saygı göster."
   }
 }

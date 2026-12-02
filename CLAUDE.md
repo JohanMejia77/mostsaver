@@ -2,8 +2,10 @@
 
 # MostSaver
 
-Sitio para descargar contenido público de TikTok, Facebook, Instagram y X, en
-30 idiomas, móvil primero.
+Sitio para descargar contenido público de TikTok, Facebook, Instagram y X, y,
+con el botón MostSaver, las historias de Instagram y Facebook que la cuenta del
+visitante puede ver (también privadas, desde el 2026-12-01), en 30 idiomas,
+móvil primero.
 
 - Diseño aprobado: `docs/superpowers/specs/2026-11-12-mostsaver-design.md`
 - Plan de la fase 1: `docs/superpowers/plans/2026-11-12-fase-1-web-cobalt.md`
@@ -34,4 +36,8 @@ Sitio para descargar contenido público de TikTok, Facebook, Instagram y X, en
 - Contraste AA, objetivos táctiles de 44 px o más, y campo y botón principal
   visibles sin desplazarse en 375 × 667.
 - Los textos no prometen contenido privado ni calidades que no se entregan, y
-  no se repiten entre herramientas cambiando solo el nombre de la red.
+  no se repiten entre herramientas cambiando solo el nombre de la red. La
+  única excepción al contenido privado son las historias de Instagram y
+  Facebook que la cuenta del visitante ya ve, con el botón MostSaver: los
+  textos dicen siempre ese límite y piden no volver a publicarlas sin permiso
+  de su autor.

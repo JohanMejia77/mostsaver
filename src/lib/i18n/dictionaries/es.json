@@ -50,7 +50,7 @@
       },
       {
         "q": "¿Puedo descargar cualquier cosa?",
-        "a": "Solo contenido público, y eres responsable de cómo lo usas. Respeta los derechos de sus autores y pide permiso antes de volver a publicarlo."
+        "a": "Contenido público y, con el botón MostSaver, las historias de Instagram y Facebook que tu cuenta ya puede ver. Eres responsable de cómo lo usas: respeta los derechos y la privacidad de sus autores, y pide permiso antes de volver a publicarlo."
       }
     ],
     "subline": "Videos, fotos y reels de {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Sin cuenta",
-        "body": "Solo contenido público. MostSaver nunca te pide tu contraseña ni recibe tu sesión."
+        "body": "MostSaver nunca te pide tu contraseña ni recibe tu sesión, ni siquiera para las historias."
       },
       {
         "title": "Nada guardado",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Descargas de Instagram",
-      "hubLead": "Fotos, carruseles completos, reels e historias de cuentas públicas. Elige qué quieres guardar.",
+      "hubLead": "Fotos, carruseles completos y reels de cuentas públicas, e historias que ves, también privadas. Elige qué quieres guardar.",
       "metaTitle": "Descargar de Instagram: fotos y reels | MostSaver",
-      "metaDescription": "Herramientas de MostSaver para Instagram: fotos y carruseles completos o por partes, reels en MP4 con sonido e historias públicas con el botón MostSaver."
+      "metaDescription": "Herramientas de MostSaver para Instagram: fotos y carruseles enteros o por partes, reels en MP4 con sonido e historias, también de cuentas privadas que sigues."
     },
     "facebook": {
       "hubTitle": "Descargas de Facebook",
-      "hubLead": "Videos y reels públicos, y las historias que páginas y perfiles comparten en público, en los formatos que entrega Facebook.",
+      "hubLead": "Videos y reels públicos, y las historias que ves con tu cuenta, también las de tus amigos, en los formatos que entrega Facebook.",
       "metaTitle": "Descargar de Facebook: videos, reels e historias | MostSaver",
-      "metaDescription": "Herramientas de MostSaver para Facebook: videos y reels públicos en MP4, en HD cuando existe, e historias públicas con el botón MostSaver. Gratis."
+      "metaDescription": "Herramientas de MostSaver para Facebook: videos y reels públicos en MP4, en HD cuando existe, e historias, también las de tus amigos, con el botón MostSaver."
     },
     "x": {
       "hubTitle": "Descargas de X (Twitter)",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Historias",
       "navName": "Historias de Facebook",
-      "cardBlurb": "Historias públicas, antes de que caduquen",
+      "cardBlurb": "Historias que ves, también las de tus amigos",
       "metaTitle": "Descargar historias de Facebook | MostSaver",
-      "metaDescription": "Guarda historias públicas de páginas y perfiles de Facebook con el botón MostSaver: video HD con sonido o la foto completa, desde tu navegador con sesión.",
+      "metaDescription": "Guarda historias de Facebook de páginas, perfiles y amigos con el botón MostSaver: video HD con sonido o la foto completa, desde tu navegador con sesión.",
       "h1": "Descargar historias de Facebook",
-      "lead": "Guarda una historia pública de Facebook, de una página o de un perfil, en video con sonido o en foto. El botón MostSaver la toma en tu navegador, donde ya tienes la sesión de Facebook iniciada.",
+      "lead": "Guarda una historia de Facebook que puedas ver, de una página, un perfil o tus amigos, en video con sonido o en foto. El botón MostSaver la toma en tu navegador, con tu sesión de Facebook.",
       "steps": [
         "Pon el botón MostSaver en la barra de marcadores; en el teléfono, guarda su código como marcador.",
         "Inicia sesión en facebook.com, abre la historia y pulsa el botón mientras se ve.",
         "De vuelta en MostSaver, descarga el video o la foto de la historia."
       ],
       "supports": [
-        "Historias públicas de páginas y perfiles, mientras sigan publicadas",
+        "Historias que tu cuenta puede ver, mientras sigan publicadas: públicas o para amigos, listas personalizadas, mejores amigos o suscriptores",
         "Historias de video en HD con sonido y de foto a tamaño completo",
         "Computadoras, y el navegador del teléfono con el sitio de escritorio activado"
       ],
       "limits": [
-        "Historias para amigos, listas personalizadas, mejores amigos o suscriptores",
+        "Historias que su autor no compartió con tu cuenta",
         "Historias de solo texto y las que ya pasaron sus 24 horas",
         "La app de Facebook y el sitio de Facebook para teléfonos"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "¿Qué historias de Facebook puedo descargar?",
-          "a": "Solo las que su autor compartió como públicas, las que llevan un globo junto a la hora. Las historias para amigos, listas personalizadas, mejores amigos o suscriptores siguen siendo privadas, aunque tú puedas verlas."
+          "a": "Todas las que tu cuenta puede ver: las públicas, con un globo junto a la hora, y las que su autor compartió con sus amigos, una lista personalizada, mejores amigos o suscriptores. El botón trabaja con tu propia sesión, así que nunca trae una historia que Facebook no te muestra. Si no es pública, te la compartieron a ti: no la publiques ni la compartas sin permiso de su autor."
         },
         {
           "q": "¿Apareceré entre quienes vieron la historia?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Historias",
       "navName": "Historias de Instagram",
-      "cardBlurb": "Historias públicas, en foto o video",
+      "cardBlurb": "Historias que ves, también de cuentas privadas",
       "metaTitle": "Descargar historias de Instagram | MostSaver",
-      "metaDescription": "Guarda historias públicas de Instagram en video o foto con el botón MostSaver. Funciona en tu navegador, con tu sesión de Instagram, y nunca ve tu contraseña.",
+      "metaDescription": "Guarda historias de Instagram en video o foto, también de cuentas privadas que sigues, con el botón MostSaver: usa tu sesión y nunca ve tu contraseña.",
       "h1": "Descargar historias de Instagram",
-      "lead": "Guarda una historia de una cuenta pública de Instagram, en video o en foto, con el botón MostSaver. Lee la historia en tu propio navegador, donde tienes la sesión iniciada.",
+      "lead": "Guarda las historias de Instagram que ves, también de cuentas privadas y Mejores amigos, en video o foto. El botón MostSaver las lee en tu navegador, con tu sesión iniciada.",
       "steps": [
         "Guarda el botón MostSaver en tus marcadores: arrástralo a la barra de marcadores o, en el teléfono, copia su código en un marcador.",
         "Abre la historia en instagram.com, con tu sesión iniciada, y pulsa el marcador MostSaver.",
         "MostSaver se abre con la historia lista: descarga el video o la foto."
       ],
       "supports": [
-        "Historias de cuentas públicas que sigan publicadas",
+        "Historias que tu cuenta puede ver, mientras sigan publicadas: de cuentas públicas, de cuentas privadas que sigues y de Mejores amigos",
         "Historias de video y de foto, al mayor tamaño que sirve Instagram",
         "Cualquier navegador donde puedas iniciar sesión en instagram.com, en computadora o en el teléfono"
       ],
       "limits": [
-        "Historias de cuentas privadas o de Mejores amigos",
+        "Historias que tu cuenta no puede ver, como las de cuentas privadas que no sigues",
         "Destacadas e historias ya caducadas",
         "La app de Instagram: abre la historia en el navegador"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "¿Puedo descargar historias de Mejores amigos o de cuentas privadas?",
-          "a": "No. Aunque tú puedas verlas, no son públicas, así que el botón no las descarga."
+          "a": "Sí, si tu cuenta puede verlas: las de cuentas privadas que sigues y las de Mejores amigos en las que te incluyeron. El botón usa tu propia sesión, así que nunca trae una historia que tu cuenta no puede ver. Te las compartieron a ti: no las publiques ni las compartas sin permiso de su autor."
         },
         {
           "q": "¿Sabrá el autor que vi su historia?",
@@ -560,10 +560,11 @@
       "openStory": "Abrir esta historia en Instagram",
       "errors": {
         "signed_out": "Instagram no te ve con la sesión iniciada. Inicia sesión en instagram.com en este navegador y vuelve a pulsar el botón en la historia.",
-        "private": "Esa historia es de una cuenta privada o solo para Mejores amigos. MostSaver solo descarga historias públicas.",
+        "private": "Tu cuenta no puede ver las historias de esa cuenta: es privada y no la sigues, o su autor no te las muestra.",
         "gone": "Esa historia ya no está publicada: puede haber caducado o haberse borrado.",
         "not_story": "Pulsa el botón con una historia abierta en instagram.com.",
-        "failed": "Instagram no respondió como esperábamos. Vuelve a pulsar el botón en la historia en un momento."
+        "failed": "Instagram no respondió como esperábamos. Vuelve a pulsar el botón en la historia en un momento.",
+        "outdated": "Tu marcador MostSaver es de una versión anterior, que solo traía historias públicas. Guarda el botón de nuevo desde esta página, en lugar del anterior, y vuelve a pulsarlo en la historia."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Abrir esta historia en Facebook",
       "errors": {
         "signed_out": "Facebook no te ve con la sesión iniciada. Inicia sesión en facebook.com en este navegador y vuelve a pulsar el botón en la historia.",
-        "private": "Esa historia no es pública: su autor la compartió con amigos, una lista personalizada, mejores amigos o suscriptores. MostSaver solo descarga historias públicas.",
         "gone": "Esa historia ya no está: puede haber pasado sus 24 horas o haberse borrado.",
         "not_story": "Pulsa el botón con una historia abierta en facebook.com.",
         "no_media": "Esa historia es solo texto, así que no hay foto ni video que descargar.",
         "desktop_site": "Facebook abrió su sitio para teléfonos, que no trae la historia. Activa el sitio de escritorio en el menú del navegador y vuelve a pulsar el botón en la historia.",
-        "failed": "Facebook no respondió como esperábamos. Vuelve a pulsar el botón en la historia en un momento."
+        "failed": "Facebook no respondió como esperábamos. Vuelve a pulsar el botón en la historia en un momento.",
+        "outdated": "Tu marcador MostSaver es de una versión anterior, que solo traía historias públicas. Guarda el botón de nuevo desde esta página, en lugar del anterior, y vuelve a pulsarlo en la historia."
       }
     }
   },
   "legal": {
-    "updated": "Última actualización: 24 de noviembre de 2026",
+    "updated": "Última actualización: 1 de diciembre de 2026",
     "contact": "Contacto: {email}",
     "terms": {
       "title": "Términos de uso",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Qué hace MostSaver",
-          "body": "MostSaver encuentra el archivo que hay detrás de un enlace público de TikTok, Instagram, Facebook o X y te permite descargarlo. No aloja, no guarda ni publica contenido."
+          "body": "MostSaver encuentra el archivo que hay detrás de un enlace público de TikTok, Instagram, Facebook o X y te permite descargarlo. Con el botón MostSaver, también las historias de Instagram y Facebook que tu cuenta puede ver, desde tu propio navegador. No aloja, no guarda ni publica contenido."
         },
         {
           "title": "Tu responsabilidad",
-          "body": "Solo puedes descargar contenido público y eres responsable de cómo lo usas. Muchos videos y fotos tienen derechos de autor: úsalos para fines personales y pide permiso a su autor antes de volver a publicarlos."
+          "body": "Eres responsable de cómo usas lo que descargas. Muchos videos y fotos tienen derechos de autor: úsalos para fines personales y pide permiso a su autor antes de volver a publicarlos. Las historias que no son públicas te las compartieron a ti: no las publiques ni las compartas sin permiso de su autor."
         },
         {
           "title": "Sin afiliación",
@@ -658,6 +659,6 @@
     "privacy": "Privacidad",
     "copyright": "© {year} MostSaver",
     "trademarks": "Los nombres y logotipos de productos son marcas de sus dueños.",
-    "disclaimer": "MostSaver no está afiliado con TikTok, Instagram, Facebook ni X. Descarga solo contenido público y respeta los derechos de sus autores."
+    "disclaimer": "MostSaver no está afiliado con TikTok, Instagram, Facebook ni X. Respeta los derechos y la privacidad de quienes publican lo que descargas."
   }
 }

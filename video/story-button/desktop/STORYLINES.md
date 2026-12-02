@@ -23,7 +23,8 @@ story card itself flies back into MostSaver's result, where it downloads.
   historia?" set beside it.
 - Beats: hook → save the button (drag) → phones copy the code → open the story →
   press the bookmark → the story is carried into the result → download →
-  "Solo historias públicas".
+  "Públicas o privadas, si puedes verlas" (until 2026-12-01, "Solo historias
+  públicas").
 - Look: the site's own hero ground (lilac with the network's glows), white
   cards, the network's accent gradient, Plus Jakarta Sans.
 - Sound: none. It autoplays muted on the page, so type and pictures carry it.

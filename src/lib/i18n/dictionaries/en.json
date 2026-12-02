@@ -50,7 +50,7 @@
       },
       {
         "q": "Can I download anything I want?",
-        "a": "Only public content, and you are responsible for how you use it. Respect the authors' rights and ask for permission before reposting."
+        "a": "Public content and, with the MostSaver button, the Instagram and Facebook stories your account can already see. You are responsible for how you use it: respect the authors' rights and privacy, and ask for permission before reposting."
       }
     ],
     "subline": "Videos, photos and reels from {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "No account",
-        "body": "Public content only. MostSaver never asks for your password or receives your session."
+        "body": "MostSaver never asks for your password or receives your session, not even for stories."
       },
       {
         "title": "Nothing kept",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Instagram downloaders",
-      "hubLead": "Photos, full carousels, reels and stories from public accounts. Choose what you want to keep.",
+      "hubLead": "Photos, carousels and reels from public accounts, and stories you can see, private ones too. Choose what to keep.",
       "metaTitle": "Instagram Downloader: Photos and Reels | MostSaver",
-      "metaDescription": "MostSaver tools for Instagram: photos and carousels in full or in part, reels as MP4 with sound, and public stories with the MostSaver button. Free."
+      "metaDescription": "MostSaver tools for Instagram: photos and carousels in full or in part, reels as MP4 with sound, and stories, even from private accounts you follow. Free."
     },
     "facebook": {
       "hubTitle": "Facebook downloaders",
-      "hubLead": "Public videos and reels, and the stories pages and profiles share publicly, in the formats Facebook delivers.",
+      "hubLead": "Public videos and reels, and the stories your account can see, your friends' included, in the formats Facebook delivers.",
       "metaTitle": "Facebook Downloader: Videos, Reels and Stories | MostSaver",
-      "metaDescription": "MostSaver tools for Facebook: public videos and reels as MP4, in HD when it exists, and public stories with the MostSaver button. Free, fb.watch included."
+      "metaDescription": "MostSaver tools for Facebook: public videos and reels as MP4, in HD when it exists, and stories, your friends' included, with the MostSaver button. Free."
     },
     "x": {
       "hubTitle": "X (Twitter) downloaders",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Stories",
       "navName": "Facebook stories",
-      "cardBlurb": "Public stories, before they expire",
+      "cardBlurb": "Stories you can see, your friends' included",
       "metaTitle": "Facebook Story Downloader | MostSaver",
-      "metaDescription": "Save public Facebook stories from pages and profiles with the MostSaver button: HD video with sound or the full photo, read in your own signed-in browser.",
+      "metaDescription": "Save Facebook stories from pages, profiles and friends with the MostSaver button: HD video with sound or the full photo, read in your own signed-in browser.",
       "h1": "Download Facebook stories",
-      "lead": "Save a public Facebook story, from a page or a profile, as a video with sound or a photo. The MostSaver button picks it up in your browser, where you're already signed in to Facebook.",
+      "lead": "Save a Facebook story you can see, from a page, a profile or a friend, as video with sound or a photo. The MostSaver button picks it up in your browser, signed in to Facebook.",
       "steps": [
         "Put the MostSaver button in your bookmarks bar; on a phone, save its code as a bookmark instead.",
         "Sign in at facebook.com, open the story and press the button while it plays.",
         "Back on MostSaver, download the video or the photo from the story."
       ],
       "supports": [
-        "Public stories from pages and profiles, while they're up",
+        "Stories your account can see while they're up: public, or for friends, custom lists, close friends or subscribers",
         "Video stories in HD with sound, and photo stories at full size",
         "Computers, and phone browsers with the desktop site turned on"
       ],
       "limits": [
-        "Stories for friends, custom lists, close friends or subscribers",
+        "Stories their author didn't share with your account",
         "Text-only stories and stories past their 24 hours",
         "The Facebook app and Facebook's phone site"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Which Facebook stories can I download?",
-          "a": "Only stories their author shared as Public, the ones with a globe next to the time. Stories for friends, custom lists, close friends or subscribers stay private, even if you can watch them."
+          "a": "Any story your account can see: public ones, with a globe next to the time, and those their author shared with friends, a custom list, close friends or subscribers. The button works with your own session, so it never brings a story Facebook doesn't show you. If it isn't public, it was shared with you: don't repost or pass it on without the author's permission."
         },
         {
           "q": "Will I show up among the story's viewers?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Stories",
       "navName": "Instagram stories",
-      "cardBlurb": "Public stories, photo or video",
+      "cardBlurb": "Stories you can see, private accounts included",
       "metaTitle": "Instagram Story Downloader | MostSaver",
-      "metaDescription": "Save public Instagram stories as video or photo with the MostSaver button. It works in your browser, signed in to Instagram, and never sees your password.",
+      "metaDescription": "Save Instagram stories as video or photo, even from private accounts you follow, with the MostSaver button. It uses your session and never sees your password.",
       "h1": "Download Instagram stories",
-      "lead": "Save a story from a public Instagram account, video or photo, with the MostSaver button. It reads the story in your own browser, where you're signed in to Instagram.",
+      "lead": "Save Instagram stories you can see, private accounts and Close Friends included, as video or photo. The MostSaver button reads them in your browser, signed in to Instagram.",
       "steps": [
         "Save the MostSaver button to your bookmarks: drag it to the bookmarks bar, or on a phone copy its code into a bookmark.",
         "Open the story on instagram.com, signed in to your account, and press the MostSaver bookmark.",
         "MostSaver opens with the story ready: download the video or the photo."
       ],
       "supports": [
-        "Stories from public accounts that are still up",
+        "Stories your account can see while they're up: from public accounts, private accounts you follow and Close Friends",
         "Video and photo stories, at the largest size Instagram serves",
         "Any browser where you can sign in to instagram.com, on a computer or a phone"
       ],
       "limits": [
-        "Stories from private accounts or Close Friends",
+        "Stories your account can't see, like those of private accounts you don't follow",
         "Highlights and stories that have expired",
         "The Instagram app: open the story in your browser instead"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Can I download Close Friends stories or stories from private accounts?",
-          "a": "No. Even if you can see them, they aren't public, so the button doesn't download them."
+          "a": "Yes, if your account can see them: stories from private accounts you follow, and Close Friends stories you were added to. The button uses your own session, so it never brings a story your account can't see. They were shared with you: don't repost or pass them on without the author's permission."
         },
         {
           "q": "Will the author know I watched the story?",
@@ -560,10 +560,11 @@
       "openStory": "Open this story on Instagram",
       "errors": {
         "signed_out": "Instagram doesn't see you signed in. Sign in at instagram.com in this browser and press the button on the story again.",
-        "private": "That story is from a private account or for Close Friends only. MostSaver only downloads public stories.",
+        "private": "Your account can't see that account's stories: it's private and you don't follow it, or its author hides them from you.",
         "gone": "That story is no longer up: it may have expired or been deleted.",
         "not_story": "Press the button with a story open on instagram.com.",
-        "failed": "Instagram didn't answer as expected. Press the button on the story again in a moment."
+        "failed": "Instagram didn't answer as expected. Press the button on the story again in a moment.",
+        "outdated": "Your MostSaver bookmark is an older version that only brought public stories. Save the button again from this page, in place of the old one, and press it on the story again."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Open this story on Facebook",
       "errors": {
         "signed_out": "Facebook doesn't see you signed in. Sign in at facebook.com in this browser and press the button on the story again.",
-        "private": "That story isn't public: its author shared it with friends, a custom list, close friends or subscribers. MostSaver only downloads public stories.",
         "gone": "That story isn't up anymore: it may have passed its 24 hours or been deleted.",
         "not_story": "Press the button with a story open on facebook.com.",
         "no_media": "That story is text only, so there's no photo or video to download.",
         "desktop_site": "Facebook opened its phone site, which doesn't carry the story. Turn on the desktop site in your browser's menu and press the button on the story again.",
-        "failed": "Facebook didn't answer as expected. Press the button on the story again in a moment."
+        "failed": "Facebook didn't answer as expected. Press the button on the story again in a moment.",
+        "outdated": "Your MostSaver bookmark is an older version that only brought public stories. Save the button again from this page, in place of the old one, and press it on the story again."
       }
     }
   },
   "legal": {
-    "updated": "Last updated: November 24, 2026",
+    "updated": "Last updated: December 1, 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Terms of use",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "What MostSaver does",
-          "body": "MostSaver finds the file behind a public link from TikTok, Instagram, Facebook or X and lets you download it. It does not host, store or publish content."
+          "body": "MostSaver finds the file behind a public link from TikTok, Instagram, Facebook or X and lets you download it. With the MostSaver button, it also gets the Instagram and Facebook stories your account can see, from your own browser. It does not host, store or publish content."
         },
         {
           "title": "Your responsibility",
-          "body": "You can only download public content, and you are responsible for how you use it. Many videos and photos are protected by copyright: keep them for personal use and ask the author before reposting them."
+          "body": "You are responsible for how you use what you download. Many videos and photos are protected by copyright: keep them for personal use and ask the author before reposting them. Stories that aren't public were shared with you: don't repost or pass them on without their author's permission."
         },
         {
           "title": "No affiliation",
@@ -658,6 +659,6 @@
     "privacy": "Privacy",
     "copyright": "© {year} MostSaver",
     "trademarks": "Product names and logos are trademarks of their owners.",
-    "disclaimer": "MostSaver is not affiliated with TikTok, Instagram, Facebook or X. Download only public content and respect its authors' rights."
+    "disclaimer": "MostSaver is not affiliated with TikTok, Instagram, Facebook or X. Respect the rights and privacy of the people whose content you download."
   }
 }

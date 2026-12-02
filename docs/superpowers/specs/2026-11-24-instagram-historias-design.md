@@ -66,11 +66,13 @@ entregando solo contenido público.
   bajar todas las historias de un perfil. El botón entrega la historia abierta.
   Una dirección `/stories/usuario/` sin id entrega las del carrete, hasta 20.
 - **Anti-objetivos:** pedir usuario, contraseña o cookies; que la sesión, la
-  cuenta o los enlaces del visitante pasen por nuestro servidor; descargar
+  cuenta o los enlaces del visitante pasen por nuestro servidor; ~~descargar
   historias de cuentas privadas o de Mejores amigos, aunque el visitante pueda
-  verlas. El 2026-11-29 el dueño preguntó por descargarlas. Vistas las
+  verlas~~. El 2026-11-29 el dueño preguntó por descargarlas. Vistas las
   opciones (dejarlo así, solo las historias del propio visitante, o abrir las
   de cuentas privadas que sigue y las de Mejores amigos), eligió dejarlo así.
+  El 2026-12-01 pidió permitirlas: el botón entrega toda historia que la
+  cuenta del visitante ve (`2026-12-01-historias-privadas-design.md`).
 
 ## Diseño
 
@@ -89,9 +91,11 @@ entregando solo contenido público.
   el módulo no está, usa el id del 24 de noviembre. Solo lee: no marca nada
   como visto. Abrir la historia en Instagram sí cuenta como vista, como en la
   app.
-- Solo cuentas públicas: una cuenta privada responde "privada". Una historia
-  de Mejores amigos (`audience: "besties"`) también. **(mi decisión)**
-  Comprobado en vivo el 2026-11-24: así marca Instagram esas historias.
+- ~~Solo cuentas públicas: una cuenta privada responde "privada". Una historia
+  de Mejores amigos (`audience: "besties"`) también. **(mi decisión)**~~
+  Comprobado en vivo el 2026-11-24: así marca Instagram esas historias. Desde
+  el 2026-12-01 las dos se entregan; "privada" queda para un autor que la
+  cuenta del visitante no puede ver (`unviewable_authors_infos`).
 - Lleva al visitante de vuelta a la herramienta, en el idioma desde el que
   guardó el botón, con el resultado en el fragmento (`#ig=…`), que ningún
   navegador envía al servidor. El resultado son los enlaces del CDN (el video

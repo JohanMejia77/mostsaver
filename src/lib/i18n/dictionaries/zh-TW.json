@@ -50,7 +50,7 @@
       },
       {
         "q": "我可以下載任何內容嗎？",
-        "a": "只能下載公開內容，使用方式由你負責。請尊重創作者的權利，轉貼前先取得同意。"
+        "a": "公開內容，以及用 MostSaver 按鈕儲存你的帳號本來就看得到的 Instagram 和 Facebook 限時動態。使用方式由你負責：請尊重創作者的權利和隱私，轉貼前先取得同意。"
       }
     ],
     "subline": "{networks}的影片、照片和 Reels。",
@@ -62,7 +62,7 @@
       },
       {
         "title": "不用帳號",
-        "body": "只處理公開內容。MostSaver 從不索取密碼，也從不接收你的工作階段。"
+        "body": "MostSaver 從不索取密碼，即使儲存限時動態也從不接收你的工作階段。"
       },
       {
         "title": "不留存",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Instagram 下載器",
-      "hubLead": "公開帳號的照片、完整輪播貼文、Reels 和限時動態。選擇你想保存的內容。",
+      "hubLead": "公開帳號的照片、輪播貼文和 Reels，以及你看得到的限時動態，私人的也行。選擇你想保存的內容。",
       "metaTitle": "Instagram 下載：照片和 Reels | MostSaver",
-      "metaDescription": "MostSaver 的 Instagram 工具：完整或部分下載照片和輪播貼文，把 Reels 存成有聲音的 MP4，並用 MostSaver 按鈕儲存公開限時動態。完全免費。"
+      "metaDescription": "MostSaver 的 Instagram 工具：完整或部分下載照片和輪播貼文，把 Reels 存成有聲音的 MP4，連你追蹤的私人帳號的限時動態也能儲存。完全免費。"
     },
     "facebook": {
       "hubTitle": "Facebook 下載器",
-      "hubLead": "以 Facebook 提供的格式，儲存公開影片和 Reels，以及粉絲專頁和個人檔案公開分享的限時動態。",
+      "hubLead": "以 Facebook 提供的格式，儲存公開影片和 Reels，以及你的帳號看得到的限時動態，包括朋友的限時動態。",
       "metaTitle": "Facebook 下載：影片、Reels 和限時動態 | MostSaver",
-      "metaDescription": "MostSaver 的 Facebook 工具：把公開影片和 Reels 下載成 MP4，有高畫質版本就給高畫質；公開限時動態用 MostSaver 按鈕儲存。完全免費，不用帳號。"
+      "metaDescription": "MostSaver 的 Facebook 工具：把公開影片和 Reels 下載成 MP4，有高畫質版本就給高畫質；朋友的限時動態也能用 MostSaver 按鈕儲存。完全免費。"
     },
     "x": {
       "hubTitle": "X（Twitter）下載器",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "限時動態",
       "navName": "Facebook 限時動態",
-      "cardBlurb": "在過期前儲存公開限時動態",
+      "cardBlurb": "你看得到的限時動態，包括朋友的",
       "metaTitle": "下載 Facebook 限時動態 | MostSaver",
-      "metaDescription": "用 MostSaver 按鈕儲存粉絲專頁和個人檔案的公開 Facebook 限時動態：有聲音的高畫質影片或完整照片，直接在你已登入的瀏覽器裡取得，從不接觸密碼。",
+      "metaDescription": "用 MostSaver 按鈕儲存粉絲專頁、個人檔案和朋友的 Facebook 限時動態：有聲音的高畫質影片或完整照片，直接在你已登入的瀏覽器裡取得。",
       "h1": "下載 Facebook 限時動態",
-      "lead": "把粉絲專頁或個人檔案公開分享的 Facebook 限時動態存成有聲音的影片或照片。MostSaver 按鈕會在你已登入 Facebook 的瀏覽器裡直接取得它。",
+      "lead": "你看得到的 Facebook 限時動態，包括粉絲專頁、個人檔案和朋友的，都能存成有聲音的影片或照片。MostSaver 按鈕在你已登入的瀏覽器裡取得。",
       "steps": [
         "把 MostSaver 按鈕放到書籤列；在手機上，改為把它的程式碼儲存為書籤。",
         "登入 facebook.com，開啟限時動態，在播放時點一下按鈕。",
         "回到 MostSaver，下載限時動態裡的影片或照片。"
       ],
       "supports": [
-        "粉絲專頁和個人檔案的公開限時動態，只要還在發布中",
+        "你的帳號看得到、仍在發布中的限時動態：公開的，或只給朋友、自訂名單、摯友或訂閱者看的",
         "有聲音的高畫質影片限時動態和原尺寸的照片限時動態",
         "電腦，以及開啟了電腦版網站的手機瀏覽器"
       ],
       "limits": [
-        "只給朋友、自訂名單、摯友或訂閱者看的限時動態",
+        "作者沒有分享給你的帳號的限時動態",
         "純文字限時動態和超過 24 小時的限時動態",
         "Facebook App 和手機版 Facebook 網站"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "可以下載哪些 Facebook 限時動態？",
-          "a": "只有作者設為「公開」分享的限時動態，也就是時間旁邊有地球圖示的那些。只給朋友、自訂名單、摯友或訂閱者看的限時動態仍是私人的，即使你看得到。"
+          "a": "你的帳號看得到的都可以：時間旁邊有地球圖示的公開限時動態，以及作者分享給朋友、自訂名單、摯友或訂閱者的限時動態。按鈕使用你自己的工作階段，所以絕不會取得 Facebook 沒有顯示給你的限時動態。不公開的限時動態是分享給你的：未經作者同意，請不要轉貼或傳給別人。"
         },
         {
           "q": "我會出現在限時動態的觀看者名單裡嗎？",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "限時動態",
       "navName": "Instagram 限時動態",
-      "cardBlurb": "公開限時動態，照片或影片",
+      "cardBlurb": "你看得到的限時動態，私人帳號也可以",
       "metaTitle": "下載 Instagram 限時動態 | MostSaver",
-      "metaDescription": "用 MostSaver 按鈕把公開的 Instagram 限時動態存成影片或照片。它在你已登入的瀏覽器裡執行，從不接觸你的密碼。不用註冊，完全免費。",
+      "metaDescription": "用 MostSaver 按鈕把 Instagram 限時動態存成影片或照片，包括你追蹤的私人帳號。它用你的工作階段在瀏覽器裡執行，從不接觸你的密碼。",
       "h1": "下載 Instagram 限時動態",
-      "lead": "用 MostSaver 按鈕儲存公開 Instagram 帳號的限時動態，影片和照片都可以。按鈕會在你自己已登入 Instagram 的瀏覽器裡讀取限時動態。",
+      "lead": "你看得到的 Instagram 限時動態，包括私人帳號和「摯友」的，都能用 MostSaver 按鈕存成影片或照片。按鈕在你已登入的瀏覽器裡讀取。",
       "steps": [
         "把 MostSaver 按鈕儲存到書籤：拖到書籤列，或在手機上把它的程式碼複製到書籤裡。",
         "在已登入的狀態下，到 instagram.com 開啟限時動態，再開啟 MostSaver 書籤。",
         "MostSaver 開啟時限時動態已經準備好：下載影片或照片。"
       ],
       "supports": [
-        "公開帳號仍在發布中的限時動態",
+        "你的帳號看得到、仍在發布中的限時動態：公開帳號、你追蹤的私人帳號和「摯友」限時動態",
         "影片和照片限時動態，以 Instagram 提供的最大尺寸儲存",
         "任何能登入 instagram.com 的瀏覽器，電腦和手機都可以"
       ],
       "limits": [
-        "私人帳號或「摯友」限時動態",
+        "你的帳號看不到的限時動態，例如你沒追蹤的私人帳號",
         "精選動態和已過期的限時動態",
         "Instagram App：請改在瀏覽器中開啟限時動態"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "能下載「摯友」限時動態或私人帳號的限時動態嗎？",
-          "a": "不能。即使你看得到，它們也不是公開內容，所以按鈕不會下載。"
+          "a": "可以，只要你的帳號看得到：你追蹤的私人帳號的限時動態，以及把你加入「摯友」的人發的限時動態。按鈕使用你自己的工作階段，所以絕不會取得你的帳號看不到的限時動態。這些是分享給你的：未經作者同意，請不要轉貼或傳給別人。"
         },
         {
           "q": "發布者會知道我看過限時動態嗎？",
@@ -560,10 +560,11 @@
       "openStory": "在 Instagram 開啟這則限時動態",
       "errors": {
         "signed_out": "Instagram 沒有偵測到你已登入。請在這個瀏覽器登入 instagram.com，再到限時動態上點一下按鈕。",
-        "private": "這則限時動態來自私人帳號，或只開放給「摯友」。MostSaver 只下載公開的限時動態。",
+        "private": "你的帳號看不到這個帳號的限時動態：它是私人帳號而你沒有追蹤，或者作者對你隱藏了限時動態。",
         "gone": "這則限時動態已經不在了：可能已過期或被刪除。",
         "not_story": "請在 instagram.com 開啟一則限時動態後再點按鈕。",
-        "failed": "Instagram 的回應不如預期。請稍後再到限時動態上點一下按鈕。"
+        "failed": "Instagram 的回應不如預期。請稍後再到限時動態上點一下按鈕。",
+        "outdated": "你的 MostSaver 書籤是舊版本，只能取得公開的限時動態。請在這個頁面重新儲存按鈕，取代舊的書籤，然後在限時動態上再開啟一次。"
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "在 Facebook 開啟這則限時動態",
       "errors": {
         "signed_out": "Facebook 沒有偵測到你已登入。請在這個瀏覽器登入 facebook.com，再到限時動態上點一下按鈕。",
-        "private": "這則限時動態不是公開的：作者只分享給朋友、自訂名單、摯友或訂閱者。MostSaver 只下載公開的限時動態。",
         "gone": "這則限時動態已經不在了：可能已過了 24 小時，或已被刪除。",
         "not_story": "請在 facebook.com 開啟一則限時動態後再點按鈕。",
         "no_media": "這則限時動態只有文字，沒有可下載的照片或影片。",
         "desktop_site": "Facebook 開啟了手機版網站，裡面沒有這則限時動態。請在瀏覽器選單中開啟電腦版網站，再到限時動態上點一下按鈕。",
-        "failed": "Facebook 的回應不如預期。請稍後再到限時動態上點一下按鈕。"
+        "failed": "Facebook 的回應不如預期。請稍後再到限時動態上點一下按鈕。",
+        "outdated": "你的 MostSaver 書籤是舊版本，只能取得公開的限時動態。請在這個頁面重新儲存按鈕，取代舊的書籤，然後在限時動態上再開啟一次。"
       }
     }
   },
   "legal": {
-    "updated": "最後更新：2026 年 11 月 24 日",
+    "updated": "最後更新：2026 年 12 月 1 日",
     "contact": "聯絡：{email}",
     "terms": {
       "title": "使用條款",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "MostSaver 做什麼",
-          "body": "MostSaver 找到 TikTok、Instagram、Facebook 或 X 公開連結背後的檔案，讓你下載。它不託管、不儲存，也不發布任何內容。"
+          "body": "MostSaver 找到 TikTok、Instagram、Facebook 或 X 公開連結背後的檔案，讓你下載。透過 MostSaver 按鈕，它也能在你自己的瀏覽器裡取得你的帳號看得到的 Instagram 和 Facebook 限時動態。它不託管、不儲存，也不發布任何內容。"
         },
         {
           "title": "你的責任",
-          "body": "你只能下載公開內容，並對使用方式負責。許多影片和照片受著作權保護：請僅供個人使用，轉貼前先徵求作者同意。"
+          "body": "你要對下載內容的使用方式負責。許多影片和照片受著作權保護：請僅供個人使用，轉貼前先徵求作者同意。不公開的限時動態是分享給你的：未經作者同意，請不要轉貼或傳給別人。"
         },
         {
           "title": "無關聯",
@@ -658,6 +659,6 @@
     "privacy": "隱私權",
     "copyright": "© {year} MostSaver",
     "trademarks": "產品名稱和標誌是其各自所有者的商標。",
-    "disclaimer": "MostSaver 和 TikTok、Instagram、Facebook 或 X 沒有關聯。請只下載公開內容，並尊重作者的權利。"
+    "disclaimer": "MostSaver 和 TikTok、Instagram、Facebook 或 X 沒有關聯。請尊重你下載的內容的作者權利和隱私。"
   }
 }

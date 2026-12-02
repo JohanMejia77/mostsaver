@@ -50,7 +50,7 @@
       },
       {
         "q": "Bolehkah saya muat turun apa sahaja?",
-        "a": "Hanya kandungan awam, dan anda bertanggungjawab atas penggunaannya. Hormati hak pencipta dan minta izin sebelum menyiarkan semula."
+        "a": "Kandungan awam dan, dengan butang MostSaver, cerita Instagram dan Facebook yang memang boleh dilihat oleh akaun anda. Anda bertanggungjawab atas penggunaannya: hormati hak dan privasi pencipta, dan minta izin sebelum menyiarkan semula."
       }
     ],
     "subline": "Video, foto dan reels daripada {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Tanpa akaun",
-        "body": "Hanya kandungan awam. MostSaver tidak pernah meminta kata laluan anda dan tidak pernah menerima sesi anda."
+        "body": "MostSaver tidak pernah meminta kata laluan anda dan tidak pernah menerima sesi anda, walaupun untuk cerita."
       },
       {
         "title": "Tiada yang disimpan",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Pemuat turun Instagram",
-      "hubLead": "Foto, karusel penuh, reels dan cerita daripada akaun awam. Pilih apa yang anda mahu simpan.",
+      "hubLead": "Foto, karusel dan reels daripada akaun awam, serta cerita yang anda lihat, juga peribadi. Pilih apa yang anda mahu simpan.",
       "metaTitle": "Pemuat turun Instagram: foto dan reels | MostSaver",
-      "metaDescription": "Alat MostSaver untuk Instagram: foto dan karusel sepenuhnya atau sebahagian, reels sebagai MP4 berbunyi dan cerita awam dengan butang MostSaver. Percuma."
+      "metaDescription": "Alat MostSaver untuk Instagram: foto dan karusel sepenuhnya atau sebahagian, reels MP4 berbunyi dan cerita, juga daripada akaun peribadi yang anda ikuti."
     },
     "facebook": {
       "hubTitle": "Pemuat turun Facebook",
-      "hubLead": "Video dan reels awam, serta cerita yang dikongsi secara awam oleh halaman dan profil, dalam format yang diberikan Facebook.",
+      "hubLead": "Video dan reels awam, serta cerita yang boleh dilihat oleh akaun anda, termasuk cerita rakan anda, dalam format yang diberikan Facebook.",
       "metaTitle": "Pemuat turun Facebook: video, reels, cerita | MostSaver",
-      "metaDescription": "Alat MostSaver untuk Facebook: video dan reels awam sebagai MP4, dalam HD jika ada, serta cerita awam dengan butang MostSaver. Percuma, tanpa aplikasi."
+      "metaDescription": "Alat MostSaver untuk Facebook: video dan reels awam sebagai MP4, dalam HD jika ada, serta cerita, termasuk cerita rakan anda, dengan butang MostSaver. Percuma."
     },
     "x": {
       "hubTitle": "Pemuat turun X (Twitter)",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Cerita",
       "navName": "Cerita Facebook",
-      "cardBlurb": "Cerita awam, sebelum tamat tempoh",
+      "cardBlurb": "Cerita yang anda lihat, termasuk milik rakan",
       "metaTitle": "Muat turun cerita Facebook | MostSaver",
-      "metaDescription": "Simpan cerita Facebook awam daripada halaman dan profil dengan butang MostSaver: video HD bersuara atau foto penuh, terus dalam pelayar anda sendiri.",
+      "metaDescription": "Simpan cerita Facebook daripada halaman, profil dan rakan dengan butang MostSaver: video HD bersuara atau foto penuh, terus dalam pelayar anda sendiri.",
       "h1": "Muat turun cerita Facebook",
-      "lead": "Simpan cerita Facebook awam daripada halaman atau profil, sebagai video bersuara atau foto. Butang MostSaver mengambilnya dalam pelayar anda, tempat anda sudah log masuk ke Facebook.",
+      "lead": "Simpan cerita Facebook yang boleh anda lihat, daripada halaman, profil atau rakan, sebagai video bersuara atau foto. Butang MostSaver mengambilnya dalam pelayar yang anda log masuk.",
       "steps": [
         "Letakkan butang MostSaver pada bar penanda halaman; pada telefon, simpan kodnya sebagai penanda halaman.",
         "Log masuk ke facebook.com, buka cerita dan guna butang semasa cerita dimainkan.",
         "Kembali di MostSaver, muat turun video atau foto daripada cerita itu."
       ],
       "supports": [
-        "Cerita awam daripada halaman dan profil, selagi masih disiarkan",
+        "Cerita yang boleh dilihat oleh akaun anda selagi masih disiarkan: awam, atau untuk rakan, senarai tersuai, rakan rapat atau pelanggan",
         "Cerita video HD bersuara dan cerita foto bersaiz penuh",
         "Komputer, serta pelayar telefon dengan versi desktop dihidupkan"
       ],
       "limits": [
-        "Cerita untuk rakan, senarai tersuai, rakan rapat atau pelanggan",
+        "Cerita yang tidak dikongsi pemiliknya dengan akaun anda",
         "Cerita teks sahaja dan cerita yang melebihi 24 jam",
         "Aplikasi Facebook dan laman Facebook untuk telefon"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Cerita Facebook yang mana boleh saya muat turun?",
-          "a": "Hanya cerita yang dikongsi pemiliknya sebagai Awam, iaitu yang ada ikon glob di sebelah masa. Cerita untuk rakan, senarai tersuai, rakan rapat atau pelanggan kekal peribadi, walaupun anda boleh menontonnya."
+          "a": "Semua yang boleh dilihat oleh akaun anda: cerita awam, yang ada ikon glob di sebelah masa, dan cerita yang dikongsi pemiliknya dengan rakan, senarai tersuai, rakan rapat atau pelanggan. Butang ini berfungsi dengan sesi anda sendiri, jadi ia tidak pernah mengambil cerita yang tidak ditunjukkan Facebook kepada anda. Jika bukan awam, cerita itu dikongsi dengan anda: jangan siarkan semula atau hantar kepada orang lain tanpa izin pemiliknya."
         },
         {
           "q": "Adakah saya akan muncul dalam senarai penonton cerita?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Cerita",
       "navName": "Cerita Instagram",
-      "cardBlurb": "Cerita awam, foto atau video",
+      "cardBlurb": "Cerita yang anda lihat, juga akaun peribadi",
       "metaTitle": "Muat turun cerita Instagram | MostSaver",
-      "metaDescription": "Simpan cerita Instagram awam sebagai video atau foto dengan butang MostSaver. Ia berfungsi dalam pelayar anda yang log masuk dan tidak melihat kata laluan.",
+      "metaDescription": "Simpan cerita Instagram sebagai video atau foto, juga daripada akaun peribadi yang anda ikuti, dengan butang MostSaver. Ia guna sesi anda, bukan kata laluan.",
       "h1": "Muat turun cerita Instagram",
-      "lead": "Simpan cerita daripada akaun Instagram awam, video atau foto, dengan butang MostSaver. Ia membaca cerita dalam pelayar anda sendiri, tempat anda sudah log masuk ke Instagram.",
+      "lead": "Simpan cerita Instagram yang anda lihat, juga daripada akaun peribadi dan Rakan Rapat, sebagai video atau foto. Butang MostSaver membacanya dalam pelayar yang anda log masuk.",
       "steps": [
         "Simpan butang MostSaver dalam penanda halaman: seret ke bar penanda halaman atau, pada telefon, salin kodnya ke dalam penanda halaman.",
         "Buka cerita di instagram.com semasa log masuk, kemudian buka penanda halaman MostSaver.",
         "MostSaver dibuka dengan cerita sedia: muat turun video atau foto."
       ],
       "supports": [
-        "Cerita daripada akaun awam yang masih disiarkan",
+        "Cerita yang boleh dilihat oleh akaun anda selagi masih disiarkan: daripada akaun awam, akaun peribadi yang anda ikuti dan Rakan Rapat",
         "Cerita video dan foto, dalam saiz terbesar yang diberikan Instagram",
         "Mana-mana pelayar yang membolehkan anda log masuk ke instagram.com, pada komputer atau telefon"
       ],
       "limits": [
-        "Cerita daripada akaun peribadi atau Rakan Rapat",
+        "Cerita yang tidak boleh dilihat oleh akaun anda, seperti daripada akaun peribadi yang tidak anda ikuti",
         "Sorotan dan cerita yang tamat tempoh",
         "Aplikasi Instagram: buka cerita dalam pelayar"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Bolehkah saya muat turun cerita Rakan Rapat atau daripada akaun peribadi?",
-          "a": "Tidak. Walaupun anda boleh melihatnya, cerita itu bukan awam, jadi butang ini tidak memuat turunnya."
+          "a": "Boleh, jika akaun anda boleh melihatnya: cerita daripada akaun peribadi yang anda ikuti dan cerita Rakan Rapat yang menyenaraikan anda. Butang ini menggunakan sesi anda sendiri, jadi ia tidak pernah mengambil cerita yang tidak boleh dilihat oleh akaun anda. Cerita itu dikongsi dengan anda: jangan siarkan semula atau hantar kepada orang lain tanpa izin pemiliknya."
         },
         {
           "q": "Adakah pemiliknya tahu saya menonton cerita itu?",
@@ -560,10 +560,11 @@
       "openStory": "Buka cerita ini di Instagram",
       "errors": {
         "signed_out": "Instagram tidak nampak anda log masuk. Log masuk ke instagram.com dalam pelayar ini dan guna butang pada cerita sekali lagi.",
-        "private": "Cerita itu daripada akaun peribadi atau hanya untuk Rakan Rapat. MostSaver hanya memuat turun cerita awam.",
+        "private": "Akaun anda tidak boleh melihat cerita akaun itu: akaun itu peribadi dan anda tidak mengikutinya, atau pemiliknya menyembunyikan cerita daripada anda.",
         "gone": "Cerita itu sudah tiada: mungkin telah tamat tempoh atau dipadam.",
         "not_story": "Guna butang semasa cerita dibuka di instagram.com.",
-        "failed": "Instagram tidak menjawab seperti dijangka. Guna butang pada cerita sekali lagi sebentar nanti."
+        "failed": "Instagram tidak menjawab seperti dijangka. Guna butang pada cerita sekali lagi sebentar nanti.",
+        "outdated": "Penanda halaman MostSaver anda versi lama, yang hanya mengambil cerita awam. Simpan semula butang dari halaman ini menggantikan yang lama, kemudian bukanya sekali lagi pada cerita."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Buka cerita ini di Facebook",
       "errors": {
         "signed_out": "Facebook tidak nampak anda log masuk. Log masuk ke facebook.com dalam pelayar ini dan guna butang pada cerita sekali lagi.",
-        "private": "Cerita itu bukan awam: pemiliknya berkongsi dengan rakan, senarai tersuai, rakan rapat atau pelanggan. MostSaver hanya memuat turun cerita awam.",
         "gone": "Cerita itu sudah tiada: mungkin sudah melepasi 24 jam atau dipadam.",
         "not_story": "Guna butang semasa cerita dibuka di facebook.com.",
         "no_media": "Cerita itu hanya teks, jadi tiada foto atau video untuk dimuat turun.",
         "desktop_site": "Facebook membuka laman untuk telefonnya, yang tidak mengandungi cerita itu. Hidupkan versi desktop dalam menu pelayar dan guna butang pada cerita sekali lagi.",
-        "failed": "Facebook tidak menjawab seperti dijangka. Guna butang pada cerita sekali lagi sebentar nanti."
+        "failed": "Facebook tidak menjawab seperti dijangka. Guna butang pada cerita sekali lagi sebentar nanti.",
+        "outdated": "Penanda halaman MostSaver anda versi lama, yang hanya mengambil cerita awam. Simpan semula butang dari halaman ini menggantikan yang lama, kemudian bukanya sekali lagi pada cerita."
       }
     }
   },
   "legal": {
-    "updated": "Kemas kini terakhir: 24 November 2026",
+    "updated": "Kemas kini terakhir: 1 Disember 2026",
     "contact": "Hubungi: {email}",
     "terms": {
       "title": "Terma penggunaan",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Apa yang dilakukan MostSaver",
-          "body": "MostSaver mencari fail di sebalik pautan awam daripada TikTok, Instagram, Facebook atau X dan membolehkan anda memuat turunnya. Ia tidak mengehos, menyimpan atau menerbitkan kandungan."
+          "body": "MostSaver mencari fail di sebalik pautan awam daripada TikTok, Instagram, Facebook atau X dan membolehkan anda memuat turunnya. Dengan butang MostSaver, ia juga mengambil cerita Instagram dan Facebook yang boleh dilihat oleh akaun anda, dalam pelayar anda sendiri. Ia tidak mengehos, menyimpan atau menerbitkan kandungan."
         },
         {
           "title": "Tanggungjawab anda",
-          "body": "Anda hanya boleh memuat turun kandungan awam, dan anda bertanggungjawab atas penggunaannya. Banyak video dan foto dilindungi hak cipta: simpan untuk kegunaan peribadi dan minta izin pencipta sebelum menyiarkannya semula."
+          "body": "Anda bertanggungjawab atas penggunaan apa yang anda muat turun. Banyak video dan foto dilindungi hak cipta: simpan untuk kegunaan peribadi dan minta izin pencipta sebelum menyiarkannya semula. Cerita yang bukan awam dikongsi dengan anda: jangan siarkan semula atau hantar kepada orang lain tanpa izin pemiliknya."
         },
         {
           "title": "Tiada gabungan",
@@ -658,6 +659,6 @@
     "privacy": "Privasi",
     "copyright": "© {year} MostSaver",
     "trademarks": "Nama produk dan logo ialah tanda dagangan pemiliknya.",
-    "disclaimer": "MostSaver tidak bergabung dengan TikTok, Instagram, Facebook atau X. Muat turun kandungan awam sahaja dan hormati hak penciptanya."
+    "disclaimer": "MostSaver tidak bergabung dengan TikTok, Instagram, Facebook atau X. Hormati hak dan privasi orang yang kandungannya anda muat turun."
   }
 }

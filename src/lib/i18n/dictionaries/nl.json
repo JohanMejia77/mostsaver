@@ -50,7 +50,7 @@
       },
       {
         "q": "Mag ik alles downloaden wat ik wil?",
-        "a": "Alleen openbare content, en jij bent verantwoordelijk voor hoe je die gebruikt. Respecteer de rechten van makers en vraag toestemming voor je iets opnieuw plaatst."
+        "a": "Openbare content en, met de MostSaver-knop, de Instagram- en Facebook-stories die je account al kan zien. Jij bent verantwoordelijk voor hoe je die gebruikt: respecteer de rechten en de privacy van makers en vraag toestemming voor je iets opnieuw plaatst."
       }
     ],
     "subline": "Video's, foto's en reels van {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Geen account",
-        "body": "Alleen openbare content. MostSaver vraagt nooit om je wachtwoord en krijgt nooit je sessie."
+        "body": "MostSaver vraagt nooit om je wachtwoord en krijgt nooit je sessie, ook niet voor stories."
       },
       {
         "title": "Niets bewaard",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Instagram-downloaders",
-      "hubLead": "Foto's, volledige carrousels, reels en stories van openbare accounts. Kies wat je wilt bewaren.",
+      "hubLead": "Foto's, carrousels en reels van openbare accounts, en de stories die je ziet, ook privé. Kies wat je wilt bewaren.",
       "metaTitle": "Instagram-downloader: foto's en reels | MostSaver",
-      "metaDescription": "MostSaver-tools voor Instagram: foto's en carrousels geheel of gedeeltelijk, reels als MP4 met geluid en openbare stories met de MostSaver-knop. Gratis."
+      "metaDescription": "MostSaver-tools voor Instagram: foto's en carrousels geheel of gedeeltelijk, reels als MP4 met geluid en stories, ook van privéaccounts die je volgt. Gratis."
     },
     "facebook": {
       "hubTitle": "Facebook-downloaders",
-      "hubLead": "Openbare video's en reels, en de stories die pagina's en profielen openbaar delen, in de formaten die Facebook levert.",
+      "hubLead": "Openbare video's en reels, en de stories die je account kan zien, ook die van je vrienden, in de formaten die Facebook levert.",
       "metaTitle": "Facebook-downloader: video's, reels en stories | MostSaver",
-      "metaDescription": "MostSaver-tools voor Facebook: openbare video's en reels als MP4, in HD als die bestaat, en openbare stories met de MostSaver-knop. Gratis en zonder app."
+      "metaDescription": "MostSaver-tools voor Facebook: openbare video's en reels als MP4, in HD als die bestaat, en stories, ook die van je vrienden, met de MostSaver-knop. Gratis."
     },
     "x": {
       "hubTitle": "X (Twitter)-downloaders",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Stories",
       "navName": "Facebook-stories",
-      "cardBlurb": "Openbare stories, voordat ze verlopen",
+      "cardBlurb": "Stories die je ziet, ook van vrienden",
       "metaTitle": "Facebook-stories downloaden | MostSaver",
-      "metaDescription": "Bewaar openbare Facebook-stories van pagina's en profielen met de MostSaver-knop: HD-video met geluid of de hele foto, gewoon in je eigen browser.",
+      "metaDescription": "Bewaar Facebook-stories van pagina's, profielen en vrienden met de MostSaver-knop: HD-video met geluid of de hele foto, gewoon in je eigen browser.",
       "h1": "Facebook-stories downloaden",
-      "lead": "Bewaar een openbare Facebook-story van een pagina of profiel als video met geluid of als foto. De MostSaver-knop pikt hem op in je browser, waar je al bij Facebook bent ingelogd.",
+      "lead": "Bewaar een Facebook-story die je kunt zien, van een pagina, profiel of vriend, als video met geluid of foto. De MostSaver-knop pikt hem op in je browser, waar je bent ingelogd.",
       "steps": [
         "Zet de MostSaver-knop in je bladwijzerbalk; bewaar op je telefoon in plaats daarvan de code als bladwijzer.",
         "Log in op facebook.com, open de story en gebruik de knop terwijl hij speelt.",
         "Terug op MostSaver download je de video of de foto van de story."
       ],
       "supports": [
-        "Openbare stories van pagina's en profielen, zolang ze online staan",
+        "Stories die je account kan zien, zolang ze online staan: openbaar of voor vrienden, aangepaste lijsten, goede vrienden of abonnees",
         "Videostories in HD met geluid en fotostories op volledig formaat",
         "Computers, en telefoonbrowsers met de desktopversie aan"
       ],
       "limits": [
-        "Stories voor vrienden, aangepaste lijsten, goede vrienden of abonnees",
+        "Stories die de maker niet met je account heeft gedeeld",
         "Stories met alleen tekst en stories ouder dan 24 uur",
         "De Facebook-app en de telefoonsite van Facebook"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Welke Facebook-stories kan ik downloaden?",
-          "a": "Alleen stories die de maker openbaar heeft gedeeld, met een wereldbol naast de tijd. Stories voor vrienden, aangepaste lijsten, goede vrienden of abonnees blijven privé, ook als jij ze kunt bekijken."
+          "a": "Alle stories die je account kan zien: de openbare, met een wereldbol naast de tijd, en de stories die de maker heeft gedeeld met vrienden, een aangepaste lijst, goede vrienden of abonnees. De knop werkt met je eigen sessie, dus hij haalt nooit een story op die Facebook je niet laat zien. Is hij niet openbaar, dan is hij met jou gedeeld: plaats hem niet opnieuw en geef hem niet door zonder toestemming van de maker."
         },
         {
           "q": "Sta ik tussen de kijkers van de story?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Stories",
       "navName": "Instagram-stories",
-      "cardBlurb": "Openbare stories, foto of video",
+      "cardBlurb": "Stories die je ziet, ook van privéaccounts",
       "metaTitle": "Instagram-stories downloaden | MostSaver",
-      "metaDescription": "Bewaar openbare Instagram-stories als video of foto met de MostSaver-knop. Hij werkt in je eigen browser, ingelogd op Instagram, en ziet nooit je wachtwoord.",
+      "metaDescription": "Bewaar Instagram-stories als video of foto, ook van privéaccounts die je volgt, met de MostSaver-knop. Hij gebruikt je sessie en ziet nooit je wachtwoord.",
       "h1": "Instagram-stories downloaden",
-      "lead": "Bewaar een story van een openbaar Instagram-account, video of foto, met de MostSaver-knop. Hij leest de story in je eigen browser, waar je bij Instagram bent ingelogd.",
+      "lead": "Bewaar de Instagram-stories die je ziet, ook van privéaccounts en Goede vrienden, als video of foto. De MostSaver-knop leest ze in je eigen browser, waar je bent ingelogd.",
       "steps": [
         "Bewaar de MostSaver-knop in je bladwijzers: sleep hem naar de bladwijzerbalk of kopieer op je telefoon de code naar een bladwijzer.",
         "Open de story op instagram.com, ingelogd op je account, en open de bladwijzer MostSaver.",
         "MostSaver opent met de story klaar: download de video of de foto."
       ],
       "supports": [
-        "Stories van openbare accounts die nog online staan",
+        "Stories die je account kan zien, zolang ze online staan: van openbare accounts, van privéaccounts die je volgt en voor Goede vrienden",
         "Video- en fotostories, op het grootste formaat dat Instagram levert",
         "Elke browser waarin je kunt inloggen op instagram.com, op een computer of telefoon"
       ],
       "limits": [
-        "Stories van privéaccounts of Goede vrienden",
+        "Stories die je account niet kan zien, zoals die van privéaccounts die je niet volgt",
         "Hoogtepunten en verlopen stories",
         "De Instagram-app: open de story in plaats daarvan in de browser"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Kan ik stories voor Goede vrienden of van privéaccounts downloaden?",
-          "a": "Nee. Ook als jij ze kunt zien, zijn ze niet openbaar, dus de knop downloadt ze niet."
+          "a": "Ja, als je account ze kan zien: stories van privéaccounts die je volgt en stories voor Goede vrienden waaraan je bent toegevoegd. De knop gebruikt je eigen sessie, dus hij haalt nooit een story op die je account niet kan zien. Ze zijn met jou gedeeld: plaats ze niet opnieuw en geef ze niet door zonder toestemming van de maker."
         },
         {
           "q": "Weet de maker dat ik de story heb bekeken?",
@@ -560,10 +560,11 @@
       "openStory": "Deze story openen op Instagram",
       "errors": {
         "signed_out": "Instagram ziet je niet ingelogd. Log in op instagram.com in deze browser en gebruik de knop opnieuw op de story.",
-        "private": "Die story is van een privéaccount of alleen voor Goede vrienden. MostSaver downloadt alleen openbare stories.",
+        "private": "Je account kan de stories van dat account niet zien: het is privé en je volgt het niet, of de maker verbergt ze voor je.",
         "gone": "Die story staat niet meer online: hij is misschien verlopen of verwijderd.",
         "not_story": "Gebruik de knop terwijl er een story open is op instagram.com.",
-        "failed": "Instagram antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op de story."
+        "failed": "Instagram antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op de story.",
+        "outdated": "Je MostSaver-bladwijzer is een oudere versie, die alleen openbare stories ophaalde. Sla de knop opnieuw op vanaf deze pagina, in plaats van de oude, en open hem nog eens op de story."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Deze story openen op Facebook",
       "errors": {
         "signed_out": "Facebook ziet je niet ingelogd. Log in op facebook.com in deze browser en gebruik de knop opnieuw op de story.",
-        "private": "Die story is niet openbaar: de maker heeft hem gedeeld met vrienden, een aangepaste lijst, goede vrienden of abonnees. MostSaver downloadt alleen openbare stories.",
         "gone": "Die story is er niet meer: zijn 24 uur zijn misschien voorbij, of hij is verwijderd.",
         "not_story": "Gebruik de knop terwijl er een story open is op facebook.com.",
         "no_media": "Die story bestaat alleen uit tekst, dus er is geen foto of video om te downloaden.",
         "desktop_site": "Facebook opende zijn telefoonsite, waar de story niet in staat. Zet de desktopversie aan in het menu van je browser en gebruik de knop opnieuw op de story.",
-        "failed": "Facebook antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op de story."
+        "failed": "Facebook antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op de story.",
+        "outdated": "Je MostSaver-bladwijzer is een oudere versie, die alleen openbare stories ophaalde. Sla de knop opnieuw op vanaf deze pagina, in plaats van de oude, en open hem nog eens op de story."
       }
     }
   },
   "legal": {
-    "updated": "Laatst bijgewerkt: 24 november 2026",
+    "updated": "Laatst bijgewerkt: 1 december 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Gebruiksvoorwaarden",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Wat MostSaver doet",
-          "body": "MostSaver zoekt het bestand achter een openbare link van TikTok, Instagram, Facebook of X en laat je het downloaden. Het host, bewaart of publiceert geen content."
+          "body": "MostSaver zoekt het bestand achter een openbare link van TikTok, Instagram, Facebook of X en laat je het downloaden. Met de MostSaver-knop haalt het ook de Instagram- en Facebook-stories op die je account kan zien, in je eigen browser. Het host, bewaart of publiceert geen content."
         },
         {
           "title": "Jouw verantwoordelijkheid",
-          "body": "Je mag alleen openbare content downloaden en bent verantwoordelijk voor hoe je die gebruikt. Veel video's en foto's zijn auteursrechtelijk beschermd: houd ze voor persoonlijk gebruik en vraag de maker voor je ze opnieuw plaatst."
+          "body": "Je bent verantwoordelijk voor hoe je gebruikt wat je downloadt. Veel video's en foto's zijn auteursrechtelijk beschermd: houd ze voor persoonlijk gebruik en vraag de maker voor je ze opnieuw plaatst. Stories die niet openbaar zijn, zijn met jou gedeeld: plaats ze niet opnieuw en geef ze niet door zonder toestemming van de maker."
         },
         {
           "title": "Geen band",
@@ -658,6 +659,6 @@
     "privacy": "Privacy",
     "copyright": "© {year} MostSaver",
     "trademarks": "Productnamen en logo's zijn handelsmerken van hun eigenaren.",
-    "disclaimer": "MostSaver is niet verbonden aan TikTok, Instagram, Facebook of X. Download alleen openbare content en respecteer de rechten van de makers."
+    "disclaimer": "MostSaver is niet verbonden aan TikTok, Instagram, Facebook of X. Respecteer de rechten en de privacy van de mensen van wie je content downloadt."
   }
 }

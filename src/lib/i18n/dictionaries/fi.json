@@ -50,7 +50,7 @@
       },
       {
         "q": "Saanko ladata mitä tahansa?",
-        "a": "Vain julkista sisältöä, ja olet itse vastuussa sen käytöstä. Kunnioita tekijöiden oikeuksia ja pyydä lupa ennen uudelleenjulkaisua."
+        "a": "Julkista sisältöä ja MostSaver-painikkeella ne Instagram- ja Facebook-tarinat, jotka tilisi jo näkee. Olet itse vastuussa niiden käytöstä: kunnioita tekijöiden oikeuksia ja yksityisyyttä ja pyydä lupa ennen uudelleenjulkaisua."
       }
     ],
     "subline": "Videot, kuvat ja reelsit palveluista {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Ei tiliä",
-        "body": "Vain julkista sisältöä. MostSaver ei koskaan pyydä salasanaasi eikä saa istuntoasi."
+        "body": "MostSaver ei koskaan pyydä salasanaasi eikä saa istuntoasi, ei edes tarinoita varten."
       },
       {
         "title": "Mitään ei säilytetä",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Instagram-lataajat",
-      "hubLead": "Kuvat, kokonaiset karusellit, reelsit ja tarinat julkisilta tileiltä. Valitse, mitä haluat pitää.",
+      "hubLead": "Kuvat, karusellit ja reelsit julkisilta tileiltä sekä näkemäsi tarinat, myös yksityiset. Valitse, mitä haluat pitää.",
       "metaTitle": "Instagram-lataaja: kuvat ja reelsit | MostSaver",
-      "metaDescription": "MostSaverin Instagram-työkalut: kuvat ja karusellit kokonaan tai osittain, reelsit MP4-muodossa äänen kanssa ja julkiset tarinat MostSaver-painikkeella."
+      "metaDescription": "MostSaverin Instagram-työkalut: kuvat ja karusellit kokonaan tai osittain, reelsit MP4-muodossa äänineen ja tarinat, myös seuraamiltasi yksityisiltä tileiltä."
     },
     "facebook": {
       "hubTitle": "Facebook-lataajat",
-      "hubLead": "Julkiset videot ja reelsit sekä tarinat, joita sivut ja profiilit jakavat julkisesti, siinä muodossa kuin Facebook ne antaa.",
+      "hubLead": "Julkiset videot ja reelsit sekä tarinat, jotka tilisi näkee, myös kavereidesi, siinä muodossa kuin Facebook ne antaa.",
       "metaTitle": "Facebook-lataaja: videot, reelsit ja tarinat | MostSaver",
-      "metaDescription": "MostSaverin Facebook-työkalut: julkiset videot ja reelsit MP4-muodossa, HD-laatuisina jos sellainen on, ja julkiset tarinat MostSaver-painikkeella."
+      "metaDescription": "MostSaverin Facebook-työkalut: julkiset videot ja reelsit MP4-muodossa, HD-laatuisina jos sellainen on, ja tarinat, myös kavereidesi, MostSaver-painikkeella."
     },
     "x": {
       "hubTitle": "X (Twitter) -lataajat",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Tarinat",
       "navName": "Facebook-tarinat",
-      "cardBlurb": "Julkiset tarinat ennen kuin ne vanhenevat",
+      "cardBlurb": "Näkemäsi tarinat, myös kavereiden",
       "metaTitle": "Lataa Facebook-tarinoita | MostSaver",
-      "metaDescription": "Tallenna sivujen ja profiilien julkisia Facebook-tarinoita MostSaver-painikkeella: HD-video äänineen tai koko kuva, suoraan omassa selaimessasi.",
+      "metaDescription": "Tallenna sivujen, profiilien ja kavereiden Facebook-tarinoita MostSaver-painikkeella: HD-video äänineen tai koko kuva, suoraan omassa selaimessasi.",
       "h1": "Lataa Facebook-tarinoita",
-      "lead": "Tallenna sivun tai profiilin julkinen Facebook-tarina äänelliseksi videoksi tai kuvaksi. MostSaver-painike noutaa sen selaimessasi, jossa olet jo kirjautunut Facebookiin.",
+      "lead": "Tallenna näkemäsi Facebook-tarina sivulta, profiilista tai kaverilta äänelliseksi videoksi tai kuvaksi. MostSaver-painike noutaa sen kirjautuneessa selaimessasi.",
       "steps": [
         "Laita MostSaver-painike kirjanmerkkipalkkiin; puhelimessa tallenna sen sijaan sen koodi kirjanmerkiksi.",
         "Kirjaudu facebook.comiin, avaa tarina ja käytä painiketta sen pyöriessä.",
         "Takaisin MostSaverissa lataa tarinan video tai kuva."
       ],
       "supports": [
-        "Sivujen ja profiilien julkiset tarinat niin kauan kuin ne ovat esillä",
+        "Tarinat, jotka tilisi näkee, niin kauan kuin ne ovat esillä: julkiset tai kavereille, omille listoille, läheisille ystäville tai tilaajille jaetut",
         "Videotarinat HD-laatuisina äänineen ja kuvatarinat täysikokoisina",
         "Tietokoneet sekä puhelimen selaimet, joissa työpöytäversio on päällä"
       ],
       "limits": [
-        "Tarinat kavereille, omille listoille, läheisille ystäville tai tilaajille",
+        "Tarinat, joita julkaisija ei ole jakanut tilillesi",
         "Pelkkää tekstiä sisältävät ja yli 24 tuntia vanhat tarinat",
         "Facebook-sovellus ja Facebookin mobiilisivusto"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Mitä Facebook-tarinoita voin ladata?",
-          "a": "Vain ne, jotka julkaisija on jakanut julkisina, eli ne, joissa on maapallokuvake kellonajan vieressä. Tarinat kavereille, omille listoille, läheisille ystäville tai tilaajille pysyvät yksityisinä, vaikka voisit katsoa niitä."
+          "a": "Kaikki, jotka tilisi näkee: julkiset, joissa on maapallokuvake kellonajan vieressä, ja ne, jotka julkaisija on jakanut kavereille, omalle listalle, läheisille ystäville tai tilaajille. Painike toimii omalla istunnollasi, joten se ei koskaan tuo tarinaa, jota Facebook ei näytä sinulle. Jos tarina ei ole julkinen, se on jaettu sinulle: älä julkaise sitä uudelleen tai jaa eteenpäin ilman tekijän lupaa."
         },
         {
           "q": "Näynkö tarinan katsojien joukossa?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Tarinat",
       "navName": "Instagram-tarinat",
-      "cardBlurb": "Julkiset tarinat, kuva tai video",
+      "cardBlurb": "Näkemäsi tarinat, myös yksityisiltä tileiltä",
       "metaTitle": "Lataa Instagram-tarinoita | MostSaver",
-      "metaDescription": "Tallenna julkisia Instagram-tarinoita videona tai kuvana MostSaver-painikkeella. Se toimii kirjautuneessa selaimessasi eikä näe koskaan salasanaasi.",
+      "metaDescription": "Tallenna Instagram-tarinoita videona tai kuvana, myös seuraamiltasi yksityisiltä tileiltä, MostSaver-painikkeella. Se käyttää istuntoasi eikä näe salasanaasi.",
       "h1": "Lataa Instagram-tarinoita",
-      "lead": "Tallenna julkisen Instagram-tilin tarina, video tai kuva, MostSaver-painikkeella. Se lukee tarinan omassa selaimessasi, jossa olet kirjautunut Instagramiin.",
+      "lead": "Tallenna näkemäsi Instagram-tarinat, myös yksityisten tilien ja Lähimpien ystävien, videona tai kuvana. MostSaver-painike lukee ne kirjautuneessa selaimessasi.",
       "steps": [
         "Tallenna MostSaver-painike kirjanmerkkeihin: vedä se kirjanmerkkipalkkiin tai kopioi puhelimessa sen koodi kirjanmerkkiin.",
         "Avaa tarina instagram.comissa tilillesi kirjautuneena ja avaa MostSaver-kirjanmerkki.",
         "MostSaver avautuu valmiin tarinan kanssa: lataa video tai kuva."
       ],
       "supports": [
-        "Julkisten tilien tarinat, jotka ovat yhä esillä",
+        "Tarinat, jotka tilisi näkee, niin kauan kuin ne ovat esillä: julkisilta tileiltä, seuraamiltasi yksityisiltä tileiltä ja Lähimmille ystäville jaetut",
         "Video- ja kuvatarinat suurimmassa koossa, jonka Instagram tarjoaa",
         "Mikä tahansa selain, jossa voit kirjautua instagram.comiin, tietokoneella tai puhelimella"
       ],
       "limits": [
-        "Yksityisten tilien tai Lähimpien ystävien tarinat",
+        "Tarinat, joita tilisi ei näe, kuten niiden yksityisten tilien, joita et seuraa",
         "Kohokohdat ja vanhentuneet tarinat",
         "Instagram-sovellus: avaa tarina sen sijaan selaimessa"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Voinko ladata Lähimmille ystäville jaettuja tai yksityisten tilien tarinoita?",
-          "a": "Et. Vaikka näkisit ne, ne eivät ole julkisia, joten painike ei lataa niitä."
+          "a": "Voit, jos tilisi näkee ne: seuraamiesi yksityisten tilien tarinat ja Lähimmille ystäville jaetut tarinat, joihin sinut on lisätty. Painike käyttää omaa istuntoasi, joten se ei koskaan tuo tarinaa, jota tilisi ei näe. Ne on jaettu sinulle: älä julkaise niitä uudelleen tai jaa eteenpäin ilman tekijän lupaa."
         },
         {
           "q": "Näkeekö julkaisija, että katsoin tarinan?",
@@ -560,10 +560,11 @@
       "openStory": "Avaa tämä tarina Instagramissa",
       "errors": {
         "signed_out": "Instagram ei näe sinua kirjautuneena. Kirjaudu instagram.comiin tässä selaimessa ja käytä painiketta tarinassa uudelleen.",
-        "private": "Tämä tarina on yksityiseltä tililtä tai vain Lähimmille ystäville. MostSaver lataa vain julkisia tarinoita.",
+        "private": "Tilisi ei näe tämän tilin tarinoita: tili on yksityinen etkä seuraa sitä, tai sen omistaja piilottaa ne sinulta.",
         "gone": "Tätä tarinaa ei enää ole: se on voinut vanhentua tai se on poistettu.",
         "not_story": "Käytä painiketta, kun tarina on auki instagram.comissa.",
-        "failed": "Instagram ei vastannut odotetusti. Käytä painiketta tarinassa uudelleen hetken päästä."
+        "failed": "Instagram ei vastannut odotetusti. Käytä painiketta tarinassa uudelleen hetken päästä.",
+        "outdated": "MostSaver-kirjanmerkkisi on vanhempi versio, joka toi vain julkisia tarinoita. Tallenna painike uudelleen tältä sivulta vanhan tilalle ja avaa se taas tarinan päällä."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Avaa tämä tarina Facebookissa",
       "errors": {
         "signed_out": "Facebook ei näe sinua kirjautuneena. Kirjaudu facebook.comiin tässä selaimessa ja käytä painiketta tarinassa uudelleen.",
-        "private": "Tämä tarina ei ole julkinen: julkaisija jakoi sen kavereille, omalle listalle, läheisille ystäville tai tilaajille. MostSaver lataa vain julkisia tarinoita.",
         "gone": "Tätä tarinaa ei enää ole: sen 24 tuntia ovat voineet kulua umpeen, tai se on poistettu.",
         "not_story": "Käytä painiketta, kun tarina on auki facebook.comissa.",
         "no_media": "Tämä tarina on pelkkää tekstiä, joten ladattavaa kuvaa tai videota ei ole.",
         "desktop_site": "Facebook avasi mobiilisivustonsa, jolla tarinaa ei ole. Laita selaimen valikosta työpöytäversio päälle ja käytä painiketta tarinassa uudelleen.",
-        "failed": "Facebook ei vastannut odotetusti. Käytä painiketta tarinassa uudelleen hetken päästä."
+        "failed": "Facebook ei vastannut odotetusti. Käytä painiketta tarinassa uudelleen hetken päästä.",
+        "outdated": "MostSaver-kirjanmerkkisi on vanhempi versio, joka toi vain julkisia tarinoita. Tallenna painike uudelleen tältä sivulta vanhan tilalle ja avaa se taas tarinan päällä."
       }
     }
   },
   "legal": {
-    "updated": "Päivitetty viimeksi: 24. marraskuuta 2026",
+    "updated": "Päivitetty viimeksi: 1. joulukuuta 2026",
     "contact": "Yhteystiedot: {email}",
     "terms": {
       "title": "Käyttöehdot",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Mitä MostSaver tekee",
-          "body": "MostSaver löytää tiedoston TikTokin, Instagramin, Facebookin tai X:n julkisen linkin takaa ja antaa sinun ladata sen. Se ei isännöi, tallenna eikä julkaise sisältöä."
+          "body": "MostSaver löytää tiedoston TikTokin, Instagramin, Facebookin tai X:n julkisen linkin takaa ja antaa sinun ladata sen. MostSaver-painikkeella se hakee myös ne Instagram- ja Facebook-tarinat, jotka tilisi näkee, omassa selaimessasi. Se ei isännöi, tallenna eikä julkaise sisältöä."
         },
         {
           "title": "Sinun vastuusi",
-          "body": "Voit ladata vain julkista sisältöä, ja olet vastuussa sen käytöstä. Monet videot ja kuvat ovat tekijänoikeuden suojaamia: pidä ne henkilökohtaisessa käytössä ja kysy tekijältä ennen uudelleenjulkaisua."
+          "body": "Olet vastuussa siitä, miten käytät lataamaasi sisältöä. Monet videot ja kuvat ovat tekijänoikeuden suojaamia: pidä ne henkilökohtaisessa käytössä ja kysy tekijältä ennen uudelleenjulkaisua. Tarinat, jotka eivät ole julkisia, on jaettu sinulle: älä julkaise niitä uudelleen tai jaa eteenpäin ilman tekijän lupaa."
         },
         {
           "title": "Ei yhteyttä",
@@ -658,6 +659,6 @@
     "privacy": "Tietosuoja",
     "copyright": "© {year} MostSaver",
     "trademarks": "Tuotenimet ja logot ovat omistajiensa tavaramerkkejä.",
-    "disclaimer": "MostSaver ei ole sidoksissa TikTokiin, Instagramiin, Facebookiin tai X:ään. Lataa vain julkista sisältöä ja kunnioita tekijöiden oikeuksia."
+    "disclaimer": "MostSaver ei ole sidoksissa TikTokiin, Instagramiin, Facebookiin tai X:ään. Kunnioita niiden ihmisten oikeuksia ja yksityisyyttä, joiden sisältöä lataat."
   }
 }

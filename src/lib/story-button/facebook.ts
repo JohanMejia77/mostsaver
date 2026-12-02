@@ -22,9 +22,13 @@
  * - The viewer's header shows a story's audience from the bucket's
  *   `audience_mode` (PUBLIC, FRIENDS, FRIENDS_AND_CONNECTIONS or CUSTOM),
  *   unless the card says CLOSE_FRIENDS or SUBSCRIBERS in
- *   `story_audience_mode`, or carries its own privacy row. Only PUBLIC with
- *   neither comes back: MostSaver keeps to public content even when the
- *   visitor can see more.
+ *   `story_audience_mode`, or carries its own privacy row. The page holds
+ *   each bucket twice: in full, with its `audience_mode`, and as a copy with
+ *   only its cards' ids, which the button skips.
+ * - The page only carries the stories the visitor's account may see, and the
+ *   button brings back whatever it finds there, whatever its audience: since
+ *   2026-12-01, at the owner's request (until then it kept to PUBLIC cards).
+ *   A story the account cannot see is missing from the page: `gone`.
  * - On a phone, facebook.com serves another client (WebLite, its scripts set
  *   `window.WebLite…`), whose pages carry no story data: the button asks for
  *   the browser's desktop site. Desktop pages name WebBloks modules too, so
@@ -36,7 +40,7 @@
  */
 export const FACEBOOK_CORE = String.raw`async (location, fetch, document, back) => {
   const send = (data) => {
-    data.v = 1;
+    data.v = 2;
     location.assign(back + "#fb=" + encodeURIComponent(JSON.stringify(data)));
   };
   const number = (id) => {
@@ -83,12 +87,6 @@ export const FACEBOOK_CORE = String.raw`async (location, fetch, document, back) 
     Object.keys(value).forEach((key) => collect(value[key], depth + 1));
   };
   const nodes = (bucket) => bucket.unified_stories_with_notes.edges.map((edge) => edge && edge.node).filter((node) => node && node.id);
-  const isPublic = (bucket, node) => {
-    const info = node.story_card_info || {};
-    const mode = info.story_audience_mode;
-    const own = info.bucket && info.bucket.audience_mode;
-    return bucket.audience_mode === "PUBLIC" && (!own || own === "PUBLIC") && (mode === undefined || mode === null || mode === "DEFAULT") && info.has_explicit_privacy_row !== true;
-  };
   const mediaOf = (node) => (node.attachments || []).map((one) => one && one.media).find((media) => media && (media.__typename === "Video" || media.__typename === "Photo"));
   const fileOf = (node) => {
     const media = mediaOf(node);
@@ -119,10 +117,9 @@ export const FACEBOOK_CORE = String.raw`async (location, fetch, document, back) 
     const bucket = buckets.find((one) => (card ? nodes(one).some((node) => number(node.id) === number(card)) : String(one.id) === bucketId));
     if (!bucket) throw "gone";
     const chosen = nodes(bucket).filter((node) => !card || number(node.id) === number(card));
-    const open = chosen.filter((node) => isPublic(bucket, node));
-    if (!open.length) throw "private";
-    const stories = open.map(fileOf).filter(Boolean).slice(0, 20);
-    if (!stories.length) throw open.some(mediaOf) ? "failed" : "no_media";
+    if (!chosen.length) throw "gone";
+    const stories = chosen.map(fileOf).filter(Boolean).slice(0, 20);
+    if (!stories.length) throw chosen.some(mediaOf) ? "failed" : "no_media";
     send({ b: String(bucket.id), i: stories });
   } catch (error) {
     send({ e: typeof error === "string" ? error : "failed" });

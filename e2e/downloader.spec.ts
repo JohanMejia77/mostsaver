@@ -177,9 +177,9 @@ const STORY_TOOL = "/es/instagram/descargar-historias";
 const FB_STORY_TOOL = "/es/facebook/descargar-historias";
 const CDN = "https://instagram.fmad1-1.fna.fbcdn.net";
 const FB_CDN = "https://scontent.fmad1-1.fna.fbcdn.net";
-/** What the MostSaver button hands back to the tool in the fragment. */
-const handOver = (data: object) => `${STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 1, ...data }))}`;
-const fbHandOver = (data: object) => `${FB_STORY_TOOL}#fb=${encodeURIComponent(JSON.stringify({ v: 1, ...data }))}`;
+/** What the MostSaver button hands back to the tool in the fragment; a button saved before 2026-12-01 says `v: 1`. */
+const handOver = (data: object) => `${STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 2, ...data }))}`;
+const fbHandOver = (data: object) => `${FB_STORY_TOOL}#fb=${encodeURIComponent(JSON.stringify({ v: 2, ...data }))}`;
 /** A Facebook story card's id, as its links write it. */
 const FB_CARD = "UzpfSVNDOjE4Mjk5NDg1MDEyODUyMzk=";
 const FB_BUCKET = "170300091126641";
@@ -281,6 +281,22 @@ test("el botón MostSaver vuelve sin sesión o con un enlace ajeno → lo dice y
   await expect(result(page)).toHaveCount(0);
 });
 
+test("el botón MostSaver vuelve de una cuenta que la del visitante no puede ver → lo dice", async ({ page }) => {
+  await page.goto(handOver({ e: "private" }));
+  await expect(page.getByRole("status").filter({ hasText: "Tu cuenta no puede ver las historias de esa cuenta" })).toBeVisible();
+  await expect(steps(page)).toBeVisible();
+});
+
+test("un botón guardado cuando solo traía historias públicas → pide guardarlo de nuevo, en las dos redes", async ({ page }) => {
+  const outdated = "Tu marcador MostSaver es de una versión anterior";
+  await page.goto(`${STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 1, e: "private" }))}`);
+  await expect(page.getByRole("status").filter({ hasText: outdated })).toBeVisible();
+  await expect(steps(page).getByRole("link", { name: "MostSaver" })).toBeVisible();
+  await page.goto(`${FB_STORY_TOOL}#fb=${encodeURIComponent(JSON.stringify({ v: 1, e: "private" }))}`);
+  await expect(page.getByRole("status").filter({ hasText: outdated })).toBeVisible();
+  await expect(steps(page).getByRole("link", { name: "MostSaver" })).toBeVisible();
+});
+
 test("una historia de Instagram pegada en Reels lleva a Historias de Instagram", async ({ page }) => {
   await page.goto("/es/instagram/descargar-reels");
   await field(page).fill("https://www.instagram.com/stories/natgeo/3489000000000000001/");
@@ -331,8 +347,8 @@ test("el botón vuelve del sitio de Facebook para teléfonos → pide el sitio d
   await expect(page.getByRole("status").filter({ hasText: "Facebook abrió su sitio para teléfonos" })).toBeVisible();
   await expect(steps(page).getByRole("heading", { name: "Facebook pide iniciar sesión" })).toBeVisible();
   // An Instagram hand-over is not read on Facebook's tool.
-  await page.goto(`${FB_STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 1, e: "private" }))}`);
-  await expect(page.getByRole("status").filter({ hasText: "no es pública" })).toHaveCount(0);
+  await page.goto(`${FB_STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 2, e: "private" }))}`);
+  await expect(page.getByRole("status").filter({ hasText: "Tu cuenta no puede ver" })).toHaveCount(0);
 });
 
 test("una historia de Facebook pegada en Videos lleva a Historias de Facebook", async ({ page }) => {

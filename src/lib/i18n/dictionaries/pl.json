@@ -50,7 +50,7 @@
       },
       {
         "q": "Czy mogę pobrać wszystko, co chcę?",
-        "a": "Tylko treści publiczne, a za ich użycie odpowiadasz ty. Szanuj prawa autorów i pytaj o zgodę przed ponowną publikacją."
+        "a": "Treści publiczne oraz, z przyciskiem MostSaver, relacje z Instagrama i Facebooka, które twoje konto już widzi. Za ich użycie odpowiadasz ty: szanuj prawa i prywatność autorów i pytaj o zgodę przed ponowną publikacją."
       }
     ],
     "subline": "Filmy, zdjęcia i rolki z {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Bez konta",
-        "body": "Tylko treści publiczne. MostSaver nigdy nie prosi o hasło i nigdy nie dostaje twojej sesji."
+        "body": "MostSaver nigdy nie prosi o hasło i nigdy nie dostaje twojej sesji, nawet przy relacjach."
       },
       {
         "title": "Nic nie zostaje",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Pobieranie z Instagrama",
-      "hubLead": "Zdjęcia, całe karuzele, rolki i relacje z kont publicznych. Wybierz, co chcesz zachować.",
+      "hubLead": "Zdjęcia, karuzele i rolki z kont publicznych oraz relacje, które widzisz, także prywatne. Wybierz, co chcesz zachować.",
       "metaTitle": "Pobieranie z Instagrama: zdjęcia i rolki | MostSaver",
-      "metaDescription": "Narzędzia MostSaver do Instagrama: zdjęcia i karuzele w całości lub częściowo, rolki jako MP4 z dźwiękiem i publiczne relacje z przyciskiem MostSaver."
+      "metaDescription": "Narzędzia MostSaver do Instagrama: zdjęcia i karuzele w całości lub częściowo, rolki jako MP4 z dźwiękiem i relacje, także z obserwowanych kont prywatnych."
     },
     "facebook": {
       "hubTitle": "Pobieranie z Facebooka",
-      "hubLead": "Publiczne filmy i rolki oraz relacje, które strony i profile udostępniają publicznie, w formatach, jakie daje Facebook.",
+      "hubLead": "Publiczne filmy i rolki oraz relacje, które widzi twoje konto, także relacje znajomych, w formatach, jakie daje Facebook.",
       "metaTitle": "Pobieranie z Facebooka: filmy, rolki i relacje | MostSaver",
-      "metaDescription": "Narzędzia MostSaver do Facebooka: publiczne filmy i rolki jako MP4, w HD, jeśli jest, oraz publiczne relacje z przyciskiem MostSaver. Za darmo."
+      "metaDescription": "Narzędzia MostSaver do Facebooka: publiczne filmy i rolki jako MP4, w HD, jeśli jest, oraz relacje, także znajomych, z przyciskiem MostSaver. Za darmo."
     },
     "x": {
       "hubTitle": "Pobieranie z X (Twittera)",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Relacje",
       "navName": "Relacje z Facebooka",
-      "cardBlurb": "Publiczne relacje, zanim wygasną",
+      "cardBlurb": "Relacje, które widzisz, także znajomych",
       "metaTitle": "Pobierz relację z Facebooka | MostSaver",
-      "metaDescription": "Zapisuj publiczne relacje stron i profili z Facebooka przyciskiem MostSaver: wideo HD z dźwiękiem albo całe zdjęcie, prosto w twojej przeglądarce.",
+      "metaDescription": "Zapisuj relacje stron, profili i znajomych z Facebooka przyciskiem MostSaver: wideo HD z dźwiękiem albo całe zdjęcie, prosto w twojej przeglądarce.",
       "h1": "Pobieraj relacje z Facebooka",
-      "lead": "Zapisz publiczną relację z Facebooka, ze strony lub profilu, jako wideo z dźwiękiem albo zdjęcie. Przycisk MostSaver zabiera ją w twojej przeglądarce, w której masz już otwartą sesję Facebooka.",
+      "lead": "Zapisz relację z Facebooka, którą widzisz, ze strony, profilu lub od znajomego, jako wideo z dźwiękiem albo zdjęcie. Przycisk MostSaver zabiera ją w twojej przeglądarce z otwartą sesją.",
       "steps": [
         "Umieść przycisk MostSaver na pasku zakładek; na telefonie zapisz zamiast tego jego kod jako zakładkę.",
         "Zaloguj się na facebook.com, otwórz relację i użyj przycisku, gdy się wyświetla.",
         "Po powrocie do MostSaver pobierz wideo albo zdjęcie z relacji."
       ],
       "supports": [
-        "Publiczne relacje stron i profili, dopóki są dostępne",
+        "Relacje, które widzi twoje konto, dopóki są dostępne: publiczne lub dla znajomych, list niestandardowych, bliskich znajomych albo subskrybentów",
         "Relacje wideo w HD z dźwiękiem i zdjęciowe w pełnym rozmiarze",
         "Komputery oraz przeglądarki na telefonie z włączoną wersją na komputery"
       ],
       "limits": [
-        "Relacje dla znajomych, list niestandardowych, bliskich znajomych lub subskrybentów",
+        "Relacje, których autor nie udostępnił twojemu kontu",
         "Relacje tylko z tekstem i relacje starsze niż 24 godziny",
         "Aplikacja Facebook i mobilna strona Facebooka"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Które relacje z Facebooka mogę pobrać?",
-          "a": "Tylko te, które autor udostępnił jako publiczne, z ikoną globu obok godziny. Relacje dla znajomych, list niestandardowych, bliskich znajomych lub subskrybentów pozostają prywatne, nawet jeśli możesz je obejrzeć."
+          "a": "Wszystkie, które widzi twoje konto: publiczne, z ikoną globu obok godziny, oraz te, które autor udostępnił znajomym, liście niestandardowej, bliskim znajomym lub subskrybentom. Przycisk działa na twojej własnej sesji, więc nigdy nie pobierze relacji, której Facebook ci nie pokazuje. Jeśli nie jest publiczna, udostępniono ją tobie: nie publikuj jej ponownie i nie przekazuj dalej bez zgody autora."
         },
         {
           "q": "Czy pojawię się wśród widzów relacji?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Relacje",
       "navName": "Relacje z Instagrama",
-      "cardBlurb": "Publiczne relacje, zdjęcie lub film",
+      "cardBlurb": "Relacje, które widzisz, także z kont prywatnych",
       "metaTitle": "Pobierz relację z Instagrama | MostSaver",
-      "metaDescription": "Zapisuj publiczne relacje z Instagrama jako wideo lub zdjęcie przyciskiem MostSaver. Działa w twojej przeglądarce, przy twojej sesji, i nie widzi hasła.",
+      "metaDescription": "Zapisuj relacje z Instagrama jako wideo lub zdjęcie, także z obserwowanych kont prywatnych, przyciskiem MostSaver. Używa twojej sesji i nie widzi hasła.",
       "h1": "Pobieraj relacje z Instagrama",
-      "lead": "Zapisz relację z publicznego konta na Instagramie, wideo lub zdjęcie, przyciskiem MostSaver. Odczytuje on relację w twojej własnej przeglądarce, w której masz otwartą sesję Instagrama.",
+      "lead": "Zapisuj relacje z Instagrama, które widzisz, także z kont prywatnych i dla Bliskich znajomych, jako wideo lub zdjęcie. Przycisk MostSaver odczytuje je w twojej przeglądarce z otwartą sesją.",
       "steps": [
         "Zapisz przycisk MostSaver w zakładkach: przeciągnij go na pasek zakładek albo na telefonie skopiuj jego kod do zakładki.",
         "Otwórz relację na instagram.com po zalogowaniu i otwórz zakładkę MostSaver.",
         "MostSaver otworzy się z gotową relacją: pobierz wideo albo zdjęcie."
       ],
       "supports": [
-        "Relacje z kont publicznych, które są jeszcze dostępne",
+        "Relacje, które widzi twoje konto, dopóki są dostępne: z kont publicznych, z obserwowanych kont prywatnych i dla Bliskich znajomych",
         "Relacje wideo i zdjęciowe w największym rozmiarze, jaki daje Instagram",
         "Każda przeglądarka, w której zalogujesz się na instagram.com, na komputerze lub telefonie"
       ],
       "limits": [
-        "Relacje z kont prywatnych lub dla Bliskich znajomych",
+        "Relacje, których twoje konto nie widzi, np. z kont prywatnych, których nie obserwujesz",
         "Wyróżnienia i wygasłe relacje",
         "Aplikacja Instagram: otwórz relację w przeglądarce"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Czy mogę pobrać relacje dla Bliskich znajomych lub z kont prywatnych?",
-          "a": "Nie. Nawet jeśli je widzisz, nie są publiczne, więc przycisk ich nie pobiera."
+          "a": "Tak, jeśli twoje konto je widzi: relacje z obserwowanych kont prywatnych i relacje dla Bliskich znajomych, do których cię dodano. Przycisk używa twojej własnej sesji, więc nigdy nie pobierze relacji, której twoje konto nie widzi. Udostępniono je tobie: nie publikuj ich ponownie i nie przekazuj dalej bez zgody autora."
         },
         {
           "q": "Czy autor będzie wiedział, kto obejrzał relację?",
@@ -560,10 +560,11 @@
       "openStory": "Otwórz tę relację na Instagramie",
       "errors": {
         "signed_out": "Instagram nie widzi twojej sesji. Zaloguj się na instagram.com w tej przeglądarce i ponownie użyj przycisku na relacji.",
-        "private": "Ta relacja pochodzi z konta prywatnego lub jest tylko dla Bliskich znajomych. MostSaver pobiera tylko publiczne relacje.",
+        "private": "Twoje konto nie widzi relacji tego konta: jest prywatne i go nie obserwujesz albo autor ukrywa je przed tobą.",
         "gone": "Tej relacji już nie ma: mogła wygasnąć albo zostać usunięta.",
         "not_story": "Użyj przycisku, gdy na instagram.com jest otwarta relacja.",
-        "failed": "Instagram nie odpowiedział zgodnie z oczekiwaniami. Za chwilę ponownie użyj przycisku na relacji."
+        "failed": "Instagram nie odpowiedział zgodnie z oczekiwaniami. Za chwilę ponownie użyj przycisku na relacji.",
+        "outdated": "Twoja zakładka MostSaver to starsza wersja, która pobierała tylko publiczne relacje. Zapisz przycisk ponownie z tej strony, w miejsce starego, i otwórz go jeszcze raz na relacji."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Otwórz tę relację na Facebooku",
       "errors": {
         "signed_out": "Facebook nie widzi twojej sesji. Zaloguj się na facebook.com w tej przeglądarce i ponownie użyj przycisku na relacji.",
-        "private": "Ta relacja nie jest publiczna: autor udostępnił ją znajomym, liście niestandardowej, bliskim znajomym lub subskrybentom. MostSaver pobiera tylko publiczne relacje.",
         "gone": "Tej relacji już nie ma: mogły minąć jej 24 godziny albo została usunięta.",
         "not_story": "Użyj przycisku, gdy na facebook.com jest otwarta relacja.",
         "no_media": "Ta relacja zawiera tylko tekst, więc nie ma zdjęcia ani wideo do pobrania.",
         "desktop_site": "Facebook otworzył swoją stronę mobilną, na której nie ma relacji. Włącz w menu przeglądarki wersję na komputery i ponownie użyj przycisku na relacji.",
-        "failed": "Facebook nie odpowiedział zgodnie z oczekiwaniami. Za chwilę ponownie użyj przycisku na relacji."
+        "failed": "Facebook nie odpowiedział zgodnie z oczekiwaniami. Za chwilę ponownie użyj przycisku na relacji.",
+        "outdated": "Twoja zakładka MostSaver to starsza wersja, która pobierała tylko publiczne relacje. Zapisz przycisk ponownie z tej strony, w miejsce starego, i otwórz go jeszcze raz na relacji."
       }
     }
   },
   "legal": {
-    "updated": "Ostatnia aktualizacja: 24 listopada 2026",
+    "updated": "Ostatnia aktualizacja: 1 grudnia 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Warunki korzystania",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Co robi MostSaver",
-          "body": "MostSaver znajduje plik za publicznym linkiem z TikToka, Instagrama, Facebooka lub X i pozwala go pobrać. Nie hostuje, nie przechowuje ani nie publikuje treści."
+          "body": "MostSaver znajduje plik za publicznym linkiem z TikToka, Instagrama, Facebooka lub X i pozwala go pobrać. Z przyciskiem MostSaver pobiera też relacje z Instagrama i Facebooka, które widzi twoje konto, w twojej własnej przeglądarce. Nie hostuje, nie przechowuje ani nie publikuje treści."
         },
         {
           "title": "Twoja odpowiedzialność",
-          "body": "Możesz pobierać tylko treści publiczne i odpowiadasz za to, jak ich używasz. Wiele filmów i zdjęć chroni prawo autorskie: zachowaj je do użytku osobistego i zapytaj autora przed ponowną publikacją."
+          "body": "Odpowiadasz za to, jak używasz pobranych treści. Wiele filmów i zdjęć chroni prawo autorskie: zachowaj je do użytku osobistego i zapytaj autora przed ponowną publikacją. Relacje, które nie są publiczne, udostępniono tobie: nie publikuj ich ponownie i nie przekazuj dalej bez zgody autora."
         },
         {
           "title": "Brak powiązań",
@@ -658,6 +659,6 @@
     "privacy": "Prywatność",
     "copyright": "© {year} MostSaver",
     "trademarks": "Nazwy i loga produktów są znakami towarowymi ich właścicieli.",
-    "disclaimer": "MostSaver nie jest powiązany z TikTokiem, Instagramem, Facebookiem ani X. Pobieraj tylko treści publiczne i szanuj prawa ich autorów."
+    "disclaimer": "MostSaver nie jest powiązany z TikTokiem, Instagramem, Facebookiem ani X. Szanuj prawa i prywatność osób, których treści pobierasz."
   }
 }

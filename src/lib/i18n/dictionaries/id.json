@@ -50,7 +50,7 @@
       },
       {
         "q": "Bolehkah saya mengunduh apa saja?",
-        "a": "Hanya konten publik, dan kamu bertanggung jawab atas penggunaannya. Hormati hak kreator dan minta izin sebelum mengunggah ulang."
+        "a": "Konten publik dan, dengan tombol MostSaver, story Instagram dan Facebook yang memang bisa dilihat akunmu. Kamu bertanggung jawab atas penggunaannya: hormati hak dan privasi kreator, dan minta izin sebelum mengunggah ulang."
       }
     ],
     "subline": "Video, foto, dan reels dari {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Tanpa akun",
-        "body": "Hanya konten publik. MostSaver tidak pernah meminta kata sandimu dan tidak pernah menerima sesimu."
+        "body": "MostSaver tidak pernah meminta kata sandimu dan tidak pernah menerima sesimu, bahkan untuk story."
       },
       {
         "title": "Tidak ada yang disimpan",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Pengunduh Instagram",
-      "hubLead": "Foto, carousel lengkap, reels, dan story dari akun publik. Pilih yang ingin kamu simpan.",
+      "hubLead": "Foto, carousel, dan reels dari akun publik, serta story yang kamu lihat, juga privat. Pilih yang ingin kamu simpan.",
       "metaTitle": "Pengunduh Instagram: foto dan reels | MostSaver",
-      "metaDescription": "Alat MostSaver untuk Instagram: foto dan carousel utuh atau sebagian, reels sebagai MP4 dengan suara, dan story publik dengan tombol MostSaver. Gratis."
+      "metaDescription": "Alat MostSaver untuk Instagram: foto dan carousel utuh atau sebagian, reels sebagai MP4 dengan suara, dan story, juga dari akun privat yang kamu ikuti. Gratis."
     },
     "facebook": {
       "hubTitle": "Pengunduh Facebook",
-      "hubLead": "Video dan reels publik, serta story yang dibagikan halaman dan profil secara publik, dalam format yang diberikan Facebook.",
+      "hubLead": "Video dan reels publik, serta story yang bisa dilihat akunmu, termasuk milik temanmu, dalam format yang diberikan Facebook.",
       "metaTitle": "Pengunduh Facebook: video, reels, dan story | MostSaver",
-      "metaDescription": "Alat MostSaver untuk Facebook: video dan reels publik sebagai MP4, dalam HD jika ada, serta story publik dengan tombol MostSaver. Gratis, tanpa aplikasi."
+      "metaDescription": "Alat MostSaver untuk Facebook: video dan reels publik sebagai MP4, dalam HD jika ada, serta story, termasuk milik temanmu, dengan tombol MostSaver. Gratis."
     },
     "x": {
       "hubTitle": "Pengunduh X (Twitter)",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Story",
       "navName": "Story Facebook",
-      "cardBlurb": "Story publik, sebelum kedaluwarsa",
+      "cardBlurb": "Story yang kamu lihat, termasuk milik teman",
       "metaTitle": "Unduh story Facebook | MostSaver",
-      "metaDescription": "Simpan story Facebook publik dari halaman dan profil dengan tombol MostSaver: video HD bersuara atau foto utuh, langsung di browser milikmu sendiri.",
+      "metaDescription": "Simpan story Facebook dari halaman, profil, dan teman dengan tombol MostSaver: video HD bersuara atau foto utuh, langsung di browser milikmu sendiri.",
       "h1": "Unduh story Facebook",
-      "lead": "Simpan story Facebook publik dari sebuah halaman atau profil, sebagai video bersuara atau foto. Tombol MostSaver mengambilnya di browsermu, tempat kamu sudah masuk ke Facebook.",
+      "lead": "Simpan story Facebook yang bisa kamu lihat, dari halaman, profil, atau teman, sebagai video bersuara atau foto. Tombol MostSaver mengambilnya di browser tempat kamu sudah masuk.",
       "steps": [
         "Taruh tombol MostSaver di bilah bookmark; di ponsel, simpan kodenya sebagai bookmark.",
         "Masuk ke facebook.com, buka story-nya, lalu pakai tombolnya selagi story diputar.",
         "Kembali di MostSaver, unduh video atau foto dari story itu."
       ],
       "supports": [
-        "Story publik dari halaman dan profil, selama masih tayang",
+        "Story yang bisa dilihat akunmu selama masih tayang: publik, atau untuk teman, daftar khusus, teman dekat, maupun pelanggan",
         "Story video HD bersuara dan story foto berukuran penuh",
         "Komputer, serta browser ponsel dengan mode desktop aktif"
       ],
       "limits": [
-        "Story untuk teman, daftar khusus, teman dekat, atau pelanggan",
+        "Story yang tidak dibagikan pembuatnya ke akunmu",
         "Story yang hanya berisi teks dan story yang lewat 24 jam",
         "Aplikasi Facebook dan situs Facebook versi ponsel"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Story Facebook mana yang bisa saya unduh?",
-          "a": "Hanya yang dibagikan pembuatnya sebagai Publik, yang ada ikon bola dunia di samping waktunya. Story untuk teman, daftar khusus, teman dekat, atau pelanggan tetap privat, meskipun kamu bisa menontonnya."
+          "a": "Semua yang bisa dilihat akunmu: story publik, yang ada ikon bola dunia di samping waktunya, dan story yang dibagikan pembuatnya ke teman, daftar khusus, teman dekat, atau pelanggan. Tombol ini bekerja dengan sesimu sendiri, jadi tidak pernah mengambil story yang tidak ditampilkan Facebook kepadamu. Kalau bukan publik, story itu dibagikan kepadamu: jangan unggah ulang atau teruskan ke orang lain tanpa izin pembuatnya."
         },
         {
           "q": "Apakah saya akan muncul di daftar penonton story?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Story",
       "navName": "Story Instagram",
-      "cardBlurb": "Story publik, foto atau video",
+      "cardBlurb": "Story yang kamu lihat, juga dari akun privat",
       "metaTitle": "Unduh story Instagram | MostSaver",
-      "metaDescription": "Simpan story Instagram publik sebagai video atau foto dengan tombol MostSaver. Bekerja di browser tempat kamu sudah masuk, tanpa melihat kata sandimu.",
+      "metaDescription": "Simpan story Instagram sebagai video atau foto, juga dari akun privat yang kamu ikuti, dengan tombol MostSaver. Ia memakai sesimu, tanpa melihat kata sandimu.",
       "h1": "Unduh story Instagram",
-      "lead": "Simpan story dari akun Instagram publik, video atau foto, dengan tombol MostSaver. Tombol ini membaca story di browsermu sendiri, tempat kamu sudah masuk ke Instagram.",
+      "lead": "Simpan story Instagram yang kamu lihat, juga dari akun privat dan Teman Dekat, sebagai video atau foto. Tombol MostSaver membacanya di browser tempat kamu sudah masuk.",
       "steps": [
         "Simpan tombol MostSaver ke bookmark: seret ke bilah bookmark atau, di ponsel, salin kodenya ke sebuah bookmark.",
         "Buka story di instagram.com dalam keadaan sudah masuk, lalu buka bookmark MostSaver.",
         "MostSaver terbuka dengan story yang siap: unduh video atau fotonya."
       ],
       "supports": [
-        "Story dari akun publik yang masih tayang",
+        "Story yang bisa dilihat akunmu selama masih tayang: dari akun publik, akun privat yang kamu ikuti, dan Teman Dekat",
         "Story video dan foto, dalam ukuran terbesar yang diberikan Instagram",
         "Browser apa pun tempat kamu bisa masuk ke instagram.com, di komputer atau ponsel"
       ],
       "limits": [
-        "Story dari akun privat atau Teman Dekat",
+        "Story yang tidak bisa dilihat akunmu, seperti dari akun privat yang tidak kamu ikuti",
         "Sorotan dan story yang sudah kedaluwarsa",
         "Aplikasi Instagram: buka story-nya di browser saja"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Bisakah saya mengunduh story Teman Dekat atau dari akun privat?",
-          "a": "Tidak. Meskipun kamu bisa melihatnya, story itu bukan publik, jadi tombol ini tidak mengunduhnya."
+          "a": "Bisa, kalau akunmu bisa melihatnya: story dari akun privat yang kamu ikuti dan story Teman Dekat yang menyertakanmu. Tombol ini memakai sesimu sendiri, jadi tidak pernah mengambil story yang tidak bisa dilihat akunmu. Story itu dibagikan kepadamu: jangan unggah ulang atau teruskan ke orang lain tanpa izin pembuatnya."
         },
         {
           "q": "Apakah pembuatnya tahu saya melihat story-nya?",
@@ -560,10 +560,11 @@
       "openStory": "Buka story ini di Instagram",
       "errors": {
         "signed_out": "Instagram tidak melihatmu masuk. Masuk ke instagram.com di browser ini, lalu pakai lagi tombolnya di story.",
-        "private": "Story itu dari akun privat atau khusus Teman Dekat. MostSaver hanya mengunduh story publik.",
+        "private": "Akunmu tidak bisa melihat story akun itu: akunnya privat dan kamu tidak mengikutinya, atau pemiliknya menyembunyikan story darimu.",
         "gone": "Story itu sudah tidak ada: mungkin sudah kedaluwarsa atau dihapus.",
         "not_story": "Pakai tombolnya saat ada story yang terbuka di instagram.com.",
-        "failed": "Instagram tidak menjawab seperti biasanya. Pakai lagi tombolnya di story sebentar lagi."
+        "failed": "Instagram tidak menjawab seperti biasanya. Pakai lagi tombolnya di story sebentar lagi.",
+        "outdated": "Bookmark MostSaver milikmu versi lama, yang hanya mengambil story publik. Simpan ulang tombolnya dari halaman ini sebagai pengganti yang lama, lalu buka lagi di story."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Buka story ini di Facebook",
       "errors": {
         "signed_out": "Facebook tidak melihatmu masuk. Masuk ke facebook.com di browser ini, lalu pakai lagi tombolnya di story.",
-        "private": "Story itu tidak publik: pembuatnya membagikannya ke teman, daftar khusus, teman dekat, atau pelanggan. MostSaver hanya mengunduh story publik.",
         "gone": "Story itu sudah tidak ada: mungkin sudah lewat 24 jam atau dihapus.",
         "not_story": "Pakai tombolnya saat ada story yang terbuka di facebook.com.",
         "no_media": "Story itu hanya berisi teks, jadi tidak ada foto atau video untuk diunduh.",
         "desktop_site": "Facebook membuka situs versi ponselnya, yang tidak memuat story. Aktifkan mode desktop di menu browser, lalu pakai lagi tombolnya di story.",
-        "failed": "Facebook tidak menjawab seperti biasanya. Pakai lagi tombolnya di story sebentar lagi."
+        "failed": "Facebook tidak menjawab seperti biasanya. Pakai lagi tombolnya di story sebentar lagi.",
+        "outdated": "Bookmark MostSaver milikmu versi lama, yang hanya mengambil story publik. Simpan ulang tombolnya dari halaman ini sebagai pengganti yang lama, lalu buka lagi di story."
       }
     }
   },
   "legal": {
-    "updated": "Terakhir diperbarui: 24 November 2026",
+    "updated": "Terakhir diperbarui: 1 Desember 2026",
     "contact": "Kontak: {email}",
     "terms": {
       "title": "Ketentuan penggunaan",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Apa yang dilakukan MostSaver",
-          "body": "MostSaver menemukan file di balik tautan publik dari TikTok, Instagram, Facebook, atau X dan memungkinkanmu mengunduhnya. MostSaver tidak meng-host, menyimpan, atau menerbitkan konten."
+          "body": "MostSaver menemukan file di balik tautan publik dari TikTok, Instagram, Facebook, atau X dan memungkinkanmu mengunduhnya. Dengan tombol MostSaver, MostSaver juga mengambil story Instagram dan Facebook yang bisa dilihat akunmu, di browsermu sendiri. MostSaver tidak meng-host, menyimpan, atau menerbitkan konten."
         },
         {
           "title": "Tanggung jawabmu",
-          "body": "Kamu hanya boleh mengunduh konten publik, dan kamu bertanggung jawab atas penggunaannya. Banyak video dan foto dilindungi hak cipta: simpan untuk penggunaan pribadi dan minta izin pembuatnya sebelum mengunggah ulang."
+          "body": "Kamu bertanggung jawab atas penggunaan apa yang kamu unduh. Banyak video dan foto dilindungi hak cipta: simpan untuk penggunaan pribadi dan minta izin pembuatnya sebelum mengunggah ulang. Story yang tidak publik dibagikan kepadamu: jangan unggah ulang atau teruskan ke orang lain tanpa izin pembuatnya."
         },
         {
           "title": "Tidak berafiliasi",
@@ -658,6 +659,6 @@
     "privacy": "Privasi",
     "copyright": "© {year} MostSaver",
     "trademarks": "Nama produk dan logo adalah merek dagang pemiliknya.",
-    "disclaimer": "MostSaver tidak berafiliasi dengan TikTok, Instagram, Facebook, atau X. Unduh hanya konten publik dan hormati hak para pembuatnya."
+    "disclaimer": "MostSaver tidak berafiliasi dengan TikTok, Instagram, Facebook, atau X. Hormati hak dan privasi orang yang kontennya kamu unduh."
   }
 }

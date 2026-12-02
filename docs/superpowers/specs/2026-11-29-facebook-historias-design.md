@@ -68,9 +68,11 @@ Economist):
 - **No-objetivos:** historias de texto (no hay archivo que descargar); la
   música añadida a una historia de foto; el sitio de Facebook para teléfonos.
 - **Anti-objetivos:** pedir usuario, contraseña o cookies; que la sesión, la
-  cuenta o los enlaces del visitante pasen por nuestro servidor; descargar
+  cuenta o los enlaces del visitante pasen por nuestro servidor; ~~descargar
   historias para amigos, listas personalizadas, mejores amigos o suscriptores,
-  aunque el visitante pueda verlas (la misma regla que en Instagram).
+  aunque el visitante pueda verlas (la misma regla que en Instagram)~~. Desde
+  el 2026-12-01, a petición del dueño, el botón entrega toda historia que la
+  cuenta del visitante ve (`2026-12-01-historias-privadas-design.md`).
 
 ## Diseño
 
@@ -98,10 +100,12 @@ lo que devuelve).
   sesión del navegador, y busca en el JSON de la página el bucket que contiene
   la historia. No usa la API GraphQL ni ningún id de consulta: si Facebook
   cambia la consulta, la página la sigue resolviendo.
-- Solo entrega lo público, como lo dibuja el propio visor: bucket PUBLIC,
+- ~~Solo entrega lo público, como lo dibuja el propio visor: bucket PUBLIC,
   historia DEFAULT y sin fila de privacidad propia. Cualquier otro valor, o
   uno desconocido, responde "no es pública". **(mi decisión: ante un valor
-  nuevo, mejor negar que entregar algo privado)**
+  nuevo, mejor negar que entregar algo privado)**~~ Desde el 2026-12-01
+  entrega toda historia que trae la página, sea cual sea su audiencia; el
+  error `private` desaparece de Facebook.
 - Del video, el HD; si no hay, el SD. Con su miniatura.
 - Vuelve a la herramienta con `#fb=` y su JSON (`b`, el bucket; `i`, las
   historias con su id), o con un error: `signed_out`, `private`, `gone`,

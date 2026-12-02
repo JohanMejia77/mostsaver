@@ -49,7 +49,8 @@ SHOTS:
             the result's picture frame while the result builds (17.6-18.6).
   19.6-25.6 Descárgala (check badge). Descargar pressed (21.6); the toolbar's
             download button fills and shows video.mp4 done.
-  25.6-30.0 "Solo historias públicas" / "Tu contraseña nunca llega a
+  25.6-30.0 "Públicas o privadas, si puedes verlas" (until 2026-12-01
+            "Solo historias públicas") / "Tu contraseña nunca llega a
             MostSaver" over the finished result. Held (data-hold).
 BANNED:  dark void; glow other than the site's ground; glass the site does not
          use; three cards in a row; titles that drift after landing; bounce on

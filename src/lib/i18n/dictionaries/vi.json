@@ -50,7 +50,7 @@
       },
       {
         "q": "Tôi có thể tải bất cứ thứ gì không?",
-        "a": "Chỉ nội dung công khai, và bạn chịu trách nhiệm về cách sử dụng. Hãy tôn trọng quyền của tác giả và xin phép trước khi đăng lại."
+        "a": "Nội dung công khai và, với nút MostSaver, cả story Instagram và Facebook mà tài khoản của bạn vốn đã xem được. Bạn chịu trách nhiệm về cách sử dụng: hãy tôn trọng quyền và quyền riêng tư của tác giả, và xin phép trước khi đăng lại."
       }
     ],
     "subline": "Video, ảnh và reels từ {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Không tài khoản",
-        "body": "Chỉ nội dung công khai. MostSaver không bao giờ hỏi mật khẩu và không bao giờ nhận phiên đăng nhập của bạn."
+        "body": "MostSaver không bao giờ hỏi mật khẩu và không bao giờ nhận phiên đăng nhập của bạn, kể cả khi tải story."
       },
       {
         "title": "Không lưu gì",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Trình tải Instagram",
-      "hubLead": "Ảnh, toàn bộ bài nhiều ảnh, reels và story từ tài khoản công khai. Chọn thứ bạn muốn giữ.",
+      "hubLead": "Ảnh, bài nhiều ảnh và reels từ tài khoản công khai, cùng story bạn xem được, cả riêng tư. Chọn thứ bạn muốn giữ.",
       "metaTitle": "Tải Instagram: ảnh và reels | MostSaver",
-      "metaDescription": "Công cụ MostSaver cho Instagram: ảnh và bài nhiều ảnh trọn vẹn hoặc từng phần, reels dạng MP4 có âm thanh và story công khai với nút MostSaver."
+      "metaDescription": "Công cụ MostSaver cho Instagram: ảnh và bài nhiều ảnh trọn vẹn hoặc từng phần, reels dạng MP4 có âm thanh và story, cả của tài khoản riêng tư bạn theo dõi."
     },
     "facebook": {
       "hubTitle": "Trình tải Facebook",
-      "hubLead": "Video và reels công khai, cùng story mà trang và trang cá nhân chia sẻ công khai, theo định dạng Facebook cung cấp.",
+      "hubLead": "Video và reels công khai, cùng các story mà tài khoản của bạn xem được, kể cả của bạn bè, theo định dạng Facebook cung cấp.",
       "metaTitle": "Tải Facebook: video, reels và story | MostSaver",
-      "metaDescription": "Công cụ MostSaver cho Facebook: video và reels công khai dạng MP4, chất lượng HD nếu có, cùng story công khai bằng nút MostSaver. Miễn phí, không cần app."
+      "metaDescription": "Công cụ MostSaver cho Facebook: video và reels công khai dạng MP4, chất lượng HD nếu có, cùng story, kể cả của bạn bè, bằng nút MostSaver. Miễn phí."
     },
     "x": {
       "hubTitle": "Trình tải X (Twitter)",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Story",
       "navName": "Story Facebook",
-      "cardBlurb": "Story công khai, trước khi hết hạn",
+      "cardBlurb": "Story bạn xem được, cả của bạn bè",
       "metaTitle": "Tải story Facebook | MostSaver",
-      "metaDescription": "Lưu story Facebook công khai của trang và trang cá nhân bằng nút MostSaver: video HD có tiếng hoặc ảnh đầy đủ, ngay trong trình duyệt của bạn.",
+      "metaDescription": "Lưu story Facebook của trang, trang cá nhân và bạn bè bằng nút MostSaver: video HD có tiếng hoặc ảnh đầy đủ, ngay trong trình duyệt bạn đã đăng nhập.",
       "h1": "Tải story Facebook",
-      "lead": "Lưu một story Facebook công khai, của trang hoặc trang cá nhân, dưới dạng video có tiếng hoặc ảnh. Nút MostSaver lấy story ngay trong trình duyệt mà bạn đã đăng nhập Facebook.",
+      "lead": "Lưu story Facebook bạn xem được, của trang, trang cá nhân hoặc bạn bè, dưới dạng video có tiếng hoặc ảnh. Nút MostSaver lấy story trong trình duyệt bạn đã đăng nhập.",
       "steps": [
         "Đặt nút MostSaver lên thanh dấu trang; trên điện thoại, hãy lưu mã của nút thành dấu trang.",
         "Đăng nhập facebook.com, mở story và dùng nút khi story đang phát.",
         "Quay lại MostSaver, tải video hoặc ảnh của story về."
       ],
       "supports": [
-        "Story công khai của trang và trang cá nhân, khi vẫn còn đăng",
+        "Story mà tài khoản của bạn xem được, khi vẫn còn đăng: công khai hoặc dành cho bạn bè, danh sách tùy chỉnh, bạn thân hay người đăng ký",
         "Story video HD có tiếng và story ảnh ở kích thước đầy đủ",
         "Máy tính, và trình duyệt điện thoại đã bật phiên bản dành cho máy tính"
       ],
       "limits": [
-        "Story dành cho bạn bè, danh sách tùy chỉnh, bạn thân hoặc người đăng ký",
+        "Story mà người đăng không chia sẻ với tài khoản của bạn",
         "Story chỉ có chữ và story đã quá 24 giờ",
         "Ứng dụng Facebook và trang Facebook dành cho điện thoại"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Tôi tải được những story Facebook nào?",
-          "a": "Chỉ những story mà người đăng chia sẻ ở chế độ Công khai, có biểu tượng quả địa cầu cạnh giờ đăng. Story dành cho bạn bè, danh sách tùy chỉnh, bạn thân hoặc người đăng ký vẫn là riêng tư, dù bạn xem được."
+          "a": "Mọi story mà tài khoản của bạn xem được: story công khai, có biểu tượng quả địa cầu cạnh giờ đăng, và story mà người đăng chia sẻ cho bạn bè, một danh sách tùy chỉnh, bạn thân hoặc người đăng ký. Nút dùng chính phiên đăng nhập của bạn, nên không bao giờ lấy story mà Facebook không hiển thị cho bạn. Nếu story không công khai, nó được chia sẻ với bạn: đừng đăng lại hay chuyển cho người khác khi chưa có sự cho phép của người đăng."
         },
         {
           "q": "Tôi có hiện trong danh sách người xem story không?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Story",
       "navName": "Story Instagram",
-      "cardBlurb": "Story công khai, ảnh hoặc video",
+      "cardBlurb": "Story bạn xem được, cả tài khoản riêng tư",
       "metaTitle": "Tải story Instagram | MostSaver",
-      "metaDescription": "Lưu story công khai trên Instagram dưới dạng video hoặc ảnh bằng nút MostSaver. Nút chạy trong trình duyệt đã đăng nhập của bạn, không bao giờ thấy mật khẩu.",
+      "metaDescription": "Lưu story Instagram dưới dạng video hoặc ảnh, cả của tài khoản riêng tư bạn theo dõi, bằng nút MostSaver. Nút dùng phiên của bạn và không bao giờ thấy mật khẩu.",
       "h1": "Tải story Instagram",
-      "lead": "Lưu story của một tài khoản Instagram công khai, video hoặc ảnh, bằng nút MostSaver. Nút đọc story trong chính trình duyệt mà bạn đã đăng nhập Instagram.",
+      "lead": "Lưu story Instagram bạn xem được, cả của tài khoản riêng tư và Bạn thân, dưới dạng video hoặc ảnh. Nút MostSaver đọc story trong trình duyệt bạn đã đăng nhập.",
       "steps": [
         "Lưu nút MostSaver vào dấu trang: kéo nó vào thanh dấu trang hoặc, trên điện thoại, sao chép mã của nó vào một dấu trang.",
         "Mở story trên instagram.com khi đã đăng nhập, rồi mở dấu trang MostSaver.",
         "MostSaver mở ra với story đã sẵn sàng: tải video hoặc ảnh về."
       ],
       "supports": [
-        "Story của tài khoản công khai vẫn còn đăng",
+        "Story mà tài khoản của bạn xem được, khi vẫn còn đăng: từ tài khoản công khai, tài khoản riêng tư bạn theo dõi và Bạn thân",
         "Story video và ảnh, ở kích thước lớn nhất Instagram cung cấp",
         "Mọi trình duyệt mà bạn đăng nhập được instagram.com, trên máy tính hoặc điện thoại"
       ],
       "limits": [
-        "Story của tài khoản riêng tư hoặc Bạn thân",
+        "Story mà tài khoản của bạn không xem được, như của tài khoản riêng tư bạn không theo dõi",
         "Tin nổi bật và story đã hết hạn",
         "Ứng dụng Instagram: hãy mở story trong trình duyệt"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Tôi có tải được story Bạn thân hoặc của tài khoản riêng tư không?",
-          "a": "Không. Dù bạn xem được, chúng không công khai, nên nút không tải chúng."
+          "a": "Có, nếu tài khoản của bạn xem được: story của tài khoản riêng tư bạn theo dõi và story Bạn thân mà bạn được thêm vào. Nút dùng chính phiên đăng nhập của bạn, nên không bao giờ lấy story mà tài khoản của bạn không xem được. Những story này được chia sẻ với bạn: đừng đăng lại hay chuyển cho người khác khi chưa có sự cho phép của người đăng."
         },
         {
           "q": "Người đăng có biết tôi đã xem story không?",
@@ -560,10 +560,11 @@
       "openStory": "Mở story này trên Instagram",
       "errors": {
         "signed_out": "Instagram không thấy bạn đăng nhập. Hãy đăng nhập instagram.com trong trình duyệt này rồi dùng lại nút trên story.",
-        "private": "Story này thuộc tài khoản riêng tư hoặc chỉ dành cho Bạn thân. MostSaver chỉ tải story công khai.",
+        "private": "Tài khoản của bạn không xem được story của tài khoản này: đây là tài khoản riêng tư mà bạn không theo dõi, hoặc chủ tài khoản ẩn story với bạn.",
         "gone": "Story này không còn nữa: có thể đã hết hạn hoặc bị xóa.",
         "not_story": "Hãy dùng nút khi đang mở một story trên instagram.com.",
-        "failed": "Instagram không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên story."
+        "failed": "Instagram không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên story.",
+        "outdated": "Dấu trang MostSaver của bạn là phiên bản cũ, chỉ lấy story công khai. Hãy lưu lại nút từ trang này, thay cho dấu trang cũ, rồi mở lại nút trên story."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Mở story này trên Facebook",
       "errors": {
         "signed_out": "Facebook không thấy bạn đăng nhập. Hãy đăng nhập facebook.com trong trình duyệt này rồi dùng lại nút trên story.",
-        "private": "Story này không công khai: người đăng đã chia sẻ cho bạn bè, một danh sách tùy chỉnh, bạn thân hoặc người đăng ký. MostSaver chỉ tải story công khai.",
         "gone": "Story này không còn nữa: có thể đã quá 24 giờ hoặc đã bị xóa.",
         "not_story": "Hãy dùng nút khi đang mở một story trên facebook.com.",
         "no_media": "Story này chỉ có chữ, nên không có ảnh hay video nào để tải.",
         "desktop_site": "Facebook đã mở trang dành cho điện thoại, nơi không có story. Hãy bật phiên bản dành cho máy tính trong menu trình duyệt rồi dùng lại nút trên story.",
-        "failed": "Facebook không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên story."
+        "failed": "Facebook không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên story.",
+        "outdated": "Dấu trang MostSaver của bạn là phiên bản cũ, chỉ lấy story công khai. Hãy lưu lại nút từ trang này, thay cho dấu trang cũ, rồi mở lại nút trên story."
       }
     }
   },
   "legal": {
-    "updated": "Cập nhật lần cuối: 24 tháng 11 năm 2026",
+    "updated": "Cập nhật lần cuối: 1 tháng 12 năm 2026",
     "contact": "Liên hệ: {email}",
     "terms": {
       "title": "Điều khoản sử dụng",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "MostSaver làm gì",
-          "body": "MostSaver tìm tệp phía sau một liên kết công khai từ TikTok, Instagram, Facebook hoặc X và cho phép bạn tải về. Dịch vụ không lưu trữ, không đăng tải và không xuất bản nội dung."
+          "body": "MostSaver tìm tệp phía sau một liên kết công khai từ TikTok, Instagram, Facebook hoặc X và cho phép bạn tải về. Với nút MostSaver, dịch vụ còn lấy các story Instagram và Facebook mà tài khoản của bạn xem được, ngay trong trình duyệt của bạn. Dịch vụ không lưu trữ, không đăng tải và không xuất bản nội dung."
         },
         {
           "title": "Trách nhiệm của bạn",
-          "body": "Bạn chỉ được tải nội dung công khai và chịu trách nhiệm về cách sử dụng. Nhiều video và ảnh được bảo vệ bản quyền: hãy giữ để dùng cá nhân và hỏi tác giả trước khi đăng lại."
+          "body": "Bạn chịu trách nhiệm về cách sử dụng những gì mình tải về. Nhiều video và ảnh được bảo vệ bản quyền: hãy giữ để dùng cá nhân và hỏi tác giả trước khi đăng lại. Story không công khai được chia sẻ với bạn: đừng đăng lại hay chuyển cho người khác khi chưa có sự cho phép của người đăng."
         },
         {
           "title": "Không liên kết",
@@ -658,6 +659,6 @@
     "privacy": "Quyền riêng tư",
     "copyright": "© {year} MostSaver",
     "trademarks": "Tên sản phẩm và logo là nhãn hiệu của chủ sở hữu.",
-    "disclaimer": "MostSaver không liên kết với TikTok, Instagram, Facebook hay X. Chỉ tải nội dung công khai và tôn trọng quyền của tác giả."
+    "disclaimer": "MostSaver không liên kết với TikTok, Instagram, Facebook hay X. Hãy tôn trọng quyền và quyền riêng tư của những người có nội dung bạn tải về."
   }
 }

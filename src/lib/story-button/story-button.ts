@@ -22,8 +22,19 @@ export function isButtonNetwork(value: string): value is ButtonNetwork {
   return (BUTTON_NETWORKS as readonly string[]).includes(value);
 }
 
-/** Bumped when what the button hands over changes, so an older button can be told apart. */
-export const STORY_BUTTON_VERSION = 1;
+/**
+ * Bumped when what the button hands over changes, so an older button can be
+ * told apart. Version 2 (2026-12-01) brings back every story the visitor's
+ * account can see.
+ */
+export const STORY_BUTTON_VERSION = 2;
+
+/**
+ * Version 1 kept to public stories and answered `private` for the rest, which
+ * the visitor's account could see: the page then asks for the button again
+ * (`outdated`). Its stories and other answers are read like version 2's.
+ */
+const PUBLIC_ONLY_VERSION = 1;
 
 /** The fragment the button comes back with, per network: the prefix and its JSON, URI-encoded. */
 export const HAND_OVER_PREFIX: Record<ButtonNetwork, string> = { instagram: "#ig=", facebook: "#fb=" };
@@ -32,15 +43,18 @@ export const HAND_OVER_PREFIX: Record<ButtonNetwork, string> = { instagram: "#ig
 export const MAX_STORIES = 20;
 
 /**
- * Why the button came back without a story, per network. Facebook's adds a
- * story with nothing to download (text only) and its phone site, which carries
- * no story data.
+ * Why the button came back without a story, per network. Instagram's
+ * `private` is an author whose stories the visitor's account cannot see;
+ * Facebook leaves those out of its pages, so they come back as `gone`.
+ * Facebook's adds a story with nothing to download (text only) and its phone
+ * site, which carries no story data.
  */
 export const BUTTON_ERRORS = {
   instagram: ["signed_out", "private", "gone", "not_story", "failed"],
-  facebook: ["signed_out", "private", "gone", "not_story", "no_media", "desktop_site", "failed"],
+  facebook: ["signed_out", "gone", "not_story", "no_media", "desktop_site", "failed"],
 } as const satisfies Record<ButtonNetwork, readonly string[]>;
-export type ButtonError = (typeof BUTTON_ERRORS)[ButtonNetwork][number];
+/** What the page says about the button's answer: its errors, or that the button is outdated. */
+export type ButtonError = (typeof BUTTON_ERRORS)[ButtonNetwork][number] | "outdated";
 
 const CORES: Record<ButtonNetwork, { host: string; call: (back: string) => string }> = {
   instagram: {
@@ -147,8 +161,8 @@ const FAILED: HandOver = { status: "error", error: "failed" };
  * What the button handed over to a network's tool in the page's fragment
  * (`location.hash`), checked entry by entry: null when the fragment is not the
  * button's for that network, `failed` when it is but cannot be trusted whole
- * (a link off Meta's file servers, an unknown type, too many stories, another
- * version).
+ * (a link off Meta's file servers, an unknown type, too many stories, an
+ * unknown version), `outdated` when a public-only button refused a story.
  */
 export function readHandOver(network: ButtonNetwork, hash: string): HandOver | null {
   const prefix = HAND_OVER_PREFIX[network];
@@ -159,7 +173,8 @@ export function readHandOver(network: ButtonNetwork, hash: string): HandOver | n
   } catch {
     return FAILED;
   }
-  if (!isRecord(data) || data.v !== STORY_BUTTON_VERSION) return FAILED;
+  if (!isRecord(data) || (data.v !== STORY_BUTTON_VERSION && data.v !== PUBLIC_ONLY_VERSION)) return FAILED;
+  if (data.v === PUBLIC_ONLY_VERSION && data.e === "private") return { status: "error", error: "outdated" };
   if ("e" in data) {
     const known = (BUTTON_ERRORS[network] as readonly unknown[]).includes(data.e);
     return { status: "error", error: known ? (data.e as ButtonError) : "failed" };

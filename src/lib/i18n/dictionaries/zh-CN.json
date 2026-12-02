@@ -50,7 +50,7 @@
       },
       {
         "q": "我可以下载任何内容吗？",
-        "a": "只能下载公开内容，使用方式由你负责。请尊重创作者的权利，转发前先征得同意。"
+        "a": "公开内容，以及用 MostSaver 按钮保存你的账号本来就能看到的 Instagram 和 Facebook 快拍。使用方式由你负责：请尊重作者的权利和隐私，转发前先征得同意。"
       }
     ],
     "subline": "{networks}的视频、照片和 Reels。",
@@ -62,7 +62,7 @@
       },
       {
         "title": "无需账号",
-        "body": "只处理公开内容。MostSaver 从不索要密码，也从不接收你的会话。"
+        "body": "MostSaver 从不索要密码，即使保存快拍也从不接收你的会话。"
       },
       {
         "title": "不留存",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Instagram 下载器",
-      "hubLead": "公开账号的照片、完整轮播帖、Reels 和快拍。选择你想保存的内容。",
+      "hubLead": "公开账号的照片、轮播帖、Reels，和你能看到的快拍，私密的也行。选择你想保存的内容。",
       "metaTitle": "Instagram 下载：照片和 Reels | MostSaver",
-      "metaDescription": "MostSaver 的 Instagram 工具：完整或部分下载照片和轮播帖，把 Reels 保存为带声音的 MP4，并用 MostSaver 按钮保存公开快拍。完全免费。"
+      "metaDescription": "MostSaver 的 Instagram 工具：完整或部分下载照片和轮播帖，把 Reels 保存为带声音的 MP4，连你关注的私密账号的快拍也能保存。完全免费。"
     },
     "facebook": {
       "hubTitle": "Facebook 下载器",
-      "hubLead": "以 Facebook 提供的格式，保存公开视频和 Reels，以及主页和个人资料公开分享的快拍。",
+      "hubLead": "以 Facebook 提供的格式，保存公开视频和 Reels，以及你的账号能看到的快拍，包括好友的快拍。",
       "metaTitle": "Facebook 下载：视频、Reels 和快拍 | MostSaver",
-      "metaDescription": "MostSaver 的 Facebook 工具：把公开视频和 Reels 下载为 MP4，有高清版本就给高清；公开快拍用 MostSaver 按钮保存。完全免费，无需注册账号。"
+      "metaDescription": "MostSaver 的 Facebook 工具：把公开视频和 Reels 下载为 MP4，有高清版本就给高清；好友的快拍也能用 MostSaver 按钮保存。完全免费，无需注册账号。"
     },
     "x": {
       "hubTitle": "X（Twitter）下载器",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "快拍",
       "navName": "Facebook 快拍",
-      "cardBlurb": "在过期前保存公开快拍",
+      "cardBlurb": "你能看到的快拍，包括好友的",
       "metaTitle": "下载 Facebook 快拍 | MostSaver",
-      "metaDescription": "用 MostSaver 按钮保存主页和个人资料的公开 Facebook 快拍：带声音的高清视频或完整照片，直接在你已登录的浏览器里获取，从不接触你的密码。",
+      "metaDescription": "用 MostSaver 按钮保存主页、个人资料和好友的 Facebook 快拍：带声音的高清视频或完整照片，直接在你已登录的浏览器里获取，从不接触你的密码。",
       "h1": "下载 Facebook 快拍",
-      "lead": "把主页或个人资料公开分享的 Facebook 快拍保存为带声音的视频或照片。MostSaver 按钮会在你已登录 Facebook 的浏览器里直接取到它。",
+      "lead": "你能看到的 Facebook 快拍，包括主页、个人资料和好友的，都能保存为带声音的视频或照片。MostSaver 按钮在你已登录的浏览器里取到它。",
       "steps": [
         "把 MostSaver 按钮放到书签栏；在手机上，改为把它的代码保存为书签。",
         "登录 facebook.com，打开快拍，在播放时点按按钮。",
         "回到 MostSaver，下载快拍里的视频或照片。"
       ],
       "supports": [
-        "主页和个人资料的公开快拍，只要还在发布中",
+        "你的账号能看到、仍在发布中的快拍：公开的，或仅对好友、自定义名单、密友或订阅者可见的",
         "带声音的高清视频快拍和原尺寸的照片快拍",
         "电脑，以及开启了桌面版网站的手机浏览器"
       ],
       "limits": [
-        "仅对好友、自定义名单、密友或订阅者可见的快拍",
+        "作者没有分享给你的账号的快拍",
         "纯文字快拍和超过 24 小时的快拍",
         "Facebook 应用和手机版 Facebook 网站"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "可以下载哪些 Facebook 快拍？",
-          "a": "只有作者设为“公开”分享的快拍，也就是时间旁边有地球图标的那些。仅对好友、自定义名单、密友或订阅者可见的快拍仍是私密的，即使你能看到。"
+          "a": "你的账号能看到的都可以：时间旁边有地球图标的公开快拍，以及作者分享给好友、自定义名单、密友或订阅者的快拍。按钮使用你自己的会话，所以绝不会取到 Facebook 不向你显示的快拍。不公开的快拍是分享给你的：未经作者同意，请不要转发或传给别人。"
         },
         {
           "q": "我会出现在快拍的观看者名单里吗？",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "快拍",
       "navName": "Instagram 快拍",
-      "cardBlurb": "公开快拍，照片或视频",
+      "cardBlurb": "你能看到的快拍，私密账号也可以",
       "metaTitle": "下载 Instagram 快拍 | MostSaver",
-      "metaDescription": "用 MostSaver 按钮把公开的 Instagram 快拍保存为视频或照片。它在你已登录的浏览器里运行，从不接触你的密码。无需注册，完全免费。",
+      "metaDescription": "用 MostSaver 按钮把 Instagram 快拍保存为视频或照片，包括你关注的私密账号。它用你的会话在浏览器里运行，从不接触你的密码。完全免费。",
       "h1": "下载 Instagram 快拍",
-      "lead": "用 MostSaver 按钮保存公开 Instagram 账号的快拍，视频和照片都可以。按钮会在你自己已登录 Instagram 的浏览器里读取快拍。",
+      "lead": "你能看到的 Instagram 快拍，包括私密账号和“密友”快拍，都能用 MostSaver 按钮保存为视频或照片。按钮在你已登录的浏览器里读取。",
       "steps": [
         "把 MostSaver 按钮保存到书签：拖到书签栏，或在手机上把它的代码复制到书签里。",
         "在已登录的状态下，在 instagram.com 打开快拍，然后打开 MostSaver 书签。",
         "MostSaver 打开时快拍已准备好：下载视频或照片。"
       ],
       "supports": [
-        "公开账号仍在发布中的快拍",
+        "你的账号能看到、仍在发布中的快拍：公开账号、你关注的私密账号和“密友”快拍",
         "视频和照片快拍，按 Instagram 提供的最大尺寸保存",
         "任何能登录 instagram.com 的浏览器，电脑和手机都行"
       ],
       "limits": [
-        "私密账号或“密友”快拍",
+        "你的账号看不到的快拍，比如你没关注的私密账号的快拍",
         "精选和已过期的快拍",
         "Instagram 应用：请改在浏览器中打开快拍"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "能下载“密友”快拍或私密账号的快拍吗？",
-          "a": "不能。即使你能看到，它们也不是公开内容，所以按钮不会下载。"
+          "a": "可以，只要你的账号能看到：你关注的私密账号的快拍，以及把你加入“密友”的人发的快拍。按钮使用你自己的会话，所以绝不会取到你的账号看不到的快拍。这些快拍是分享给你的：未经作者同意，请不要转发或传给别人。"
         },
         {
           "q": "发布者会知道我看过快拍吗？",
@@ -560,10 +560,11 @@
       "openStory": "在 Instagram 打开这条快拍",
       "errors": {
         "signed_out": "Instagram 没有检测到你已登录。请在这个浏览器里登录 instagram.com，然后在快拍上再次点按按钮。",
-        "private": "这条快拍来自私密账号，或仅对“密友”可见。MostSaver 只下载公开快拍。",
+        "private": "你的账号看不到这个账号的快拍：它是私密账号而你没有关注，或者作者对你隐藏了快拍。",
         "gone": "这条快拍已经不在了：可能已过期或被删除。",
         "not_story": "请在 instagram.com 打开一条快拍后再点按按钮。",
-        "failed": "Instagram 的响应与预期不符。请稍后在快拍上再次点按按钮。"
+        "failed": "Instagram 的响应与预期不符。请稍后在快拍上再次点按按钮。",
+        "outdated": "你的 MostSaver 书签是旧版本，只能取公开快拍。请在这个页面重新保存按钮，替换旧的书签，然后在快拍上再打开一次。"
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "在 Facebook 打开这条快拍",
       "errors": {
         "signed_out": "Facebook 没有检测到你已登录。请在这个浏览器里登录 facebook.com，然后在快拍上再次点按按钮。",
-        "private": "这条快拍不是公开的：作者只分享给了好友、自定义名单、密友或订阅者。MostSaver 只下载公开快拍。",
         "gone": "这条快拍已经不在了：可能已过了 24 小时，或已被删除。",
         "not_story": "请在 facebook.com 打开一条快拍后再点按按钮。",
         "no_media": "这条快拍只有文字，没有可下载的照片或视频。",
         "desktop_site": "Facebook 打开了手机版网站，里面没有这条快拍。请在浏览器菜单中开启桌面版网站，然后在快拍上再次点按按钮。",
-        "failed": "Facebook 的响应与预期不符。请稍后在快拍上再次点按按钮。"
+        "failed": "Facebook 的响应与预期不符。请稍后在快拍上再次点按按钮。",
+        "outdated": "你的 MostSaver 书签是旧版本，只能取公开快拍。请在这个页面重新保存按钮，替换旧的书签，然后在快拍上再打开一次。"
       }
     }
   },
   "legal": {
-    "updated": "最后更新：2026 年 11 月 24 日",
+    "updated": "最后更新：2026 年 12 月 1 日",
     "contact": "联系：{email}",
     "terms": {
       "title": "使用条款",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "MostSaver 做什么",
-          "body": "MostSaver 找到 TikTok、Instagram、Facebook 或 X 公开链接背后的文件，让你下载。它不托管、不存储，也不发布任何内容。"
+          "body": "MostSaver 找到 TikTok、Instagram、Facebook 或 X 公开链接背后的文件，让你下载。借助 MostSaver 按钮，它还能在你自己的浏览器里取到你的账号能看到的 Instagram 和 Facebook 快拍。它不托管、不存储，也不发布任何内容。"
         },
         {
           "title": "你的责任",
-          "body": "你只能下载公开内容，并对其使用方式负责。许多视频和照片受版权保护：请仅供个人使用，转发前先征求作者同意。"
+          "body": "你要对下载内容的使用方式负责。许多视频和照片受版权保护：请仅供个人使用，转发前先征求作者同意。不公开的快拍是分享给你的：未经作者同意，请不要转发或传给别人。"
         },
         {
           "title": "无关联",
@@ -658,6 +659,6 @@
     "privacy": "隐私",
     "copyright": "© {year} MostSaver",
     "trademarks": "产品名称和标志是其各自所有者的商标。",
-    "disclaimer": "MostSaver 与 TikTok、Instagram、Facebook 或 X 无关联。请仅下载公开内容，并尊重作者的权利。"
+    "disclaimer": "MostSaver 与 TikTok、Instagram、Facebook 或 X 无关联。请尊重你所下载内容的作者的权利和隐私。"
   }
 }

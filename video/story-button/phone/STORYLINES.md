@@ -20,7 +20,8 @@ the page, give the bookmark the code as its address).
 - Beats: hook → copy the code → menu, star, "Marcador añadido" → edit: name
   MostSaver, paste the code → open the story by its address (Facebook: desktop
   site first) → type MostSaver, the bookmark comes up, tap → the story is
-  carried into MostSaver's result → download → "Solo historias públicas".
+  carried into MostSaver's result → download → "Públicas o privadas, si puedes
+  verlas" (until 2026-12-01, "Solo historias públicas").
 - Look: the site's hero ground and type, a dark phone with a generic browser
   (no browser's logo), MostSaver's own panel and result as a phone shows them.
 - Sound: none; it plays muted on the page.

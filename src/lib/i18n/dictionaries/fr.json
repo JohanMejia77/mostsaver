@@ -50,7 +50,7 @@
       },
       {
         "q": "Puis-je télécharger tout ce que je veux ?",
-        "a": "Seulement du contenu public, et vous êtes responsable de son usage. Respectez les droits des auteurs et demandez leur accord avant de republier."
+        "a": "Du contenu public et, avec le bouton MostSaver, les stories Instagram et Facebook que votre compte peut déjà voir. Vous êtes responsable de leur usage : respectez les droits et la vie privée des auteurs, et demandez leur accord avant de republier."
       }
     ],
     "subline": "Vidéos, photos et reels de {networks}.",
@@ -62,7 +62,7 @@
       },
       {
         "title": "Sans compte",
-        "body": "Uniquement du contenu public. MostSaver ne demande jamais votre mot de passe et ne reçoit jamais votre session."
+        "body": "MostSaver ne demande jamais votre mot de passe et ne reçoit jamais votre session, même pour les stories."
       },
       {
         "title": "Rien n'est gardé",
@@ -79,15 +79,15 @@
     },
     "instagram": {
       "hubTitle": "Téléchargeurs Instagram",
-      "hubLead": "Photos, carrousels complets, reels et stories de comptes publics. Choisissez ce que vous voulez garder.",
+      "hubLead": "Photos, carrousels et reels de comptes publics, et les stories que vous voyez, même privées. Choisissez quoi garder.",
       "metaTitle": "Téléchargeur Instagram : photos et reels | MostSaver",
-      "metaDescription": "Outils MostSaver pour Instagram : photos et carrousels en entier ou en partie, reels en MP4 avec le son et stories publiques avec le bouton MostSaver."
+      "metaDescription": "Outils MostSaver pour Instagram : photos et carrousels en entier ou en partie, reels en MP4 avec le son et stories, même de comptes privés que vous suivez."
     },
     "facebook": {
       "hubTitle": "Téléchargeurs Facebook",
-      "hubLead": "Vidéos et reels publics, et les stories que pages et profils partagent en public, dans les formats fournis par Facebook.",
+      "hubLead": "Vidéos et reels publics, et les stories que votre compte peut voir, y compris celles de vos amis, dans les formats fournis par Facebook.",
       "metaTitle": "Facebook : vidéos, reels et stories | MostSaver",
-      "metaDescription": "Outils MostSaver pour Facebook : vidéos et reels publics en MP4, en HD quand elle existe, et stories publiques avec le bouton MostSaver. Gratuit."
+      "metaDescription": "Outils MostSaver pour Facebook : vidéos et reels publics en MP4, en HD quand elle existe, et stories, y compris celles de vos amis, avec le bouton MostSaver."
     },
     "x": {
       "hubTitle": "Téléchargeurs X (Twitter)",
@@ -286,23 +286,23 @@
     "facebook-story": {
       "shortName": "Stories",
       "navName": "Stories Facebook",
-      "cardBlurb": "Stories publiques, avant qu'elles expirent",
+      "cardBlurb": "Stories que vous voyez, même celles d'amis",
       "metaTitle": "Télécharger une story Facebook | MostSaver",
-      "metaDescription": "Enregistrez les stories Facebook publiques de pages et de profils avec le bouton MostSaver : vidéo HD avec le son ou photo entière, depuis le navigateur.",
+      "metaDescription": "Enregistrez les stories Facebook de pages, de profils et d'amis avec le bouton MostSaver : vidéo HD avec le son ou photo entière, depuis le navigateur.",
       "h1": "Télécharger des stories Facebook",
-      "lead": "Enregistrez une story Facebook publique, d'une page ou d'un profil, en vidéo avec le son ou en photo. Le bouton MostSaver la récupère dans votre navigateur, où votre session Facebook est déjà ouverte.",
+      "lead": "Enregistrez une story Facebook que vous pouvez voir, d'une page, d'un profil ou d'un ami, en vidéo avec le son ou en photo. Le bouton MostSaver la récupère dans votre navigateur connecté.",
       "steps": [
         "Placez le bouton MostSaver dans la barre de favoris ; sur téléphone, enregistrez plutôt son code comme favori.",
         "Connectez-vous sur facebook.com, ouvrez la story et utilisez le bouton pendant qu'elle défile.",
         "De retour sur MostSaver, téléchargez la vidéo ou la photo de la story."
       ],
       "supports": [
-        "Stories publiques de pages et de profils, tant qu'elles sont en ligne",
+        "Stories que votre compte peut voir, tant qu'elles sont en ligne : publiques ou pour les amis, des listes personnalisées, les amis proches ou les abonnés",
         "Stories vidéo en HD avec le son et stories photo en taille réelle",
         "Ordinateurs, et navigateurs de téléphone avec la version pour ordinateur activée"
       ],
       "limits": [
-        "Stories pour les amis, des listes personnalisées, les amis proches ou les abonnés",
+        "Stories que leur auteur n'a pas partagées avec votre compte",
         "Stories en texte seul et stories de plus de 24 heures",
         "L'app Facebook et le site Facebook pour téléphone"
       ],
@@ -317,7 +317,7 @@
         },
         {
           "q": "Quelles stories Facebook puis-je télécharger ?",
-          "a": "Seulement celles que leur auteur a partagées en Public, avec un globe à côté de l'heure. Les stories pour les amis, des listes personnalisées, les amis proches ou les abonnés restent privées, même si vous pouvez les regarder."
+          "a": "Toutes celles que votre compte peut voir : les publiques, avec un globe à côté de l'heure, et celles que leur auteur a partagées avec ses amis, une liste personnalisée, ses amis proches ou ses abonnés. Le bouton travaille avec votre propre session, il ne récupère donc jamais une story que Facebook ne vous montre pas. Si elle n'est pas publique, elle a été partagée avec vous : ne la republiez pas et ne la transmettez pas sans l'accord de son auteur."
         },
         {
           "q": "Est-ce que j'apparaîtrai parmi les spectateurs de la story ?",
@@ -410,23 +410,23 @@
     "instagram-story": {
       "shortName": "Stories",
       "navName": "Stories Instagram",
-      "cardBlurb": "Stories publiques, photo ou vidéo",
+      "cardBlurb": "Stories que vous voyez, même de comptes privés",
       "metaTitle": "Télécharger une story Instagram | MostSaver",
-      "metaDescription": "Enregistrez les stories Instagram publiques en vidéo ou photo avec le bouton MostSaver, depuis votre navigateur. Il ne voit jamais votre mot de passe.",
+      "metaDescription": "Enregistrez les stories Instagram en vidéo ou photo, même de comptes privés que vous suivez, avec le bouton MostSaver. Il ne voit jamais votre mot de passe.",
       "h1": "Télécharger des stories Instagram",
-      "lead": "Enregistrez la story d'un compte Instagram public, vidéo ou photo, avec le bouton MostSaver. Il lit la story dans votre propre navigateur, où votre session Instagram est ouverte.",
+      "lead": "Enregistrez les stories Instagram que vous voyez, même de comptes privés ou d'Amis proches, en vidéo ou en photo. Le bouton MostSaver les lit dans votre navigateur connecté.",
       "steps": [
         "Enregistrez le bouton MostSaver dans vos favoris : faites-le glisser dans la barre de favoris ou, sur téléphone, copiez son code dans un favori.",
         "Ouvrez la story sur instagram.com, avec votre session ouverte, puis ouvrez le favori MostSaver.",
         "MostSaver s'ouvre avec la story prête : téléchargez la vidéo ou la photo."
       ],
       "supports": [
-        "Stories de comptes publics encore en ligne",
+        "Stories que votre compte peut voir, tant qu'elles sont en ligne : de comptes publics, de comptes privés que vous suivez et des Amis proches",
         "Stories vidéo et photo, à la plus grande taille fournie par Instagram",
         "Tout navigateur où vous pouvez vous connecter à instagram.com, sur ordinateur ou téléphone"
       ],
       "limits": [
-        "Stories de comptes privés ou Amis proches",
+        "Stories que votre compte ne peut pas voir, comme celles des comptes privés que vous ne suivez pas",
         "Highlights et stories expirées",
         "L'app Instagram : ouvrez plutôt la story dans le navigateur"
       ],
@@ -441,7 +441,7 @@
         },
         {
           "q": "Puis-je télécharger les stories Amis proches ou de comptes privés ?",
-          "a": "Non. Même si vous pouvez les voir, elles ne sont pas publiques, donc le bouton ne les télécharge pas."
+          "a": "Oui, si votre compte peut les voir : celles des comptes privés que vous suivez et celles des Amis proches où l'on vous a ajouté. Le bouton utilise votre propre session, il ne récupère donc jamais une story que votre compte ne peut pas voir. Elles ont été partagées avec vous : ne les republiez pas et ne les transmettez pas sans l'accord de leur auteur."
         },
         {
           "q": "L'auteur saura-t-il que j'ai vu sa story ?",
@@ -560,10 +560,11 @@
       "openStory": "Ouvrir cette story sur Instagram",
       "errors": {
         "signed_out": "Instagram ne trouve pas de session ouverte. Connectez-vous sur instagram.com dans ce navigateur, puis utilisez à nouveau le bouton sur la story.",
-        "private": "Cette story vient d'un compte privé ou est réservée aux Amis proches. MostSaver ne télécharge que les stories publiques.",
+        "private": "Votre compte ne peut pas voir les stories de ce compte : il est privé et vous ne le suivez pas, ou son auteur vous les masque.",
         "gone": "Cette story n'est plus en ligne : elle a peut-être expiré ou été supprimée.",
         "not_story": "Utilisez le bouton avec une story ouverte sur instagram.com.",
-        "failed": "Instagram n'a pas répondu comme prévu. Utilisez à nouveau le bouton sur la story dans un instant."
+        "failed": "Instagram n'a pas répondu comme prévu. Utilisez à nouveau le bouton sur la story dans un instant.",
+        "outdated": "Votre favori MostSaver est une ancienne version, qui ne récupérait que les stories publiques. Enregistrez de nouveau le bouton depuis cette page, à la place de l'ancien, puis rouvrez-le sur la story."
       }
     },
     "facebook": {
@@ -579,17 +580,17 @@
       "openStory": "Ouvrir cette story sur Facebook",
       "errors": {
         "signed_out": "Facebook ne trouve pas de session ouverte. Connectez-vous sur facebook.com dans ce navigateur, puis utilisez à nouveau le bouton sur la story.",
-        "private": "Cette story n'est pas publique : son auteur l'a partagée avec ses amis, une liste personnalisée, ses amis proches ou ses abonnés. MostSaver ne télécharge que les stories publiques.",
         "gone": "Cette story n'est plus là : ses 24 heures sont peut-être passées, ou elle a été supprimée.",
         "not_story": "Utilisez le bouton avec une story ouverte sur facebook.com.",
         "no_media": "Cette story ne contient que du texte : il n'y a ni photo ni vidéo à télécharger.",
         "desktop_site": "Facebook a ouvert son site pour téléphone, qui ne contient pas la story. Activez la version pour ordinateur dans le menu du navigateur et utilisez à nouveau le bouton sur la story.",
-        "failed": "Facebook n'a pas répondu comme prévu. Utilisez à nouveau le bouton sur la story dans un instant."
+        "failed": "Facebook n'a pas répondu comme prévu. Utilisez à nouveau le bouton sur la story dans un instant.",
+        "outdated": "Votre favori MostSaver est une ancienne version, qui ne récupérait que les stories publiques. Enregistrez de nouveau le bouton depuis cette page, à la place de l'ancien, puis rouvrez-le sur la story."
       }
     }
   },
   "legal": {
-    "updated": "Dernière mise à jour : 24 novembre 2026",
+    "updated": "Dernière mise à jour : 1er décembre 2026",
     "contact": "Contact : {email}",
     "terms": {
       "title": "Conditions d'utilisation",
@@ -598,11 +599,11 @@
       "sections": [
         {
           "title": "Ce que fait MostSaver",
-          "body": "MostSaver trouve le fichier derrière un lien public de TikTok, Instagram, Facebook ou X et vous permet de le télécharger. Il n'héberge, ne stocke ni ne publie aucun contenu."
+          "body": "MostSaver trouve le fichier derrière un lien public de TikTok, Instagram, Facebook ou X et vous permet de le télécharger. Avec le bouton MostSaver, il récupère aussi les stories Instagram et Facebook que votre compte peut voir, depuis votre propre navigateur. Il n'héberge, ne stocke ni ne publie aucun contenu."
         },
         {
           "title": "Votre responsabilité",
-          "body": "Vous ne pouvez télécharger que du contenu public, et vous êtes responsable de son usage. Beaucoup de vidéos et photos sont protégées par le droit d'auteur : gardez-les pour un usage personnel et demandez l'accord de l'auteur avant de les republier."
+          "body": "Vous êtes responsable de l'usage de ce que vous téléchargez. Beaucoup de vidéos et photos sont protégées par le droit d'auteur : gardez-les pour un usage personnel et demandez l'accord de l'auteur avant de les republier. Les stories qui ne sont pas publiques ont été partagées avec vous : ne les republiez pas et ne les transmettez pas sans l'accord de leur auteur."
         },
         {
           "title": "Aucune affiliation",
@@ -658,6 +659,6 @@
     "privacy": "Confidentialité",
     "copyright": "© {year} MostSaver",
     "trademarks": "Les noms et logos de produits sont des marques de leurs propriétaires.",
-    "disclaimer": "MostSaver n'est pas affilié à TikTok, Instagram, Facebook ou X. Téléchargez uniquement du contenu public et respectez les droits de ses auteurs."
+    "disclaimer": "MostSaver n'est pas affilié à TikTok, Instagram, Facebook ou X. Respectez les droits et la vie privée des personnes dont vous téléchargez le contenu."
   }
 }

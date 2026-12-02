@@ -3,6 +3,7 @@ import {
   HAND_OVER_PREFIX,
   type HandOver,
   MAX_STORIES,
+  STORY_BUTTON_VERSION,
   type ButtonNetwork,
   cdnFileName,
   downloadUrl,
@@ -37,7 +38,7 @@ function pressBookmark(code: string, hostname: string, pathname = "/") {
 }
 
 const notStory = (network: ButtonNetwork) =>
-  `${BACKS[network]}${HAND_OVER_PREFIX[network]}${encodeURIComponent(JSON.stringify({ e: "not_story", v: 1 }))}`;
+  `${BACKS[network]}${HAND_OVER_PREFIX[network]}${encodeURIComponent(JSON.stringify({ e: "not_story", v: STORY_BUTTON_VERSION }))}`;
 
 describe("the bookmark", () => {
   test("is one line of script, the same whichever tool it was saved from but for where it comes back off both sites", () => {
@@ -83,57 +84,75 @@ describe("readHandOver", () => {
     expect(readHandOver("instagram", "")).toBeNull();
     expect(readHandOver("instagram", "#downloader")).toBeNull();
     expect(readHandOver("instagram", "#igx=1")).toBeNull();
-    expect(readHandOver("instagram", fragment("facebook", { v: 1, b: "1", i: [fbStory] }))).toBeNull();
-    expect(readHandOver("facebook", fragment("instagram", { v: 1, u: "natgeo", i: [igStory] }))).toBeNull();
+    expect(readHandOver("instagram", fragment("facebook", { v: 2, b: "1", i: [fbStory] }))).toBeNull();
+    expect(readHandOver("facebook", fragment("instagram", { v: 2, u: "natgeo", i: [igStory] }))).toBeNull();
   });
 
   test("takes the button's stories and its known errors, per network", () => {
-    expect(readHandOver("instagram", fragment("instagram", { v: 1, u: "nat.geo_1", i: [igStory] }))).toEqual({
+    expect(readHandOver("instagram", fragment("instagram", { v: 2, u: "nat.geo_1", i: [igStory] }))).toEqual({
       status: "stories",
       network: "instagram",
       owner: "nat.geo_1",
       stories: [{ type: "video", url: igStory.u, thumb: igStory.p, id: igStory.id }],
     });
-    expect(readHandOver("facebook", fragment("facebook", { v: 1, b: "170300091126641", i: [fbStory] }))).toEqual({
+    expect(readHandOver("facebook", fragment("facebook", { v: 2, b: "170300091126641", i: [fbStory] }))).toEqual({
       status: "stories",
       network: "facebook",
       owner: "170300091126641",
       stories: [{ type: "video", url: fbStory.u, thumb: fbStory.p, id: fbStory.id }],
     });
-    expect(readHandOver("instagram", fragment("instagram", { v: 1, e: "signed_out" }))).toEqual({ status: "error", error: "signed_out" });
-    expect(readHandOver("facebook", fragment("facebook", { v: 1, e: "desktop_site" }))).toEqual({ status: "error", error: "desktop_site" });
-    expect(readHandOver("facebook", fragment("facebook", { v: 1, e: "no_media" }))).toEqual({ status: "error", error: "no_media" });
-    // Instagram's button never says these
-    expect(readHandOver("instagram", fragment("instagram", { v: 1, e: "desktop_site" }))).toEqual({ status: "error", error: "failed" });
-    expect(readHandOver("instagram", fragment("instagram", { v: 1, e: "something" }))).toEqual({ status: "error", error: "failed" });
+    expect(readHandOver("instagram", fragment("instagram", { v: 2, e: "signed_out" }))).toEqual({ status: "error", error: "signed_out" });
+    expect(readHandOver("facebook", fragment("facebook", { v: 2, e: "desktop_site" }))).toEqual({ status: "error", error: "desktop_site" });
+    expect(readHandOver("facebook", fragment("facebook", { v: 2, e: "no_media" }))).toEqual({ status: "error", error: "no_media" });
+    expect(readHandOver("instagram", fragment("instagram", { v: 2, e: "private" }))).toEqual({ status: "error", error: "private" });
+    // Instagram's button never says these; Facebook's no longer says private, and no button says outdated
+    expect(readHandOver("instagram", fragment("instagram", { v: 2, e: "desktop_site" }))).toEqual({ status: "error", error: "failed" });
+    expect(readHandOver("instagram", fragment("instagram", { v: 2, e: "something" }))).toEqual({ status: "error", error: "failed" });
+    expect(readHandOver("facebook", fragment("facebook", { v: 2, e: "private" }))).toEqual({ status: "error", error: "failed" });
+    expect(readHandOver("instagram", fragment("instagram", { v: 2, e: "outdated" }))).toEqual({ status: "error", error: "failed" });
+  });
+
+  test("a public-only button of version 1 still hands over its stories, and its private answer asks for the button again", () => {
+    expect(readHandOver("instagram", fragment("instagram", { v: 1, u: "natgeo", i: [igStory] }))).toMatchObject({
+      status: "stories",
+      owner: "natgeo",
+    });
+    expect(readHandOver("facebook", fragment("facebook", { v: 1, b: "170300091126641", i: [fbStory] }))).toMatchObject({
+      status: "stories",
+      owner: "170300091126641",
+    });
+    for (const network of ["instagram", "facebook"] as const) {
+      expect(readHandOver(network, fragment(network, { v: 1, e: "private" })), network).toEqual({ status: "error", error: "outdated" });
+      expect(readHandOver(network, fragment(network, { v: 1, e: "signed_out" })), network).toEqual({ status: "error", error: "signed_out" });
+    }
   });
 
   test("refuses anything it cannot trust whole", () => {
     const failed: HandOver = { status: "error", error: "failed" };
     const instagram: unknown[] = [
-      { v: 2, u: "natgeo", i: [igStory] },
+      { v: 3, u: "natgeo", i: [igStory] },
       { u: "natgeo", i: [igStory] },
-      { v: 1, u: "nat geo", i: [igStory] },
-      { v: 1, b: "123", i: [igStory] },
-      { v: 1, u: "natgeo", i: [] },
-      { v: 1, u: "natgeo", i: Array.from({ length: MAX_STORIES + 1 }, () => igStory) },
-      { v: 1, u: "natgeo", i: [{ ...igStory, t: "audio" }] },
-      { v: 1, u: "natgeo", i: [{ ...igStory, id: "12a" }] },
-      { v: 1, u: "natgeo", i: [{ ...igStory, u: "https://evil.example/large.mp4" }] },
-      { v: 1, u: "natgeo", i: [{ ...igStory, p: "javascript:alert(1)" }] },
-      { v: 1, u: "natgeo", i: [{ ...igStory, u: "http://scontent.cdninstagram.com/a.mp4" }] },
-      { v: 1, u: "natgeo", i: [igStory, "nope"] },
+      { v: 2, u: "nat geo", i: [igStory] },
+      { v: 2, b: "123", i: [igStory] },
+      { v: 2, u: "natgeo", i: [] },
+      { v: 2, u: "natgeo", i: Array.from({ length: MAX_STORIES + 1 }, () => igStory) },
+      { v: 2, u: "natgeo", i: [{ ...igStory, t: "audio" }] },
+      { v: 2, u: "natgeo", i: [{ ...igStory, id: "12a" }] },
+      { v: 2, u: "natgeo", i: [{ ...igStory, u: "https://evil.example/large.mp4" }] },
+      { v: 2, u: "natgeo", i: [{ ...igStory, p: "javascript:alert(1)" }] },
+      { v: 2, u: "natgeo", i: [{ ...igStory, u: "http://scontent.cdninstagram.com/a.mp4" }] },
+      { v: 2, u: "natgeo", i: [igStory, "nope"] },
       [igStory],
     ];
     for (const data of instagram) expect(readHandOver("instagram", fragment("instagram", data)), JSON.stringify(data)).toEqual(failed);
     const facebook: unknown[] = [
-      { v: 1, u: "natgeo", i: [fbStory] },
-      { v: 1, b: "nba", i: [fbStory] },
-      { v: 1, b: "170300091126641", i: [{ ...fbStory, id: "3489000000000000001" }] },
-      { v: 1, b: "170300091126641", i: [{ ...fbStory, id: btoa("S:_ISC:abc") }] },
-      { v: 1, b: "170300091126641", i: [{ ...fbStory, id: `${card("1")}/x` }] },
-      { v: 1, b: "170300091126641", i: [{ ...fbStory, u: "https://video.example/a.mp4" }] },
-      { v: 1, b: "170300091126641", i: Array.from({ length: MAX_STORIES + 1 }, () => fbStory) },
+      { v: 2, u: "natgeo", i: [fbStory] },
+      { v: 2, b: "nba", i: [fbStory] },
+      { v: 2, b: "170300091126641", i: [{ ...fbStory, id: "3489000000000000001" }] },
+      { v: 2, b: "170300091126641", i: [{ ...fbStory, id: btoa("S:_ISC:abc") }] },
+      { v: 2, b: "170300091126641", i: [{ ...fbStory, id: `${card("1")}/x` }] },
+      { v: 2, b: "170300091126641", i: [{ ...fbStory, u: "https://video.example/a.mp4" }] },
+      { v: 2, b: "170300091126641", i: Array.from({ length: MAX_STORIES + 1 }, () => fbStory) },
     ];
     for (const data of facebook) expect(readHandOver("facebook", fragment("facebook", data)), JSON.stringify(data)).toEqual(failed);
     expect(readHandOver("instagram", `${HAND_OVER_PREFIX.instagram}%7Bnot-json`)).toEqual(failed);
