@@ -1,3 +1,5 @@
+import { STORY_BUTTON_VERSION } from "./version";
+
 /**
  * What the MostSaver button does on instagram.com, as source text: an async
  * function of the page's location, fetch, document and module loader
@@ -27,7 +29,7 @@
  */
 export const INSTAGRAM_CORE = String.raw`async (location, fetch, document, back, require) => {
   const send = (data) => {
-    data.v = 2;
+    data.v = ${STORY_BUTTON_VERSION};
     location.assign(back + "#ig=" + encodeURIComponent(JSON.stringify(data)));
   };
   const signedIn = /(?:^|;\s*)ds_user_id=\d/.test(document.cookie);

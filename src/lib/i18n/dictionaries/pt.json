@@ -38,7 +38,7 @@
       },
       {
         "q": "Preciso entrar nas minhas contas?",
-        "a": "Só para stories do Instagram e do Facebook, e só nesses próprios sites, que mostram stories apenas para contas conectadas. O MostSaver nunca pede a sua senha nem a sua conta."
+        "a": "Só para stories do Instagram e do Facebook e fotos de perfil do Instagram, e só nesses próprios sites, que os mostram apenas para contas conectadas. O MostSaver nunca pede a sua senha nem a sua conta."
       },
       {
         "q": "Vocês guardam os links ou os arquivos?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Downloaders do Instagram",
-      "hubLead": "Fotos, carrosséis e reels de contas públicas, e os stories que você vê, até privados. Escolha o que quer guardar.",
+      "hubLead": "Fotos, carrosséis e reels de contas públicas, fotos de perfil e os stories que você vê, até privados. Escolha o que quer guardar.",
       "metaTitle": "Baixar do Instagram: fotos e reels | MostSaver",
-      "metaDescription": "Ferramentas MostSaver para Instagram: fotos e carrosséis inteiros ou em parte, reels em MP4 com som e stories, até de contas privadas que você segue."
+      "metaDescription": "Ferramentas MostSaver para Instagram: fotos e carrosséis, reels em MP4 com som, stories, até de contas privadas que você segue, e fotos de perfil. Grátis."
     },
     "facebook": {
       "hubTitle": "Downloaders do Facebook",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Posts de contas privadas",
-        "Fotos de perfil e destaques"
+        "Destaques, e fotos de perfil, que têm uma ferramenta própria"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Fotos de perfil",
+      "navName": "Fotos de perfil do Instagram",
+      "cardBlurb": "A foto no maior tamanho, não o círculo pequeno",
+      "metaTitle": "Baixar foto de perfil do Instagram | MostSaver",
+      "metaDescription": "Baixe a foto de perfil de uma conta do Instagram no maior tamanho que o Instagram guarda, não o círculo pequeno, com o botão MostSaver e a sua sessão.",
+      "h1": "Baixar fotos de perfil do Instagram",
+      "lead": "Salve a foto de perfil de uma conta no maior tamanho que o Instagram guarda, não o círculo pequeno do perfil. O botão MostSaver lê a foto no seu navegador, com a sua conta do Instagram conectada.",
+      "steps": [
+        "Salve o botão MostSaver nos favoritos, o mesmo dos stories: arraste para a barra de favoritos ou, no celular, copie o código dele para um favorito.",
+        "Abra o perfil em instagram.com, com a sua conta conectada, e abra o favorito MostSaver.",
+        "O MostSaver abre com a foto de perfil pronta: baixe a foto."
+      ],
+      "supports": [
+        "A foto de perfil atual de qualquer conta que você consiga abrir em instagram.com",
+        "O maior tamanho que o Instagram fornece, quadrada e sem a moldura redonda",
+        "Computadores e celulares, em qualquer navegador conectado ao instagram.com"
+      ],
+      "limits": [
+        "Contas que não existem mais ou que o Instagram não mostra para você",
+        "Fotos de perfil antigas: só existe a atual",
+        "O app do Instagram: o botão funciona no navegador"
+      ],
+      "faq": [
+        {
+          "q": "Por que preciso estar conectado para baixar uma foto de perfil?",
+          "a": "O Instagram não mostra mais perfis para quem não está conectado: manda para a página de login. O botão usa a sessão já aberta no seu navegador e traz só a foto; a sua senha e a sua conta nunca chegam ao MostSaver."
+        },
+        {
+          "q": "De que tamanho é a foto?",
+          "a": "A maior versão que o Instagram fornece para essa conta, quadrada e sem a moldura redonda do perfil. Ela não pode ser maior que a foto que a conta enviou."
+        },
+        {
+          "q": "Funciona no celular?",
+          "a": "Sim, em um navegador como Safari ou Chrome, e não no app do Instagram: copie o código do botão para um favorito, entre em instagram.com, abra o perfil e depois o favorito."
+        },
+        {
+          "q": "A conta vai saber que salvei a foto dela?",
+          "a": "Não. O Instagram não avisa ninguém sobre quem visita o perfil, e o botão só lê a foto que o perfil já mostra para você."
+        },
+        {
+          "q": "Posso publicar a foto em outro lugar?",
+          "a": "Ela pertence ao dono da conta e muitas vezes mostra uma pessoa: guarde para você e peça permissão antes de publicá-la ou usá-la em qualquer lugar."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Vídeos",
       "navName": "Vídeos do X",
@@ -535,17 +581,13 @@
       "tool_disabled": "Esta ferramenta está temporariamente indisponível. Estamos trabalhando nisso.",
       "unsupported": "Esse tipo de link ainda não pode ser baixado aqui.",
       "login_required": "O {network} só mostra stories para contas conectadas, então eles são baixados com o botão MostSaver."
-    }
+    },
+    "loginRequiredProfile": "O {network} só mostra perfis para contas conectadas, então as fotos de perfil são baixadas com o botão MostSaver."
   },
   "storyButton": {
     "dragHint": "Arraste o botão para a barra de favoritos. Se ela não aparecer, mostre com Ctrl+Shift+B (⌘+Shift+B no Mac).",
     "copy": "Copiar código",
     "copied": "Código copiado",
-    "stepTitles": [
-      "Salve o botão",
-      "Use no story",
-      "Baixe"
-    ],
     "bookmarks": "Favoritos",
     "instagram": {
       "title": "O Instagram pede para entrar na conta",
@@ -555,16 +597,45 @@
         "Abra o story em instagram.com, com a sua conta conectada.",
         "Abra o favorito MostSaver: você volta para cá com o story pronto para baixar."
       ],
+      "stepTitles": [
+        "Salve o botão",
+        "Use no story",
+        "Baixe"
+      ],
       "phoneHint": "No celular: copie o código, adicione qualquer página aos favoritos e troque o endereço do favorito pelo código. Abra o story no navegador, não no app, e toque no favorito. No Chrome, digite MostSaver na barra de endereço para encontrá-lo.",
       "clicked": "Melhor arrastar o botão para a barra de favoritos: ele é usado no story, em instagram.com.",
-      "openStory": "Abrir este story no Instagram",
+      "open": "Abrir este story no Instagram",
       "errors": {
         "signed_out": "O Instagram não encontrou a sua sessão. Entre em instagram.com neste navegador e use o botão no story de novo.",
         "private": "A sua conta não consegue ver os stories dessa conta: ela é privada e você não a segue, ou o autor esconde os stories de você.",
         "gone": "Esse story não está mais no ar: pode ter expirado ou sido apagado.",
         "not_story": "Use o botão com um story aberto em instagram.com.",
         "failed": "O Instagram não respondeu como esperado. Use o botão no story de novo daqui a pouco.",
-        "outdated": "O seu favorito MostSaver é uma versão antiga, que só trazia stories públicos. Salve o botão de novo nesta página, no lugar do antigo, e abra-o outra vez no story."
+        "outdated": "O seu favorito MostSaver é uma versão antiga, que só trazia stories públicos. Salve o botão de novo nesta página, no lugar do antigo, e abra-o outra vez no story.",
+        "not_story_outdated": "Use o botão com um story aberto em instagram.com. Para fotos de perfil, o seu favorito é uma versão antiga: salve o botão de novo nesta página, no lugar do antigo."
+      }
+    },
+    "instagramProfile": {
+      "title": "O Instagram pede para entrar na conta",
+      "body": "O Instagram só mostra perfis para contas conectadas. O botão MostSaver lê a foto de perfil no seu navegador, com a sua própria sessão, e traz a foto para cá no maior tamanho que o Instagram guarda.",
+      "steps": [
+        "Salve este botão nos seus favoritos: é o mesmo dos stories.",
+        "Abra o perfil em instagram.com, com a sua conta conectada.",
+        "Abra o favorito MostSaver: você volta para cá com a foto de perfil pronta para baixar."
+      ],
+      "stepTitles": [
+        "Salve o botão",
+        "Use no perfil",
+        "Baixe"
+      ],
+      "phoneHint": "No celular: copie o código, adicione qualquer página aos favoritos e troque o endereço do favorito pelo código. Abra o perfil no navegador, não no app, e toque no favorito. No Chrome, digite MostSaver na barra de endereço para encontrá-lo.",
+      "clicked": "Melhor arrastar o botão para a barra de favoritos: ele é usado no perfil, em instagram.com.",
+      "open": "Abrir este perfil no Instagram",
+      "errors": {
+        "signed_out": "O Instagram não encontrou a sua sessão. Entre em instagram.com neste navegador e use o botão no perfil de novo.",
+        "gone": "O Instagram não mostra esse perfil: o nome de usuário pode ter mudado, ou a conta foi apagada ou não está disponível para você.",
+        "not_profile": "Use o botão com um perfil aberto em instagram.com.",
+        "failed": "O Instagram não respondeu como esperado. Use o botão no perfil de novo daqui a pouco."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Abra o story em facebook.com, com a sua conta conectada.",
         "Abra o favorito MostSaver enquanto o story passa: você volta para cá com ele pronto para baixar."
       ],
+      "stepTitles": [
+        "Salve o botão",
+        "Use no story",
+        "Baixe"
+      ],
       "phoneHint": "No celular: copie o código, adicione qualquer página aos favoritos e troque o endereço do favorito pelo código. Ative a versão para computador no menu do navegador, abra o story em facebook.com e toque no favorito. No Chrome, digite MostSaver na barra de endereço para encontrá-lo.",
       "clicked": "Este botão fica na barra de favoritos: arraste para lá e use no story, em facebook.com.",
-      "openStory": "Abrir este story no Facebook",
+      "open": "Abrir este story no Facebook",
       "errors": {
         "signed_out": "O Facebook não encontrou a sua sessão. Entre em facebook.com neste navegador e use o botão no story de novo.",
         "gone": "Esse story não está mais lá: as 24 horas dele podem ter passado, ou ele foi apagado.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Última atualização: 1 de dezembro de 2026",
+    "updated": "Última atualização: 2 de dezembro de 2026",
     "contact": "Contato: {email}",
     "terms": {
       "title": "Termos de uso",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "O que o MostSaver faz",
-          "body": "O MostSaver encontra o arquivo por trás de um link público do TikTok, Instagram, Facebook ou X e deixa você baixá-lo. Com o botão MostSaver, ele também pega os stories do Instagram e do Facebook que a sua conta consegue ver, no seu próprio navegador. Ele não hospeda, armazena nem publica conteúdo."
+          "body": "O MostSaver encontra o arquivo por trás de um link público do TikTok, Instagram, Facebook ou X e deixa você baixá-lo. Com o botão MostSaver, ele também pega os stories do Instagram e do Facebook que a sua conta consegue ver e as fotos de perfil do Instagram, no seu próprio navegador. Ele não hospeda, armazena nem publica conteúdo."
         },
         {
           "title": "Sua responsabilidade",
@@ -633,8 +709,8 @@
           "body": "Um link só serve para encontrar o arquivo pedido. Ele não é salvo nem escrito nos nossos registros. Quando você cola um link na página inicial, o navegador guarda por um instante para abrir a ferramenta certa e apaga assim que ela o lê."
         },
         {
-          "title": "O botão MostSaver para stories",
-          "body": "O botão MostSaver funciona no seu navegador, em instagram.com ou facebook.com, com a sessão que você já tem lá, e só lê o story que você abriu. Ele traz os links dos arquivos na parte do endereço que os navegadores nunca enviam a um servidor, e a página apaga esses links da barra de endereço depois de lê-los. Os arquivos são baixados direto dos servidores do Instagram ou do Facebook. A sua senha, a sua sessão e a sua conta nunca chegam ao MostSaver."
+          "title": "O botão MostSaver",
+          "body": "O botão MostSaver funciona no seu navegador, em instagram.com ou facebook.com, com a sessão que você já tem lá, e só lê o story ou o perfil que você abriu. Ele traz os links dos arquivos na parte do endereço que os navegadores nunca enviam a um servidor, e a página apaga esses links da barra de endereço depois de lê-los. Os arquivos são baixados direto dos servidores do Instagram ou do Facebook. A sua senha, a sua sessão e a sua conta nunca chegam ao MostSaver."
         },
         {
           "title": "Arquivos",

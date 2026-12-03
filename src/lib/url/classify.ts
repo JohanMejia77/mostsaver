@@ -1,5 +1,6 @@
 import { NETWORKS } from "@/lib/tools/registry";
 import type { NetworkId, ToolKind } from "@/lib/tools/types";
+import { INSTAGRAM_PROFILE_PATH } from "./instagram-profile";
 
 export type Classification =
   | { ok: true; url: URL; network: NetworkId; kind: ToolKind | "unknown" }
@@ -18,6 +19,8 @@ function kindFor(network: NetworkId, url: URL): ToolKind | "unknown" {
   switch (network) {
     case "instagram": {
       if (segments[0] === "stories") return "story";
+      // A profile, or one of its tabs: /someone/ or /someone/reels/
+      if (INSTAGRAM_PROFILE_PATH.test(url.pathname)) return "profile";
       // Links can carry the author first: /someone/reel/<id>/
       const head = segments.slice(0, 2);
       if (head.some((s) => s === "reel" || s === "reels" || s === "tv")) {

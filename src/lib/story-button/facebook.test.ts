@@ -205,8 +205,8 @@ async function press(page: Page) {
     },
   };
   await core(location, fetch, document, BACK);
-  expect(assigned.startsWith(`${BACK}${HAND_OVER_PREFIX.facebook}`)).toBe(true);
-  return { handOver: readHandOver("facebook", assigned.slice(BACK.length)), requests };
+  expect(assigned.startsWith(`${BACK}${HAND_OVER_PREFIX["facebook-story"]}`)).toBe(true);
+  return { handOver: readHandOver("facebook-story", assigned.slice(BACK.length)), requests };
 }
 
 const NBA = bucket(BUCKET, [videoCard("1829948501285239"), videoCard("1835122380867477"), photoCard("1008594962303056")]);

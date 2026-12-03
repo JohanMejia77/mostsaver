@@ -38,7 +38,7 @@
       },
       {
         "q": "Må jeg logge inn på kontoene mine?",
-        "a": "Bare for stories på Instagram og Facebook, og bare på selve disse nettstedene, som viser dem kun til innloggede kontoer. MostSaver ber aldri om passordet eller kontoen din."
+        "a": "Bare for stories på Instagram og Facebook og profilbilder på Instagram, og bare på selve disse nettstedene, som viser dem kun til innloggede kontoer. MostSaver ber aldri om passordet eller kontoen din."
       },
       {
         "q": "Lagrer dere lenkene eller filene?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Nedlastere for Instagram",
-      "hubLead": "Bilder, karuseller og reels fra offentlige kontoer, og stories du ser, også private. Velg hva du vil beholde.",
+      "hubLead": "Bilder, karuseller og reels fra offentlige kontoer, profilbilder, og stories du ser, også private. Velg hva du vil beholde.",
       "metaTitle": "Instagram-nedlaster: bilder og reels | MostSaver",
-      "metaDescription": "MostSaver-verktøy for Instagram: bilder og karuseller helt eller delvis, reels som MP4 med lyd og stories, også fra private kontoer du følger. Gratis."
+      "metaDescription": "MostSaver-verktøy for Instagram: bilder og karuseller, reels som MP4 med lyd, stories, også fra private kontoer du følger, og profilbilder. Gratis."
     },
     "facebook": {
       "hubTitle": "Nedlastere for Facebook",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Innlegg fra private kontoer",
-        "Profilbilder og høydepunkter"
+        "Høydepunkter, og profilbilder, som har sitt eget verktøy"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Profilbilder",
+      "navName": "Instagram-profilbilder",
+      "cardBlurb": "Bildet i største størrelse, ikke den lille sirkelen",
+      "metaTitle": "Last ned Instagram-profilbilde | MostSaver",
+      "metaDescription": "Last ned profilbildet til en Instagram-konto i den største størrelsen Instagram lagrer, ikke den lille sirkelen, med MostSaver-knappen og din egen økt. Gratis.",
+      "h1": "Last ned Instagram-profilbilder",
+      "lead": "Lagre profilbildet til en konto i den største størrelsen Instagram lagrer, ikke den lille sirkelen på profilen. MostSaver-knappen leser det i nettleseren din, innlogget på Instagram.",
+      "steps": [
+        "Lagre MostSaver-knappen i bokmerkene, den samme som for stories: dra den til bokmerkelinjen eller kopier koden til et bokmerke på mobilen.",
+        "Åpne profilen på instagram.com, logget inn på kontoen din, og åpne bokmerket MostSaver.",
+        "MostSaver åpnes med profilbildet klart: last det ned."
+      ],
+      "supports": [
+        "Det nåværende profilbildet til alle kontoer du kan åpne på instagram.com",
+        "Den største størrelsen Instagram leverer, kvadratisk og uten den runde rammen",
+        "Datamaskiner og mobiler, i alle nettlesere som er logget inn på instagram.com"
+      ],
+      "limits": [
+        "Kontoer som ikke finnes lenger eller som Instagram ikke viser deg",
+        "Tidligere profilbilder: bare det nåværende finnes",
+        "Instagram-appen: knappen fungerer i nettleseren"
+      ],
+      "faq": [
+        {
+          "q": "Hvorfor må jeg være innlogget for et profilbilde?",
+          "a": "Instagram viser ikke lenger profiler til besøkende som ikke er innlogget: de sendes til innloggingssiden. Knappen bruker økten som allerede er åpen i nettleseren din, og tar bare med bildet; passordet og kontoen din når aldri MostSaver."
+        },
+        {
+          "q": "Hvor stort er bildet?",
+          "a": "Den største versjonen Instagram leverer for kontoen, kvadratisk og uten profilens runde ramme. Det kan ikke være større enn bildet kontoen lastet opp."
+        },
+        {
+          "q": "Fungerer det på mobilen?",
+          "a": "Ja, i en nettleser som Safari eller Chrome i stedet for Instagram-appen: kopier knappens kode til et bokmerke, logg inn på instagram.com, åpne profilen og deretter bokmerket."
+        },
+        {
+          "q": "Får kontoen vite at jeg lagret bildet?",
+          "a": "Nei. Instagram forteller ingen hvem som besøker profilen deres, og knappen leser bare bildet som profilen allerede viser deg."
+        },
+        {
+          "q": "Kan jeg legge ut bildet et annet sted?",
+          "a": "Det tilhører eieren av kontoen og viser ofte en person: behold det for deg selv, og spør om lov før du legger det ut eller bruker det noe sted."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Videoer",
       "navName": "X-videoer",
@@ -535,17 +581,13 @@
       "tool_disabled": "Dette verktøyet er midlertidig utilgjengelig. Vi jobber med saken.",
       "unsupported": "Denne typen lenke kan ikke lastes ned her ennå.",
       "login_required": "{network} viser stories bare til innloggede kontoer, så de lastes ned med MostSaver-knappen."
-    }
+    },
+    "loginRequiredProfile": "{network} viser profiler bare til innloggede kontoer, så profilbilder lastes ned med MostSaver-knappen."
   },
   "storyButton": {
     "dragHint": "Dra den til bokmerkelinjen. Ser du ikke linjen, kan du vise den med Ctrl+Shift+B (⌘+Shift+B på Mac).",
     "copy": "Kopier koden",
     "copied": "Koden er kopiert",
-    "stepTitles": [
-      "Lagre knappen",
-      "Bruk den på storyen",
-      "Last ned"
-    ],
     "bookmarks": "Bokmerker",
     "instagram": {
       "title": "Instagram ber deg logge inn",
@@ -555,16 +597,45 @@
         "Åpne storyen på instagram.com, logget inn på kontoen din.",
         "Åpne bokmerket MostSaver: du kommer tilbake hit med storyen klar til nedlasting."
       ],
+      "stepTitles": [
+        "Lagre knappen",
+        "Bruk den på storyen",
+        "Last ned"
+      ],
       "phoneHint": "På mobilen: kopier koden, lag et bokmerke for en hvilken som helst side og bytt bokmerkets adresse med koden. Åpne storyen i nettleseren, ikke i appen, og trykk på bokmerket. I Chrome skriver du MostSaver i adressefeltet for å finne det.",
       "clicked": "Dra heller knappen til bokmerkelinjen: den brukes på storyen, på instagram.com.",
-      "openStory": "Åpne denne storyen på Instagram",
+      "open": "Åpne denne storyen på Instagram",
       "errors": {
         "signed_out": "Instagram ser deg ikke som innlogget. Logg inn på instagram.com i denne nettleseren og bruk knappen på storyen igjen.",
         "private": "Kontoen din kan ikke se stories fra den kontoen: den er privat og du følger den ikke, eller eieren skjuler dem for deg.",
         "gone": "Denne storyen er ikke lenger ute: den kan ha utløpt eller blitt slettet.",
         "not_story": "Bruk knappen mens en story er åpen på instagram.com.",
         "failed": "Instagram svarte ikke som ventet. Bruk knappen på storyen igjen om et øyeblikk.",
-        "outdated": "MostSaver-bokmerket ditt er en eldre versjon, som bare hentet offentlige stories. Lagre knappen på nytt fra denne siden, i stedet for den gamle, og åpne den på storyen igjen."
+        "outdated": "MostSaver-bokmerket ditt er en eldre versjon, som bare hentet offentlige stories. Lagre knappen på nytt fra denne siden, i stedet for den gamle, og åpne den på storyen igjen.",
+        "not_story_outdated": "Bruk knappen mens en story er åpen på instagram.com. For profilbilder er bokmerket ditt en eldre versjon: lagre knappen på nytt fra denne siden, i stedet for den gamle."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram ber deg logge inn",
+      "body": "Instagram viser profiler bare til innloggede kontoer. MostSaver-knappen leser profilbildet i nettleseren din, med din egen økt, og tar det med hit i den største størrelsen Instagram lagrer.",
+      "steps": [
+        "Lagre denne knappen i bokmerkene dine: det er den samme knappen som for stories.",
+        "Åpne profilen på instagram.com, logget inn på kontoen din.",
+        "Åpne bokmerket MostSaver: du kommer tilbake hit med profilbildet klart til nedlasting."
+      ],
+      "stepTitles": [
+        "Lagre knappen",
+        "Bruk den på profilen",
+        "Last ned"
+      ],
+      "phoneHint": "På mobilen: kopier koden, lag et bokmerke for en hvilken som helst side og bytt bokmerkets adresse med koden. Åpne profilen i nettleseren, ikke i appen, og trykk på bokmerket. I Chrome skriver du MostSaver i adressefeltet for å finne det.",
+      "clicked": "Dra heller knappen til bokmerkelinjen: den brukes på profilen, på instagram.com.",
+      "open": "Åpne denne profilen på Instagram",
+      "errors": {
+        "signed_out": "Instagram ser deg ikke som innlogget. Logg inn på instagram.com i denne nettleseren og bruk knappen på profilen igjen.",
+        "gone": "Instagram viser ikke den profilen: brukernavnet kan ha endret seg, eller kontoen er slettet eller ikke tilgjengelig for deg.",
+        "not_profile": "Bruk knappen mens en profil er åpen på instagram.com.",
+        "failed": "Instagram svarte ikke som ventet. Bruk knappen på profilen igjen om et øyeblikk."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Åpne storyen på facebook.com, logget inn på kontoen din.",
         "Åpne bokmerket MostSaver mens storyen spilles: du kommer tilbake hit med den klar til nedlasting."
       ],
+      "stepTitles": [
+        "Lagre knappen",
+        "Bruk den på storyen",
+        "Last ned"
+      ],
       "phoneHint": "På mobilen: kopier koden, lag et bokmerke for en hvilken som helst side og bytt bokmerkets adresse med koden. Slå på skrivebordsversjonen i nettlesermenyen, åpne storyen på facebook.com og trykk på bokmerket. I Chrome skriver du MostSaver i adressefeltet for å finne det.",
       "clicked": "Denne knappen hører hjemme i bokmerkelinjen: dra den dit og bruk den på storyen, på facebook.com.",
-      "openStory": "Åpne denne storyen på Facebook",
+      "open": "Åpne denne storyen på Facebook",
       "errors": {
         "signed_out": "Facebook ser deg ikke som innlogget. Logg inn på facebook.com i denne nettleseren og bruk knappen på storyen igjen.",
         "gone": "Denne storyen er ikke der lenger: de 24 timene kan ha gått, eller den er slettet.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Sist oppdatert: 1. desember 2026",
+    "updated": "Sist oppdatert: 2. desember 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Bruksvilkår",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "Hva MostSaver gjør",
-          "body": "MostSaver finner filen bak en offentlig lenke fra TikTok, Instagram, Facebook eller X og lar deg laste den ned. Med MostSaver-knappen henter tjenesten også Instagram- og Facebook-stories som kontoen din kan se, i din egen nettleser. Tjenesten verken lagrer, hoster eller publiserer innhold."
+          "body": "MostSaver finner filen bak en offentlig lenke fra TikTok, Instagram, Facebook eller X og lar deg laste den ned. Med MostSaver-knappen henter tjenesten også Instagram- og Facebook-stories som kontoen din kan se, og profilbilder fra Instagram, i din egen nettleser. Tjenesten verken lagrer, hoster eller publiserer innhold."
         },
         {
           "title": "Ditt ansvar",
@@ -633,8 +709,8 @@
           "body": "En lenke brukes bare til å finne filen du ba om. Den lagres ikke og skrives ikke til loggene våre. Når du limer inn en lenke på forsiden, holder nettleseren på den et øyeblikk for å åpne riktig verktøy og sletter den så snart verktøyet har lest den."
         },
         {
-          "title": "MostSaver-knappen for stories",
-          "body": "MostSaver-knappen kjører i nettleseren din på instagram.com eller facebook.com, med økten du allerede har der, og leser bare storyen du har åpen. Lenkene til filene tar den med tilbake i den delen av adressen som nettlesere aldri sender til en server, og siden sletter dem fra adressefeltet når de er lest. Filene lastes ned direkte fra serverne til Instagram eller Facebook. Passordet, økten og kontoen din når aldri MostSaver."
+          "title": "MostSaver-knappen",
+          "body": "MostSaver-knappen kjører i nettleseren din på instagram.com eller facebook.com, med økten du allerede har der, og leser bare storyen eller profilen du har åpen. Lenkene til filene tar den med tilbake i den delen av adressen som nettlesere aldri sender til en server, og siden sletter dem fra adressefeltet når de er lest. Filene lastes ned direkte fra serverne til Instagram eller Facebook. Passordet, økten og kontoen din når aldri MostSaver."
         },
         {
           "title": "Filer",

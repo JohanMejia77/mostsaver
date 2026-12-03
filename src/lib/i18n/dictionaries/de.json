@@ -38,7 +38,7 @@
       },
       {
         "q": "Muss ich mich bei meinen Konten anmelden?",
-        "a": "Nur für Instagram- und Facebook-Storys und nur auf diesen Seiten selbst, die sie ausschließlich angemeldeten Konten zeigen. MostSaver fragt nie nach deinem Passwort oder deinem Konto."
+        "a": "Nur für Instagram- und Facebook-Storys und Instagram-Profilbilder und nur auf diesen Seiten selbst, die sie ausschließlich angemeldeten Konten zeigen. MostSaver fragt nie nach deinem Passwort oder deinem Konto."
       },
       {
         "q": "Speichert ihr die Links oder Dateien?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram-Downloader",
-      "hubLead": "Fotos, Karussells und Reels von öffentlichen Konten sowie Storys, die du siehst, auch private. Wähle, was du behalten willst.",
+      "hubLead": "Fotos, Karussells und Reels von öffentlichen Konten, Profilbilder sowie Storys, die du siehst, auch private. Wähle, was du behalten willst.",
       "metaTitle": "Instagram-Downloader: Fotos und Reels | MostSaver",
-      "metaDescription": "MostSaver-Tools für Instagram: Fotos und Karussells ganz oder teilweise, Reels als MP4 mit Ton und Storys, auch von privaten Konten, denen du folgst."
+      "metaDescription": "MostSaver-Tools für Instagram: Fotos und Karussells, Reels als MP4 mit Ton, Storys, auch von privaten Konten, denen du folgst, und Profilbilder. Kostenlos."
     },
     "facebook": {
       "hubTitle": "Facebook-Downloader",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Beiträge privater Konten",
-        "Profilbilder und Highlights"
+        "Highlights, und Profilbilder, für die es ein eigenes Tool gibt"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Profilbilder",
+      "navName": "Instagram-Profilbilder",
+      "cardBlurb": "Das Bild in größter Auflösung, nicht der kleine Kreis",
+      "metaTitle": "Instagram-Profilbild herunterladen | MostSaver",
+      "metaDescription": "Lade ein Instagram-Profilbild in der größten Auflösung herunter, die Instagram speichert, statt des kleinen Kreises: mit dem MostSaver-Button. Kostenlos.",
+      "h1": "Instagram-Profilbilder herunterladen",
+      "lead": "Speichere das Profilbild eines Kontos in der größten Auflösung, die Instagram speichert, statt des kleinen Kreises im Profil. Der MostSaver-Button liest es in deinem Browser, angemeldet bei Instagram.",
+      "steps": [
+        "Speichere den MostSaver-Button in deinen Lesezeichen, denselben wie für Storys: Zieh ihn in die Lesezeichenleiste oder kopiere auf dem Handy seinen Code in ein Lesezeichen.",
+        "Öffne das Profil auf instagram.com, angemeldet mit deinem Konto, und wähle das Lesezeichen MostSaver.",
+        "MostSaver öffnet sich mit dem Profilbild: Lade es herunter."
+      ],
+      "supports": [
+        "Das aktuelle Profilbild jedes Kontos, das du auf instagram.com öffnen kannst",
+        "Die größte Auflösung, die Instagram liefert, quadratisch und ohne runden Rahmen",
+        "Computer und Handys, in jedem Browser mit Anmeldung bei instagram.com"
+      ],
+      "limits": [
+        "Konten, die es nicht mehr gibt oder die Instagram dir nicht zeigt",
+        "Frühere Profilbilder: Es gibt nur das aktuelle",
+        "Die Instagram-App: Der Button funktioniert im Browser"
+      ],
+      "faq": [
+        {
+          "q": "Warum muss ich für ein Profilbild angemeldet sein?",
+          "a": "Instagram zeigt Profile Besuchern ohne Anmeldung nicht mehr, sondern schickt sie zur Anmeldeseite. Der Button nutzt die Sitzung, die in deinem Browser schon offen ist, und bringt nur das Bild zurück; dein Passwort und dein Konto erreichen MostSaver nie."
+        },
+        {
+          "q": "Wie groß ist das Bild?",
+          "a": "Die größte Version, die Instagram für dieses Konto liefert, quadratisch und ohne den runden Rahmen des Profils. Größer als das Bild, das das Konto hochgeladen hat, kann es nicht sein."
+        },
+        {
+          "q": "Funktioniert es auf dem Handy?",
+          "a": "Ja, in einem Browser wie Safari oder Chrome statt in der Instagram-App: Kopiere den Code des Buttons in ein Lesezeichen, melde dich auf instagram.com an, öffne das Profil und dann das Lesezeichen."
+        },
+        {
+          "q": "Erfährt das Konto, dass ich sein Bild gespeichert habe?",
+          "a": "Nein. Instagram verrät niemandem, wer sein Profil besucht, und der Button liest nur das Bild, das dir das Profil ohnehin zeigt."
+        },
+        {
+          "q": "Darf ich das Bild woanders posten?",
+          "a": "Es gehört dem Inhaber des Kontos und zeigt oft eine Person: Behalte es für dich und frag ihn, bevor du es postest oder anderswo verwendest."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Videos",
       "navName": "X-Videos",
@@ -535,17 +581,13 @@
       "tool_disabled": "Dieses Tool ist vorübergehend nicht verfügbar. Wir arbeiten daran.",
       "unsupported": "Diese Art von Link kann hier noch nicht heruntergeladen werden.",
       "login_required": "{network} zeigt Storys nur angemeldeten Konten, deshalb lädst du sie mit dem MostSaver-Button herunter."
-    }
+    },
+    "loginRequiredProfile": "{network} zeigt Profile nur angemeldeten Konten, deshalb lädst du Profilbilder mit dem MostSaver-Button herunter."
   },
   "storyButton": {
     "dragHint": "Zieh ihn in die Lesezeichenleiste. Wenn du sie nicht siehst, blende sie mit Strg+Umschalt+B ein (⌘+Umschalt+B auf dem Mac).",
     "copy": "Code kopieren",
     "copied": "Code kopiert",
-    "stepTitles": [
-      "Button speichern",
-      "In der Story nutzen",
-      "Herunterladen"
-    ],
     "bookmarks": "Lesezeichen",
     "instagram": {
       "title": "Instagram verlangt eine Anmeldung",
@@ -555,16 +597,45 @@
         "Öffne die Story auf instagram.com, angemeldet mit deinem Konto.",
         "Öffne das Lesezeichen MostSaver: Du kommst mit der Story zum Herunterladen hierher zurück."
       ],
+      "stepTitles": [
+        "Button speichern",
+        "In der Story nutzen",
+        "Herunterladen"
+      ],
       "phoneHint": "Auf dem Handy: Kopiere den Code, setze ein Lesezeichen für eine beliebige Seite und ersetze dessen Adresse durch den Code. Öffne die Story im Browser, nicht in der App, und tippe auf das Lesezeichen. In Chrome gibst du MostSaver in die Adressleiste ein, um es zu finden.",
       "clicked": "Zieh den Button lieber in die Lesezeichenleiste: Benutzt wird er in der Story, auf instagram.com.",
-      "openStory": "Diese Story auf Instagram öffnen",
+      "open": "Diese Story auf Instagram öffnen",
       "errors": {
         "signed_out": "Instagram sieht dich nicht angemeldet. Melde dich in diesem Browser auf instagram.com an und nutze den Button in der Story erneut.",
         "private": "Dein Konto kann die Storys dieses Kontos nicht sehen: Es ist privat und du folgst ihm nicht, oder sein Inhaber verbirgt sie vor dir.",
         "gone": "Diese Story ist nicht mehr online: Sie ist vielleicht abgelaufen oder wurde gelöscht.",
         "not_story": "Nutze den Button, während eine Story auf instagram.com geöffnet ist.",
         "failed": "Instagram hat nicht wie erwartet geantwortet. Nutze den Button in der Story gleich noch einmal.",
-        "outdated": "Dein MostSaver-Lesezeichen ist eine ältere Version, die nur öffentliche Storys holte. Speichere den Button auf dieser Seite neu, anstelle des alten, und öffne ihn erneut auf der Story."
+        "outdated": "Dein MostSaver-Lesezeichen ist eine ältere Version, die nur öffentliche Storys holte. Speichere den Button auf dieser Seite neu, anstelle des alten, und öffne ihn erneut auf der Story.",
+        "not_story_outdated": "Nutze den Button, während eine Story auf instagram.com geöffnet ist. Für Profilbilder ist dein Lesezeichen eine ältere Version: Speichere den Button auf dieser Seite neu, anstelle des alten."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram verlangt eine Anmeldung",
+      "body": "Instagram zeigt Profile nur angemeldeten Konten. Der MostSaver-Button liest das Profilbild in deinem Browser, mit deiner eigenen Sitzung, und bringt es in der größten Auflösung, die Instagram speichert, hierher zurück.",
+      "steps": [
+        "Speichere diesen Button in deinen Lesezeichen: Es ist derselbe wie für Storys.",
+        "Öffne das Profil auf instagram.com, angemeldet mit deinem Konto.",
+        "Öffne das Lesezeichen MostSaver: Du kommst mit dem Profilbild zum Herunterladen hierher zurück."
+      ],
+      "stepTitles": [
+        "Button speichern",
+        "Im Profil nutzen",
+        "Herunterladen"
+      ],
+      "phoneHint": "Auf dem Handy: Kopiere den Code, setze ein Lesezeichen für eine beliebige Seite und ersetze dessen Adresse durch den Code. Öffne das Profil im Browser, nicht in der App, und tippe auf das Lesezeichen. In Chrome gibst du MostSaver in die Adressleiste ein, um es zu finden.",
+      "clicked": "Zieh den Button lieber in die Lesezeichenleiste: Benutzt wird er im Profil, auf instagram.com.",
+      "open": "Dieses Profil auf Instagram öffnen",
+      "errors": {
+        "signed_out": "Instagram sieht dich nicht angemeldet. Melde dich in diesem Browser auf instagram.com an und nutze den Button im Profil erneut.",
+        "gone": "Instagram zeigt dieses Profil nicht: Vielleicht hat sich der Benutzername geändert, oder das Konto wurde gelöscht oder ist für dich nicht verfügbar.",
+        "not_profile": "Nutze den Button, während ein Profil auf instagram.com geöffnet ist.",
+        "failed": "Instagram hat nicht wie erwartet geantwortet. Nutze den Button im Profil gleich noch einmal."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Öffne die Story auf facebook.com, angemeldet mit deinem Konto.",
         "Öffne das Lesezeichen MostSaver, während die Story läuft: Du kommst mit ihr zum Herunterladen hierher zurück."
       ],
+      "stepTitles": [
+        "Button speichern",
+        "In der Story nutzen",
+        "Herunterladen"
+      ],
       "phoneHint": "Auf dem Handy: Kopiere den Code, setze ein Lesezeichen für eine beliebige Seite und ersetze dessen Adresse durch den Code. Aktiviere im Browsermenü die Desktop-Version, öffne die Story auf facebook.com und tippe auf das Lesezeichen. In Chrome gibst du MostSaver in die Adressleiste ein, um es zu finden.",
       "clicked": "Dieser Button gehört in die Lesezeichenleiste: Zieh ihn dorthin und nutze ihn in der Story, auf facebook.com.",
-      "openStory": "Diese Story auf Facebook öffnen",
+      "open": "Diese Story auf Facebook öffnen",
       "errors": {
         "signed_out": "Facebook sieht dich nicht angemeldet. Melde dich in diesem Browser auf facebook.com an und nutze den Button in der Story erneut.",
         "gone": "Diese Story ist nicht mehr da: Vielleicht sind ihre 24 Stunden um oder sie wurde gelöscht.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Zuletzt aktualisiert: 1. Dezember 2026",
+    "updated": "Zuletzt aktualisiert: 2. Dezember 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Nutzungsbedingungen",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "Was MostSaver macht",
-          "body": "MostSaver findet die Datei hinter einem öffentlichen Link von TikTok, Instagram, Facebook oder X und lässt dich sie herunterladen. Mit dem MostSaver-Button holt es auch die Instagram- und Facebook-Storys, die dein Konto sehen kann, in deinem eigenen Browser. Es hostet, speichert und veröffentlicht keine Inhalte."
+          "body": "MostSaver findet die Datei hinter einem öffentlichen Link von TikTok, Instagram, Facebook oder X und lässt dich sie herunterladen. Mit dem MostSaver-Button holt es auch die Instagram- und Facebook-Storys, die dein Konto sehen kann, und Instagram-Profilbilder, in deinem eigenen Browser. Es hostet, speichert und veröffentlicht keine Inhalte."
         },
         {
           "title": "Deine Verantwortung",
@@ -633,8 +709,8 @@
           "body": "Ein Link dient nur dazu, die angefragte Datei zu finden. Er wird weder gespeichert noch in unsere Logs geschrieben. Fügst du auf der Startseite einen Link ein, behält dein Browser ihn kurz, um das passende Tool zu öffnen, und löscht ihn, sobald das Tool ihn gelesen hat."
         },
         {
-          "title": "Der MostSaver-Button für Storys",
-          "body": "Der MostSaver-Button läuft in deinem Browser auf instagram.com oder facebook.com, mit der Sitzung, die du dort schon hast, und liest nur die Story, die du geöffnet hast. Die Links zu ihren Dateien bringt er in dem Teil der Adresse zurück, den Browser nie an einen Server senden, und die Seite löscht sie nach dem Lesen aus der Adressleiste. Die Dateien kommen direkt von den Servern von Instagram oder Facebook. Dein Passwort, deine Sitzung und dein Konto erreichen MostSaver nie."
+          "title": "Der MostSaver-Button",
+          "body": "Der MostSaver-Button läuft in deinem Browser auf instagram.com oder facebook.com, mit der Sitzung, die du dort schon hast, und liest nur die Story oder das Profil, das du geöffnet hast. Die Links zu den Dateien bringt er in dem Teil der Adresse zurück, den Browser nie an einen Server senden, und die Seite löscht sie nach dem Lesen aus der Adressleiste. Die Dateien kommen direkt von den Servern von Instagram oder Facebook. Dein Passwort, deine Sitzung und dein Konto erreichen MostSaver nie."
         },
         {
           "title": "Dateien",

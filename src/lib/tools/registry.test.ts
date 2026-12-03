@@ -16,9 +16,9 @@ import {
 } from "./registry";
 
 describe("registry", () => {
-  test("hay 9 herramientas, todas live", () => {
-    expect(TOOLS).toHaveLength(9);
-    expect(liveTools()).toHaveLength(9);
+  test("hay 10 herramientas, todas live", () => {
+    expect(TOOLS).toHaveLength(10);
+    expect(liveTools()).toHaveLength(10);
   });
 
   test("TikTok usa el servicio yt-dlp para videos, fotos e historias; el resto sigue en Cobalt", () => {
@@ -29,10 +29,15 @@ describe("registry", () => {
     expect(getTool("x-video").engine).toBe("cobalt");
   });
 
-  test("las historias de Instagram y de Facebook las lee el navegador del visitante, con el botón MostSaver", () => {
+  test("las historias de Instagram y de Facebook y las fotos de perfil de Instagram las lee el navegador del visitante, con el botón MostSaver", () => {
     expect(getTool("instagram-story")).toMatchObject({ engine: "browser", status: "live" });
     expect(getTool("facebook-story")).toMatchObject({ engine: "browser", status: "live" });
-    expect(TOOLS.filter((t) => t.engine === "browser").map((t) => t.id)).toEqual(["facebook-story", "instagram-story"]);
+    expect(getTool("instagram-profile")).toMatchObject({ engine: "browser", status: "live", kind: "profile" });
+    expect(TOOLS.filter((t) => t.engine === "browser").map((t) => t.id)).toEqual([
+      "facebook-story",
+      "instagram-story",
+      "instagram-profile",
+    ]);
   });
 
   test("TikTok: videos, fotos e historias activos", () => {
@@ -77,6 +82,10 @@ describe("registry", () => {
     expect(findTool("en", "instagram", "story-downloader")?.id).toBe("instagram-story");
     expect(findTool("es", "facebook", "descargar-historias")?.id).toBe("facebook-story");
     expect(findTool("en", "facebook", "story-downloader")?.id).toBe("facebook-story");
+    expect(findTool("es", "instagram", "descargar-foto-de-perfil")?.id).toBe("instagram-profile");
+    expect(findTool("en", "instagram", "profile-picture-downloader")?.id).toBe("instagram-profile");
+    expect(findTool("de", "instagram", "profile-picture-downloader")?.id).toBe("instagram-profile");
+    expect(findTool("en", "instagram", "descargar-foto-de-perfil")).toBeUndefined();
     expect(findTool("es", "facebook", "story-downloader")).toBeUndefined();
     expect(findTool("en", "instagram", "descargar-fotos")).toBeUndefined();
     expect(findTool("es", "nope", "descargar-fotos")).toBeUndefined();

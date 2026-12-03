@@ -38,7 +38,7 @@
       },
       {
         "q": "需要登录我的账号吗？",
-        "a": "只有 Instagram 和 Facebook 快拍需要，而且只是在这两个网站本身登录，因为它们只向已登录的账号显示快拍。MostSaver 从不索要你的密码或账号。"
+        "a": "只有 Instagram 和 Facebook 快拍以及 Instagram 头像需要，而且只是在这两个网站本身登录，因为它们只向已登录的账号显示这些内容。MostSaver 从不索要你的密码或账号。"
       },
       {
         "q": "你们会保留链接或文件吗？",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram 下载器",
-      "hubLead": "公开账号的照片、轮播帖、Reels，和你能看到的快拍，私密的也行。选择你想保存的内容。",
+      "hubLead": "公开账号的照片、轮播帖、Reels、头像，和你能看到的快拍，私密的也行。选择你想保存的内容。",
       "metaTitle": "Instagram 下载：照片和 Reels | MostSaver",
-      "metaDescription": "MostSaver 的 Instagram 工具：完整或部分下载照片和轮播帖，把 Reels 保存为带声音的 MP4，连你关注的私密账号的快拍也能保存。完全免费。"
+      "metaDescription": "MostSaver 的 Instagram 工具：下载照片和轮播帖，把 Reels 保存为带声音的 MP4，保存头像，连你关注的私密账号的快拍也能保存。完全免费。"
     },
     "facebook": {
       "hubTitle": "Facebook 下载器",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "私密账号的帖子",
-        "头像和精选"
+        "精选，以及有专用工具的头像"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "头像",
+      "navName": "Instagram 头像",
+      "cardBlurb": "最大尺寸的头像，而不是小圆图",
+      "metaTitle": "下载 Instagram 头像 | MostSaver",
+      "metaDescription": "以 Instagram 保存的最大尺寸下载账号头像，而不是主页上的小圆图。使用 MostSaver 按钮和你自己的会话，在你已登录的浏览器里读取。完全免费。",
+      "h1": "下载 Instagram 头像",
+      "lead": "以 Instagram 保存的最大尺寸保存一个账号的头像，而不是主页上的小圆图。MostSaver 按钮会在你已登录 Instagram 的浏览器里读取它。",
+      "steps": [
+        "把 MostSaver 按钮保存到书签，它和用于快拍的是同一个：拖到书签栏，或在手机上把它的代码复制到书签里。",
+        "在已登录的状态下，在 instagram.com 打开主页，然后打开 MostSaver 书签。",
+        "MostSaver 打开时头像已准备好：下载即可。"
+      ],
+      "supports": [
+        "你能在 instagram.com 打开的任何账号的当前头像",
+        "Instagram 提供的最大尺寸，正方形，没有圆形边框",
+        "电脑和手机都行，只要浏览器已登录 instagram.com"
+      ],
+      "limits": [
+        "已不存在的账号，或 Instagram 不向你显示的账号",
+        "以前用过的头像：只有当前这一张",
+        "Instagram 应用：按钮要在浏览器里使用"
+      ],
+      "faq": [
+        {
+          "q": "下载头像为什么要登录？",
+          "a": "Instagram 已不再向未登录的访客显示主页，而是把他们转到登录页面。按钮使用你浏览器里已打开的会话，只带回头像；你的密码和账号从不会到达 MostSaver。"
+        },
+        {
+          "q": "头像有多大？",
+          "a": "是 Instagram 为该账号提供的最大版本，正方形，没有主页上的圆形边框。它不会比账号上传的照片更大。"
+        },
+        {
+          "q": "手机上能用吗？",
+          "a": "能，在 Safari 或 Chrome 等浏览器里用，而不是在 Instagram 应用里：把按钮的代码复制到书签，登录 instagram.com，打开主页，再打开书签。"
+        },
+        {
+          "q": "对方会知道我保存了头像吗？",
+          "a": "不会。Instagram 不会告诉任何人谁访问了他们的主页，按钮也只读取主页已经向你显示的头像。"
+        },
+        {
+          "q": "我可以把头像发到别的地方吗？",
+          "a": "头像属于账号的主人，而且常常是本人的照片：请只留给自己，在发布或在任何地方使用之前先征得对方同意。"
+        }
+      ]
+    },
     "x-video": {
       "shortName": "视频",
       "navName": "X 视频",
@@ -535,17 +581,13 @@
       "tool_disabled": "此工具暂时不可用，我们正在处理。",
       "unsupported": "这类链接暂时无法在这里下载。",
       "login_required": "{network} 只向已登录的账号显示快拍，所以快拍要用 MostSaver 按钮下载。"
-    }
+    },
+    "loginRequiredProfile": "{network} 只向已登录的账号显示主页，所以头像要用 MostSaver 按钮下载。"
   },
   "storyButton": {
     "dragHint": "把它拖到书签栏。如果看不到书签栏，按 Ctrl+Shift+B（Mac 上按 ⌘+Shift+B）显示。",
     "copy": "复制代码",
     "copied": "代码已复制",
-    "stepTitles": [
-      "保存按钮",
-      "在快拍上点按",
-      "下载"
-    ],
     "bookmarks": "书签",
     "instagram": {
       "title": "Instagram 需要登录",
@@ -555,16 +597,45 @@
         "在已登录账号的状态下，在 instagram.com 打开快拍。",
         "打开 MostSaver 书签：你会带着可以下载的快拍回到这里。"
       ],
+      "stepTitles": [
+        "保存按钮",
+        "在快拍上点按",
+        "下载"
+      ],
       "phoneHint": "在手机上：复制代码，把任意页面加入书签，再把书签的网址改成这段代码。在浏览器（而不是应用）里打开快拍，然后点按书签。在 Chrome 中，在地址栏输入 MostSaver 即可找到它。",
       "clicked": "请把按钮拖到书签栏：它要在 instagram.com 的快拍上使用。",
-      "openStory": "在 Instagram 打开这条快拍",
+      "open": "在 Instagram 打开这条快拍",
       "errors": {
         "signed_out": "Instagram 没有检测到你已登录。请在这个浏览器里登录 instagram.com，然后在快拍上再次点按按钮。",
         "private": "你的账号看不到这个账号的快拍：它是私密账号而你没有关注，或者作者对你隐藏了快拍。",
         "gone": "这条快拍已经不在了：可能已过期或被删除。",
         "not_story": "请在 instagram.com 打开一条快拍后再点按按钮。",
         "failed": "Instagram 的响应与预期不符。请稍后在快拍上再次点按按钮。",
-        "outdated": "你的 MostSaver 书签是旧版本，只能取公开快拍。请在这个页面重新保存按钮，替换旧的书签，然后在快拍上再打开一次。"
+        "outdated": "你的 MostSaver 书签是旧版本，只能取公开快拍。请在这个页面重新保存按钮，替换旧的书签，然后在快拍上再打开一次。",
+        "not_story_outdated": "请在 instagram.com 打开一条快拍后再点按按钮。要下载头像，你的书签是旧版本：请在这个页面重新保存按钮，替换旧的书签。"
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram 需要登录",
+      "body": "Instagram 只向已登录的账号显示主页。MostSaver 按钮会在你的浏览器里，用你自己的会话读取头像，并以 Instagram 保存的最大尺寸带回这里。",
+      "steps": [
+        "把这个按钮保存到书签：它和用于快拍的是同一个按钮。",
+        "在已登录账号的状态下，在 instagram.com 打开主页。",
+        "打开 MostSaver 书签：你会带着可以下载的头像回到这里。"
+      ],
+      "stepTitles": [
+        "保存按钮",
+        "在主页上点按",
+        "下载"
+      ],
+      "phoneHint": "在手机上：复制代码，把任意页面加入书签，再把书签的网址改成这段代码。在浏览器（而不是应用）里打开主页，然后点按书签。在 Chrome 中，在地址栏输入 MostSaver 即可找到它。",
+      "clicked": "请把按钮拖到书签栏：它要在 instagram.com 的主页上使用。",
+      "open": "在 Instagram 打开这个主页",
+      "errors": {
+        "signed_out": "Instagram 没有检测到你已登录。请在这个浏览器里登录 instagram.com，然后在主页上再次点按按钮。",
+        "gone": "Instagram 没有显示这个主页：用户名可能已更改，或者账号已被删除，或对你不可见。",
+        "not_profile": "请在 instagram.com 打开一个主页后再点按按钮。",
+        "failed": "Instagram 的响应与预期不符。请稍后在主页上再次点按按钮。"
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "在已登录账号的状态下，在 facebook.com 打开快拍。",
         "在快拍播放时打开 MostSaver 书签：你会带着可以下载的快拍回到这里。"
       ],
+      "stepTitles": [
+        "保存按钮",
+        "在快拍上点按",
+        "下载"
+      ],
       "phoneHint": "在手机上：复制代码，把任意页面加入书签，再把书签的网址改成这段代码。在浏览器菜单中开启桌面版网站，在 facebook.com 打开快拍，然后点按书签。在 Chrome 中，在地址栏输入 MostSaver 即可找到它。",
       "clicked": "这个按钮应放在书签栏：把它拖过去，然后在 facebook.com 的快拍上使用。",
-      "openStory": "在 Facebook 打开这条快拍",
+      "open": "在 Facebook 打开这条快拍",
       "errors": {
         "signed_out": "Facebook 没有检测到你已登录。请在这个浏览器里登录 facebook.com，然后在快拍上再次点按按钮。",
         "gone": "这条快拍已经不在了：可能已过了 24 小时，或已被删除。",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "最后更新：2026 年 12 月 1 日",
+    "updated": "最后更新：2026 年 12 月 2 日",
     "contact": "联系：{email}",
     "terms": {
       "title": "使用条款",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "MostSaver 做什么",
-          "body": "MostSaver 找到 TikTok、Instagram、Facebook 或 X 公开链接背后的文件，让你下载。借助 MostSaver 按钮，它还能在你自己的浏览器里取到你的账号能看到的 Instagram 和 Facebook 快拍。它不托管、不存储，也不发布任何内容。"
+          "body": "MostSaver 找到 TikTok、Instagram、Facebook 或 X 公开链接背后的文件，让你下载。借助 MostSaver 按钮，它还能在你自己的浏览器里取到你的账号能看到的 Instagram 和 Facebook 快拍，以及 Instagram 头像。它不托管、不存储，也不发布任何内容。"
         },
         {
           "title": "你的责任",
@@ -633,8 +709,8 @@
           "body": "链接只用于查找你请求的文件，不会保存，也不会写入我们的日志。你在首页粘贴链接时，浏览器会短暂保留它以打开合适的工具，工具读取后立即删除。"
         },
         {
-          "title": "用于快拍的 MostSaver 按钮",
-          "body": "MostSaver 按钮在你的浏览器中、在 instagram.com 或 facebook.com 上运行，使用你在那里已有的会话，只读取你正在打开的那条快拍。它把文件链接放在浏览器从不发送给服务器的网址部分带回来，页面读取后会把它们从地址栏清除。文件直接从 Instagram 或 Facebook 的服务器下载。你的密码、会话和账号从不会到达 MostSaver。"
+          "title": "MostSaver 按钮",
+          "body": "MostSaver 按钮在你的浏览器中、在 instagram.com 或 facebook.com 上运行，使用你在那里已有的会话，只读取你正在打开的那条快拍或那个主页。它把文件链接放在浏览器从不发送给服务器的网址部分带回来，页面读取后会把它们从地址栏清除。文件直接从 Instagram 或 Facebook 的服务器下载。你的密码、会话和账号从不会到达 MostSaver。"
         },
         {
           "title": "文件",

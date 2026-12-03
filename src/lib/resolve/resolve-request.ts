@@ -70,17 +70,26 @@ function contentKind(result: ResolveResult, tool: Tool): ToolKind | undefined {
   return undefined;
 }
 
-/** The network's story tool, when it is live and not switched off. */
-function storyToolFor(tool: Tool, deps: ResolveDeps): Tool | undefined {
-  return liveTools(tool.network).find((t) => t.kind === "story" && !deps.disabledTools.has(t.id));
+/** The network's tool for a kind (its story tool, its profile pictures), when it is live and not switched off. */
+function kindToolFor(tool: Tool, kind: ToolKind, deps: ResolveDeps): Tool | undefined {
+  return liveTools(tool.network).find((t) => t.kind === kind && !deps.disabledTools.has(t.id));
+}
+
+/**
+ * Kinds a link names by its shape and that only their own tool reads: a story
+ * (`/stories/…`) and an Instagram profile (`/<username>/`), which goes to its
+ * profile picture.
+ */
+function ownToolKind(kind: ToolKind | "unknown"): kind is "story" | "profile" {
+  return kind === "story" || kind === "profile";
 }
 
 /**
  * The whole decision behind POST /api/resolve, free of HTTP details so it can
  * be tested directly. Order: body and tool → kill switch → link → network →
- * stories routing → engine → suggestion when the content belongs elsewhere
- * (or `unsupported` for a story whose tool is hidden or off, when only the
- * engine could tell it was a story: TikTok's short links hide it).
+ * stories and profiles routing → engine → suggestion when the content belongs
+ * elsewhere (or `unsupported` for a story whose tool is hidden or off, when
+ * only the engine could tell it was a story: TikTok's short links hide it).
  */
 export async function resolveRequest(
   body: unknown,
@@ -104,15 +113,16 @@ export async function resolveRequest(
     return fail("wrong_network", pickToolForUrl(classification)?.id);
   }
 
-  // Pick the tool whose engine handles this link.
+  // Pick the tool whose engine handles this link: a story or a profile goes to
+  // its own tool, and another link pasted in one of those to the tool it fits.
   let engineTool: Tool = tool;
   let suggestedTool: ToolId | undefined;
-  if (classification.kind === "story" && tool.kind !== "story") {
-    const storyTool = storyToolFor(tool, deps);
-    if (!storyTool) return fail("unsupported");
-    engineTool = storyTool;
-    suggestedTool = storyTool.id;
-  } else if (tool.kind === "story" && classification.kind !== "story") {
+  if (ownToolKind(classification.kind) && tool.kind !== classification.kind) {
+    const ownTool = kindToolFor(tool, classification.kind, deps);
+    if (!ownTool) return fail("unsupported");
+    engineTool = ownTool;
+    suggestedTool = ownTool.id;
+  } else if (ownToolKind(tool.kind) && classification.kind !== tool.kind) {
     engineTool = pickToolForUrl(classification) ?? tool;
   }
 
@@ -120,8 +130,9 @@ export async function resolveRequest(
     url: classification.url,
     tool: engineTool,
   });
-  // A story pasted in another tool still points to the story tool when it
-  // fails there (an Instagram or Facebook story asks for the MostSaver button).
+  // A story or a profile pasted in another tool still points to its own tool
+  // when it fails there (on Instagram and Facebook it asks for the MostSaver
+  // button).
   if (result.status === "error") {
     return fail(result.code, suggestedTool !== tool.id ? suggestedTool : undefined);
   }
@@ -130,10 +141,10 @@ export async function resolveRequest(
     // A link that says what it is (an Instagram reel in the story tool) is
     // judged like the tool that read it; a short link keeps the story tool's
     // caution, since only the engine can tell whether it was a story.
-    const readAs = tool.kind === "story" && classification.kind !== "story" && classification.kind !== "unknown" ? engineTool : tool;
+    const readAs = ownToolKind(tool.kind) && classification.kind !== tool.kind && classification.kind !== "unknown" ? engineTool : tool;
     const kind = contentKind(result, readAs);
     if (kind === "story" && tool.kind !== "story") {
-      const storyTool = storyToolFor(tool, deps);
+      const storyTool = kindToolFor(tool, "story", deps);
       if (!storyTool) return fail("unsupported");
       suggestedTool = storyTool.id;
     } else if (kind && kind !== tool.kind) {

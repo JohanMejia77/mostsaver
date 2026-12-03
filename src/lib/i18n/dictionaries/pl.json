@@ -38,7 +38,7 @@
       },
       {
         "q": "Czy muszę logować się na swoje konta?",
-        "a": "Tylko w przypadku relacji z Instagrama i Facebooka, i tylko w tych serwisach, które pokazują je wyłącznie zalogowanym kontom. MostSaver nigdy nie prosi o twoje hasło ani konto."
+        "a": "Tylko w przypadku relacji z Instagrama i Facebooka oraz zdjęć profilowych z Instagrama, i tylko w tych serwisach, które pokazują je wyłącznie zalogowanym kontom. MostSaver nigdy nie prosi o twoje hasło ani konto."
       },
       {
         "q": "Czy przechowujecie linki lub pliki?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Pobieranie z Instagrama",
-      "hubLead": "Zdjęcia, karuzele i rolki z kont publicznych oraz relacje, które widzisz, także prywatne. Wybierz, co chcesz zachować.",
+      "hubLead": "Zdjęcia, karuzele i rolki z kont publicznych, zdjęcia profilowe oraz relacje, które widzisz, także prywatne. Wybierz, co chcesz zachować.",
       "metaTitle": "Pobieranie z Instagrama: zdjęcia i rolki | MostSaver",
-      "metaDescription": "Narzędzia MostSaver do Instagrama: zdjęcia i karuzele w całości lub częściowo, rolki jako MP4 z dźwiękiem i relacje, także z obserwowanych kont prywatnych."
+      "metaDescription": "Narzędzia MostSaver do Instagrama: zdjęcia i karuzele, rolki jako MP4 z dźwiękiem, relacje, także z obserwowanych kont prywatnych, i zdjęcia profilowe."
     },
     "facebook": {
       "hubTitle": "Pobieranie z Facebooka",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Posty z kont prywatnych",
-        "Zdjęcia profilowe i wyróżnienia"
+        "Wyróżnienia oraz zdjęcia profilowe, które mają własne narzędzie"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Zdjęcia profilowe",
+      "navName": "Zdjęcia profilowe z Instagrama",
+      "cardBlurb": "Zdjęcie w największym rozmiarze, nie małe kółko",
+      "metaTitle": "Pobierz zdjęcie profilowe z Instagrama | MostSaver",
+      "metaDescription": "Pobierz zdjęcie profilowe z Instagrama w największym rozmiarze, jaki przechowuje Instagram, a nie małe kółko, przyciskiem MostSaver i własną sesją.",
+      "h1": "Pobieraj zdjęcia profilowe z Instagrama",
+      "lead": "Zapisz zdjęcie profilowe konta w największym rozmiarze, jaki przechowuje Instagram, a nie małe kółko z profilu. Przycisk MostSaver odczytuje je w twojej przeglądarce, gdy jesteś zalogowany na Instagramie.",
+      "steps": [
+        "Zapisz przycisk MostSaver w zakładkach, ten sam co do relacji: przeciągnij go na pasek zakładek albo na telefonie skopiuj jego kod do zakładki.",
+        "Otwórz profil na instagram.com po zalogowaniu i otwórz zakładkę MostSaver.",
+        "MostSaver otworzy się z gotowym zdjęciem profilowym: pobierz je."
+      ],
+      "supports": [
+        "Aktualne zdjęcie profilowe każdego konta, które możesz otworzyć na instagram.com",
+        "Największy rozmiar, jaki udostępnia Instagram, kwadratowy i bez okrągłej ramki",
+        "Komputery i telefony, w każdej przeglądarce zalogowanej na instagram.com"
+      ],
+      "limits": [
+        "Konta, które już nie istnieją lub których Instagram ci nie pokazuje",
+        "Wcześniejsze zdjęcia profilowe: jest tylko aktualne",
+        "Aplikacja Instagram: przycisk działa w przeglądarce"
+      ],
+      "faq": [
+        {
+          "q": "Dlaczego do zdjęcia profilowego muszę być zalogowany?",
+          "a": "Instagram nie pokazuje już profili niezalogowanym odwiedzającym: odsyła ich na stronę logowania. Przycisk korzysta z sesji, która jest już otwarta w twojej przeglądarce, i przynosi tylko zdjęcie; twoje hasło i konto nigdy nie trafiają do MostSaver."
+        },
+        {
+          "q": "Jakiego rozmiaru jest zdjęcie?",
+          "a": "To największa wersja, jaką Instagram udostępnia dla tego konta, kwadratowa i bez okrągłej ramki z profilu. Nie może być większa niż zdjęcie przesłane przez konto."
+        },
+        {
+          "q": "Czy działa na telefonie?",
+          "a": "Tak, w przeglądarce, takiej jak Safari czy Chrome, a nie w aplikacji Instagram: skopiuj kod przycisku do zakładki, zaloguj się na instagram.com, otwórz profil, a potem zakładkę."
+        },
+        {
+          "q": "Czy konto dowie się, że zapisałem jego zdjęcie?",
+          "a": "Nie. Instagram nikomu nie mówi, kto odwiedza jego profil, a przycisk odczytuje tylko zdjęcie, które profil już ci pokazuje."
+        },
+        {
+          "q": "Czy mogę opublikować to zdjęcie gdzie indziej?",
+          "a": "Należy do właściciela konta i często przedstawia osobę: zachowaj je dla siebie i zapytaj o zgodę, zanim je opublikujesz lub gdziekolwiek użyjesz."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Filmy",
       "navName": "Filmy z X",
@@ -535,17 +581,13 @@
       "tool_disabled": "To narzędzie jest chwilowo niedostępne. Pracujemy nad tym.",
       "unsupported": "Tego rodzaju linku nie da się tu jeszcze pobrać.",
       "login_required": "{network} pokazuje relacje tylko zalogowanym kontom, dlatego pobiera się je przyciskiem MostSaver."
-    }
+    },
+    "loginRequiredProfile": "{network} pokazuje profile tylko zalogowanym kontom, dlatego zdjęcia profilowe pobiera się przyciskiem MostSaver."
   },
   "storyButton": {
     "dragHint": "Przeciągnij go na pasek zakładek. Jeśli go nie widać, pokaż go skrótem Ctrl+Shift+B (⌘+Shift+B na Macu).",
     "copy": "Kopiuj kod",
     "copied": "Skopiowano kod",
-    "stepTitles": [
-      "Zapisz przycisk",
-      "Użyj go na relacji",
-      "Pobierz"
-    ],
     "bookmarks": "Zakładki",
     "instagram": {
       "title": "Instagram prosi o zalogowanie",
@@ -555,16 +597,45 @@
         "Otwórz relację na instagram.com po zalogowaniu na swoje konto.",
         "Otwórz zakładkę MostSaver: wrócisz tutaj z relacją gotową do pobrania."
       ],
+      "stepTitles": [
+        "Zapisz przycisk",
+        "Użyj go na relacji",
+        "Pobierz"
+      ],
       "phoneHint": "Na telefonie: skopiuj kod, dodaj dowolną stronę do zakładek i zamień adres zakładki na kod. Otwórz relację w przeglądarce, nie w aplikacji, i dotknij zakładki. W Chrome wpisz MostSaver w pasku adresu, aby ją znaleźć.",
       "clicked": "Lepiej przeciągnij przycisk na pasek zakładek: używa się go na relacji, na instagram.com.",
-      "openStory": "Otwórz tę relację na Instagramie",
+      "open": "Otwórz tę relację na Instagramie",
       "errors": {
         "signed_out": "Instagram nie widzi twojej sesji. Zaloguj się na instagram.com w tej przeglądarce i ponownie użyj przycisku na relacji.",
         "private": "Twoje konto nie widzi relacji tego konta: jest prywatne i go nie obserwujesz albo autor ukrywa je przed tobą.",
         "gone": "Tej relacji już nie ma: mogła wygasnąć albo zostać usunięta.",
         "not_story": "Użyj przycisku, gdy na instagram.com jest otwarta relacja.",
         "failed": "Instagram nie odpowiedział zgodnie z oczekiwaniami. Za chwilę ponownie użyj przycisku na relacji.",
-        "outdated": "Twoja zakładka MostSaver to starsza wersja, która pobierała tylko publiczne relacje. Zapisz przycisk ponownie z tej strony, w miejsce starego, i otwórz go jeszcze raz na relacji."
+        "outdated": "Twoja zakładka MostSaver to starsza wersja, która pobierała tylko publiczne relacje. Zapisz przycisk ponownie z tej strony, w miejsce starego, i otwórz go jeszcze raz na relacji.",
+        "not_story_outdated": "Użyj przycisku, gdy na instagram.com jest otwarta relacja. Do zdjęć profilowych twoja zakładka to starsza wersja: zapisz przycisk ponownie z tej strony, w miejsce starego."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram prosi o zalogowanie",
+      "body": "Instagram pokazuje profile tylko zalogowanym kontom. Przycisk MostSaver odczytuje zdjęcie profilowe w twojej przeglądarce, przy twojej własnej sesji, i przynosi je tutaj w największym rozmiarze, jaki przechowuje Instagram.",
+      "steps": [
+        "Zapisz ten przycisk w zakładkach: to ten sam, co do relacji.",
+        "Otwórz profil na instagram.com po zalogowaniu na swoje konto.",
+        "Otwórz zakładkę MostSaver: wrócisz tutaj ze zdjęciem profilowym gotowym do pobrania."
+      ],
+      "stepTitles": [
+        "Zapisz przycisk",
+        "Użyj go na profilu",
+        "Pobierz"
+      ],
+      "phoneHint": "Na telefonie: skopiuj kod, dodaj dowolną stronę do zakładek i zamień adres zakładki na kod. Otwórz profil w przeglądarce, nie w aplikacji, i dotknij zakładki. W Chrome wpisz MostSaver w pasku adresu, aby ją znaleźć.",
+      "clicked": "Lepiej przeciągnij przycisk na pasek zakładek: używa się go na profilu, na instagram.com.",
+      "open": "Otwórz ten profil na Instagramie",
+      "errors": {
+        "signed_out": "Instagram nie widzi twojej sesji. Zaloguj się na instagram.com w tej przeglądarce i ponownie użyj przycisku na profilu.",
+        "gone": "Instagram nie pokazuje tego profilu: nazwa użytkownika mogła się zmienić albo konto zostało usunięte lub jest dla ciebie niedostępne.",
+        "not_profile": "Użyj przycisku, gdy na instagram.com jest otwarty profil.",
+        "failed": "Instagram nie odpowiedział zgodnie z oczekiwaniami. Za chwilę ponownie użyj przycisku na profilu."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Otwórz relację na facebook.com po zalogowaniu na swoje konto.",
         "Otwórz zakładkę MostSaver, gdy relacja się wyświetla: wrócisz tutaj z nią gotową do pobrania."
       ],
+      "stepTitles": [
+        "Zapisz przycisk",
+        "Użyj go na relacji",
+        "Pobierz"
+      ],
       "phoneHint": "Na telefonie: skopiuj kod, dodaj dowolną stronę do zakładek i zamień adres zakładki na kod. Włącz w menu przeglądarki wersję na komputery, otwórz relację na facebook.com i dotknij zakładki. W Chrome wpisz MostSaver w pasku adresu, aby ją znaleźć.",
       "clicked": "Ten przycisk trzyma się na pasku zakładek: przeciągnij go tam i użyj na relacji, na facebook.com.",
-      "openStory": "Otwórz tę relację na Facebooku",
+      "open": "Otwórz tę relację na Facebooku",
       "errors": {
         "signed_out": "Facebook nie widzi twojej sesji. Zaloguj się na facebook.com w tej przeglądarce i ponownie użyj przycisku na relacji.",
         "gone": "Tej relacji już nie ma: mogły minąć jej 24 godziny albo została usunięta.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Ostatnia aktualizacja: 1 grudnia 2026",
+    "updated": "Ostatnia aktualizacja: 2 grudnia 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Warunki korzystania",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "Co robi MostSaver",
-          "body": "MostSaver znajduje plik za publicznym linkiem z TikToka, Instagrama, Facebooka lub X i pozwala go pobrać. Z przyciskiem MostSaver pobiera też relacje z Instagrama i Facebooka, które widzi twoje konto, w twojej własnej przeglądarce. Nie hostuje, nie przechowuje ani nie publikuje treści."
+          "body": "MostSaver znajduje plik za publicznym linkiem z TikToka, Instagrama, Facebooka lub X i pozwala go pobrać. Z przyciskiem MostSaver pobiera też relacje z Instagrama i Facebooka, które widzi twoje konto, oraz zdjęcia profilowe z Instagrama, w twojej własnej przeglądarce. Nie hostuje, nie przechowuje ani nie publikuje treści."
         },
         {
           "title": "Twoja odpowiedzialność",
@@ -633,8 +709,8 @@
           "body": "Link służy tylko do znalezienia pliku, o który prosisz. Nie jest zapisywany ani wpisywany do naszych logów. Gdy wklejasz link na stronie głównej, przeglądarka trzyma go przez chwilę, by otworzyć właściwe narzędzie, i usuwa go, gdy tylko narzędzie go odczyta."
         },
         {
-          "title": "Przycisk MostSaver do relacji",
-          "body": "Przycisk MostSaver działa w twojej przeglądarce na instagram.com lub facebook.com, przy sesji, którą już tam masz, i odczytuje tylko otwartą relację. Linki do jej plików przynosi w tej części adresu, której przeglądarki nigdy nie wysyłają do serwera, a strona usuwa je z paska adresu po odczytaniu. Pliki pobierają się prosto z serwerów Instagrama lub Facebooka. Twoje hasło, sesja i konto nigdy nie trafiają do MostSaver."
+          "title": "Przycisk MostSaver",
+          "body": "Przycisk MostSaver działa w twojej przeglądarce na instagram.com lub facebook.com, przy sesji, którą już tam masz, i odczytuje tylko otwartą relację lub otwarty profil. Linki do plików przynosi w tej części adresu, której przeglądarki nigdy nie wysyłają do serwera, a strona usuwa je z paska adresu po odczytaniu. Pliki pobierają się prosto z serwerów Instagrama lub Facebooka. Twoje hasło, sesja i konto nigdy nie trafiają do MostSaver."
         },
         {
           "title": "Pliki",

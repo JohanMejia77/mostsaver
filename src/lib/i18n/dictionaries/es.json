@@ -38,7 +38,7 @@
       },
       {
         "q": "¿Tengo que iniciar sesión en mis redes?",
-        "a": "Solo para las historias de Instagram y de Facebook, y solo en esas mismas redes, que únicamente las muestran a cuentas con la sesión iniciada. MostSaver nunca te pide tu contraseña ni tu cuenta."
+        "a": "Solo para las historias de Instagram y de Facebook y las fotos de perfil de Instagram, y solo en esas mismas redes, que únicamente las muestran a cuentas con la sesión iniciada. MostSaver nunca te pide tu contraseña ni tu cuenta."
       },
       {
         "q": "¿Se guardan los enlaces o los archivos?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Descargas de Instagram",
-      "hubLead": "Fotos, carruseles completos y reels de cuentas públicas, e historias que ves, también privadas. Elige qué quieres guardar.",
+      "hubLead": "Fotos, carruseles completos y reels de cuentas públicas, fotos de perfil, e historias que ves, también privadas. Elige qué quieres guardar.",
       "metaTitle": "Descargar de Instagram: fotos y reels | MostSaver",
-      "metaDescription": "Herramientas de MostSaver para Instagram: fotos y carruseles enteros o por partes, reels en MP4 con sonido e historias, también de cuentas privadas que sigues."
+      "metaDescription": "Herramientas de MostSaver para Instagram: fotos y carruseles, reels en MP4 con sonido, historias, también de cuentas privadas que sigues, y fotos de perfil."
     },
     "facebook": {
       "hubTitle": "Descargas de Facebook",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Publicaciones de cuentas privadas",
-        "Fotos de perfil y destacadas"
+        "Destacadas, y fotos de perfil, que tienen su propia herramienta"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Fotos de perfil",
+      "navName": "Fotos de perfil de Instagram",
+      "cardBlurb": "La foto al mayor tamaño, no el círculo pequeño",
+      "metaTitle": "Descargar foto de perfil de Instagram | MostSaver",
+      "metaDescription": "Descarga la foto de perfil de una cuenta de Instagram al mayor tamaño que guarda Instagram, no el círculo pequeño, con el botón MostSaver y tu sesión.",
+      "h1": "Descargar fotos de perfil de Instagram",
+      "lead": "Guarda la foto de perfil de una cuenta al mayor tamaño que guarda Instagram, no el círculo pequeño del perfil. El botón MostSaver la lee en tu navegador, con tu sesión de Instagram.",
+      "steps": [
+        "Guarda el botón MostSaver en tus marcadores, el mismo que guarda historias: arrástralo a la barra de marcadores o, en el teléfono, copia su código en un marcador.",
+        "Abre el perfil en instagram.com, con tu sesión iniciada, y pulsa el marcador MostSaver.",
+        "MostSaver se abre con la foto de perfil lista: descárgala."
+      ],
+      "supports": [
+        "La foto de perfil actual de cualquier cuenta que puedas abrir en instagram.com",
+        "El mayor tamaño que sirve Instagram, cuadrada y sin el marco redondo",
+        "Computadoras y teléfonos, en cualquier navegador con la sesión de instagram.com iniciada"
+      ],
+      "limits": [
+        "Cuentas que ya no existen o que Instagram no te muestra",
+        "Fotos de perfil anteriores: solo está la actual",
+        "La app de Instagram: el botón funciona en el navegador"
+      ],
+      "faq": [
+        {
+          "q": "¿Por qué necesito iniciar sesión para una foto de perfil?",
+          "a": "Instagram ya no muestra los perfiles a quien no ha iniciado sesión: lo manda a su página de acceso. El botón usa la sesión que ya tienes abierta en tu navegador y solo trae la foto; tu contraseña y tu cuenta nunca llegan a MostSaver."
+        },
+        {
+          "q": "¿De qué tamaño es la foto?",
+          "a": "La versión más grande que Instagram sirve de esa cuenta, cuadrada y sin el marco redondo del perfil. No puede ser mayor que la foto que subió la cuenta."
+        },
+        {
+          "q": "¿Funciona en el teléfono?",
+          "a": "Sí, en un navegador como Safari o Chrome y no en la app de Instagram: copia el código del botón en un marcador, inicia sesión en instagram.com, abre el perfil y después el marcador."
+        },
+        {
+          "q": "¿Sabrá la cuenta que guardé su foto?",
+          "a": "No. Instagram no avisa a nadie de quién visita su perfil, y el botón solo lee la foto que el perfil ya te muestra."
+        },
+        {
+          "q": "¿Puedo publicar la foto en otro sitio?",
+          "a": "Pertenece al dueño de la cuenta y a menudo muestra a una persona: guárdala para ti y pídele permiso antes de publicarla o usarla en cualquier parte."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Videos",
       "navName": "Videos de X",
@@ -535,17 +581,13 @@
       "tool_disabled": "Esta herramienta no está disponible temporalmente. Estamos en ello.",
       "unsupported": "Este tipo de enlace todavía no se puede descargar aquí.",
       "login_required": "{network} solo muestra las historias a cuentas con la sesión iniciada, así que se descargan con el botón MostSaver."
-    }
+    },
+    "loginRequiredProfile": "{network} solo muestra los perfiles a cuentas con la sesión iniciada, así que las fotos de perfil se descargan con el botón MostSaver."
   },
   "storyButton": {
     "dragHint": "Arrástralo a la barra de marcadores. Si no la ves, muéstrala con Ctrl+Mayús+B (⌘+Mayús+B en Mac).",
     "copy": "Copiar código",
     "copied": "Código copiado",
-    "stepTitles": [
-      "Guarda el botón",
-      "Púlsalo en la historia",
-      "Descárgala"
-    ],
     "bookmarks": "Marcadores",
     "instagram": {
       "title": "Instagram pide iniciar sesión",
@@ -555,16 +597,45 @@
         "Abre la historia en instagram.com, con tu sesión iniciada.",
         "Pulsa el marcador MostSaver: volverás aquí con la historia lista para descargar."
       ],
+      "stepTitles": [
+        "Guarda el botón",
+        "Púlsalo en la historia",
+        "Descárgala"
+      ],
       "phoneHint": "En el teléfono: copia el código, guarda cualquier página en marcadores y cambia la dirección del marcador por el código. Abre la historia en el navegador, no en la app, y toca el marcador. En Chrome, escribe MostSaver en la barra de direcciones para encontrarlo.",
       "clicked": "Mejor arrástralo a la barra de marcadores: se pulsa en la historia, en instagram.com.",
-      "openStory": "Abrir esta historia en Instagram",
+      "open": "Abrir esta historia en Instagram",
       "errors": {
         "signed_out": "Instagram no te ve con la sesión iniciada. Inicia sesión en instagram.com en este navegador y vuelve a pulsar el botón en la historia.",
         "private": "Tu cuenta no puede ver las historias de esa cuenta: es privada y no la sigues, o su autor no te las muestra.",
         "gone": "Esa historia ya no está publicada: puede haber caducado o haberse borrado.",
         "not_story": "Pulsa el botón con una historia abierta en instagram.com.",
         "failed": "Instagram no respondió como esperábamos. Vuelve a pulsar el botón en la historia en un momento.",
-        "outdated": "Tu marcador MostSaver es de una versión anterior, que solo traía historias públicas. Guarda el botón de nuevo desde esta página, en lugar del anterior, y vuelve a pulsarlo en la historia."
+        "outdated": "Tu marcador MostSaver es de una versión anterior, que solo traía historias públicas. Guarda el botón de nuevo desde esta página, en lugar del anterior, y vuelve a pulsarlo en la historia.",
+        "not_story_outdated": "Pulsa el botón con una historia abierta en instagram.com. Para las fotos de perfil, tu marcador es de una versión anterior: guarda el botón de nuevo desde esta página, en lugar del anterior."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram pide iniciar sesión",
+      "body": "Instagram solo muestra los perfiles a cuentas con la sesión iniciada. El botón MostSaver lee la foto de perfil en tu navegador, con tu propia sesión, y la trae aquí al mayor tamaño que guarda Instagram.",
+      "steps": [
+        "Guarda este botón en tus marcadores: es el mismo que guarda historias.",
+        "Abre el perfil en instagram.com, con tu sesión iniciada.",
+        "Pulsa el marcador MostSaver: volverás aquí con la foto de perfil lista para descargar."
+      ],
+      "stepTitles": [
+        "Guarda el botón",
+        "Púlsalo en el perfil",
+        "Descárgala"
+      ],
+      "phoneHint": "En el teléfono: copia el código, guarda cualquier página en marcadores y cambia la dirección del marcador por el código. Abre el perfil en el navegador, no en la app, y toca el marcador. En Chrome, escribe MostSaver en la barra de direcciones para encontrarlo.",
+      "clicked": "Mejor arrástralo a la barra de marcadores: se pulsa en el perfil, en instagram.com.",
+      "open": "Abrir este perfil en Instagram",
+      "errors": {
+        "signed_out": "Instagram no te ve con la sesión iniciada. Inicia sesión en instagram.com en este navegador y vuelve a pulsar el botón en el perfil.",
+        "gone": "Instagram no muestra ese perfil: puede que el nombre de usuario haya cambiado o que la cuenta se haya borrado o no esté disponible para ti.",
+        "not_profile": "Pulsa el botón con un perfil abierto en instagram.com.",
+        "failed": "Instagram no respondió como esperábamos. Vuelve a pulsar el botón en el perfil en un momento."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Abre la historia en facebook.com, con tu sesión iniciada.",
         "Pulsa el marcador MostSaver mientras se ve la historia: volverás aquí con ella lista para descargar."
       ],
+      "stepTitles": [
+        "Guarda el botón",
+        "Púlsalo en la historia",
+        "Descárgala"
+      ],
       "phoneHint": "En el teléfono: copia el código, guarda cualquier página en marcadores y cambia la dirección del marcador por el código. Activa el sitio de escritorio en el menú del navegador, abre la historia en facebook.com y toca el marcador. En Chrome, escribe MostSaver en la barra de direcciones para encontrarlo.",
       "clicked": "Este botón va en la barra de marcadores: arrástralo allí y púlsalo en la historia, en facebook.com.",
-      "openStory": "Abrir esta historia en Facebook",
+      "open": "Abrir esta historia en Facebook",
       "errors": {
         "signed_out": "Facebook no te ve con la sesión iniciada. Inicia sesión en facebook.com en este navegador y vuelve a pulsar el botón en la historia.",
         "gone": "Esa historia ya no está: puede haber pasado sus 24 horas o haberse borrado.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Última actualización: 1 de diciembre de 2026",
+    "updated": "Última actualización: 2 de diciembre de 2026",
     "contact": "Contacto: {email}",
     "terms": {
       "title": "Términos de uso",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "Qué hace MostSaver",
-          "body": "MostSaver encuentra el archivo que hay detrás de un enlace público de TikTok, Instagram, Facebook o X y te permite descargarlo. Con el botón MostSaver, también las historias de Instagram y Facebook que tu cuenta puede ver, desde tu propio navegador. No aloja, no guarda ni publica contenido."
+          "body": "MostSaver encuentra el archivo que hay detrás de un enlace público de TikTok, Instagram, Facebook o X y te permite descargarlo. Con el botón MostSaver, también las historias de Instagram y Facebook que tu cuenta puede ver y las fotos de perfil de Instagram, desde tu propio navegador. No aloja, no guarda ni publica contenido."
         },
         {
           "title": "Tu responsabilidad",
@@ -633,8 +709,8 @@
           "body": "Un enlace solo se usa para encontrar el archivo que pediste. No se guarda ni se escribe en nuestros registros. Cuando pegas un enlace en la página de inicio, tu navegador lo conserva un momento para abrir la herramienta adecuada y lo borra en cuanto esa herramienta lo lee."
         },
         {
-          "title": "El botón MostSaver para historias",
-          "body": "El botón MostSaver funciona en tu navegador, en instagram.com o facebook.com, con la sesión que ya tienes allí, y solo lee la historia que tienes abierta. Trae los enlaces de sus archivos en la parte de la dirección que los navegadores nunca envían a un servidor, y la página los borra de la barra de direcciones al leerlos. Esos archivos se descargan directamente de los servidores de Instagram o de Facebook. Tu contraseña, tu sesión y tu cuenta nunca llegan a MostSaver."
+          "title": "El botón MostSaver",
+          "body": "El botón MostSaver funciona en tu navegador, en instagram.com o facebook.com, con la sesión que ya tienes allí, y solo lee la historia o el perfil que tienes abierto. Trae los enlaces de los archivos en la parte de la dirección que los navegadores nunca envían a un servidor, y la página los borra de la barra de direcciones al leerlos. Esos archivos se descargan directamente de los servidores de Instagram o de Facebook. Tu contraseña, tu sesión y tu cuenta nunca llegan a MostSaver."
         },
         {
           "title": "Los archivos",

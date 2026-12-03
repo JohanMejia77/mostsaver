@@ -38,7 +38,7 @@
       },
       {
         "q": "Trebuie să mă conectez la conturile mele?",
-        "a": "Doar pentru poveștile de pe Instagram și Facebook, și doar pe aceste site-uri, care le arată numai conturilor conectate. MostSaver nu îți cere niciodată parola sau contul."
+        "a": "Doar pentru poveștile de pe Instagram și Facebook și pozele de profil de pe Instagram, și doar pe aceste site-uri, care le arată numai conturilor conectate. MostSaver nu îți cere niciodată parola sau contul."
       },
       {
         "q": "Păstrați linkurile sau fișierele?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Descărcare de pe Instagram",
-      "hubLead": "Poze, carusele și reels din conturi publice, plus poveștile pe care le vezi, și private. Alege ce vrei să păstrezi.",
+      "hubLead": "Poze, carusele și reels din conturi publice, poze de profil, plus poveștile pe care le vezi, și private. Alege ce vrei să păstrezi.",
       "metaTitle": "Descărcare Instagram: poze și reels | MostSaver",
-      "metaDescription": "Instrumente MostSaver pentru Instagram: poze și carusele întregi sau parțial, reels ca MP4 cu sunet și povești, inclusiv din conturi private urmărite."
+      "metaDescription": "Instrumente MostSaver pentru Instagram: poze și carusele, reels ca MP4 cu sunet, povești, inclusiv din conturi private urmărite, și poze de profil."
     },
     "facebook": {
       "hubTitle": "Descărcare de pe Facebook",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Postări din conturi private",
-        "Poze de profil și evidențieri"
+        "Evidențieri, și poze de profil, care au propriul instrument"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Poze de profil",
+      "navName": "Poze de profil Instagram",
+      "cardBlurb": "Poza la cea mai mare dimensiune, nu cercul mic",
+      "metaTitle": "Descarcă poza de profil Instagram | MostSaver",
+      "metaDescription": "Descarcă poza de profil a unui cont Instagram la cea mai mare dimensiune păstrată de Instagram, nu cercul mic, cu butonul MostSaver și sesiunea ta. Gratuit.",
+      "h1": "Descarcă poze de profil de pe Instagram",
+      "lead": "Salvează poza de profil a unui cont la cea mai mare dimensiune pe care o păstrează Instagram, nu cercul mic din profil. Butonul MostSaver o citește în browserul tău, conectat la Instagram.",
+      "steps": [
+        "Salvează butonul MostSaver în marcaje, același ca pentru povești: trage-l în bara de marcaje sau, pe telefon, copiază-i codul într-un marcaj.",
+        "Deschide profilul pe instagram.com, cu sesiunea deschisă, și deschide marcajul MostSaver.",
+        "MostSaver se deschide cu poza de profil gata: descarc-o."
+      ],
+      "supports": [
+        "Poza de profil actuală a oricărui cont pe care îl poți deschide pe instagram.com",
+        "Cea mai mare dimensiune oferită de Instagram, pătrată și fără rama rotundă",
+        "Calculatoare și telefoane, în orice browser conectat la instagram.com"
+      ],
+      "limits": [
+        "Conturi care nu mai există sau pe care Instagram nu ți le arată",
+        "Pozele de profil anterioare: există doar cea actuală",
+        "Aplicația Instagram: butonul funcționează în browser"
+      ],
+      "faq": [
+        {
+          "q": "De ce trebuie să fiu conectat pentru o poză de profil?",
+          "a": "Instagram nu mai arată profilurile vizitatorilor neconectați: îi trimite la pagina de autentificare. Butonul folosește sesiunea deja deschisă în browserul tău și aduce doar poza; parola și contul tău nu ajung niciodată la MostSaver."
+        },
+        {
+          "q": "Ce dimensiune are poza?",
+          "a": "Cea mai mare versiune pe care Instagram o oferă pentru acel cont, pătrată și fără rama rotundă din profil. Nu poate fi mai mare decât poza încărcată de cont."
+        },
+        {
+          "q": "Funcționează pe telefon?",
+          "a": "Da, într-un browser precum Safari sau Chrome, nu în aplicația Instagram: copiază codul butonului într-un marcaj, conectează-te pe instagram.com, deschide profilul și apoi marcajul."
+        },
+        {
+          "q": "Va ști contul că i-am salvat poza?",
+          "a": "Nu. Instagram nu spune nimănui cine îi vizitează profilul, iar butonul citește doar poza pe care profilul ți-o arată deja."
+        },
+        {
+          "q": "Pot publica poza în altă parte?",
+          "a": "Ea aparține titularului contului și arată adesea o persoană: păstreaz-o pentru tine și cere-i permisiunea înainte s-o publici sau s-o folosești oriunde."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Videoclipuri",
       "navName": "Videoclipuri X",
@@ -535,17 +581,13 @@
       "tool_disabled": "Acest instrument e temporar indisponibil. Lucrăm la el.",
       "unsupported": "Acest tip de link nu poate fi încă descărcat aici.",
       "login_required": "{network} arată poveștile doar conturilor conectate, așa că se descarcă cu butonul MostSaver."
-    }
+    },
+    "loginRequiredProfile": "{network} arată profilurile doar conturilor conectate, așa că pozele de profil se descarcă cu butonul MostSaver."
   },
   "storyButton": {
     "dragHint": "Trage-l în bara de marcaje. Dacă nu o vezi, afișeaz-o cu Ctrl+Shift+B (⌘+Shift+B pe Mac).",
     "copy": "Copiază codul",
     "copied": "Cod copiat",
-    "stepTitles": [
-      "Salvează butonul",
-      "Folosește-l pe poveste",
-      "Descarcă"
-    ],
     "bookmarks": "Marcaje",
     "instagram": {
       "title": "Instagram îți cere să te conectezi",
@@ -555,16 +597,45 @@
         "Deschide povestea pe instagram.com, cu sesiunea contului tău deschisă.",
         "Deschide marcajul MostSaver: revii aici cu povestea gata de descărcat."
       ],
+      "stepTitles": [
+        "Salvează butonul",
+        "Folosește-l pe poveste",
+        "Descarcă"
+      ],
       "phoneHint": "Pe telefon: copiază codul, adaugă orice pagină la marcaje și înlocuiește adresa marcajului cu codul. Deschide povestea în browser, nu în aplicație, și atinge marcajul. În Chrome, scrie MostSaver în bara de adrese ca să-l găsești.",
       "clicked": "Mai bine trage butonul în bara de marcaje: se folosește pe poveste, pe instagram.com.",
-      "openStory": "Deschide povestea pe Instagram",
+      "open": "Deschide povestea pe Instagram",
       "errors": {
         "signed_out": "Instagram nu găsește sesiunea ta. Conectează-te pe instagram.com în acest browser și folosește din nou butonul pe poveste.",
         "private": "Contul tău nu poate vedea poveștile acestui cont: e privat și nu îl urmărești, sau autorul ți le ascunde.",
         "gone": "Povestea nu mai e publicată: poate a expirat sau a fost ștearsă.",
         "not_story": "Folosește butonul cu o poveste deschisă pe instagram.com.",
         "failed": "Instagram nu a răspuns cum ne așteptam. Folosește din nou butonul pe poveste peste câteva clipe.",
-        "outdated": "Marcajul tău MostSaver e o versiune mai veche, care aducea doar povești publice. Salvează din nou butonul de pe această pagină, în locul celui vechi, și deschide-l iar pe poveste."
+        "outdated": "Marcajul tău MostSaver e o versiune mai veche, care aducea doar povești publice. Salvează din nou butonul de pe această pagină, în locul celui vechi, și deschide-l iar pe poveste.",
+        "not_story_outdated": "Folosește butonul cu o poveste deschisă pe instagram.com. Pentru pozele de profil, marcajul tău e o versiune mai veche: salvează din nou butonul de pe această pagină, în locul celui vechi."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram îți cere să te conectezi",
+      "body": "Instagram arată profilurile doar conturilor conectate. Butonul MostSaver citește poza de profil în browserul tău, cu propria ta sesiune, și o aduce aici la cea mai mare dimensiune pe care o păstrează Instagram.",
+      "steps": [
+        "Salvează acest buton în marcaje: e același ca pentru povești.",
+        "Deschide profilul pe instagram.com, cu sesiunea contului tău deschisă.",
+        "Deschide marcajul MostSaver: revii aici cu poza de profil gata de descărcat."
+      ],
+      "stepTitles": [
+        "Salvează butonul",
+        "Folosește-l pe profil",
+        "Descarcă"
+      ],
+      "phoneHint": "Pe telefon: copiază codul, adaugă orice pagină la marcaje și înlocuiește adresa marcajului cu codul. Deschide profilul în browser, nu în aplicație, și atinge marcajul. În Chrome, scrie MostSaver în bara de adrese ca să-l găsești.",
+      "clicked": "Mai bine trage butonul în bara de marcaje: se folosește pe profil, pe instagram.com.",
+      "open": "Deschide profilul pe Instagram",
+      "errors": {
+        "signed_out": "Instagram nu găsește sesiunea ta. Conectează-te pe instagram.com în acest browser și folosește din nou butonul pe profil.",
+        "gone": "Instagram nu arată acest profil: poate numele de utilizator s-a schimbat, sau contul a fost șters ori nu e disponibil pentru tine.",
+        "not_profile": "Folosește butonul cu un profil deschis pe instagram.com.",
+        "failed": "Instagram nu a răspuns cum ne așteptam. Folosește din nou butonul pe profil peste câteva clipe."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Deschide povestea pe facebook.com, cu sesiunea contului tău deschisă.",
         "Deschide marcajul MostSaver cât rulează povestea: revii aici cu ea gata de descărcat."
       ],
+      "stepTitles": [
+        "Salvează butonul",
+        "Folosește-l pe poveste",
+        "Descarcă"
+      ],
       "phoneHint": "Pe telefon: copiază codul, adaugă orice pagină la marcaje și înlocuiește adresa marcajului cu codul. Activează versiunea pentru desktop din meniul browserului, deschide povestea pe facebook.com și atinge marcajul. În Chrome, scrie MostSaver în bara de adrese ca să-l găsești.",
       "clicked": "Acest buton stă în bara de marcaje: trage-l acolo și folosește-l pe poveste, pe facebook.com.",
-      "openStory": "Deschide povestea pe Facebook",
+      "open": "Deschide povestea pe Facebook",
       "errors": {
         "signed_out": "Facebook nu găsește sesiunea ta. Conectează-te pe facebook.com în acest browser și folosește din nou butonul pe poveste.",
         "gone": "Povestea nu mai e acolo: poate i-au trecut cele 24 de ore sau a fost ștearsă.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Ultima actualizare: 1 decembrie 2026",
+    "updated": "Ultima actualizare: 2 decembrie 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Termeni de utilizare",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "Ce face MostSaver",
-          "body": "MostSaver găsește fișierul din spatele unui link public de pe TikTok, Instagram, Facebook sau X și te lasă să-l descarci. Cu butonul MostSaver preia și poveștile de pe Instagram și Facebook pe care contul tău le poate vedea, în propriul tău browser. Nu găzduiește, nu stochează și nu publică conținut."
+          "body": "MostSaver găsește fișierul din spatele unui link public de pe TikTok, Instagram, Facebook sau X și te lasă să-l descarci. Cu butonul MostSaver preia și poveștile de pe Instagram și Facebook pe care contul tău le poate vedea, precum și pozele de profil de pe Instagram, în propriul tău browser. Nu găzduiește, nu stochează și nu publică conținut."
         },
         {
           "title": "Responsabilitatea ta",
@@ -633,8 +709,8 @@
           "body": "Un link e folosit doar ca să găsim fișierul cerut. Nu se salvează și nu se scrie în jurnalele noastre. Când lipești un link pe pagina principală, browserul îl ține o clipă ca să deschidă instrumentul potrivit și îl șterge imediat ce instrumentul îl citește."
         },
         {
-          "title": "Butonul MostSaver pentru povești",
-          "body": "Butonul MostSaver rulează în browserul tău pe instagram.com sau facebook.com, cu sesiunea pe care o ai deja acolo, și citește doar povestea pe care ai deschis-o. Aduce linkurile către fișierele ei în partea adresei pe care browserele nu o trimit niciodată unui server, iar pagina le șterge din bara de adrese după ce le citește. Fișierele se descarcă direct de pe serverele Instagram sau Facebook. Parola, sesiunea și contul tău nu ajung niciodată la MostSaver."
+          "title": "Butonul MostSaver",
+          "body": "Butonul MostSaver rulează în browserul tău pe instagram.com sau facebook.com, cu sesiunea pe care o ai deja acolo, și citește doar povestea sau profilul pe care l-ai deschis. Aduce linkurile către fișiere în partea adresei pe care browserele nu o trimit niciodată unui server, iar pagina le șterge din bara de adrese după ce le citește. Fișierele se descarcă direct de pe serverele Instagram sau Facebook. Parola, sesiunea și contul tău nu ajung niciodată la MostSaver."
         },
         {
           "title": "Fișiere",

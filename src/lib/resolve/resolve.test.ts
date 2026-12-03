@@ -209,6 +209,43 @@ describe("resolveRequest", () => {
     expect(own.result).toEqual({ status: "error", code: "tool_disabled" });
   });
 
+  test("perfil de Instagram → 422 login_required: su foto la lee el navegador del visitante con el botón", async () => {
+    const r = await run({ url: "https://www.instagram.com/nasa/", tool: "instagram-profile" });
+    expect(r.http).toBe(422);
+    expect(r.result).toEqual({ status: "error", code: "login_required" });
+    expect(r.calls).toEqual([{ url: "https://www.instagram.com/nasa/", tool: "instagram-profile" }]);
+  });
+
+  test("perfil de Instagram pegado en fotos o en historias → login_required y lleva a Fotos de perfil", async () => {
+    for (const tool of ["instagram-photo", "instagram-reel", "instagram-story"]) {
+      const r = await run({ url: "https://www.instagram.com/nasa/?igsh=MWx0", tool });
+      expect(r.http, tool).toBe(422);
+      expect(r.result, tool).toEqual({ status: "error", code: "login_required", suggestedTool: "instagram-profile" });
+      expect(r.calls, tool).toEqual([{ url: "https://www.instagram.com/nasa/?igsh=MWx0", tool: "instagram-profile" }]);
+    }
+  });
+
+  test("una historia pegada en Fotos de perfil lleva a Historias de Instagram", async () => {
+    const r = await run({ url: "https://www.instagram.com/stories/nasa/1/", tool: "instagram-profile" });
+    expect(r.result).toEqual({ status: "error", code: "login_required", suggestedTool: "instagram-story" });
+    expect(r.calls).toEqual([{ url: "https://www.instagram.com/stories/nasa/1/", tool: "instagram-story" }]);
+  });
+
+  test("un reel o una publicación pegados en Fotos de perfil se descargan y llevan a su herramienta", async () => {
+    const reel = await run({ url: "https://www.instagram.com/reel/Cabc/", tool: "instagram-profile" }, video);
+    expect(reel.result).toEqual({ ...video, suggestedTool: "instagram-reel" });
+    expect(reel.calls).toEqual([{ url: "https://www.instagram.com/reel/Cabc/", tool: "instagram-reel" }]);
+    const post = await run({ url: "https://www.instagram.com/p/Cabc/", tool: "instagram-profile" }, photos);
+    expect(post.result).toEqual({ ...photos, suggestedTool: "instagram-photo" });
+    expect(post.calls).toEqual([{ url: "https://www.instagram.com/p/Cabc/", tool: "instagram-photo" }]);
+  });
+
+  test("con Fotos de perfil apagada, un perfil pegado en fotos → unsupported", async () => {
+    const r = await run({ url: "https://www.instagram.com/nasa/", tool: "instagram-photo" }, video, ["instagram-profile"]);
+    expect(r.result).toEqual({ status: "error", code: "unsupported" });
+    expect(r.calls).toHaveLength(0);
+  });
+
   test("texto compartido con enlace dentro → 200 y el motor recibe el enlace limpio", async () => {
     const r = await run({ url: "Mira esto 😂 https://x.com/u/status/1 #fyp", tool: "x-video" });
     expect(r.http).toBe(200);

@@ -38,7 +38,7 @@
       },
       {
         "q": "需要登入我的帳號嗎？",
-        "a": "只有 Instagram 和 Facebook 限時動態需要，而且只是在這兩個網站本身登入，因為它們只向已登入的帳號顯示限時動態。MostSaver 從不索取你的密碼或帳號。"
+        "a": "只有 Instagram 和 Facebook 限時動態以及 Instagram 大頭貼照需要，而且只是在這兩個網站本身登入，因為它們只向已登入的帳號顯示這些內容。MostSaver 從不索取你的密碼或帳號。"
       },
       {
         "q": "你們會保留連結或檔案嗎？",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram 下載器",
-      "hubLead": "公開帳號的照片、輪播貼文和 Reels，以及你看得到的限時動態，私人的也行。選擇你想保存的內容。",
+      "hubLead": "公開帳號的照片、輪播貼文、Reels 和大頭貼照，以及你看得到的限時動態，私人的也行。選擇你想保存的內容。",
       "metaTitle": "Instagram 下載：照片和 Reels | MostSaver",
-      "metaDescription": "MostSaver 的 Instagram 工具：完整或部分下載照片和輪播貼文，把 Reels 存成有聲音的 MP4，連你追蹤的私人帳號的限時動態也能儲存。完全免費。"
+      "metaDescription": "MostSaver 的 Instagram 工具：下載照片和輪播貼文，把 Reels 存成有聲音的 MP4，儲存大頭貼照，連你追蹤的私人帳號的限時動態也能儲存。完全免費。"
     },
     "facebook": {
       "hubTitle": "Facebook 下載器",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "私人帳號的貼文",
-        "大頭貼照和精選動態"
+        "精選動態，以及有專屬工具的大頭貼照"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "大頭貼照",
+      "navName": "Instagram 大頭貼照",
+      "cardBlurb": "最大尺寸的大頭貼照，不是小圓圖",
+      "metaTitle": "下載 Instagram 大頭貼照 | MostSaver",
+      "metaDescription": "以 Instagram 保存的最大尺寸下載帳號的大頭貼照，而不是個人檔案上的小圓圖。使用 MostSaver 按鈕和你自己的工作階段，在瀏覽器裡讀取。完全免費。",
+      "h1": "下載 Instagram 大頭貼照",
+      "lead": "以 Instagram 保存的最大尺寸儲存一個帳號的大頭貼照，而不是個人檔案上的小圓圖。MostSaver 按鈕會在你已登入 Instagram 的瀏覽器裡讀取它。",
+      "steps": [
+        "把 MostSaver 按鈕儲存到書籤，它和限時動態用的是同一個：拖到書籤列，或在手機上把它的程式碼複製到書籤裡。",
+        "在已登入的狀態下，到 instagram.com 開啟個人檔案，再開啟 MostSaver 書籤。",
+        "MostSaver 開啟時大頭貼照已經準備好：直接下載。"
+      ],
+      "supports": [
+        "你能在 instagram.com 開啟的任何帳號的目前大頭貼照",
+        "Instagram 提供的最大尺寸，正方形，沒有圓形外框",
+        "電腦和手機都可以，只要瀏覽器已登入 instagram.com"
+      ],
+      "limits": [
+        "已不存在的帳號，或 Instagram 不向你顯示的帳號",
+        "以前用過的大頭貼照：只有目前這一張",
+        "Instagram App：按鈕要在瀏覽器裡使用"
+      ],
+      "faq": [
+        {
+          "q": "下載大頭貼照為什麼要登入？",
+          "a": "Instagram 已不再向未登入的訪客顯示個人檔案，而是把他們轉到登入頁面。按鈕使用你瀏覽器裡已開啟的工作階段，只帶回大頭貼照；你的密碼和帳號從不會傳到 MostSaver。"
+        },
+        {
+          "q": "大頭貼照有多大？",
+          "a": "是 Instagram 為該帳號提供的最大版本，正方形，沒有個人檔案上的圓形外框。它不會比帳號上傳的照片更大。"
+        },
+        {
+          "q": "手機上能用嗎？",
+          "a": "可以，在 Safari 或 Chrome 等瀏覽器裡使用，而不是在 Instagram App 裡：把按鈕的程式碼複製到書籤，登入 instagram.com，開啟個人檔案，再開啟書籤。"
+        },
+        {
+          "q": "對方會知道我儲存了大頭貼照嗎？",
+          "a": "不會。Instagram 不會告訴任何人誰造訪了他們的個人檔案，按鈕也只讀取個人檔案已經顯示給你的照片。"
+        },
+        {
+          "q": "我可以把大頭貼照發到別的地方嗎？",
+          "a": "照片屬於帳號的主人，而且常常是本人的照片：請只留給自己，在發布或在任何地方使用之前先取得對方同意。"
+        }
+      ]
+    },
     "x-video": {
       "shortName": "影片",
       "navName": "X 影片",
@@ -535,17 +581,13 @@
       "tool_disabled": "這個工具暫時無法使用，我們正在處理。",
       "unsupported": "這類連結暫時無法在這裡下載。",
       "login_required": "{network} 只向已登入的帳號顯示限時動態，所以要用 MostSaver 按鈕下載。"
-    }
+    },
+    "loginRequiredProfile": "{network} 只向已登入的帳號顯示個人檔案，所以大頭貼照要用 MostSaver 按鈕下載。"
   },
   "storyButton": {
     "dragHint": "把它拖到書籤列。如果看不到書籤列，按 Ctrl+Shift+B（Mac 上按 ⌘+Shift+B）顯示。",
     "copy": "複製程式碼",
     "copied": "已複製程式碼",
-    "stepTitles": [
-      "儲存按鈕",
-      "在限時動態上點一下",
-      "下載"
-    ],
     "bookmarks": "書籤",
     "instagram": {
       "title": "Instagram 需要登入",
@@ -555,16 +597,45 @@
         "在已登入帳號的狀態下，到 instagram.com 開啟限時動態。",
         "開啟 MostSaver 書籤：你會帶著可以下載的限時動態回到這裡。"
       ],
+      "stepTitles": [
+        "儲存按鈕",
+        "在限時動態上點一下",
+        "下載"
+      ],
       "phoneHint": "在手機上：複製程式碼，把任一頁面加入書籤，再把書籤的網址改成這段程式碼。在瀏覽器（不是 App）裡開啟限時動態，然後點一下書籤。在 Chrome 中，在網址列輸入 MostSaver 就能找到它。",
       "clicked": "請把按鈕拖到書籤列：它要在 instagram.com 的限時動態上使用。",
-      "openStory": "在 Instagram 開啟這則限時動態",
+      "open": "在 Instagram 開啟這則限時動態",
       "errors": {
         "signed_out": "Instagram 沒有偵測到你已登入。請在這個瀏覽器登入 instagram.com，再到限時動態上點一下按鈕。",
         "private": "你的帳號看不到這個帳號的限時動態：它是私人帳號而你沒有追蹤，或者作者對你隱藏了限時動態。",
         "gone": "這則限時動態已經不在了：可能已過期或被刪除。",
         "not_story": "請在 instagram.com 開啟一則限時動態後再點按鈕。",
         "failed": "Instagram 的回應不如預期。請稍後再到限時動態上點一下按鈕。",
-        "outdated": "你的 MostSaver 書籤是舊版本，只能取得公開的限時動態。請在這個頁面重新儲存按鈕，取代舊的書籤，然後在限時動態上再開啟一次。"
+        "outdated": "你的 MostSaver 書籤是舊版本，只能取得公開的限時動態。請在這個頁面重新儲存按鈕，取代舊的書籤，然後在限時動態上再開啟一次。",
+        "not_story_outdated": "請在 instagram.com 開啟一則限時動態後再點按鈕。要下載大頭貼照，你的書籤是舊版本：請在這個頁面重新儲存按鈕，取代舊的書籤。"
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram 需要登入",
+      "body": "Instagram 只向已登入的帳號顯示個人檔案。MostSaver 按鈕會在你的瀏覽器裡，用你自己的工作階段讀取大頭貼照，並以 Instagram 保存的最大尺寸帶回這裡。",
+      "steps": [
+        "把這個按鈕儲存到書籤：它和限時動態用的是同一個按鈕。",
+        "在已登入帳號的狀態下，到 instagram.com 開啟個人檔案。",
+        "開啟 MostSaver 書籤：你會帶著可以下載的大頭貼照回到這裡。"
+      ],
+      "stepTitles": [
+        "儲存按鈕",
+        "在個人檔案上點一下",
+        "下載"
+      ],
+      "phoneHint": "在手機上：複製程式碼，把任一頁面加入書籤，再把書籤的網址改成這段程式碼。在瀏覽器（不是 App）裡開啟個人檔案，然後點一下書籤。在 Chrome 中，在網址列輸入 MostSaver 就能找到它。",
+      "clicked": "請把按鈕拖到書籤列：它要在 instagram.com 的個人檔案上使用。",
+      "open": "在 Instagram 開啟這個個人檔案",
+      "errors": {
+        "signed_out": "Instagram 沒有偵測到你已登入。請在這個瀏覽器登入 instagram.com，再到個人檔案上點一下按鈕。",
+        "gone": "Instagram 沒有顯示這個個人檔案：用戶名稱可能已變更，或者帳號已刪除，或對你不公開。",
+        "not_profile": "請在 instagram.com 開啟一個個人檔案後再點按鈕。",
+        "failed": "Instagram 的回應不如預期。請稍後再到個人檔案上點一下按鈕。"
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "在已登入帳號的狀態下，到 facebook.com 開啟限時動態。",
         "在限時動態播放時開啟 MostSaver 書籤：你會帶著可以下載的限時動態回到這裡。"
       ],
+      "stepTitles": [
+        "儲存按鈕",
+        "在限時動態上點一下",
+        "下載"
+      ],
       "phoneHint": "在手機上：複製程式碼，把任一頁面加入書籤，再把書籤的網址改成這段程式碼。在瀏覽器選單中開啟電腦版網站，到 facebook.com 開啟限時動態，然後點一下書籤。在 Chrome 中，在網址列輸入 MostSaver 就能找到它。",
       "clicked": "這個按鈕要放在書籤列：把它拖過去，然後在 facebook.com 的限時動態上使用。",
-      "openStory": "在 Facebook 開啟這則限時動態",
+      "open": "在 Facebook 開啟這則限時動態",
       "errors": {
         "signed_out": "Facebook 沒有偵測到你已登入。請在這個瀏覽器登入 facebook.com，再到限時動態上點一下按鈕。",
         "gone": "這則限時動態已經不在了：可能已過了 24 小時，或已被刪除。",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "最後更新：2026 年 12 月 1 日",
+    "updated": "最後更新：2026 年 12 月 2 日",
     "contact": "聯絡：{email}",
     "terms": {
       "title": "使用條款",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "MostSaver 做什麼",
-          "body": "MostSaver 找到 TikTok、Instagram、Facebook 或 X 公開連結背後的檔案，讓你下載。透過 MostSaver 按鈕，它也能在你自己的瀏覽器裡取得你的帳號看得到的 Instagram 和 Facebook 限時動態。它不託管、不儲存，也不發布任何內容。"
+          "body": "MostSaver 找到 TikTok、Instagram、Facebook 或 X 公開連結背後的檔案，讓你下載。透過 MostSaver 按鈕，它也能在你自己的瀏覽器裡取得你的帳號看得到的 Instagram 和 Facebook 限時動態，以及 Instagram 大頭貼照。它不託管、不儲存，也不發布任何內容。"
         },
         {
           "title": "你的責任",
@@ -633,8 +709,8 @@
           "body": "連結只用來尋找你要求的檔案，不會儲存，也不會寫入我們的記錄。你在首頁貼上連結時，瀏覽器會短暫保留它以開啟合適的工具，工具讀取後立即刪除。"
         },
         {
-          "title": "限時動態用的 MostSaver 按鈕",
-          "body": "MostSaver 按鈕在你的瀏覽器中、在 instagram.com 或 facebook.com 上執行，使用你在那裡已有的工作階段，只讀取你正在開啟的那則限時動態。它把檔案連結放在瀏覽器從不傳送給伺服器的網址部分帶回來，頁面讀取後會把它們從網址列清除。檔案直接從 Instagram 或 Facebook 的伺服器下載。你的密碼、工作階段和帳號從不會傳到 MostSaver。"
+          "title": "MostSaver 按鈕",
+          "body": "MostSaver 按鈕在你的瀏覽器中、在 instagram.com 或 facebook.com 上執行，使用你在那裡已有的工作階段，只讀取你正在開啟的那則限時動態或那個個人檔案。它把檔案連結放在瀏覽器從不傳送給伺服器的網址部分帶回來，頁面讀取後會把它們從網址列清除。檔案直接從 Instagram 或 Facebook 的伺服器下載。你的密碼、工作階段和帳號從不會傳到 MostSaver。"
         },
         {
           "title": "檔案",

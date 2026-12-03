@@ -11,10 +11,10 @@ test("/ redirige según Accept-Language", async ({ request }) => {
   expect(da.headers().location).toMatch(/\/en$/);
 });
 
-test("la landing enlaza las 9 herramientas live", async ({ page }) => {
+test("la landing enlaza las 10 herramientas live", async ({ page }) => {
   await page.goto("/es");
   const cards = page.locator("#tools a");
-  await expect(cards).toHaveCount(9);
+  await expect(cards).toHaveCount(10);
   const hrefs = await cards.evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   // The three story tools are published: TikTok's, Instagram's and Facebook's.
   expect(hrefs.filter((h) => h.includes("historias")).sort()).toEqual([
@@ -24,6 +24,7 @@ test("la landing enlaza las 9 herramientas live", async ({ page }) => {
   ]);
   expect(hrefs).toContain("/es/tiktok/descargar-videos");
   expect(hrefs).toContain("/es/tiktok/descargar-fotos");
+  expect(hrefs).toContain("/es/instagram/descargar-foto-de-perfil");
 });
 
 test("la portada lleva a cada red publicada, con el campo y el botón a la vista", async ({ page }) => {

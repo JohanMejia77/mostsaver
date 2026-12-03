@@ -38,7 +38,7 @@
       },
       {
         "q": "Pitääkö minun kirjautua tileilleni?",
-        "a": "Vain Instagramin ja Facebookin tarinoissa ja vain itse näillä sivustoilla, jotka näyttävät ne ainoastaan kirjautuneille tileille. MostSaver ei koskaan pyydä salasanaasi tai tiliäsi."
+        "a": "Vain Instagramin ja Facebookin tarinoissa ja Instagramin profiilikuvissa ja vain itse näillä sivustoilla, jotka näyttävät ne ainoastaan kirjautuneille tileille. MostSaver ei koskaan pyydä salasanaasi tai tiliäsi."
       },
       {
         "q": "Säilytättekö linkit tai tiedostot?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram-lataajat",
-      "hubLead": "Kuvat, karusellit ja reelsit julkisilta tileiltä sekä näkemäsi tarinat, myös yksityiset. Valitse, mitä haluat pitää.",
+      "hubLead": "Kuvat, karusellit ja reelsit julkisilta tileiltä, profiilikuvat sekä näkemäsi tarinat, myös yksityiset. Valitse, mitä haluat pitää.",
       "metaTitle": "Instagram-lataaja: kuvat ja reelsit | MostSaver",
-      "metaDescription": "MostSaverin Instagram-työkalut: kuvat ja karusellit kokonaan tai osittain, reelsit MP4-muodossa äänineen ja tarinat, myös seuraamiltasi yksityisiltä tileiltä."
+      "metaDescription": "MostSaverin Instagram-työkalut: kuvat ja karusellit, reelsit MP4-muodossa äänineen, tarinat, myös seuraamiltasi yksityisiltä tileiltä, ja profiilikuvat."
     },
     "facebook": {
       "hubTitle": "Facebook-lataajat",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Yksityisten tilien julkaisut",
-        "Profiilikuvat ja kohokohdat"
+        "Kohokohdat sekä profiilikuvat, joilla on oma työkalunsa"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Profiilikuvat",
+      "navName": "Instagram-profiilikuvat",
+      "cardBlurb": "Kuva suurimmassa koossa, ei pientä ympyrää",
+      "metaTitle": "Lataa Instagram-profiilikuva | MostSaver",
+      "metaDescription": "Lataa Instagram-tilin profiilikuva suurimmassa koossa, jonka Instagram säilyttää, eikä pientä ympyrää, MostSaver-painikkeella ja omalla istunnollasi.",
+      "h1": "Lataa Instagram-profiilikuvia",
+      "lead": "Tallenna tilin profiilikuva suurimmassa koossa, jonka Instagram säilyttää, eikä profiilin pientä ympyrää. MostSaver-painike lukee sen selaimessasi, kun olet kirjautunut Instagramiin.",
+      "steps": [
+        "Tallenna MostSaver-painike kirjanmerkkeihin, sama kuin tarinoille: vedä se kirjanmerkkipalkkiin tai kopioi puhelimessa sen koodi kirjanmerkkiin.",
+        "Avaa profiili instagram.comissa tilillesi kirjautuneena ja avaa MostSaver-kirjanmerkki.",
+        "MostSaver avautuu valmiin profiilikuvan kanssa: lataa se."
+      ],
+      "supports": [
+        "Minkä tahansa tilin nykyinen profiilikuva, jonka voit avata instagram.comissa",
+        "Suurin koko, jonka Instagram tarjoaa, neliönä ja ilman pyöreää kehystä",
+        "Tietokoneet ja puhelimet, missä tahansa instagram.comiin kirjautuneessa selaimessa"
+      ],
+      "limits": [
+        "Tilit, joita ei enää ole tai joita Instagram ei näytä sinulle",
+        "Aiemmat profiilikuvat: vain nykyinen on saatavilla",
+        "Instagram-sovellus: painike toimii selaimessa"
+      ],
+      "faq": [
+        {
+          "q": "Miksi profiilikuvaa varten pitää kirjautua?",
+          "a": "Instagram ei enää näytä profiileja kirjautumattomille vierailijoille vaan ohjaa heidät kirjautumissivulle. Painike käyttää selaimessasi jo avointa istuntoa ja tuo vain kuvan; salasanasi ja tilisi eivät koskaan päädy MostSaverille."
+        },
+        {
+          "q": "Minkä kokoinen kuva on?",
+          "a": "Suurin versio, jonka Instagram tarjoaa kyseiselle tilille, neliönä ja ilman profiilin pyöreää kehystä. Se ei voi olla suurempi kuin tilin lataama kuva."
+        },
+        {
+          "q": "Toimiiko se puhelimessa?",
+          "a": "Kyllä, selaimessa kuten Safarissa tai Chromessa eikä Instagram-sovelluksessa: kopioi painikkeen koodi kirjanmerkkiin, kirjaudu instagram.comiin, avaa profiili ja sitten kirjanmerkki."
+        },
+        {
+          "q": "Saako tili tietää, että tallensin sen kuvan?",
+          "a": "Ei. Instagram ei kerro kenellekään, kuka hänen profiilissaan käy, ja painike lukee vain kuvan, jonka profiili jo näyttää sinulle."
+        },
+        {
+          "q": "Saanko julkaista kuvan muualla?",
+          "a": "Kuva kuuluu tilin omistajalle ja esittää usein ihmistä: pidä se itselläsi ja kysy lupa ennen kuin julkaiset tai käytät sitä missään."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Videot",
       "navName": "X-videot",
@@ -535,17 +581,13 @@
       "tool_disabled": "Tämä työkalu ei ole tilapäisesti käytettävissä. Työskentelemme asian parissa.",
       "unsupported": "Tämäntyyppistä linkkiä ei voi vielä ladata täällä.",
       "login_required": "{network} näyttää tarinat vain kirjautuneille tileille, joten ne ladataan MostSaver-painikkeella."
-    }
+    },
+    "loginRequiredProfile": "{network} näyttää profiilit vain kirjautuneille tileille, joten profiilikuvat ladataan MostSaver-painikkeella."
   },
   "storyButton": {
     "dragHint": "Vedä se kirjanmerkkipalkkiin. Jos et näe palkkia, tuo se esiin näppäimillä Ctrl+Vaihto+B (Macissa ⌘+Vaihto+B).",
     "copy": "Kopioi koodi",
     "copied": "Koodi kopioitu",
-    "stepTitles": [
-      "Tallenna painike",
-      "Käytä sitä tarinassa",
-      "Lataa"
-    ],
     "bookmarks": "Kirjanmerkit",
     "instagram": {
       "title": "Instagram pyytää kirjautumaan",
@@ -555,16 +597,45 @@
         "Avaa tarina instagram.comissa tilillesi kirjautuneena.",
         "Avaa MostSaver-kirjanmerkki: palaat tänne, ja tarina on valmiina ladattavaksi."
       ],
+      "stepTitles": [
+        "Tallenna painike",
+        "Käytä sitä tarinassa",
+        "Lataa"
+      ],
       "phoneHint": "Puhelimessa: kopioi koodi, lisää mikä tahansa sivu kirjanmerkkeihin ja vaihda kirjanmerkin osoitteeksi koodi. Avaa tarina selaimessa, ei sovelluksessa, ja napauta kirjanmerkkiä. Chromessa löydät sen kirjoittamalla osoiteriville MostSaver.",
       "clicked": "Vedä painike mieluummin kirjanmerkkipalkkiin: sitä käytetään tarinassa, instagram.comissa.",
-      "openStory": "Avaa tämä tarina Instagramissa",
+      "open": "Avaa tämä tarina Instagramissa",
       "errors": {
         "signed_out": "Instagram ei näe sinua kirjautuneena. Kirjaudu instagram.comiin tässä selaimessa ja käytä painiketta tarinassa uudelleen.",
         "private": "Tilisi ei näe tämän tilin tarinoita: tili on yksityinen etkä seuraa sitä, tai sen omistaja piilottaa ne sinulta.",
         "gone": "Tätä tarinaa ei enää ole: se on voinut vanhentua tai se on poistettu.",
         "not_story": "Käytä painiketta, kun tarina on auki instagram.comissa.",
         "failed": "Instagram ei vastannut odotetusti. Käytä painiketta tarinassa uudelleen hetken päästä.",
-        "outdated": "MostSaver-kirjanmerkkisi on vanhempi versio, joka toi vain julkisia tarinoita. Tallenna painike uudelleen tältä sivulta vanhan tilalle ja avaa se taas tarinan päällä."
+        "outdated": "MostSaver-kirjanmerkkisi on vanhempi versio, joka toi vain julkisia tarinoita. Tallenna painike uudelleen tältä sivulta vanhan tilalle ja avaa se taas tarinan päällä.",
+        "not_story_outdated": "Käytä painiketta, kun tarina on auki instagram.comissa. Profiilikuvia varten kirjanmerkkisi on vanhempi versio: tallenna painike uudelleen tältä sivulta vanhan tilalle."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram pyytää kirjautumaan",
+      "body": "Instagram näyttää profiilit vain kirjautuneille tileille. MostSaver-painike lukee profiilikuvan selaimessasi, omalla istunnollasi, ja tuo sen tänne suurimmassa koossa, jonka Instagram säilyttää.",
+      "steps": [
+        "Tallenna tämä painike kirjanmerkkeihisi: se on sama painike kuin tarinoille.",
+        "Avaa profiili instagram.comissa tilillesi kirjautuneena.",
+        "Avaa MostSaver-kirjanmerkki: palaat tänne, ja profiilikuva on valmiina ladattavaksi."
+      ],
+      "stepTitles": [
+        "Tallenna painike",
+        "Käytä sitä profiilissa",
+        "Lataa"
+      ],
+      "phoneHint": "Puhelimessa: kopioi koodi, lisää mikä tahansa sivu kirjanmerkkeihin ja vaihda kirjanmerkin osoitteeksi koodi. Avaa profiili selaimessa, ei sovelluksessa, ja napauta kirjanmerkkiä. Chromessa löydät sen kirjoittamalla osoiteriville MostSaver.",
+      "clicked": "Vedä painike mieluummin kirjanmerkkipalkkiin: sitä käytetään profiilissa, instagram.comissa.",
+      "open": "Avaa tämä profiili Instagramissa",
+      "errors": {
+        "signed_out": "Instagram ei näe sinua kirjautuneena. Kirjaudu instagram.comiin tässä selaimessa ja käytä painiketta profiilissa uudelleen.",
+        "gone": "Instagram ei näytä tätä profiilia: käyttäjänimi on voinut vaihtua, tai tili on poistettu tai ei ole saatavilla sinulle.",
+        "not_profile": "Käytä painiketta, kun profiili on auki instagram.comissa.",
+        "failed": "Instagram ei vastannut odotetusti. Käytä painiketta profiilissa uudelleen hetken päästä."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Avaa tarina facebook.comissa tilillesi kirjautuneena.",
         "Avaa MostSaver-kirjanmerkki tarinan pyöriessä: palaat tänne, ja tarina on valmiina ladattavaksi."
       ],
+      "stepTitles": [
+        "Tallenna painike",
+        "Käytä sitä tarinassa",
+        "Lataa"
+      ],
       "phoneHint": "Puhelimessa: kopioi koodi, lisää mikä tahansa sivu kirjanmerkkeihin ja vaihda kirjanmerkin osoitteeksi koodi. Laita selaimen valikosta työpöytäversio päälle, avaa tarina facebook.comissa ja napauta kirjanmerkkiä. Chromessa löydät sen kirjoittamalla osoiteriville MostSaver.",
       "clicked": "Tämän painikkeen paikka on kirjanmerkkipalkissa: vedä se sinne ja käytä sitä tarinassa, facebook.comissa.",
-      "openStory": "Avaa tämä tarina Facebookissa",
+      "open": "Avaa tämä tarina Facebookissa",
       "errors": {
         "signed_out": "Facebook ei näe sinua kirjautuneena. Kirjaudu facebook.comiin tässä selaimessa ja käytä painiketta tarinassa uudelleen.",
         "gone": "Tätä tarinaa ei enää ole: sen 24 tuntia ovat voineet kulua umpeen, tai se on poistettu.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Päivitetty viimeksi: 1. joulukuuta 2026",
+    "updated": "Päivitetty viimeksi: 2. joulukuuta 2026",
     "contact": "Yhteystiedot: {email}",
     "terms": {
       "title": "Käyttöehdot",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "Mitä MostSaver tekee",
-          "body": "MostSaver löytää tiedoston TikTokin, Instagramin, Facebookin tai X:n julkisen linkin takaa ja antaa sinun ladata sen. MostSaver-painikkeella se hakee myös ne Instagram- ja Facebook-tarinat, jotka tilisi näkee, omassa selaimessasi. Se ei isännöi, tallenna eikä julkaise sisältöä."
+          "body": "MostSaver löytää tiedoston TikTokin, Instagramin, Facebookin tai X:n julkisen linkin takaa ja antaa sinun ladata sen. MostSaver-painikkeella se hakee myös ne Instagram- ja Facebook-tarinat, jotka tilisi näkee, sekä Instagramin profiilikuvat, omassa selaimessasi. Se ei isännöi, tallenna eikä julkaise sisältöä."
         },
         {
           "title": "Sinun vastuusi",
@@ -633,8 +709,8 @@
           "body": "Linkkiä käytetään vain pyytämäsi tiedoston löytämiseen. Sitä ei tallenneta eikä kirjata lokeihimme. Kun liität linkin etusivulle, selaimesi pitää sen hetken avatakseen oikean työkalun ja poistaa sen heti, kun työkalu on lukenut sen."
         },
         {
-          "title": "MostSaver-painike tarinoille",
-          "body": "MostSaver-painike toimii selaimessasi instagram.comissa tai facebook.comissa sillä istunnolla, joka sinulla siellä jo on, ja lukee vain auki olevan tarinan. Sen tiedostojen linkit se tuo osoitteen siinä osassa, jota selaimet eivät koskaan lähetä palvelimelle, ja sivu poistaa ne osoiteriviltä luettuaan ne. Tiedostot latautuvat suoraan Instagramin tai Facebookin palvelimilta. Salasanasi, istuntosi ja tilisi eivät koskaan päädy MostSaverille."
+          "title": "MostSaver-painike",
+          "body": "MostSaver-painike toimii selaimessasi instagram.comissa tai facebook.comissa sillä istunnolla, joka sinulla siellä jo on, ja lukee vain auki olevan tarinan tai profiilin. Tiedostojen linkit se tuo osoitteen siinä osassa, jota selaimet eivät koskaan lähetä palvelimelle, ja sivu poistaa ne osoiteriviltä luettuaan ne. Tiedostot latautuvat suoraan Instagramin tai Facebookin palvelimilta. Salasanasi, istuntosi ja tilisi eivät koskaan päädy MostSaverille."
         },
         {
           "title": "Tiedostot",

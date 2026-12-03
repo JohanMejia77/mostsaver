@@ -1,3 +1,5 @@
+import { STORY_BUTTON_VERSION } from "./version";
+
 /**
  * What the MostSaver button does on facebook.com, as source text: an async
  * function of the page's location, fetch and document and of the tool page to
@@ -40,7 +42,7 @@
  */
 export const FACEBOOK_CORE = String.raw`async (location, fetch, document, back) => {
   const send = (data) => {
-    data.v = 2;
+    data.v = ${STORY_BUTTON_VERSION};
     location.assign(back + "#fb=" + encodeURIComponent(JSON.stringify(data)));
   };
   const number = (id) => {

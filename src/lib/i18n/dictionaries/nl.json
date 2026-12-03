@@ -38,7 +38,7 @@
       },
       {
         "q": "Moet ik inloggen op mijn accounts?",
-        "a": "Alleen voor Instagram- en Facebook-stories, en alleen op die sites zelf, die ze uitsluitend aan ingelogde accounts tonen. MostSaver vraagt nooit om je wachtwoord of je account."
+        "a": "Alleen voor Instagram- en Facebook-stories en Instagram-profielfoto's, en alleen op die sites zelf, die ze uitsluitend aan ingelogde accounts tonen. MostSaver vraagt nooit om je wachtwoord of je account."
       },
       {
         "q": "Bewaren jullie de links of bestanden?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram-downloaders",
-      "hubLead": "Foto's, carrousels en reels van openbare accounts, en de stories die je ziet, ook privé. Kies wat je wilt bewaren.",
+      "hubLead": "Foto's, carrousels en reels van openbare accounts, profielfoto's, en de stories die je ziet, ook privé. Kies wat je wilt bewaren.",
       "metaTitle": "Instagram-downloader: foto's en reels | MostSaver",
-      "metaDescription": "MostSaver-tools voor Instagram: foto's en carrousels geheel of gedeeltelijk, reels als MP4 met geluid en stories, ook van privéaccounts die je volgt. Gratis."
+      "metaDescription": "MostSaver-tools voor Instagram: foto's en carrousels, reels als MP4 met geluid, stories, ook van privéaccounts die je volgt, en profielfoto's. Gratis."
     },
     "facebook": {
       "hubTitle": "Facebook-downloaders",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Posts van privéaccounts",
-        "Profielfoto's en hoogtepunten"
+        "Hoogtepunten, en profielfoto's, die een eigen tool hebben"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Profielfoto's",
+      "navName": "Instagram-profielfoto's",
+      "cardBlurb": "De foto in het grootste formaat, niet het kleine rondje",
+      "metaTitle": "Instagram-profielfoto downloaden | MostSaver",
+      "metaDescription": "Download een Instagram-profielfoto in het grootste formaat dat Instagram bewaart, niet het kleine rondje, met de MostSaver-knop en je eigen sessie. Gratis.",
+      "h1": "Instagram-profielfoto's downloaden",
+      "lead": "Bewaar de profielfoto van een account in het grootste formaat dat Instagram bewaart, niet het kleine rondje op het profiel. De MostSaver-knop leest hem in je browser, ingelogd op Instagram.",
+      "steps": [
+        "Bewaar de MostSaver-knop in je bladwijzers, dezelfde als voor stories: sleep hem naar de bladwijzerbalk of kopieer op je telefoon de code naar een bladwijzer.",
+        "Open het profiel op instagram.com, ingelogd op je account, en open de bladwijzer MostSaver.",
+        "MostSaver opent met de profielfoto klaar: download hem."
+      ],
+      "supports": [
+        "De huidige profielfoto van elk account dat je op instagram.com kunt openen",
+        "Het grootste formaat dat Instagram levert, vierkant en zonder de ronde rand",
+        "Computers en telefoons, in elke browser die op instagram.com is ingelogd"
+      ],
+      "limits": [
+        "Accounts die niet meer bestaan of die Instagram je niet toont",
+        "Eerdere profielfoto's: alleen de huidige is er",
+        "De Instagram-app: de knop werkt in de browser"
+      ],
+      "faq": [
+        {
+          "q": "Waarom moet ik voor een profielfoto ingelogd zijn?",
+          "a": "Instagram toont profielen niet meer aan bezoekers die niet zijn ingelogd: het stuurt ze naar de inlogpagina. De knop gebruikt de sessie die al open is in je browser en brengt alleen de foto terug; je wachtwoord en je account komen nooit bij MostSaver."
+        },
+        {
+          "q": "Hoe groot is de foto?",
+          "a": "De grootste versie die Instagram voor dat account levert, vierkant en zonder de ronde rand van het profiel. Groter dan de foto die het account uploadde, kan hij niet zijn."
+        },
+        {
+          "q": "Werkt het op mijn telefoon?",
+          "a": "Ja, in een browser als Safari of Chrome in plaats van de Instagram-app: kopieer de code van de knop naar een bladwijzer, log in op instagram.com, open het profiel en daarna de bladwijzer."
+        },
+        {
+          "q": "Weet het account dat ik de foto heb opgeslagen?",
+          "a": "Nee. Instagram vertelt niemand wie zijn profiel bezoekt, en de knop leest alleen de foto die het profiel je al laat zien."
+        },
+        {
+          "q": "Mag ik de foto ergens anders plaatsen?",
+          "a": "Hij is van de eigenaar van het account en toont vaak een persoon: houd hem voor jezelf en vraag toestemming voordat je hem plaatst of ergens gebruikt."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Video's",
       "navName": "X-video's",
@@ -535,17 +581,13 @@
       "tool_disabled": "Deze tool is tijdelijk niet beschikbaar. We werken eraan.",
       "unsupported": "Dit soort link kan hier nog niet worden gedownload.",
       "login_required": "{network} toont stories alleen aan ingelogde accounts, dus je downloadt ze met de MostSaver-knop."
-    }
+    },
+    "loginRequiredProfile": "{network} toont profielen alleen aan ingelogde accounts, dus je downloadt profielfoto's met de MostSaver-knop."
   },
   "storyButton": {
     "dragHint": "Sleep hem naar de bladwijzerbalk. Zie je die niet, toon hem dan met Ctrl+Shift+B (⌘+Shift+B op een Mac).",
     "copy": "Code kopiëren",
     "copied": "Code gekopieerd",
-    "stepTitles": [
-      "Bewaar de knop",
-      "Gebruik hem op de story",
-      "Download"
-    ],
     "bookmarks": "Bladwijzers",
     "instagram": {
       "title": "Instagram vraagt je in te loggen",
@@ -555,16 +597,45 @@
         "Open de story op instagram.com, ingelogd op je account.",
         "Open de bladwijzer MostSaver: je komt hier terug met de story klaar om te downloaden."
       ],
+      "stepTitles": [
+        "Bewaar de knop",
+        "Gebruik hem op de story",
+        "Download"
+      ],
       "phoneHint": "Op je telefoon: kopieer de code, maak een bladwijzer van een willekeurige pagina en vervang het adres van de bladwijzer door de code. Open de story in de browser, niet in de app, en tik op de bladwijzer. Typ in Chrome MostSaver in de adresbalk om hem te vinden.",
       "clicked": "Sleep de knop liever naar de bladwijzerbalk: je gebruikt hem op de story, op instagram.com.",
-      "openStory": "Deze story openen op Instagram",
+      "open": "Deze story openen op Instagram",
       "errors": {
         "signed_out": "Instagram ziet je niet ingelogd. Log in op instagram.com in deze browser en gebruik de knop opnieuw op de story.",
         "private": "Je account kan de stories van dat account niet zien: het is privé en je volgt het niet, of de maker verbergt ze voor je.",
         "gone": "Die story staat niet meer online: hij is misschien verlopen of verwijderd.",
         "not_story": "Gebruik de knop terwijl er een story open is op instagram.com.",
         "failed": "Instagram antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op de story.",
-        "outdated": "Je MostSaver-bladwijzer is een oudere versie, die alleen openbare stories ophaalde. Sla de knop opnieuw op vanaf deze pagina, in plaats van de oude, en open hem nog eens op de story."
+        "outdated": "Je MostSaver-bladwijzer is een oudere versie, die alleen openbare stories ophaalde. Sla de knop opnieuw op vanaf deze pagina, in plaats van de oude, en open hem nog eens op de story.",
+        "not_story_outdated": "Gebruik de knop terwijl er een story open is op instagram.com. Voor profielfoto's is je bladwijzer een oudere versie: sla de knop opnieuw op vanaf deze pagina, in plaats van de oude."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram vraagt je in te loggen",
+      "body": "Instagram toont profielen alleen aan ingelogde accounts. De MostSaver-knop leest de profielfoto in je browser, met je eigen sessie, en brengt hem hierheen terug in het grootste formaat dat Instagram bewaart.",
+      "steps": [
+        "Bewaar deze knop in je bladwijzers: het is dezelfde als voor stories.",
+        "Open het profiel op instagram.com, ingelogd op je account.",
+        "Open de bladwijzer MostSaver: je komt hier terug met de profielfoto klaar om te downloaden."
+      ],
+      "stepTitles": [
+        "Bewaar de knop",
+        "Gebruik hem op het profiel",
+        "Download"
+      ],
+      "phoneHint": "Op je telefoon: kopieer de code, maak een bladwijzer van een willekeurige pagina en vervang het adres van de bladwijzer door de code. Open het profiel in de browser, niet in de app, en tik op de bladwijzer. Typ in Chrome MostSaver in de adresbalk om hem te vinden.",
+      "clicked": "Sleep de knop liever naar de bladwijzerbalk: je gebruikt hem op het profiel, op instagram.com.",
+      "open": "Dit profiel openen op Instagram",
+      "errors": {
+        "signed_out": "Instagram ziet je niet ingelogd. Log in op instagram.com in deze browser en gebruik de knop opnieuw op het profiel.",
+        "gone": "Instagram toont dat profiel niet: de gebruikersnaam is misschien veranderd, of het account is verwijderd of niet beschikbaar voor jou.",
+        "not_profile": "Gebruik de knop terwijl er een profiel open is op instagram.com.",
+        "failed": "Instagram antwoordde niet zoals verwacht. Gebruik de knop zo meteen opnieuw op het profiel."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Open de story op facebook.com, ingelogd op je account.",
         "Open de bladwijzer MostSaver terwijl de story speelt: je komt hier terug met de story klaar om te downloaden."
       ],
+      "stepTitles": [
+        "Bewaar de knop",
+        "Gebruik hem op de story",
+        "Download"
+      ],
       "phoneHint": "Op je telefoon: kopieer de code, maak een bladwijzer van een willekeurige pagina en vervang het adres van de bladwijzer door de code. Zet de desktopversie aan in het menu van je browser, open de story op facebook.com en tik op de bladwijzer. Typ in Chrome MostSaver in de adresbalk om hem te vinden.",
       "clicked": "Deze knop hoort in de bladwijzerbalk: sleep hem daarheen en gebruik hem op de story, op facebook.com.",
-      "openStory": "Deze story openen op Facebook",
+      "open": "Deze story openen op Facebook",
       "errors": {
         "signed_out": "Facebook ziet je niet ingelogd. Log in op facebook.com in deze browser en gebruik de knop opnieuw op de story.",
         "gone": "Die story is er niet meer: zijn 24 uur zijn misschien voorbij, of hij is verwijderd.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Laatst bijgewerkt: 1 december 2026",
+    "updated": "Laatst bijgewerkt: 2 december 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Gebruiksvoorwaarden",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "Wat MostSaver doet",
-          "body": "MostSaver zoekt het bestand achter een openbare link van TikTok, Instagram, Facebook of X en laat je het downloaden. Met de MostSaver-knop haalt het ook de Instagram- en Facebook-stories op die je account kan zien, in je eigen browser. Het host, bewaart of publiceert geen content."
+          "body": "MostSaver zoekt het bestand achter een openbare link van TikTok, Instagram, Facebook of X en laat je het downloaden. Met de MostSaver-knop haalt het ook de Instagram- en Facebook-stories op die je account kan zien, en Instagram-profielfoto's, in je eigen browser. Het host, bewaart of publiceert geen content."
         },
         {
           "title": "Jouw verantwoordelijkheid",
@@ -633,8 +709,8 @@
           "body": "Een link wordt alleen gebruikt om het gevraagde bestand te vinden. Hij wordt niet opgeslagen en niet in onze logs geschreven. Plak je een link op de homepage, dan bewaart je browser hem even om de juiste tool te openen en wist hem zodra die tool hem leest."
         },
         {
-          "title": "De MostSaver-knop voor stories",
-          "body": "De MostSaver-knop werkt in je browser op instagram.com of facebook.com, met de sessie die je daar al hebt, en leest alleen de story die je hebt geopend. Hij brengt de links naar de bestanden terug in het deel van het adres dat browsers nooit naar een server sturen, en de pagina wist ze uit de adresbalk zodra ze zijn gelezen. Die bestanden komen rechtstreeks van de servers van Instagram of Facebook. Je wachtwoord, je sessie en je account komen nooit bij MostSaver."
+          "title": "De MostSaver-knop",
+          "body": "De MostSaver-knop werkt in je browser op instagram.com of facebook.com, met de sessie die je daar al hebt, en leest alleen de story of het profiel dat je hebt geopend. Hij brengt de links naar de bestanden terug in het deel van het adres dat browsers nooit naar een server sturen, en de pagina wist ze uit de adresbalk zodra ze zijn gelezen. Die bestanden komen rechtstreeks van de servers van Instagram of Facebook. Je wachtwoord, je sessie en je account komen nooit bij MostSaver."
         },
         {
           "title": "Bestanden",

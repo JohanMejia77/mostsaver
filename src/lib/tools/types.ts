@@ -15,7 +15,8 @@ export type LocalizedSlug = { en: string; es: string } & Partial<Record<Locale, 
 
 export type NetworkId = "tiktok" | "facebook" | "instagram" | "x";
 
-export type ToolKind = "video" | "photo" | "story";
+/** `profile`: an account's profile picture (Instagram's, read with the MostSaver button). */
+export type ToolKind = "video" | "photo" | "story" | "profile";
 
 export type ToolId =
   | "tiktok-video"
@@ -26,12 +27,13 @@ export type ToolId =
   | "instagram-photo"
   | "instagram-reel"
   | "instagram-story"
+  | "instagram-profile"
   | "x-video";
 
 /**
  * `browser` is no server engine: the visitor's own browser reads the content
- * with the MostSaver button (Instagram and Facebook stories), so the server
- * only says so.
+ * with the MostSaver button (Instagram and Facebook stories, Instagram profile
+ * pictures), so the server only says so.
  */
 export type EngineId = "cobalt" | "ytdlp" | "browser";
 

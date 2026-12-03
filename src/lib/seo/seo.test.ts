@@ -112,8 +112,10 @@ describe("sitemap", () => {
     expect(urls).toContain("https://mostsaver.example/es/tiktok/descargar-fotos");
     expect(urls).toContain("https://mostsaver.example/en/tiktok");
     expect(urls).toContain("https://mostsaver.example/es/terminos");
-    // per language: 1 landing + 3 hubs (TikTok, Instagram, Facebook) + 9 tools + 2 legal pages
-    expect(entries).toHaveLength(15 * 30);
+    // per language: 1 landing + 3 hubs (TikTok, Instagram, Facebook) + 10 tools + 2 legal pages
+    expect(entries).toHaveLength(16 * 30);
+    expect(urls).toContain("https://mostsaver.example/es/instagram/descargar-foto-de-perfil");
+    expect(urls).toContain("https://mostsaver.example/ar/instagram/profile-picture-downloader");
     for (const entry of entries) {
       expect(Object.keys(entry.alternates?.languages ?? {}).sort()).toEqual([...LOCALES, "x-default"].sort());
     }

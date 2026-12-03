@@ -1,7 +1,8 @@
 import { BookmarkGlyph, DownloadGlyph, LinkGlyph, CheckGlyph, PlayGlyph, ImageGlyph } from "@/components/downloader/glyphs";
 import { NetworkIcon } from "@/components/site/network-icon";
 import type { Dictionary } from "@/lib/i18n/types";
-import type { ButtonNetwork } from "@/lib/story-button/story-button";
+import { buttonLabels } from "@/lib/story-button/labels";
+import { BUTTON_TOOL_NETWORK, type ButtonTool } from "@/lib/story-button/story-button";
 import type { NetworkId, ToolKind } from "@/lib/tools/types";
 
 const SAMPLE_LINK: Record<NetworkId, string> = {
@@ -99,13 +100,37 @@ function SaveButtonStep({ labels }: { labels: Dictionary["storyButton"] }) {
   );
 }
 
+const ACCENT_GRADIENT = "linear-gradient(160deg, var(--accent-from), var(--accent-via, var(--accent-from)), var(--accent-to))";
+
 /**
- * The story page on its network: the address bar, the bookmarks bar with the
- * button pressed, and the story open below them. Only the story's top shows,
- * cut by the window's lower edge, so the drawing is about as tall as the other
- * steps' and fits the 4:3 frame.
+ * The page the button is pressed on, on its network: the address bar, the
+ * bookmarks bar with the button pressed, and below them the story (only its
+ * top shows, cut by the window's lower edge, so the drawing is about as tall
+ * as the other steps' and fits the 4:3 frame) or the profile's header with its
+ * picture.
  */
-function PressButtonStep({ network, labels }: { network: ButtonNetwork; labels: Dictionary["storyButton"] }) {
+function PressButtonStep({ tool, labels }: { tool: ButtonTool; labels: Dictionary["storyButton"] }) {
+  const network = BUTTON_TOOL_NETWORK[tool];
+  if (tool === "instagram-profile") {
+    return (
+      <Window>
+        <div className="mb-3 flex h-9 items-center gap-2 rounded-full border border-[var(--line)] px-3 text-[12px] text-ink-soft">
+          <NetworkIcon network={network} size={14} />
+          <span className="truncate">{network}.com/…/</span>
+        </div>
+        <BookmarksBar labels={labels} pressed />
+        <div className="mt-4 flex items-center gap-4">
+          <span className="size-16 shrink-0 rounded-full p-[3px]" style={{ background: ACCENT_GRADIENT }}>
+            <span className="block size-full rounded-full border-2 border-white bg-surface-container" />
+          </span>
+          <span className="grid flex-1 gap-2">
+            <span className="h-2.5 w-1/2 rounded-full bg-surface-container" />
+            <span className="h-2 w-3/4 rounded-full bg-surface-container" />
+          </span>
+        </div>
+      </Window>
+    );
+  }
   return (
     <Window padding="px-5 pt-5">
       <div className="mb-3 flex h-9 items-center gap-2 rounded-full border border-[var(--line)] px-3 text-[12px] text-ink-soft">
@@ -114,10 +139,7 @@ function PressButtonStep({ network, labels }: { network: ButtonNetwork; labels: 
       </div>
       <BookmarksBar labels={labels} pressed />
       <div className="mx-auto mt-4 h-16 w-24 overflow-hidden rounded-t-md">
-        <div
-          className="flex aspect-[9/16] gap-1 p-2"
-          style={{ background: "linear-gradient(160deg, var(--accent-from), var(--accent-via, var(--accent-from)), var(--accent-to))" }}
-        >
+        <div className="flex aspect-[9/16] gap-1 p-2" style={{ background: ACCENT_GRADIENT }}>
           <span className="h-0.5 flex-1 rounded-full bg-white" />
           <span className="h-0.5 flex-1 rounded-full bg-white/60" />
           <span className="h-0.5 flex-1 rounded-full bg-white/60" />
@@ -128,7 +150,7 @@ function PressButtonStep({ network, labels }: { network: ButtonNetwork; labels: 
 }
 
 function SaveStep({ kind, labels }: { kind: ToolKind; labels: Dictionary["downloader"] }) {
-  const photo = kind === "photo";
+  const photo = kind === "photo" || kind === "profile";
   return (
     <Window>
       <p className="mb-4 flex items-center gap-2 text-sm font-medium text-ink">
@@ -163,7 +185,7 @@ function SaveStep({ kind, labels }: { kind: ToolKind; labels: Dictionary["downlo
  * script, on phones and under reduced motion every step stands with its
  * picture (the kit's moment.css). A tool read by the MostSaver button
  * (`button`) draws its own first two steps: saving the button and pressing it
- * on the story, on its network's site.
+ * on the story or the profile, on its network's site.
  */
 export function HowTo({
   network,
@@ -178,12 +200,12 @@ export function HowTo({
   kind: ToolKind;
   steps: string[];
   dict: Dictionary;
-  button?: { network: ButtonNetwork; labels: Dictionary["storyButton"] };
+  button?: { tool: ButtonTool; labels: Dictionary["storyButton"] };
 }) {
   const visuals = button
     ? [
         <SaveButtonStep key="button" labels={button.labels} />,
-        <PressButtonStep key="press" network={button.network} labels={button.labels} />,
+        <PressButtonStep key="press" tool={button.tool} labels={button.labels} />,
         <SaveStep key="save" kind={kind} labels={dict.downloader} />,
       ]
     : [
@@ -191,7 +213,7 @@ export function HowTo({
         <PasteStep key="paste" network={network} labels={dict.downloader} />,
         <SaveStep key="save" kind={kind} labels={dict.downloader} />,
       ];
-  const titles = button?.labels.stepTitles ?? dict.toolPage.stepTitles;
+  const titles = button ? buttonLabels(button.labels, button.tool).stepTitles : dict.toolPage.stepTitles;
   return (
     <section className="section" id="how" style={{ ["--h" as string]: 2 }} data-moment="pinned-chapters" aria-labelledby="how-h">
       <div className="wrap mo-pc__grid">

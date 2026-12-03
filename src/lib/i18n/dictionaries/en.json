@@ -38,7 +38,7 @@
       },
       {
         "q": "Do I need to log in to my social accounts?",
-        "a": "Only for Instagram and Facebook stories, and only on those sites, which show stories to signed-in accounts alone. MostSaver never asks for your password or your account."
+        "a": "Only for Instagram and Facebook stories and Instagram profile pictures, and only on those sites, which show them to signed-in accounts alone. MostSaver never asks for your password or your account."
       },
       {
         "q": "Do you keep the links or the files?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Instagram downloaders",
-      "hubLead": "Photos, carousels and reels from public accounts, and stories you can see, private ones too. Choose what to keep.",
+      "hubLead": "Photos, carousels and reels from public accounts, profile pictures, and stories you can see, private ones too. Choose what to keep.",
       "metaTitle": "Instagram Downloader: Photos and Reels | MostSaver",
-      "metaDescription": "MostSaver tools for Instagram: photos and carousels in full or in part, reels as MP4 with sound, and stories, even from private accounts you follow. Free."
+      "metaDescription": "MostSaver tools for Instagram: photos and carousels, reels as MP4 with sound, stories, even from private accounts you follow, and profile pictures. Free."
     },
     "facebook": {
       "hubTitle": "Facebook downloaders",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Posts from private accounts",
-        "Profile pictures and highlights"
+        "Highlights, and profile pictures, which have their own tool"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Profile pictures",
+      "navName": "Instagram profile pictures",
+      "cardBlurb": "The picture at the largest size, not the small circle",
+      "metaTitle": "Instagram Profile Picture Downloader | MostSaver",
+      "metaDescription": "Download an Instagram profile picture at the largest size Instagram keeps, not the small circle, with the MostSaver button and your own session. Free.",
+      "h1": "Download Instagram profile pictures",
+      "lead": "Save an account's profile picture at the largest size Instagram keeps, not the small circle on the profile. The MostSaver button reads it in your browser, signed in to Instagram.",
+      "steps": [
+        "Save the MostSaver button to your bookmarks, the same one that saves stories: drag it to the bookmarks bar, or on a phone copy its code into a bookmark.",
+        "Open the profile on instagram.com, signed in to your account, and press the MostSaver bookmark.",
+        "MostSaver opens with the profile picture ready: download the photo."
+      ],
+      "supports": [
+        "The current profile picture of any account you can open on instagram.com",
+        "The largest size Instagram serves, square and without the round frame",
+        "Computers and phones, in any browser signed in to instagram.com"
+      ],
+      "limits": [
+        "Accounts that no longer exist or that Instagram doesn't show you",
+        "Earlier profile pictures: only the current one is there",
+        "The Instagram app: the button works in the browser"
+      ],
+      "faq": [
+        {
+          "q": "Why does a profile picture need me signed in?",
+          "a": "Instagram no longer shows profiles to visitors who aren't signed in: it sends them to its login page. The button uses the session already open in your browser and brings back only the picture; your password and your account never reach MostSaver."
+        },
+        {
+          "q": "What size is the picture?",
+          "a": "The largest version Instagram serves for that account, square and without the round frame the profile shows. It can't be bigger than the picture the account uploaded."
+        },
+        {
+          "q": "Does it work on my phone?",
+          "a": "Yes, in a browser such as Safari or Chrome rather than the Instagram app: copy the button's code into a bookmark, sign in at instagram.com, open the profile and then the bookmark."
+        },
+        {
+          "q": "Will the account know I saved its picture?",
+          "a": "No. Instagram doesn't tell anyone who visits their profile, and the button only reads the picture the profile already shows you."
+        },
+        {
+          "q": "Can I post the picture somewhere else?",
+          "a": "It belongs to the account's owner and often shows a person: keep it for yourself, and ask them before posting or using it anywhere."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Videos",
       "navName": "X videos",
@@ -535,17 +581,13 @@
       "tool_disabled": "This tool is temporarily unavailable. We're working on it.",
       "unsupported": "This type of link can't be downloaded here yet.",
       "login_required": "{network} only shows stories to signed-in accounts, so they download with the MostSaver button."
-    }
+    },
+    "loginRequiredProfile": "{network} only shows profiles to signed-in accounts, so profile pictures download with the MostSaver button."
   },
   "storyButton": {
     "dragHint": "Drag it to your bookmarks bar. If you can't see the bar, show it with Ctrl+Shift+B (⌘+Shift+B on a Mac).",
     "copy": "Copy code",
     "copied": "Code copied",
-    "stepTitles": [
-      "Save the button",
-      "Press it on the story",
-      "Download"
-    ],
     "bookmarks": "Bookmarks",
     "instagram": {
       "title": "Instagram asks you to sign in",
@@ -555,16 +597,45 @@
         "Open the story on instagram.com, signed in to your account.",
         "Press the MostSaver bookmark: you'll come back here with the story ready to download."
       ],
+      "stepTitles": [
+        "Save the button",
+        "Press it on the story",
+        "Download"
+      ],
       "phoneHint": "On a phone: copy the code, bookmark any page and replace the bookmark's address with the code. Open the story in your browser, not the app, and tap the bookmark. In Chrome, type MostSaver in the address bar to find it.",
       "clicked": "Drag the button to your bookmarks bar instead: you press it on the story, at instagram.com.",
-      "openStory": "Open this story on Instagram",
+      "open": "Open this story on Instagram",
       "errors": {
         "signed_out": "Instagram doesn't see you signed in. Sign in at instagram.com in this browser and press the button on the story again.",
         "private": "Your account can't see that account's stories: it's private and you don't follow it, or its author hides them from you.",
         "gone": "That story is no longer up: it may have expired or been deleted.",
         "not_story": "Press the button with a story open on instagram.com.",
         "failed": "Instagram didn't answer as expected. Press the button on the story again in a moment.",
-        "outdated": "Your MostSaver bookmark is an older version that only brought public stories. Save the button again from this page, in place of the old one, and press it on the story again."
+        "outdated": "Your MostSaver bookmark is an older version that only brought public stories. Save the button again from this page, in place of the old one, and press it on the story again.",
+        "not_story_outdated": "Press the button with a story open on instagram.com. For profile pictures, your bookmark is an older version: save the button again from this page, in place of the old one."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram asks you to sign in",
+      "body": "Instagram only shows profiles to signed-in accounts. The MostSaver button reads the profile picture in your browser, with your own session, and brings it back here at the largest size Instagram keeps.",
+      "steps": [
+        "Save this button to your bookmarks: it's the same one that saves stories.",
+        "Open the profile on instagram.com, signed in to your account.",
+        "Press the MostSaver bookmark: you'll come back here with the profile picture ready to download."
+      ],
+      "stepTitles": [
+        "Save the button",
+        "Press it on the profile",
+        "Download"
+      ],
+      "phoneHint": "On a phone: copy the code, bookmark any page and replace the bookmark's address with the code. Open the profile in your browser, not the app, and tap the bookmark. In Chrome, type MostSaver in the address bar to find it.",
+      "clicked": "Drag the button to your bookmarks bar instead: you press it on the profile, at instagram.com.",
+      "open": "Open this profile on Instagram",
+      "errors": {
+        "signed_out": "Instagram doesn't see you signed in. Sign in at instagram.com in this browser and press the button on the profile again.",
+        "gone": "Instagram doesn't show that profile: the username may have changed, or the account was deleted or isn't available to you.",
+        "not_profile": "Press the button with a profile open on instagram.com.",
+        "failed": "Instagram didn't answer as expected. Press the button on the profile again in a moment."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Open the story on facebook.com, signed in to your account.",
         "Press the MostSaver bookmark while the story plays: you'll come back here with it ready to download."
       ],
+      "stepTitles": [
+        "Save the button",
+        "Press it on the story",
+        "Download"
+      ],
       "phoneHint": "On a phone: copy the code, bookmark any page and replace the bookmark's address with the code. Turn on the desktop site in your browser's menu, open the story at facebook.com and tap the bookmark. In Chrome, type MostSaver in the address bar to find it.",
       "clicked": "This button belongs in your bookmarks bar: drag it there and press it on the story, at facebook.com.",
-      "openStory": "Open this story on Facebook",
+      "open": "Open this story on Facebook",
       "errors": {
         "signed_out": "Facebook doesn't see you signed in. Sign in at facebook.com in this browser and press the button on the story again.",
         "gone": "That story isn't up anymore: it may have passed its 24 hours or been deleted.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Last updated: December 1, 2026",
+    "updated": "Last updated: December 2, 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Terms of use",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "What MostSaver does",
-          "body": "MostSaver finds the file behind a public link from TikTok, Instagram, Facebook or X and lets you download it. With the MostSaver button, it also gets the Instagram and Facebook stories your account can see, from your own browser. It does not host, store or publish content."
+          "body": "MostSaver finds the file behind a public link from TikTok, Instagram, Facebook or X and lets you download it. With the MostSaver button, it also gets the Instagram and Facebook stories your account can see and Instagram profile pictures, from your own browser. It does not host, store or publish content."
         },
         {
           "title": "Your responsibility",
@@ -633,8 +709,8 @@
           "body": "A link is only used to find the file you asked for. It is not saved and it is not written to our logs. When you paste a link on the home page, your browser keeps it for a moment to open the right tool and deletes it as soon as that tool reads it."
         },
         {
-          "title": "The MostSaver button for stories",
-          "body": "The MostSaver button runs in your browser on instagram.com or facebook.com, with the session you already have there, and only reads the story you have open. It brings back the links to its files in the part of the address that browsers never send to a server, and the page clears them from the address bar once read. Those files download straight from Instagram's or Facebook's servers. Your password, your session and your account never reach MostSaver."
+          "title": "The MostSaver button",
+          "body": "The MostSaver button runs in your browser on instagram.com or facebook.com, with the session you already have there, and only reads the story or the profile you have open. It brings back the links to the files in the part of the address that browsers never send to a server, and the page clears them from the address bar once read. Those files download straight from Instagram's or Facebook's servers. Your password, your session and your account never reach MostSaver."
         },
         {
           "title": "Files",

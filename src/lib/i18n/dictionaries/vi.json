@@ -38,7 +38,7 @@
       },
       {
         "q": "Tôi có phải đăng nhập tài khoản không?",
-        "a": "Chỉ với story Instagram và Facebook, và chỉ trên chính các trang này, nơi story chỉ hiện với tài khoản đã đăng nhập. MostSaver không bao giờ hỏi mật khẩu hay tài khoản của bạn."
+        "a": "Chỉ với story Instagram và Facebook và ảnh đại diện Instagram, và chỉ trên chính các trang này, nơi chúng chỉ hiện với tài khoản đã đăng nhập. MostSaver không bao giờ hỏi mật khẩu hay tài khoản của bạn."
       },
       {
         "q": "Các bạn có lưu liên kết hay tệp không?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Trình tải Instagram",
-      "hubLead": "Ảnh, bài nhiều ảnh và reels từ tài khoản công khai, cùng story bạn xem được, cả riêng tư. Chọn thứ bạn muốn giữ.",
+      "hubLead": "Ảnh, bài nhiều ảnh và reels từ tài khoản công khai, ảnh đại diện, cùng story bạn xem được, cả riêng tư. Chọn thứ bạn muốn giữ.",
       "metaTitle": "Tải Instagram: ảnh và reels | MostSaver",
-      "metaDescription": "Công cụ MostSaver cho Instagram: ảnh và bài nhiều ảnh trọn vẹn hoặc từng phần, reels dạng MP4 có âm thanh và story, cả của tài khoản riêng tư bạn theo dõi."
+      "metaDescription": "Công cụ MostSaver cho Instagram: ảnh và bài nhiều ảnh, reels dạng MP4 có âm thanh, story, cả của tài khoản riêng tư bạn theo dõi, và ảnh đại diện."
     },
     "facebook": {
       "hubTitle": "Trình tải Facebook",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Bài đăng từ tài khoản riêng tư",
-        "Ảnh đại diện và tin nổi bật"
+        "Tin nổi bật, và ảnh đại diện, vốn có công cụ riêng"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Ảnh đại diện",
+      "navName": "Ảnh đại diện Instagram",
+      "cardBlurb": "Ảnh ở kích thước lớn nhất, không phải hình tròn nhỏ",
+      "metaTitle": "Tải ảnh đại diện Instagram | MostSaver",
+      "metaDescription": "Tải ảnh đại diện của một tài khoản Instagram ở kích thước lớn nhất Instagram lưu, không phải hình tròn nhỏ, bằng nút MostSaver và phiên của bạn. Miễn phí.",
+      "h1": "Tải ảnh đại diện Instagram",
+      "lead": "Lưu ảnh đại diện của một tài khoản ở kích thước lớn nhất Instagram lưu, không phải hình tròn nhỏ trên trang cá nhân. Nút MostSaver đọc ảnh trong trình duyệt của bạn, khi đã đăng nhập Instagram.",
+      "steps": [
+        "Lưu nút MostSaver vào dấu trang, cũng là nút dùng cho story: kéo nó vào thanh dấu trang hoặc, trên điện thoại, sao chép mã của nó vào một dấu trang.",
+        "Mở trang cá nhân trên instagram.com khi đã đăng nhập, rồi mở dấu trang MostSaver.",
+        "MostSaver mở ra với ảnh đại diện đã sẵn sàng: tải ảnh về."
+      ],
+      "supports": [
+        "Ảnh đại diện hiện tại của mọi tài khoản bạn mở được trên instagram.com",
+        "Kích thước lớn nhất Instagram cung cấp, hình vuông và không có khung tròn",
+        "Máy tính và điện thoại, trong mọi trình duyệt đã đăng nhập instagram.com"
+      ],
+      "limits": [
+        "Tài khoản không còn tồn tại hoặc Instagram không hiển thị cho bạn",
+        "Ảnh đại diện cũ: chỉ có ảnh hiện tại",
+        "Ứng dụng Instagram: nút hoạt động trong trình duyệt"
+      ],
+      "faq": [
+        {
+          "q": "Vì sao tải ảnh đại diện lại cần đăng nhập?",
+          "a": "Instagram không còn hiển thị trang cá nhân cho khách chưa đăng nhập mà chuyển họ sang trang đăng nhập. Nút dùng phiên đăng nhập đã mở sẵn trong trình duyệt của bạn và chỉ mang ảnh về; mật khẩu và tài khoản của bạn không bao giờ đến MostSaver."
+        },
+        {
+          "q": "Ảnh có kích thước bao nhiêu?",
+          "a": "Đó là phiên bản lớn nhất Instagram cung cấp cho tài khoản đó, hình vuông và không có khung tròn của trang cá nhân. Ảnh không thể lớn hơn ảnh mà tài khoản đã tải lên."
+        },
+        {
+          "q": "Có dùng được trên điện thoại không?",
+          "a": "Có, trong trình duyệt như Safari hoặc Chrome chứ không phải ứng dụng Instagram: sao chép mã của nút vào một dấu trang, đăng nhập instagram.com, mở trang cá nhân rồi mở dấu trang."
+        },
+        {
+          "q": "Chủ tài khoản có biết tôi đã lưu ảnh không?",
+          "a": "Không. Instagram không cho ai biết người nào ghé thăm trang cá nhân của họ, và nút chỉ đọc ảnh mà trang cá nhân vốn đã hiển thị cho bạn."
+        },
+        {
+          "q": "Tôi có thể đăng ảnh ở nơi khác không?",
+          "a": "Ảnh thuộc về chủ tài khoản và thường là ảnh của một người: hãy giữ cho riêng bạn và xin phép trước khi đăng hoặc dùng ở bất cứ đâu."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Video",
       "navName": "Video X",
@@ -535,17 +581,13 @@
       "tool_disabled": "Công cụ này tạm thời không khả dụng. Chúng tôi đang xử lý.",
       "unsupported": "Loại liên kết này chưa tải được ở đây.",
       "login_required": "{network} chỉ hiển thị story cho tài khoản đã đăng nhập, nên story được tải bằng nút MostSaver."
-    }
+    },
+    "loginRequiredProfile": "{network} chỉ hiển thị trang cá nhân cho tài khoản đã đăng nhập, nên ảnh đại diện được tải bằng nút MostSaver."
   },
   "storyButton": {
     "dragHint": "Kéo nút vào thanh dấu trang. Nếu không thấy thanh này, hãy hiện nó bằng Ctrl+Shift+B (⌘+Shift+B trên Mac).",
     "copy": "Sao chép mã",
     "copied": "Đã sao chép mã",
-    "stepTitles": [
-      "Lưu nút",
-      "Dùng nút trên story",
-      "Tải về"
-    ],
     "bookmarks": "Dấu trang",
     "instagram": {
       "title": "Instagram yêu cầu đăng nhập",
@@ -555,16 +597,45 @@
         "Mở story trên instagram.com khi đã đăng nhập tài khoản của bạn.",
         "Mở dấu trang MostSaver: bạn sẽ quay lại đây với story sẵn sàng để tải."
       ],
+      "stepTitles": [
+        "Lưu nút",
+        "Dùng nút trên story",
+        "Tải về"
+      ],
       "phoneHint": "Trên điện thoại: sao chép mã, lưu một trang bất kỳ vào dấu trang rồi thay địa chỉ của dấu trang bằng mã. Mở story trong trình duyệt, không phải trong ứng dụng, rồi chạm vào dấu trang. Trong Chrome, gõ MostSaver vào thanh địa chỉ để tìm nó.",
       "clicked": "Hãy kéo nút vào thanh dấu trang: nút được dùng trên story, tại instagram.com.",
-      "openStory": "Mở story này trên Instagram",
+      "open": "Mở story này trên Instagram",
       "errors": {
         "signed_out": "Instagram không thấy bạn đăng nhập. Hãy đăng nhập instagram.com trong trình duyệt này rồi dùng lại nút trên story.",
         "private": "Tài khoản của bạn không xem được story của tài khoản này: đây là tài khoản riêng tư mà bạn không theo dõi, hoặc chủ tài khoản ẩn story với bạn.",
         "gone": "Story này không còn nữa: có thể đã hết hạn hoặc bị xóa.",
         "not_story": "Hãy dùng nút khi đang mở một story trên instagram.com.",
         "failed": "Instagram không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên story.",
-        "outdated": "Dấu trang MostSaver của bạn là phiên bản cũ, chỉ lấy story công khai. Hãy lưu lại nút từ trang này, thay cho dấu trang cũ, rồi mở lại nút trên story."
+        "outdated": "Dấu trang MostSaver của bạn là phiên bản cũ, chỉ lấy story công khai. Hãy lưu lại nút từ trang này, thay cho dấu trang cũ, rồi mở lại nút trên story.",
+        "not_story_outdated": "Hãy dùng nút khi đang mở một story trên instagram.com. Với ảnh đại diện, dấu trang của bạn là phiên bản cũ: hãy lưu lại nút từ trang này, thay cho dấu trang cũ."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram yêu cầu đăng nhập",
+      "body": "Instagram chỉ hiển thị trang cá nhân cho tài khoản đã đăng nhập. Nút MostSaver đọc ảnh đại diện ngay trong trình duyệt của bạn, bằng phiên đăng nhập của chính bạn, rồi mang về đây ở kích thước lớn nhất Instagram lưu.",
+      "steps": [
+        "Lưu nút này vào dấu trang: đây cũng là nút dùng cho story.",
+        "Mở trang cá nhân trên instagram.com khi đã đăng nhập tài khoản của bạn.",
+        "Mở dấu trang MostSaver: bạn sẽ quay lại đây với ảnh đại diện sẵn sàng để tải."
+      ],
+      "stepTitles": [
+        "Lưu nút",
+        "Dùng nút trên trang cá nhân",
+        "Tải về"
+      ],
+      "phoneHint": "Trên điện thoại: sao chép mã, lưu một trang bất kỳ vào dấu trang rồi thay địa chỉ của dấu trang bằng mã. Mở trang cá nhân trong trình duyệt, không phải trong ứng dụng, rồi chạm vào dấu trang. Trong Chrome, gõ MostSaver vào thanh địa chỉ để tìm nó.",
+      "clicked": "Hãy kéo nút vào thanh dấu trang: nút được dùng trên trang cá nhân, tại instagram.com.",
+      "open": "Mở trang cá nhân này trên Instagram",
+      "errors": {
+        "signed_out": "Instagram không thấy bạn đăng nhập. Hãy đăng nhập instagram.com trong trình duyệt này rồi dùng lại nút trên trang cá nhân.",
+        "gone": "Instagram không hiển thị trang cá nhân này: tên người dùng có thể đã đổi, hoặc tài khoản đã bị xóa hay không khả dụng với bạn.",
+        "not_profile": "Hãy dùng nút khi đang mở một trang cá nhân trên instagram.com.",
+        "failed": "Instagram không phản hồi như mong đợi. Lát nữa hãy dùng lại nút trên trang cá nhân."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Mở story trên facebook.com khi đã đăng nhập tài khoản của bạn.",
         "Mở dấu trang MostSaver khi story đang phát: bạn sẽ quay lại đây với story sẵn sàng để tải."
       ],
+      "stepTitles": [
+        "Lưu nút",
+        "Dùng nút trên story",
+        "Tải về"
+      ],
       "phoneHint": "Trên điện thoại: sao chép mã, lưu một trang bất kỳ vào dấu trang rồi thay địa chỉ của dấu trang bằng mã. Bật phiên bản dành cho máy tính trong menu trình duyệt, mở story trên facebook.com rồi chạm vào dấu trang. Trong Chrome, gõ MostSaver vào thanh địa chỉ để tìm nó.",
       "clicked": "Nút này nằm trên thanh dấu trang: kéo nó vào đó rồi dùng trên story, tại facebook.com.",
-      "openStory": "Mở story này trên Facebook",
+      "open": "Mở story này trên Facebook",
       "errors": {
         "signed_out": "Facebook không thấy bạn đăng nhập. Hãy đăng nhập facebook.com trong trình duyệt này rồi dùng lại nút trên story.",
         "gone": "Story này không còn nữa: có thể đã quá 24 giờ hoặc đã bị xóa.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Cập nhật lần cuối: 1 tháng 12 năm 2026",
+    "updated": "Cập nhật lần cuối: 2 tháng 12 năm 2026",
     "contact": "Liên hệ: {email}",
     "terms": {
       "title": "Điều khoản sử dụng",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "MostSaver làm gì",
-          "body": "MostSaver tìm tệp phía sau một liên kết công khai từ TikTok, Instagram, Facebook hoặc X và cho phép bạn tải về. Với nút MostSaver, dịch vụ còn lấy các story Instagram và Facebook mà tài khoản của bạn xem được, ngay trong trình duyệt của bạn. Dịch vụ không lưu trữ, không đăng tải và không xuất bản nội dung."
+          "body": "MostSaver tìm tệp phía sau một liên kết công khai từ TikTok, Instagram, Facebook hoặc X và cho phép bạn tải về. Với nút MostSaver, dịch vụ còn lấy các story Instagram và Facebook mà tài khoản của bạn xem được và ảnh đại diện Instagram, ngay trong trình duyệt của bạn. Dịch vụ không lưu trữ, không đăng tải và không xuất bản nội dung."
         },
         {
           "title": "Trách nhiệm của bạn",
@@ -633,8 +709,8 @@
           "body": "Liên kết chỉ dùng để tìm tệp bạn yêu cầu. Nó không được lưu và không được ghi vào nhật ký của chúng tôi. Khi bạn dán liên kết ở trang chủ, trình duyệt giữ nó trong chốc lát để mở đúng công cụ và xóa ngay khi công cụ đã đọc."
         },
         {
-          "title": "Nút MostSaver cho story",
-          "body": "Nút MostSaver chạy trong trình duyệt của bạn trên instagram.com hoặc facebook.com, với phiên đăng nhập bạn đã có ở đó, và chỉ đọc story bạn đang mở. Nút mang các liên kết tệp của story về trong phần địa chỉ mà trình duyệt không bao giờ gửi tới máy chủ, và trang sẽ xóa chúng khỏi thanh địa chỉ sau khi đọc. Các tệp được tải thẳng từ máy chủ của Instagram hoặc Facebook. Mật khẩu, phiên đăng nhập và tài khoản của bạn không bao giờ đến MostSaver."
+          "title": "Nút MostSaver",
+          "body": "Nút MostSaver chạy trong trình duyệt của bạn trên instagram.com hoặc facebook.com, với phiên đăng nhập bạn đã có ở đó, và chỉ đọc story hoặc trang cá nhân bạn đang mở. Nút mang các liên kết tệp về trong phần địa chỉ mà trình duyệt không bao giờ gửi tới máy chủ, và trang sẽ xóa chúng khỏi thanh địa chỉ sau khi đọc. Các tệp được tải thẳng từ máy chủ của Instagram hoặc Facebook. Mật khẩu, phiên đăng nhập và tài khoản của bạn không bao giờ đến MostSaver."
         },
         {
           "title": "Tệp",

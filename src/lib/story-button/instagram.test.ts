@@ -93,8 +93,8 @@ async function press(page: Page) {
     },
   };
   await core(location, fetch, { cookie: page.cookie ?? SIGNED_IN }, BACK, pageModules(page.modules));
-  expect(assigned.startsWith(`${BACK}${HAND_OVER_PREFIX.instagram}`)).toBe(true);
-  return { handOver: readHandOver("instagram", assigned.slice(BACK.length)), requests };
+  expect(assigned.startsWith(`${BACK}${HAND_OVER_PREFIX["instagram-story"]}`)).toBe(true);
+  return { handOver: readHandOver("instagram-story", assigned.slice(BACK.length)), requests };
 }
 
 /** The GraphQL request's form fields. */

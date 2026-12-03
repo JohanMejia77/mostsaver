@@ -73,8 +73,9 @@ export const NETWORKS: Network[] = [
 
 /**
  * Every tool, live or not. A tool turns `live` only after it works with real
- * public links (spec §3). Instagram's and Facebook's story tools work only in
- * the visitor's own browser (see their entries).
+ * public links (spec §3). Instagram's and Facebook's story tools and
+ * Instagram's profile pictures work only in the visitor's own browser (see
+ * their entries).
  *
  * TikTok (2026-11-13): Cobalt 11.7.1 answers error.api.fetch.fail for every
  * TikTok link, so every TikTok tool runs on the yt-dlp service, with its own
@@ -160,6 +161,21 @@ export const TOOLS: Tool[] = [
     engine: "browser",
     status: "live",
     slug: { es: "descargar-historias", en: "story-downloader" },
+  },
+  {
+    // Instagram shows profiles only to a signed-in session (checked
+    // 2026-12-02: instagram.com/<user>/ sends curl and a logged-out browser to
+    // the login page, and web_profile_info answers 404). Since 2026-12-02 the
+    // MostSaver button reads the picture at full size on the profile, with the
+    // visitor's own session, so the server only answers `login_required`
+    // (src/lib/story-button/instagram-profile.ts;
+    // docs/superpowers/specs/2026-12-02-instagram-foto-de-perfil-design.md).
+    id: "instagram-profile",
+    network: "instagram",
+    kind: "profile",
+    engine: "browser",
+    status: "live",
+    slug: { es: "descargar-foto-de-perfil", en: "profile-picture-downloader" },
   },
   {
     id: "x-video",

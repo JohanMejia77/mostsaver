@@ -70,6 +70,7 @@ sí depende del sitio.
 | Instagram | Fotos y carruseles | Cobalt | — | Sí |
 | Instagram | Videos y Reels | Cobalt | — | Sí |
 | Instagram | Historias | ~~Cobalt~~ El navegador del visitante, con el botón MostSaver | ~~cookies de una cuenta de Instagram~~ la sesión del visitante en instagram.com | ~~Cuando haya cookies~~ Sí, desde el 2026-11-24 (`2026-11-24-instagram-historias-design.md`) |
+| Instagram | Fotos de perfil | El navegador del visitante, con el botón MostSaver | la sesión del visitante en instagram.com | Sí, desde el 2026-12-02 (`2026-12-02-instagram-foto-de-perfil-design.md`) |
 | X | Videos | Cobalt | — | Sí |
 
 Reglas:
@@ -99,7 +100,10 @@ Reglas:
   decisión del dueño, el botón entrega cualquier historia que la cuenta del
   visitante pueda ver, también las de cuentas privadas que sigue, Mejores
   amigos, amigos, listas personalizadas o suscriptores; nunca una que esa
-  cuenta no vea (`2026-12-01-historias-privadas-design.md`). Fuera del botón,
+  cuenta no vea (`2026-12-01-historias-privadas-design.md`). Desde el
+  2026-12-02, el mismo botón trae también la foto de perfil de una cuenta de
+  Instagram, que Instagram solo enseña a una sesión iniciada
+  (`2026-12-02-instagram-foto-de-perfil-design.md`). Fuera del botón,
   "solo contenido público" sigue siendo la regla. Las cuentas dedicadas que
   aportan cookies no siguen a nadie, de modo que solo ven lo que es público.
 - **Contenido que no coincide con la herramienta** **(mi decisión)**: dentro
@@ -109,7 +113,8 @@ Reglas:
   está oculta o apagada: responden `unsupported`. Un enlace de historia de
   Instagram o de Facebook responde `login_required` (la lee el botón
   MostSaver) y, pegado en otra herramienta de su red, enlaza a las historias
-  de esa red.
+  de esa red. Lo mismo vale para un perfil de Instagram, que lleva a Fotos de
+  perfil.
 - Fotos de TikTok: se muestran las fotos para elegir y, aparte, un botón
   "Descargar audio (MP3)" con el sonido completo. Desde el 2026-11-20, la
   descarga por defecto es un video con todas las fotos sobre el sonido
@@ -250,6 +255,7 @@ se tocan.
 | Instagram fotos | `/es/instagram/descargar-fotos` | `/en/instagram/photo-downloader` |
 | Instagram videos y reels | `/es/instagram/descargar-reels` | `/en/instagram/reels-downloader` |
 | Instagram historias | `/es/instagram/descargar-historias` | `/en/instagram/story-downloader` |
+| Instagram fotos de perfil | `/es/instagram/descargar-foto-de-perfil` | `/en/instagram/profile-picture-downloader` |
 | X videos | `/es/x/descargar-videos` | `/en/x/video-downloader` |
 | Legales | `/es/terminos`, `/es/privacidad` | `/en/terms`, `/en/privacy` |
 

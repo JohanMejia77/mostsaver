@@ -12,7 +12,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { breadcrumbLd, faqLd, webApplicationLd } from "@/lib/seo/jsonld";
 import { toolMetadata } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/seo/site";
-import { isButtonNetwork } from "@/lib/story-button/story-button";
+import { BUTTON_TOOL_NETWORK, isButtonTool } from "@/lib/story-button/story-button";
 import { storyVideos } from "@/lib/story-button/video";
 import {
   findTool,
@@ -51,21 +51,24 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
     liveTools().map((t) => [t.id, { href: toolPath(lang, t), name: dict.tools[t.id].navName }]),
   );
   // Read in the visitor's own browser with the MostSaver button (Instagram and
-  // Facebook stories). The button knows every tool it serves, in this language;
-  // its explainer videos (phone and computer) take the place of the link
-  // field, in the page's language or else in English.
+  // Facebook stories, Instagram profile pictures). The button knows every tool
+  // it serves, in this language. On the story tools its explainer videos
+  // (phone and computer) take the place of the link field, in the page's
+  // language or else in English; the profile pictures have none yet.
   const buttonPaths = Object.fromEntries(
     liveTools()
-      .filter((t) => t.engine === "browser" && isButtonNetwork(t.network))
-      .map((t) => [t.network, toolPath(lang, t)]),
+      .filter((t) => t.engine === "browser" && isButtonTool(t.id))
+      .map((t) => [t.id, toolPath(lang, t)]),
   );
   let storyButton: StoryButton | undefined;
-  if (tool.engine === "browser" && isButtonNetwork(tool.network)) {
+  if (tool.engine === "browser" && isButtonTool(tool.id)) {
     storyButton = {
-      network: tool.network,
+      tool: tool.id,
       labels: dict.storyButton,
       paths: buttonPaths,
-      video: { files: storyVideos(tool.network, lang), label: dict.toolPage.howTitle },
+      ...(tool.kind === "story"
+        ? { video: { files: storyVideos(BUTTON_TOOL_NETWORK[tool.id], lang), label: dict.toolPage.howTitle } }
+        : {}),
     };
   }
 

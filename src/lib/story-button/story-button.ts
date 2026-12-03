@@ -1,95 +1,124 @@
 import type { MediaFile, PickerItem, ResolveResult } from "@/lib/engines/types";
+import type { ToolId } from "@/lib/tools/types";
+import { INSTAGRAM_PROFILE_PATH } from "@/lib/url/instagram-profile";
 import { FACEBOOK_CORE } from "./facebook";
 import { INSTAGRAM_CORE } from "./instagram";
+import { INSTAGRAM_PROFILE_CORE } from "./instagram-profile";
+import { STORY_BUTTON_VERSION } from "./version";
+
+export { STORY_BUTTON_VERSION };
 
 /**
  * The MostSaver button: a bookmarklet the visitor keeps in their bookmarks and
- * presses on a story at instagram.com or facebook.com, where they are signed
- * in. Both networks show stories only to signed-in accounts and have no API
- * that hands other accounts' stories to a site, so the button reads the story
- * in the visitor's own browser, with their own session, and comes back to the
- * network's story tool with the story's file links in the URL fragment, which
- * browsers never send to a server. The session never leaves the network.
+ * presses on instagram.com or facebook.com, where they are signed in: on a
+ * story, or on an Instagram profile for its picture. Both networks show these
+ * only to signed-in accounts and have no API that hands other accounts'
+ * content to a site, so the button reads it in the visitor's own browser,
+ * with their own session, and comes back to the matching tool with the file
+ * links in the URL fragment, which browsers never send to a server. The
+ * session never leaves the network.
  *
- * One button serves both networks: saved from either tool, it carries the
- * address of each live one and picks by the site it is pressed on.
+ * One button serves every tool it reads for: saved from any of them, it
+ * carries the address of each live one and picks by the page it is pressed
+ * on (a story, a profile) and the site.
  */
 
 export const BUTTON_NETWORKS = ["instagram", "facebook"] as const;
 export type ButtonNetwork = (typeof BUTTON_NETWORKS)[number];
 
-export function isButtonNetwork(value: string): value is ButtonNetwork {
-  return (BUTTON_NETWORKS as readonly string[]).includes(value);
+/** The tools the button reads for, in the order it looks for one on a site. */
+export const BUTTON_TOOLS = ["instagram-story", "instagram-profile", "facebook-story"] as const satisfies readonly ToolId[];
+export type ButtonTool = (typeof BUTTON_TOOLS)[number];
+
+export function isButtonTool(value: string): value is ButtonTool {
+  return (BUTTON_TOOLS as readonly string[]).includes(value);
 }
 
-/**
- * Bumped when what the button hands over changes, so an older button can be
- * told apart. Version 2 (2026-12-01) brings back every story the visitor's
- * account can see.
- */
-export const STORY_BUTTON_VERSION = 2;
+export const BUTTON_TOOL_NETWORK: Record<ButtonTool, ButtonNetwork> = {
+  "instagram-story": "instagram",
+  "instagram-profile": "instagram",
+  "facebook-story": "facebook",
+};
 
 /**
  * Version 1 kept to public stories and answered `private` for the rest, which
  * the visitor's account could see: the page then asks for the button again
- * (`outdated`). Its stories and other answers are read like version 2's.
+ * (`outdated`). Versions 1 and 2 read no profile pictures, and answer
+ * `not_story` on a profile too. Their stories and other answers are read like
+ * version 3's.
  */
 const PUBLIC_ONLY_VERSION = 1;
+const STORIES_ONLY_VERSIONS: readonly unknown[] = [1, 2];
 
-/** The fragment the button comes back with, per network: the prefix and its JSON, URI-encoded. */
-export const HAND_OVER_PREFIX: Record<ButtonNetwork, string> = { instagram: "#ig=", facebook: "#fb=" };
+/** The fragment the button comes back with, per tool: the prefix and its JSON, URI-encoded. */
+export const HAND_OVER_PREFIX: Record<ButtonTool, string> = {
+  "instagram-story": "#ig=",
+  "instagram-profile": "#igp=",
+  "facebook-story": "#fb=",
+};
 
 /** At most this many stories come back at once (a whole reel or bucket, from a link without a story id). */
 export const MAX_STORIES = 20;
 
 /**
- * Why the button came back without a story, per network. Instagram's
- * `private` is an author whose stories the visitor's account cannot see;
- * Facebook leaves those out of its pages, so they come back as `gone`.
- * Facebook's adds a story with nothing to download (text only) and its phone
- * site, which carries no story data.
+ * Why the button came back without what it was pressed on, per tool.
+ * Instagram's `private` is an author whose stories the visitor's account
+ * cannot see; Facebook leaves those out of its pages, so they come back as
+ * `gone`. Facebook's adds a story with nothing to download (text only) and its
+ * phone site, which carries no story data. A profile is `gone` when it does
+ * not exist or hides from the visitor.
  */
 export const BUTTON_ERRORS = {
-  instagram: ["signed_out", "private", "gone", "not_story", "failed"],
-  facebook: ["signed_out", "gone", "not_story", "no_media", "desktop_site", "failed"],
-} as const satisfies Record<ButtonNetwork, readonly string[]>;
-/** What the page says about the button's answer: its errors, or that the button is outdated. */
-export type ButtonError = (typeof BUTTON_ERRORS)[ButtonNetwork][number] | "outdated";
+  "instagram-story": ["signed_out", "private", "gone", "not_story", "failed"],
+  "instagram-profile": ["signed_out", "gone", "not_profile", "failed"],
+  "facebook-story": ["signed_out", "gone", "not_story", "no_media", "desktop_site", "failed"],
+} as const satisfies Record<ButtonTool, readonly string[]>;
+/**
+ * What the page says about the button's answer: its errors, that the button
+ * is outdated (a public-only one refused a story), or that a button from
+ * before profile pictures was pressed off a story on Instagram, maybe on a
+ * profile (`not_story_outdated`).
+ */
+export type ButtonError = (typeof BUTTON_ERRORS)[ButtonTool][number] | "outdated" | "not_story_outdated";
 
-const CORES: Record<ButtonNetwork, { host: string; call: (back: string) => string }> = {
-  instagram: {
-    host: String.raw`/(?:^|\.)instagram\.com$/`,
-    call: (back) =>
-      `(${INSTAGRAM_CORE})(location, fetch.bind(window), document, ${back}, typeof require === "function" ? require : null)`,
-  },
-  facebook: {
-    host: String.raw`/(?:^|\.)facebook\.com$/`,
-    call: (back) => `(${FACEBOOK_CORE})(location, fetch.bind(window), document, ${back})`,
-  },
+const CORES: Record<ButtonTool, (back: string) => string> = {
+  "instagram-story": (back) =>
+    `(${INSTAGRAM_CORE})(location, fetch.bind(window), document, ${back}, typeof require === "function" ? require : null)`,
+  "instagram-profile": (back) =>
+    `(${INSTAGRAM_PROFILE_CORE})(location, fetch.bind(window), document, ${back}, typeof require === "function" ? require : null)`,
+  "facebook-story": (back) => `(${FACEBOOK_CORE})(location, fetch.bind(window), document, ${back})`,
 };
 
 /**
- * The button's script, on one line: each network it knows (`backs`, the tool
- * page to come back to on that network, without query or fragment) runs its
- * own reader on its own site. Anywhere else it goes back to `home`'s tool,
- * which says to open a story first.
+ * Which tool the button reads for, from where it is pressed: on instagram.com
+ * a story goes to the story tool and a profile to the profile pictures, and
+ * anything else to the tool it was saved from (`home`) when that is one of
+ * Instagram's; on facebook.com, Facebook's story tool. A tool the button does
+ * not know gives way to another it knows on the same site, then to `home`;
+ * off both sites, `home` says what to open.
  */
-export function storyButtonCode(backs: Partial<Record<ButtonNetwork, string>>, home: ButtonNetwork): string {
-  const networks = BUTTON_NETWORKS.filter((network) => backs[network]);
-  if (!backs[home]) throw new Error(`The button has no page to come back to on ${home}`);
-  const pick = networks
-    .map((network) => `${CORES[network].host}.test(location.hostname) ? ${JSON.stringify(network)} : `)
-    .join("");
-  const run = networks
-    .map((network) => `if (network === ${JSON.stringify(network)}) ${CORES[network].call(`backs.${network}`)};`)
+const ROUTE = String.raw`const site = /(?:^|\.)instagram\.com$/.test(location.hostname) ? "instagram" : /(?:^|\.)facebook\.com$/.test(location.hostname) ? "facebook" : "";
+  const wanted = site === "instagram" ? (/^\/stories\//.test(location.pathname) ? "instagram-story" : ${INSTAGRAM_PROFILE_PATH}.test(location.pathname) ? "instagram-profile" : home) : site === "facebook" ? "facebook-story" : home;
+  const tool = backs[wanted] && (!site || wanted.indexOf(site + "-") === 0) ? wanted : Object.keys(backs).find((key) => key.indexOf(site + "-") === 0) || home;`;
+
+/**
+ * The button's script, on one line: each tool it knows (`backs`, the tool
+ * page to come back to, without query or fragment) runs its own reader where
+ * it belongs (see ROUTE).
+ */
+export function storyButtonCode(backs: Partial<Record<ButtonTool, string>>, home: ButtonTool): string {
+  const tools = BUTTON_TOOLS.filter((tool) => backs[tool]);
+  if (!backs[home]) throw new Error(`The button has no page to come back to for ${home}`);
+  const run = tools
+    .map((tool) => `if (tool === ${JSON.stringify(tool)}) ${CORES[tool](`backs[${JSON.stringify(tool)}]`)};`)
     .join(" ");
-  const backsJson = JSON.stringify(Object.fromEntries(networks.map((network) => [network, backs[network]])));
-  const code = `void ((backs, home) => { const network = ${pick}home; ${run} })(${backsJson}, ${JSON.stringify(home)});`;
+  const backsJson = JSON.stringify(Object.fromEntries(tools.map((tool) => [tool, backs[tool]])));
+  const code = `void ((backs, home) => { ${ROUTE} ${run} })(${backsJson}, ${JSON.stringify(home)});`;
   return code.replace(/\s*\n\s*/g, " ");
 }
 
 /** The bookmark's address: what the visitor drags to the bookmarks bar or pastes into a bookmark. */
-export function storyButtonHref(backs: Partial<Record<ButtonNetwork, string>>, home: ButtonNetwork): string {
+export function storyButtonHref(backs: Partial<Record<ButtonTool, string>>, home: ButtonTool): string {
   return `javascript:${encodeURIComponent(storyButtonCode(backs, home))}`;
 }
 
@@ -110,6 +139,13 @@ export type HandOver =
       /** Whose stories, as their link names them: an Instagram username, a Facebook story bucket's id. */
       owner: string;
       stories: HandedStory[];
+    }
+  | {
+      status: "profile";
+      /** The account's username. */
+      owner: string;
+      /** Its profile picture, on Instagram's CDN, at the largest size Instagram gave. */
+      picture: string;
     }
   | { status: "error"; error: ButtonError };
 
@@ -141,8 +177,11 @@ function isFacebookCardId(value: string): boolean {
   }
 }
 
+/** An Instagram username: up to 30 letters, digits, periods and underscores. */
+const isInstagramUsername = (value: string) => /^[\w.]{1,30}$/.test(value);
+
 const OWNER: Record<ButtonNetwork, { key: "u" | "b"; valid: (value: string) => boolean }> = {
-  instagram: { key: "u", valid: (value) => /^[\w.]{1,30}$/.test(value) },
+  instagram: { key: "u", valid: isInstagramUsername },
   facebook: { key: "b", valid: (value) => /^\d{1,25}$/.test(value) },
 };
 
@@ -157,28 +196,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 const FAILED: HandOver = { status: "error", error: "failed" };
 
-/**
- * What the button handed over to a network's tool in the page's fragment
- * (`location.hash`), checked entry by entry: null when the fragment is not the
- * button's for that network, `failed` when it is but cannot be trusted whole
- * (a link off Meta's file servers, an unknown type, too many stories, an
- * unknown version), `outdated` when a public-only button refused a story.
- */
-export function readHandOver(network: ButtonNetwork, hash: string): HandOver | null {
-  const prefix = HAND_OVER_PREFIX[network];
-  if (!hash.startsWith(prefix)) return null;
-  let data: unknown;
-  try {
-    data = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
-  } catch {
-    return FAILED;
-  }
-  if (!isRecord(data) || (data.v !== STORY_BUTTON_VERSION && data.v !== PUBLIC_ONLY_VERSION)) return FAILED;
+/** A known error of the tool, or `failed`. */
+function buttonError(tool: ButtonTool, error: unknown): HandOver {
+  const known = (BUTTON_ERRORS[tool] as readonly unknown[]).includes(error);
+  return { status: "error", error: known ? (error as ButtonError) : "failed" };
+}
+
+function readStories(tool: ButtonTool, data: Record<string, unknown>): HandOver {
+  const network = BUTTON_TOOL_NETWORK[tool];
+  if (data.v !== STORY_BUTTON_VERSION && !STORIES_ONLY_VERSIONS.includes(data.v)) return FAILED;
   if (data.v === PUBLIC_ONLY_VERSION && data.e === "private") return { status: "error", error: "outdated" };
-  if ("e" in data) {
-    const known = (BUTTON_ERRORS[network] as readonly unknown[]).includes(data.e);
-    return { status: "error", error: known ? (data.e as ButtonError) : "failed" };
+  if (network === "instagram" && STORIES_ONLY_VERSIONS.includes(data.v) && data.e === "not_story") {
+    return { status: "error", error: "not_story_outdated" };
   }
+  if ("e" in data) return buttonError(tool, data.e);
   const owner = data[OWNER[network].key];
   const list = data.i;
   if (typeof owner !== "string" || !OWNER[network].valid(owner)) return FAILED;
@@ -195,8 +226,40 @@ export function readHandOver(network: ButtonNetwork, hash: string): HandOver | n
   return { status: "stories", network, owner, stories };
 }
 
-/** The story's own link on its network, or the account's stories when several came back. */
-export function storyPageUrl(handOver: Extract<HandOver, { status: "stories" }>): string {
+/** Only a button that reads profile pictures (version 3 on) comes back to their tool. */
+function readProfile(data: Record<string, unknown>): HandOver {
+  if (data.v !== STORY_BUTTON_VERSION) return FAILED;
+  if ("e" in data) return buttonError("instagram-profile", data.e);
+  const { u: owner, p: picture } = data;
+  if (typeof owner !== "string" || !isInstagramUsername(owner) || !isMetaCdnUrl(picture)) return FAILED;
+  return { status: "profile", owner, picture };
+}
+
+/**
+ * What the button handed over to a tool in the page's fragment
+ * (`location.hash`), checked entry by entry: null when the fragment is not the
+ * button's for that tool, `failed` when it is but cannot be trusted whole (a
+ * link off Meta's file servers, an unknown type, too many stories, an unknown
+ * version), `outdated` when a public-only button refused a story, and
+ * `not_story_outdated` when a button from before profile pictures was pressed
+ * off a story on Instagram.
+ */
+export function readHandOver(tool: ButtonTool, hash: string): HandOver | null {
+  const prefix = HAND_OVER_PREFIX[tool];
+  if (!hash.startsWith(prefix)) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(decodeURIComponent(hash.slice(prefix.length)));
+  } catch {
+    return FAILED;
+  }
+  if (!isRecord(data)) return FAILED;
+  return tool === "instagram-profile" ? readProfile(data) : readStories(tool, data);
+}
+
+/** Where on its network the handed-over content lives: the story's own link (or the account's stories when several came back), or the profile. */
+export function handOverPageUrl(handOver: Exclude<HandOver, { status: "error" }>): string {
+  if (handOver.status === "profile") return `https://www.instagram.com/${handOver.owner}/`;
   const [first] = handOver.stories;
   const id = handOver.stories.length === 1 ? `${first.id}/` : "";
   return `https://www.${handOver.network}.com/stories/${handOver.owner}/${id}`;
@@ -212,18 +275,32 @@ export function downloadUrl(url: string): string {
   return `${url}${url.includes("?") ? "&" : "?"}dl=1`;
 }
 
-/** The name the CDN gives the download: the last part of the link's path. */
-export function cdnFileName(url: string, type: HandedStory["type"], network: ButtonNetwork): string {
+/** The name the CDN gives the download: the last part of the link's path, or `fallback` when it has none. */
+function cdnName(url: string, fallback: string): string {
   const name = new URL(url).pathname.split("/").pop() ?? "";
-  return /^[\w.-]{1,200}$/.test(name) ? name : `${network}-story.${type === "video" ? "mp4" : "jpg"}`;
+  return /^[\w.-]{1,200}$/.test(name) ? name : fallback;
+}
+
+/** A story's file name, as the CDN gives it. */
+export function cdnFileName(url: string, type: HandedStory["type"], network: ButtonNetwork): string {
+  return cdnName(url, `${network}-story.${type === "video" ? "mp4" : "jpg"}`);
 }
 
 /**
- * The stories as a result the downloader shows like any other: one story as a
- * single file, several as a picker. Their links download straight from the
- * network's CDN, without our server.
+ * What the button brought, as a result the downloader shows like any other:
+ * one story or a profile picture as a single file, several stories as a
+ * picker. Their links download straight from the network's CDN, without our
+ * server.
  */
-export function handOverResult(handOver: Extract<HandOver, { status: "stories" }>): ResolveResult {
+export function handOverResult(handOver: Exclude<HandOver, { status: "error" }>): ResolveResult {
+  if (handOver.status === "profile") {
+    const file: MediaFile = {
+      url: downloadUrl(handOver.picture),
+      filename: cdnName(handOver.picture, `${handOver.owner}.jpg`),
+      type: "photo",
+    };
+    return { status: "single", file };
+  }
   const { network, stories } = handOver;
   if (stories.length === 1) {
     const [story] = stories;

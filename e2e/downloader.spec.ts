@@ -175,11 +175,18 @@ test("una historia pegada en videos de TikTok se descarga y lleva a Historias de
 
 const STORY_TOOL = "/es/instagram/descargar-historias";
 const FB_STORY_TOOL = "/es/facebook/descargar-historias";
+const PROFILE_TOOL = "/es/instagram/descargar-foto-de-perfil";
 const CDN = "https://instagram.fmad1-1.fna.fbcdn.net";
 const FB_CDN = "https://scontent.fmad1-1.fna.fbcdn.net";
-/** What the MostSaver button hands back to the tool in the fragment; a button saved before 2026-12-01 says `v: 1`. */
-const handOver = (data: object) => `${STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 2, ...data }))}`;
-const fbHandOver = (data: object) => `${FB_STORY_TOOL}#fb=${encodeURIComponent(JSON.stringify({ v: 2, ...data }))}`;
+const PROFILE_CDN = "https://scontent-mad1-1.cdninstagram.com";
+/**
+ * What the MostSaver button hands back to the tool in the fragment; a button
+ * saved before 2026-12-01 says `v: 1`, one saved before 2026-12-02 `v: 2`.
+ */
+const handOver = (data: object) => `${STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 3, ...data }))}`;
+const fbHandOver = (data: object) => `${FB_STORY_TOOL}#fb=${encodeURIComponent(JSON.stringify({ v: 3, ...data }))}`;
+const profileHandOver = (data: object) =>
+  `${PROFILE_TOOL}#igp=${encodeURIComponent(JSON.stringify({ v: 3, ...data }))}`;
 /** A Facebook story card's id, as its links write it. */
 const FB_CARD = "UzpfSVNDOjE4Mjk5NDg1MDEyODUyMzk=";
 const FB_BUCKET = "170300091126641";
@@ -214,10 +221,11 @@ test("historias de Instagram → sin campo: el video del botón y sus pasos; una
   await expect(steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" })).toBeVisible();
   const button = steps(page).getByRole("link", { name: "MostSaver" });
   await expect(button).toHaveAttribute("href", /^javascript:void%20\(\(backs%2C%20home\)/);
-  // The same button reads Facebook stories too, and comes back to each network's tool.
+  // The same button reads Facebook stories and Instagram profile pictures too, and comes back to each one's tool.
   const code = decodeURIComponent((await button.getAttribute("href"))!);
-  expect(code).toContain(`"instagram":"http://localhost:3100${STORY_TOOL}"`);
-  expect(code).toContain(`"facebook":"http://localhost:3100${FB_STORY_TOOL}"`);
+  expect(code).toContain(`"instagram-story":"http://localhost:3100${STORY_TOOL}"`);
+  expect(code).toContain(`"instagram-profile":"http://localhost:3100${PROFILE_TOOL}"`);
+  expect(code).toContain(`"facebook-story":"http://localhost:3100${FB_STORY_TOOL}"`);
   // On a phone the button is copied into a bookmark.
   await expect(steps(page).getByText("En el teléfono: copia el código")).toBeVisible();
   await expect(steps(page).getByRole("button", { name: "Copiar código" })).toBeVisible();
@@ -303,6 +311,19 @@ test("un botón guardado cuando solo traía historias públicas → pide guardar
   await expect(steps(page).getByRole("link", { name: "MostSaver" })).toBeVisible();
 });
 
+test("un botón de antes de las fotos de perfil, pulsado fuera de una historia → pide guardarlo de nuevo y lleva a Fotos de perfil", async ({ page }) => {
+  await page.goto(`${STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 2, e: "not_story" }))}`);
+  const status = page.getByRole("status");
+  await expect(status.filter({ hasText: "Para las fotos de perfil, tu marcador es de una versión anterior" })).toBeVisible();
+  await expect(status.getByRole("link", { name: "Ir a Fotos de perfil de Instagram" })).toHaveAttribute("href", PROFILE_TOOL);
+  await expect(steps(page).getByRole("link", { name: "MostSaver" })).toBeVisible();
+  // Today's button sends profiles to their own tool: off a story and a profile, it only asks for a story.
+  await page.goto(handOver({ e: "not_story" }));
+  await expect(status.filter({ hasText: "Pulsa el botón con una historia abierta en instagram.com." })).toBeVisible();
+  await expect(status.filter({ hasText: "versión anterior" })).toHaveCount(0);
+  await expect(status.getByRole("link")).toHaveCount(0);
+});
+
 test("una historia de Instagram pegada en Reels lleva a Historias de Instagram", async ({ page }) => {
   await page.goto("/es/instagram/descargar-reels");
   await field(page).fill("https://www.instagram.com/stories/natgeo/3489000000000000001/");
@@ -312,15 +333,79 @@ test("una historia de Instagram pegada en Reels lleva a Historias de Instagram",
   await expect(status.getByRole("link", { name: "Ir a Historias de Instagram" })).toHaveAttribute("href", STORY_TOOL);
 });
 
+test("fotos de perfil de Instagram → sin campo: los pasos del mismo botón; un perfil pegado pide iniciar sesión", async ({ page }) => {
+  await page.goto(PROFILE_TOOL);
+  await expect(field(page)).toHaveCount(0);
+  await expect(explainers(page)).toHaveCount(0);
+  const heading = steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" });
+  await expect(heading).toBeVisible();
+  expect((await heading.boundingBox())!.y).toBeLessThan(667);
+  await expect(steps(page).getByText("Instagram solo muestra los perfiles a cuentas con la sesión iniciada.")).toBeVisible();
+  await expect(steps(page).getByText("Abre el perfil en instagram.com, con tu sesión iniciada.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Púlsalo en el perfil", level: 3 })).toBeVisible();
+  const code = decodeURIComponent((await steps(page).getByRole("link", { name: "MostSaver" }).getAttribute("href"))!);
+  expect(code).toContain(`"instagram-profile":"http://localhost:3100${PROFILE_TOOL}"`);
+  expect(code).toContain(`"instagram-story":"http://localhost:3100${STORY_TOOL}"`);
+  expect(code).toContain(`"facebook-story":"http://localhost:3100${FB_STORY_TOOL}"`);
+  expect(code.endsWith(`, "instagram-profile");`)).toBe(true);
+  await expect(steps(page).getByText("Abre el perfil en el navegador, no en la app")).toBeVisible();
+
+  const profile = "https://www.instagram.com/nasa/";
+  await pasteOnLanding(page, profile);
+  await expect(page).toHaveURL(new RegExp(`${PROFILE_TOOL}$`));
+  await expect(
+    page.getByRole("status").filter({ hasText: "Instagram solo muestra los perfiles a cuentas con la sesión iniciada, así que" }),
+  ).toBeVisible();
+  await expect(steps(page).getByRole("link", { name: "Abrir este perfil en Instagram" })).toHaveAttribute("href", profile);
+  await expect(steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" })).toBeFocused();
+  await expect(result(page)).toHaveCount(0);
+});
+
+test("el botón vuelve con una foto de perfil → la foto grande se descarga del CDN, sin el fragmento", async ({ page }) => {
+  await page.route(`${PROFILE_CDN}/**`, (route) =>
+    route.fulfill({ status: 200, headers: { "content-type": "image/png" }, body: PICTURE }),
+  );
+  const picture = `${PROFILE_CDN}/v/t51.2885-19/487000000_1080_n.jpg?stp=dst-jpg_s1080x1080_tt6&_nc_ht=x&oh=00_sig&oe=6B126C5F`;
+  await page.goto(profileHandOver({ u: "nasa", p: picture }));
+  const link = result(page).getByRole("link", { name: "Descargar" });
+  await expect(link).toHaveAttribute("href", `${picture}&dl=1`);
+  await expect(result(page).getByRole("img", { name: "Miniatura: 487000000_1080_n.jpg" })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${PROFILE_TOOL}$`));
+  await expect(steps(page)).toHaveCount(0);
+  await result(page).getByRole("button", { name: "Descargar otro" }).click();
+  await expect(steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" })).toBeFocused();
+});
+
+test("el botón vuelve de un perfil que no existe o con un enlace ajeno → lo dice y no muestra nada más", async ({ page }) => {
+  await page.goto(profileHandOver({ e: "gone" }));
+  await expect(page.getByRole("status").filter({ hasText: "Instagram no muestra ese perfil" })).toBeVisible();
+  await expect(steps(page)).toBeVisible();
+  await page.goto(profileHandOver({ u: "nasa", p: "https://evil.example/a.jpg" }));
+  await expect(page.getByRole("status").filter({ hasText: "Vuelve a pulsar el botón en el perfil" })).toBeVisible();
+  await expect(result(page)).toHaveCount(0);
+  // A story hand-over is not read on the profile pictures' tool.
+  await page.goto(`${PROFILE_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 3, e: "private" }))}`);
+  await expect(page.getByRole("status").filter({ hasText: "Tu cuenta no puede ver" })).toHaveCount(0);
+});
+
+test("un perfil de Instagram pegado en Fotos lleva a Fotos de perfil", async ({ page }) => {
+  await page.goto("/es/instagram/descargar-fotos");
+  await field(page).fill("https://www.instagram.com/nasa/");
+  await submit(page).click();
+  const status = page.getByRole("status");
+  await expect(status.filter({ hasText: "las fotos de perfil se descargan con el botón MostSaver" })).toBeVisible();
+  await expect(status.getByRole("link", { name: "Ir a Fotos de perfil de Instagram" })).toHaveAttribute("href", PROFILE_TOOL);
+});
+
 test("historias de Facebook → sin campo: su video y los pasos del mismo botón; una historia pegada pide iniciar sesión", async ({ page }) => {
   await page.goto(FB_STORY_TOOL);
   await expect(field(page)).toHaveCount(0);
   await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/facebook-es-phone.mp4");
   await expect(steps(page).getByRole("heading", { name: "Facebook pide iniciar sesión" })).toBeVisible();
   const code = decodeURIComponent((await steps(page).getByRole("link", { name: "MostSaver" }).getAttribute("href"))!);
-  expect(code).toContain(`"facebook":"http://localhost:3100${FB_STORY_TOOL}"`);
-  expect(code).toContain(`"instagram":"http://localhost:3100${STORY_TOOL}"`);
-  expect(code.endsWith(`, "facebook");`)).toBe(true);
+  expect(code).toContain(`"facebook-story":"http://localhost:3100${FB_STORY_TOOL}"`);
+  expect(code).toContain(`"instagram-story":"http://localhost:3100${STORY_TOOL}"`);
+  expect(code.endsWith(`, "facebook-story");`)).toBe(true);
   // On a phone, Facebook's own site for phones carries no story: the hint asks for the desktop site.
   await expect(steps(page).getByText("Activa el sitio de escritorio")).toBeVisible();
 
@@ -353,7 +438,7 @@ test("el botón vuelve del sitio de Facebook para teléfonos → pide el sitio d
   await expect(page.getByRole("status").filter({ hasText: "Facebook abrió su sitio para teléfonos" })).toBeVisible();
   await expect(steps(page).getByRole("heading", { name: "Facebook pide iniciar sesión" })).toBeVisible();
   // An Instagram hand-over is not read on Facebook's tool.
-  await page.goto(`${FB_STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 2, e: "private" }))}`);
+  await page.goto(`${FB_STORY_TOOL}#ig=${encodeURIComponent(JSON.stringify({ v: 3, e: "private" }))}`);
   await expect(page.getByRole("status").filter({ hasText: "Tu cuenta no puede ver" })).toHaveCount(0);
 });
 

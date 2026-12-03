@@ -10,12 +10,13 @@
  *
  * Links live in scripts/check-links.json (tool id → public links). Stories
  * expire after 24 hours, so story tools have no fixed links: pass live ones on
- * the command line. Instagram and Facebook stories are read in the visitor's
- * own browser with the MostSaver button (src/lib/story-button/), so
- * /api/resolve only answers `login_required` and this script cannot check
- * them. Requests are spaced 3.2 s apart to stay under the site's 20 per minute
+ * the command line. Instagram and Facebook stories, and Instagram profile
+ * pictures, are read in the visitor's own browser with the MostSaver button
+ * (src/lib/story-button/), so /api/resolve only answers `login_required` and
+ * this script cannot check them. Requests are spaced 3.2 s apart to stay under the site's 20 per minute
  * limit. Exits 1 when anything fails.
  */
+import { BUTTON_TOOL_NETWORK, isButtonTool } from "../src/lib/story-button/story-button";
 import links from "./check-links.json";
 
 type Result =
@@ -35,8 +36,8 @@ if (argTool && argLinks.length === 0) {
   console.error("Usage: bun run check:tools [<tool id> <link> [<link>…]]");
   process.exit(2);
 }
-if (argTool === "instagram-story" || argTool === "facebook-story") {
-  const site = argTool === "instagram-story" ? "instagram.com" : "facebook.com";
+if (argTool && isButtonTool(argTool)) {
+  const site = `${BUTTON_TOOL_NETWORK[argTool]}.com`;
   console.error(`${argTool} is read in the visitor's browser with the MostSaver button: test it signed in to ${site}.`);
   process.exit(2);
 }

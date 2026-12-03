@@ -2,7 +2,8 @@
 
 import { type MouseEvent, type Ref, useEffect, useId, useRef, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/types";
-import { type ButtonNetwork, storyButtonHref } from "@/lib/story-button/story-button";
+import { buttonLabels } from "@/lib/story-button/labels";
+import { type ButtonTool, storyButtonHref } from "@/lib/story-button/story-button";
 import { BookmarkGlyph } from "./glyphs";
 
 type Labels = Dictionary["storyButton"];
@@ -12,29 +13,30 @@ const COPIED_MS = 2500;
 
 /**
  * Where a result would appear, on a tool whose content only a signed-in
- * session sees (Instagram and Facebook stories): why the visitor has to be
- * signed in to the network, and the three steps with the MostSaver button. On
- * a computer the button is dragged to the bookmarks bar; on a phone its code
- * is copied into a bookmark. With a story link in the field, the second step
- * opens that story. The button is the same on every tool that uses it: it
- * knows each one's page (`paths`) and comes back to this one off both sites.
+ * session sees (Instagram and Facebook stories, Instagram profile pictures):
+ * why the visitor has to be signed in to the network, and the three steps with
+ * the MostSaver button. On a computer the button is dragged to the bookmarks
+ * bar; on a phone its code is copied into a bookmark. With a story or profile
+ * link handed over, the second step opens it. The button is the same on every
+ * tool that uses it: it knows each one's page (`paths`) and comes back to this
+ * one off both sites.
  */
 export function StoryButtonPanel({
   labels,
-  network,
+  tool,
   paths,
   storyUrl,
   headingRef,
 }: {
   labels: Labels;
-  network: ButtonNetwork;
-  /** The page of each network's story tool, in this language. */
-  paths: Partial<Record<ButtonNetwork, string>>;
-  /** The story pasted in the field, when there is one. */
+  tool: ButtonTool;
+  /** The page of each tool the button reads for, in this language. */
+  paths: Partial<Record<ButtonTool, string>>;
+  /** The story or profile handed over, when there is one. */
   storyUrl?: string;
   headingRef: Ref<HTMLHeadingElement>;
 }) {
-  const own = labels[network];
+  const own = buttonLabels(labels, tool);
   const buttonRef = useRef<HTMLAnchorElement>(null);
   const codeRef = useRef<HTMLTextAreaElement>(null);
   const copiedTimer = useRef<number | undefined>(undefined);
@@ -50,11 +52,11 @@ export function StoryButtonPanel({
     const backs = Object.fromEntries(
       Object.entries(JSON.parse(pathsKey) as Record<string, string>).map(([key, path]) => [key, window.location.origin + path]),
     );
-    const code = storyButtonHref(backs, network);
+    const code = storyButtonHref(backs, tool);
     buttonRef.current?.setAttribute("href", code);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the address exists only in the browser
     setHref(code);
-  }, [network, pathsKey]);
+  }, [tool, pathsKey]);
 
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
 
@@ -148,7 +150,7 @@ export function StoryButtonPanel({
                 ) : null}
                 {index === 1 && storyUrl ? (
                   <a href={storyUrl} rel="noopener" className="link inline-flex min-h-11 items-center text-[15px] font-medium text-ink">
-                    {own.openStory}
+                    {own.open}
                   </a>
                 ) : null}
               </div>

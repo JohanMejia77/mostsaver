@@ -17,14 +17,16 @@ import { requestResolve } from "@/lib/downloader/request";
 import type { ResolveResult } from "@/lib/engines/types";
 import { formatMessage } from "@/lib/i18n/format";
 import type { Dictionary } from "@/lib/i18n/types";
+import { buttonLabels } from "@/lib/story-button/labels";
 import {
   type ButtonError,
-  type ButtonNetwork,
+  type ButtonTool,
+  handOverPageUrl,
   handOverResult,
   readHandOver,
-  storyPageUrl,
 } from "@/lib/story-button/story-button";
 import type { StoryVideos } from "@/lib/story-button/video";
+import { getTool } from "@/lib/tools/registry";
 import type { ToolId } from "@/lib/tools/types";
 import { classifyUrl } from "@/lib/url/classify";
 import { extractUrl } from "@/lib/url/extract";
@@ -38,14 +40,15 @@ const MULTI_DOWNLOAD_GAP_MS = 700;
 type Labels = Dictionary["downloader"];
 
 /**
- * A tool read by the MostSaver button: its network, the button's texts, each
- * story tool's page and, in a language that has them, the button's explainer
- * videos (the phone flow and the computer flow) with their accessible name.
+ * A tool read by the MostSaver button: which one, the button's texts, the page
+ * of every tool the button reads for and, on a story tool, the button's
+ * explainer videos (the phone flow and the computer flow) with their
+ * accessible name.
  */
 export type StoryButton = {
-  network: ButtonNetwork;
+  tool: ButtonTool;
   labels: Dictionary["storyButton"];
-  paths: Partial<Record<ButtonNetwork, string>>;
+  paths: Partial<Record<ButtonTool, string>>;
   video?: { files: StoryVideos; label: string };
 };
 
@@ -66,13 +69,19 @@ function hrefFor(result: ResolveResult, target: DownloadTarget): string | undefi
 
 const subscribeNever = () => () => {};
 
-/** The network's story in what the visitor typed or pasted, as a link to open it. */
-function storyLink(network: ButtonNetwork, text: string): string | undefined {
+/** What the button's tool reads (a story, a profile) in what the visitor typed or pasted, as a link to open it. */
+function ownLink(tool: ButtonTool, text: string): string | undefined {
   const url = extractUrl(text);
   const classification = url ? classifyUrl(url) : null;
-  return classification?.ok && classification.network === network && classification.kind === "story"
+  const { network, kind } = getTool(tool);
+  return classification?.ok && classification.network === network && classification.kind === kind
     ? classification.url.href
     : undefined;
+}
+
+/** Why a network sends a link to the MostSaver button, in words for the tool it belongs to: stories or profile pictures. */
+function loginRequiredText(labels: Labels, tool: ToolId | undefined): string {
+  return tool && getTool(tool).kind === "profile" ? labels.loginRequiredProfile : labels.errors.login_required;
 }
 
 /**
@@ -95,11 +104,11 @@ function bringIntoView(heading: HTMLElement | null) {
 /**
  * The tool's one client island: the form in the hero's text column and, once
  * a link resolves, the result with its preview in the hero's frame. A tool
- * read by the MostSaver button (`storyButton`, Instagram and Facebook stories)
- * has no form, since a pasted link cannot read a story: its text column shows
- * the button's explainer video (the phone flow on touch screens, the computer
- * flow elsewhere), and its frame the button's steps until the button comes
- * back with a story.
+ * read by the MostSaver button (`storyButton`: Instagram and Facebook stories,
+ * Instagram profile pictures) has no form, since a pasted link cannot read
+ * them: its text column shows the button's explainer video when it has one
+ * (the phone flow on touch screens, the computer flow elsewhere), and its
+ * frame the button's steps until the button comes back with what it read.
  */
 export function Downloader({
   toolId,
@@ -119,11 +128,11 @@ export function Downloader({
 }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [input, setInput] = useState("");
-  const buttonNetwork = storyButton?.network;
-  // Why the MostSaver button came back without a story, until the next action.
+  const buttonTool = storyButton?.tool;
+  // Why the MostSaver button came back without anything, until the next action.
   const [buttonError, setButtonError] = useState<ButtonError | null>(null);
-  // A story link handed over to the button's tool (from the landing or another
-  // tool): the steps open it on its network, where the button reads it.
+  // A story or profile link handed over to the button's tool (from the landing
+  // or another tool): the steps open it on its network, where the button reads it.
   const [pendingStory, setPendingStory] = useState<string | null>(null);
   // "Descargar otro" on the button's tool takes focus back to its steps.
   const focusSteps = useRef(false);
@@ -174,14 +183,14 @@ export function Downloader({
   }
 
   // A link handed over from the landing page or another tool resolves at once;
-  // on the button's tool, a story link is kept for its steps instead, since
-  // no server can read it.
+  // on the button's tool, a story or profile link is kept for its steps
+  // instead, since no server can read it.
   useEffect(() => {
     const pending = takePendingUrl();
     if (!pending) return;
-    if (buttonNetwork) {
+    if (buttonTool) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off hand-over read from storage on mount
-      setPendingStory(storyLink(buttonNetwork, pending) ?? null);
+      setPendingStory(ownLink(buttonTool, pending) ?? null);
       return;
     }
     setInput(pending);
@@ -191,14 +200,14 @@ export function Downloader({
   }, []);
 
   // The MostSaver button comes back to this page with what it read on the
-  // network in the fragment (#ig=… or #fb=…), which no server receives. It is
-  // read once and cleared from the address bar, also when the button is
-  // pressed on this very page and only the fragment changes.
+  // network in the fragment (#ig=…, #igp=… or #fb=…), which no server
+  // receives. It is read once and cleared from the address bar, also when the
+  // button is pressed on this very page and only the fragment changes.
   useEffect(() => {
-    if (!buttonNetwork) return;
-    const network = buttonNetwork;
+    if (!buttonTool) return;
+    const tool = buttonTool;
     function takeHandOver() {
-      const handOver = readHandOver(network, window.location.hash);
+      const handOver = readHandOver(tool, window.location.hash);
       if (!handOver) return;
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
       setPendingStory(null);
@@ -207,14 +216,14 @@ export function Downloader({
         setButtonError(handOver.error);
         return;
       }
-      const url = storyPageUrl(handOver);
+      const url = handOverPageUrl(handOver);
       setButtonError(null);
       dispatch({ type: "handedOver", result: handOverResult(handOver), at: Date.now(), url });
     }
     takeHandOver();
     window.addEventListener("hashchange", takeHandOver);
     return () => window.removeEventListener("hashchange", takeHandOver);
-  }, [buttonNetwork]);
+  }, [buttonTool]);
 
   const hasResult = state.phase === "single" || state.phase === "picker";
   useEffect(() => {
@@ -331,7 +340,7 @@ export function Downloader({
     stopVideo();
     setButtonError(null);
     dispatch({ type: "reset" });
-    if (buttonNetwork) {
+    if (buttonTool) {
       // The steps come back in the result's place once it is gone.
       focusSteps.current = true;
       return;
@@ -357,18 +366,26 @@ export function Downloader({
               ? labels.videoBusy
               : labels.videoFailed
             : "";
-  const buttonErrors: Partial<Record<ButtonError, string>> | undefined = storyButton?.labels[storyButton.network].errors;
+  const buttonErrors: Partial<Record<ButtonError, string>> | undefined = storyButton
+    ? buttonLabels(storyButton.labels, storyButton.tool).errors
+    : undefined;
+  // A button from before profile pictures, pressed off a story on Instagram:
+  // the line points to the profile pictures' tool, when there is one.
+  const profileTool = toolLinks["instagram-profile"];
+  const shownButtonError = buttonError === "not_story_outdated" && !profileTool ? "not_story" : buttonError;
   const statusText =
     state.phase === "loading"
       ? labels.loading
       : refreshingNow
         ? labels.refreshing
-      : buttonError && buttonErrors
-        ? (buttonErrors[buttonError] ?? buttonErrors.failed ?? "")
+      : shownButtonError && buttonErrors
+        ? (buttonErrors[shownButtonError] ?? buttonErrors.failed ?? "")
       : pendingStory
-        ? formatMessage(labels.errors.login_required, { network: networkName })
+        ? formatMessage(loginRequiredText(labels, buttonTool), { network: networkName })
       : state.phase === "error"
-        ? formatMessage(labels.errors[state.code], { network: networkName })
+        ? state.code === "login_required"
+          ? formatMessage(loginRequiredText(labels, state.suggestedTool ?? toolId), { network: networkName })
+          : formatMessage(labels.errors[state.code], { network: networkName })
         : videoStatus || (hasResult ? labels.readyTitle : "");
   // Every change is announced, but the line shows only what nothing else on
   // screen says: the button says it is searching, the result's heading that it
@@ -393,6 +410,13 @@ export function Downloader({
             {/* Present from the start, so what the button comes back with is announced. */}
             <div id={statusId} role="status" className="text-sm leading-6 text-ink-soft [&>p:not(.sr-only)]:mb-5">
               {statusLine}
+              {shownButtonError === "not_story_outdated" && profileTool ? (
+                <p>
+                  <a href={profileTool.href} className="link inline-flex min-h-11 items-center font-medium text-ink">
+                    {formatMessage(labels.goTo, { tool: profileTool.name })}
+                  </a>
+                </p>
+              ) : null}
             </div>
             {storyButton.video ? <StoryVideo videos={storyButton.video.files} label={storyButton.video.label} /> : null}
           </div>
@@ -470,7 +494,7 @@ export function Downloader({
       {storyButton && !hasResult ? (
         <StoryButtonPanel
           labels={storyButton.labels}
-          network={storyButton.network}
+          tool={storyButton.tool}
           paths={storyButton.paths}
           storyUrl={pendingStory ?? undefined}
           headingRef={stepsRef}

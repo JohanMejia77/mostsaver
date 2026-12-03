@@ -11,7 +11,7 @@ export function GET() {
     "",
     `> ${withNetworks(en.site.metaDescription, "en")}`,
     "",
-    "MostSaver is a free web tool. It downloads public content and, with its MostSaver button, the Instagram and Facebook stories the visitor's own account can see, private accounts and friends' stories included. It needs no account of its own and keeps neither the links nor the files. Every page exists in 30 languages; the URL starts with the language code (/en, /es, /fr, /ja…).",
+    "MostSaver is a free web tool. It downloads public content and, with its MostSaver button, the Instagram and Facebook stories the visitor's own account can see, private accounts and friends' stories included, and Instagram profile pictures at the largest size Instagram keeps. It needs no account of its own and keeps neither the links nor the files. Every page exists in 30 languages; the URL starts with the language code (/en, /es, /fr, /ja…).",
     "",
     "## Tools (English)",
     ...liveTools().map(

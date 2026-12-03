@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { classifyUrl } from "./classify";
 import { extractUrl } from "./extract";
+import { INSTAGRAM_RESERVED_PATHS, instagramProfileName } from "./instagram-profile";
 import { pickToolForUrl } from "./pick-tool";
 
 describe("extractUrl", () => {
@@ -54,6 +55,14 @@ describe("classifyUrl", () => {
     ["https://www.instagram.com/someone/reel/Cabc/", "instagram", "video"],
     ["https://www.instagram.com/p/Cabc/", "instagram", "unknown"],
     ["https://www.instagram.com/stories/user/123/", "instagram", "story"],
+    ["https://www.instagram.com/nasa/", "instagram", "profile"],
+    ["https://instagram.com/nat.geo_1?igsh=MWx0", "instagram", "profile"],
+    ["https://www.instagram.com/nasa/tagged/", "instagram", "profile"],
+    ["https://www.instagram.com/nasa/reels/", "instagram", "profile"],
+    ["https://www.instagram.com/explore/", "instagram", "unknown"],
+    ["https://www.instagram.com/accounts/login/", "instagram", "unknown"],
+    ["https://www.instagram.com/nasa/p/Cabc/", "instagram", "unknown"],
+    ["https://www.instagram.com/a_name_that_is_far_too_long_for_it/", "instagram", "unknown"],
     ["https://www.facebook.com/stories/123/abc/", "facebook", "story"],
     ["https://www.facebook.com/reel/123", "facebook", "video"],
     ["https://fb.watch/abc/", "facebook", "video"],
@@ -102,9 +111,37 @@ describe("pickToolForUrl", () => {
     expect(pick("https://www.tiktok.com/@u/photo/1")).toBe("tiktok-photo");
   });
 
+  test("un perfil de Instagram va a su foto de perfil", () => {
+    expect(pick("https://www.instagram.com/nasa/")).toBe("instagram-profile");
+    expect(pick("https://www.instagram.com/nasa?igsh=MWx0")).toBe("instagram-profile");
+    expect(pick("https://www.instagram.com/explore/")).toBe("instagram-photo");
+  });
+
   test("las historias de Instagram y de Facebook van a su herramienta", () => {
     expect(pick("https://www.instagram.com/stories/user/123/")).toBe("instagram-story");
     expect(pick("https://www.facebook.com/stories/123/abc/")).toBe("facebook-story");
     expect(pick("https://m.facebook.com/stories/123/")).toBe("facebook-story");
+  });
+});
+
+describe("instagramProfileName", () => {
+  test("lee el usuario de un perfil y de sus pestañas", () => {
+    expect(instagramProfileName("/nasa/")).toBe("nasa");
+    expect(instagramProfileName("/nasa")).toBe("nasa");
+    expect(instagramProfileName("/Nat.Geo_1/followers/")).toBe("Nat.Geo_1");
+    expect(instagramProfileName("/nasa/saved")).toBe("nasa");
+  });
+
+  test("nada que no sea un perfil: páginas de Instagram, publicaciones, historias o nombres imposibles", () => {
+    for (const path of ["/", "/nasa/p/Cabc/", "/nasa/reel/Cabc/", "/stories/nasa/", "/nasa/guides/", "/na sa/", `/${"a".repeat(31)}/`]) {
+      expect(instagramProfileName(path), path).toBeNull();
+    }
+    for (const word of INSTAGRAM_RESERVED_PATHS) {
+      expect(instagramProfileName(`/${word}/`), word).toBeNull();
+      expect(instagramProfileName(`/${word.toUpperCase()}/`), word).toBeNull();
+    }
+    // a username may start with a reserved word
+    expect(instagramProfileName("/pedro/")).toBe("pedro");
+    expect(instagramProfileName("/explorer/")).toBe("explorer");
   });
 });

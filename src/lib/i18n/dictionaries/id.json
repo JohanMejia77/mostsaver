@@ -38,7 +38,7 @@
       },
       {
         "q": "Apakah saya harus masuk ke akun saya?",
-        "a": "Hanya untuk story Instagram dan Facebook, dan hanya di situs-situs itu sendiri, yang menampilkannya khusus untuk akun yang sudah masuk. MostSaver tidak pernah meminta kata sandi atau akunmu."
+        "a": "Hanya untuk story Instagram dan Facebook serta foto profil Instagram, dan hanya di situs-situs itu sendiri, yang menampilkannya khusus untuk akun yang sudah masuk. MostSaver tidak pernah meminta kata sandi atau akunmu."
       },
       {
         "q": "Apakah tautan atau file disimpan?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Pengunduh Instagram",
-      "hubLead": "Foto, carousel, dan reels dari akun publik, serta story yang kamu lihat, juga privat. Pilih yang ingin kamu simpan.",
+      "hubLead": "Foto, carousel, dan reels dari akun publik, foto profil, serta story yang kamu lihat, juga privat. Pilih yang ingin kamu simpan.",
       "metaTitle": "Pengunduh Instagram: foto dan reels | MostSaver",
-      "metaDescription": "Alat MostSaver untuk Instagram: foto dan carousel utuh atau sebagian, reels sebagai MP4 dengan suara, dan story, juga dari akun privat yang kamu ikuti. Gratis."
+      "metaDescription": "Alat MostSaver untuk Instagram: foto dan carousel, reels sebagai MP4 dengan suara, story, juga dari akun privat yang kamu ikuti, dan foto profil. Gratis."
     },
     "facebook": {
       "hubTitle": "Pengunduh Facebook",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Postingan dari akun privat",
-        "Foto profil dan sorotan"
+        "Sorotan, serta foto profil, yang punya alatnya sendiri"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Foto profil",
+      "navName": "Foto profil Instagram",
+      "cardBlurb": "Foto dalam ukuran terbesar, bukan lingkaran kecil",
+      "metaTitle": "Unduh foto profil Instagram | MostSaver",
+      "metaDescription": "Unduh foto profil akun Instagram dalam ukuran terbesar yang disimpan Instagram, bukan lingkaran kecilnya, dengan tombol MostSaver dan sesimu sendiri. Gratis.",
+      "h1": "Unduh foto profil Instagram",
+      "lead": "Simpan foto profil sebuah akun dalam ukuran terbesar yang disimpan Instagram, bukan lingkaran kecil di profil. Tombol MostSaver membacanya di browsermu, dalam keadaan sudah masuk ke Instagram.",
+      "steps": [
+        "Simpan tombol MostSaver ke bookmark, sama dengan yang untuk story: seret ke bilah bookmark atau, di ponsel, salin kodenya ke sebuah bookmark.",
+        "Buka profil di instagram.com dalam keadaan sudah masuk, lalu buka bookmark MostSaver.",
+        "MostSaver terbuka dengan foto profil yang siap: unduh fotonya."
+      ],
+      "supports": [
+        "Foto profil saat ini dari akun mana pun yang bisa kamu buka di instagram.com",
+        "Ukuran terbesar yang diberikan Instagram, persegi dan tanpa bingkai bulat",
+        "Komputer dan ponsel, di browser apa pun yang sudah masuk ke instagram.com"
+      ],
+      "limits": [
+        "Akun yang sudah tidak ada atau tidak ditampilkan Instagram kepadamu",
+        "Foto profil sebelumnya: hanya ada yang sekarang",
+        "Aplikasi Instagram: tombolnya bekerja di browser"
+      ],
+      "faq": [
+        {
+          "q": "Kenapa harus masuk untuk mengunduh foto profil?",
+          "a": "Instagram tidak lagi menampilkan profil ke pengunjung yang belum masuk: mereka diarahkan ke halaman login. Tombol memakai sesi yang sudah terbuka di browsermu dan hanya membawa fotonya; kata sandi dan akunmu tidak pernah sampai ke MostSaver."
+        },
+        {
+          "q": "Berapa ukuran fotonya?",
+          "a": "Versi terbesar yang diberikan Instagram untuk akun itu, persegi dan tanpa bingkai bulat di profil. Ukurannya tidak bisa lebih besar dari foto yang diunggah akun tersebut."
+        },
+        {
+          "q": "Apakah bisa di ponsel?",
+          "a": "Bisa, di browser seperti Safari atau Chrome, bukan di aplikasi Instagram: salin kode tombol ke sebuah bookmark, masuk ke instagram.com, buka profilnya, lalu buka bookmark-nya."
+        },
+        {
+          "q": "Apakah pemilik akun tahu aku menyimpan fotonya?",
+          "a": "Tidak. Instagram tidak memberi tahu siapa pun tentang siapa yang mengunjungi profilnya, dan tombol hanya membaca foto yang sudah ditampilkan profil itu kepadamu."
+        },
+        {
+          "q": "Bolehkah aku memposting foto itu di tempat lain?",
+          "a": "Foto itu milik pemilik akun dan sering menampilkan seseorang: simpan untuk dirimu sendiri dan minta izin sebelum memposting atau memakainya di mana pun."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Video",
       "navName": "Video X",
@@ -535,17 +581,13 @@
       "tool_disabled": "Alat ini sementara tidak tersedia. Kami sedang mengerjakannya.",
       "unsupported": "Jenis tautan ini belum bisa diunduh di sini.",
       "login_required": "{network} hanya menampilkan story ke akun yang sudah masuk, jadi story diunduh dengan tombol MostSaver."
-    }
+    },
+    "loginRequiredProfile": "{network} hanya menampilkan profil ke akun yang sudah masuk, jadi foto profil diunduh dengan tombol MostSaver."
   },
   "storyButton": {
     "dragHint": "Seret tombol ke bilah bookmark. Kalau bilahnya tidak terlihat, tampilkan dengan Ctrl+Shift+B (⌘+Shift+B di Mac).",
     "copy": "Salin kode",
     "copied": "Kode disalin",
-    "stepTitles": [
-      "Simpan tombolnya",
-      "Pakai di story",
-      "Unduh"
-    ],
     "bookmarks": "Bookmark",
     "instagram": {
       "title": "Instagram memintamu masuk",
@@ -555,16 +597,45 @@
         "Buka story di instagram.com dalam keadaan sudah masuk ke akunmu.",
         "Buka bookmark MostSaver: kamu kembali ke sini dengan story yang siap diunduh."
       ],
+      "stepTitles": [
+        "Simpan tombolnya",
+        "Pakai di story",
+        "Unduh"
+      ],
       "phoneHint": "Di ponsel: salin kodenya, simpan halaman apa saja sebagai bookmark, lalu ganti alamat bookmark itu dengan kode tadi. Buka story di browser, bukan di aplikasi, lalu ketuk bookmark-nya. Di Chrome, ketik MostSaver di bilah alamat untuk menemukannya.",
       "clicked": "Sebaiknya seret tombol ke bilah bookmark: tombol ini dipakai di story, di instagram.com.",
-      "openStory": "Buka story ini di Instagram",
+      "open": "Buka story ini di Instagram",
       "errors": {
         "signed_out": "Instagram tidak melihatmu masuk. Masuk ke instagram.com di browser ini, lalu pakai lagi tombolnya di story.",
         "private": "Akunmu tidak bisa melihat story akun itu: akunnya privat dan kamu tidak mengikutinya, atau pemiliknya menyembunyikan story darimu.",
         "gone": "Story itu sudah tidak ada: mungkin sudah kedaluwarsa atau dihapus.",
         "not_story": "Pakai tombolnya saat ada story yang terbuka di instagram.com.",
         "failed": "Instagram tidak menjawab seperti biasanya. Pakai lagi tombolnya di story sebentar lagi.",
-        "outdated": "Bookmark MostSaver milikmu versi lama, yang hanya mengambil story publik. Simpan ulang tombolnya dari halaman ini sebagai pengganti yang lama, lalu buka lagi di story."
+        "outdated": "Bookmark MostSaver milikmu versi lama, yang hanya mengambil story publik. Simpan ulang tombolnya dari halaman ini sebagai pengganti yang lama, lalu buka lagi di story.",
+        "not_story_outdated": "Pakai tombolnya saat ada story yang terbuka di instagram.com. Untuk foto profil, bookmark-mu versi lama: simpan ulang tombolnya dari halaman ini sebagai pengganti yang lama."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram memintamu masuk",
+      "body": "Instagram hanya menampilkan profil ke akun yang sudah masuk. Tombol MostSaver membaca foto profil di browsermu, dengan sesimu sendiri, lalu membawanya ke sini dalam ukuran terbesar yang disimpan Instagram.",
+      "steps": [
+        "Simpan tombol ini ke bookmark: tombolnya sama dengan yang untuk story.",
+        "Buka profil di instagram.com dalam keadaan sudah masuk ke akunmu.",
+        "Buka bookmark MostSaver: kamu kembali ke sini dengan foto profil yang siap diunduh."
+      ],
+      "stepTitles": [
+        "Simpan tombolnya",
+        "Pakai di profil",
+        "Unduh"
+      ],
+      "phoneHint": "Di ponsel: salin kodenya, simpan halaman apa saja sebagai bookmark, lalu ganti alamat bookmark itu dengan kode tadi. Buka profil di browser, bukan di aplikasi, lalu ketuk bookmark-nya. Di Chrome, ketik MostSaver di bilah alamat untuk menemukannya.",
+      "clicked": "Sebaiknya seret tombol ke bilah bookmark: tombol ini dipakai di profil, di instagram.com.",
+      "open": "Buka profil ini di Instagram",
+      "errors": {
+        "signed_out": "Instagram tidak melihatmu masuk. Masuk ke instagram.com di browser ini, lalu pakai lagi tombolnya di profil.",
+        "gone": "Instagram tidak menampilkan profil itu: nama penggunanya mungkin berubah, atau akunnya sudah dihapus atau tidak tersedia untukmu.",
+        "not_profile": "Pakai tombolnya saat ada profil yang terbuka di instagram.com.",
+        "failed": "Instagram tidak menjawab seperti biasanya. Pakai lagi tombolnya di profil sebentar lagi."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Buka story di facebook.com dalam keadaan sudah masuk ke akunmu.",
         "Buka bookmark MostSaver selagi story diputar: kamu kembali ke sini dengan story yang siap diunduh."
       ],
+      "stepTitles": [
+        "Simpan tombolnya",
+        "Pakai di story",
+        "Unduh"
+      ],
       "phoneHint": "Di ponsel: salin kodenya, simpan halaman apa saja sebagai bookmark, lalu ganti alamat bookmark itu dengan kode tadi. Aktifkan mode desktop di menu browser, buka story di facebook.com, lalu ketuk bookmark-nya. Di Chrome, ketik MostSaver di bilah alamat untuk menemukannya.",
       "clicked": "Tempat tombol ini di bilah bookmark: seret ke sana, lalu pakai di story, di facebook.com.",
-      "openStory": "Buka story ini di Facebook",
+      "open": "Buka story ini di Facebook",
       "errors": {
         "signed_out": "Facebook tidak melihatmu masuk. Masuk ke facebook.com di browser ini, lalu pakai lagi tombolnya di story.",
         "gone": "Story itu sudah tidak ada: mungkin sudah lewat 24 jam atau dihapus.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Terakhir diperbarui: 1 Desember 2026",
+    "updated": "Terakhir diperbarui: 2 Desember 2026",
     "contact": "Kontak: {email}",
     "terms": {
       "title": "Ketentuan penggunaan",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "Apa yang dilakukan MostSaver",
-          "body": "MostSaver menemukan file di balik tautan publik dari TikTok, Instagram, Facebook, atau X dan memungkinkanmu mengunduhnya. Dengan tombol MostSaver, MostSaver juga mengambil story Instagram dan Facebook yang bisa dilihat akunmu, di browsermu sendiri. MostSaver tidak meng-host, menyimpan, atau menerbitkan konten."
+          "body": "MostSaver menemukan file di balik tautan publik dari TikTok, Instagram, Facebook, atau X dan memungkinkanmu mengunduhnya. Dengan tombol MostSaver, MostSaver juga mengambil story Instagram dan Facebook yang bisa dilihat akunmu serta foto profil Instagram, di browsermu sendiri. MostSaver tidak meng-host, menyimpan, atau menerbitkan konten."
         },
         {
           "title": "Tanggung jawabmu",
@@ -633,8 +709,8 @@
           "body": "Tautan hanya dipakai untuk menemukan file yang kamu minta. Tautan tidak disimpan dan tidak ditulis ke log kami. Saat kamu menempel tautan di beranda, browsermu menyimpannya sesaat untuk membuka alat yang tepat dan menghapusnya begitu alat itu membacanya."
         },
         {
-          "title": "Tombol MostSaver untuk story",
-          "body": "Tombol MostSaver berjalan di browsermu di instagram.com atau facebook.com, dengan sesi yang sudah kamu punya di sana, dan hanya membaca story yang sedang kamu buka. Tautan file-nya dibawa kembali di bagian alamat yang tidak pernah dikirim browser ke server, dan halaman menghapusnya dari bilah alamat setelah dibaca. File-nya diunduh langsung dari server Instagram atau Facebook. Kata sandi, sesi, dan akunmu tidak pernah sampai ke MostSaver."
+          "title": "Tombol MostSaver",
+          "body": "Tombol MostSaver berjalan di browsermu di instagram.com atau facebook.com, dengan sesi yang sudah kamu punya di sana, dan hanya membaca story atau profil yang sedang kamu buka. Tautan file dibawa kembali di bagian alamat yang tidak pernah dikirim browser ke server, dan halaman menghapusnya dari bilah alamat setelah dibaca. File-nya diunduh langsung dari server Instagram atau Facebook. Kata sandi, sesi, dan akunmu tidak pernah sampai ke MostSaver."
         },
         {
           "title": "File",

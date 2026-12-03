@@ -38,7 +38,7 @@
       },
       {
         "q": "Devo accedere ai miei account?",
-        "a": "Solo per le storie di Instagram e di Facebook, e solo su quei siti, che le mostrano unicamente agli account che hanno effettuato l'accesso. MostSaver non ti chiede mai la password né l'account."
+        "a": "Solo per le storie di Instagram e di Facebook e per le foto profilo di Instagram, e solo su quei siti, che le mostrano unicamente agli account che hanno effettuato l'accesso. MostSaver non ti chiede mai la password né l'account."
       },
       {
         "q": "Conservate i link o i file?",
@@ -79,9 +79,9 @@
     },
     "instagram": {
       "hubTitle": "Downloader per Instagram",
-      "hubLead": "Foto, caroselli e reel da account pubblici, e le storie che vedi, anche private. Scegli cosa tenere.",
+      "hubLead": "Foto, caroselli e reel da account pubblici, foto profilo e le storie che vedi, anche private. Scegli cosa tenere.",
       "metaTitle": "Scaricare da Instagram: foto e reel | MostSaver",
-      "metaDescription": "Strumenti MostSaver per Instagram: foto e caroselli interi o in parte, reel in MP4 con l'audio e storie, anche di account privati che segui. Gratis."
+      "metaDescription": "Strumenti MostSaver per Instagram: foto e caroselli, reel in MP4 con l'audio, storie, anche di account privati che segui, e foto profilo. Gratis."
     },
     "facebook": {
       "hubTitle": "Downloader per Facebook",
@@ -345,7 +345,7 @@
       ],
       "limits": [
         "Post di account privati",
-        "Foto profilo e storie in evidenza"
+        "Storie in evidenza, e foto profilo, che hanno uno strumento proprio"
       ],
       "faq": [
         {
@@ -449,6 +449,52 @@
         }
       ]
     },
+    "instagram-profile": {
+      "shortName": "Foto profilo",
+      "navName": "Foto profilo Instagram",
+      "cardBlurb": "La foto nella dimensione più grande, non il cerchietto",
+      "metaTitle": "Scaricare la foto profilo di Instagram | MostSaver",
+      "metaDescription": "Scarica la foto profilo di un account Instagram nella dimensione più grande conservata, non il cerchietto, con il pulsante MostSaver e la tua sessione.",
+      "h1": "Scarica foto profilo di Instagram",
+      "lead": "Salva la foto profilo di un account nella dimensione più grande che Instagram conserva, non il cerchietto del profilo. Il pulsante MostSaver la legge nel tuo browser, con l'accesso a Instagram.",
+      "steps": [
+        "Salva il pulsante MostSaver nei preferiti, lo stesso delle storie: trascinalo nella barra dei preferiti o, sul telefono, copia il suo codice in un preferito.",
+        "Apri il profilo su instagram.com, con l'accesso al tuo account, e apri il preferito MostSaver.",
+        "MostSaver si apre con la foto profilo pronta: scaricala."
+      ],
+      "supports": [
+        "La foto profilo attuale di qualsiasi account che puoi aprire su instagram.com",
+        "La dimensione più grande fornita da Instagram, quadrata e senza la cornice rotonda",
+        "Computer e telefoni, in qualsiasi browser con l'accesso a instagram.com"
+      ],
+      "limits": [
+        "Account che non esistono più o che Instagram non ti mostra",
+        "Foto profilo precedenti: c'è solo quella attuale",
+        "L'app di Instagram: il pulsante funziona nel browser"
+      ],
+      "faq": [
+        {
+          "q": "Perché devo accedere per una foto profilo?",
+          "a": "Instagram non mostra più i profili a chi non ha effettuato l'accesso: lo rimanda alla pagina di login. Il pulsante usa la sessione già aperta nel tuo browser e riporta solo la foto; la tua password e il tuo account non arrivano mai a MostSaver."
+        },
+        {
+          "q": "Di che dimensione è la foto?",
+          "a": "La versione più grande che Instagram fornisce per quell'account, quadrata e senza la cornice rotonda del profilo. Non può essere più grande della foto caricata dall'account."
+        },
+        {
+          "q": "Funziona sul telefono?",
+          "a": "Sì, in un browser come Safari o Chrome e non nell'app di Instagram: copia il codice del pulsante in un preferito, accedi a instagram.com, apri il profilo e poi il preferito."
+        },
+        {
+          "q": "L'account saprà che ho salvato la sua foto?",
+          "a": "No. Instagram non dice a nessuno chi visita il suo profilo, e il pulsante legge solo la foto che il profilo ti mostra già."
+        },
+        {
+          "q": "Posso pubblicare la foto altrove?",
+          "a": "Appartiene al titolare dell'account e spesso ritrae una persona: tienila per te e chiedi il permesso prima di pubblicarla o usarla altrove."
+        }
+      ]
+    },
     "x-video": {
       "shortName": "Video",
       "navName": "Video X",
@@ -535,17 +581,13 @@
       "tool_disabled": "Questo strumento è temporaneamente non disponibile. Ci stiamo lavorando.",
       "unsupported": "Questo tipo di link non si può ancora scaricare qui.",
       "login_required": "{network} mostra le storie solo agli account che hanno effettuato l'accesso, quindi si scaricano con il pulsante MostSaver."
-    }
+    },
+    "loginRequiredProfile": "{network} mostra i profili solo agli account che hanno effettuato l'accesso, quindi le foto profilo si scaricano con il pulsante MostSaver."
   },
   "storyButton": {
     "dragHint": "Trascinalo nella barra dei preferiti. Se non la vedi, mostrala con Ctrl+Maiusc+B (⌘+Maiusc+B su Mac).",
     "copy": "Copia codice",
     "copied": "Codice copiato",
-    "stepTitles": [
-      "Salva il pulsante",
-      "Usalo sulla storia",
-      "Scarica"
-    ],
     "bookmarks": "Preferiti",
     "instagram": {
       "title": "Instagram chiede di accedere",
@@ -555,16 +597,45 @@
         "Apri la storia su instagram.com, con l'accesso al tuo account.",
         "Apri il preferito MostSaver: tornerai qui con la storia pronta da scaricare."
       ],
+      "stepTitles": [
+        "Salva il pulsante",
+        "Usalo sulla storia",
+        "Scarica"
+      ],
       "phoneHint": "Sul telefono: copia il codice, aggiungi una pagina qualsiasi ai preferiti e sostituisci l'indirizzo del preferito con il codice. Apri la storia nel browser, non nell'app, e tocca il preferito. In Chrome, scrivi MostSaver nella barra degli indirizzi per trovarlo.",
       "clicked": "Trascina piuttosto il pulsante nella barra dei preferiti: si usa sulla storia, su instagram.com.",
-      "openStory": "Apri questa storia su Instagram",
+      "open": "Apri questa storia su Instagram",
       "errors": {
         "signed_out": "Instagram non trova il tuo accesso. Accedi a instagram.com in questo browser e usa di nuovo il pulsante sulla storia.",
         "private": "Il tuo account non può vedere le storie di questo account: è privato e non lo segui, oppure l'autore te le nasconde.",
         "gone": "Questa storia non è più pubblicata: potrebbe essere scaduta o stata eliminata.",
         "not_story": "Usa il pulsante con una storia aperta su instagram.com.",
         "failed": "Instagram non ha risposto come previsto. Usa di nuovo il pulsante sulla storia tra un momento.",
-        "outdated": "Il tuo preferito MostSaver è una versione precedente, che portava solo storie pubbliche. Salva di nuovo il pulsante da questa pagina, al posto di quello vecchio, e riaprilo sulla storia."
+        "outdated": "Il tuo preferito MostSaver è una versione precedente, che portava solo storie pubbliche. Salva di nuovo il pulsante da questa pagina, al posto di quello vecchio, e riaprilo sulla storia.",
+        "not_story_outdated": "Usa il pulsante con una storia aperta su instagram.com. Per le foto profilo, il tuo preferito è una versione precedente: salva di nuovo il pulsante da questa pagina, al posto di quello vecchio."
+      }
+    },
+    "instagramProfile": {
+      "title": "Instagram chiede di accedere",
+      "body": "Instagram mostra i profili solo agli account che hanno effettuato l'accesso. Il pulsante MostSaver legge la foto profilo nel tuo browser, con la tua sessione, e la riporta qui nella dimensione più grande che Instagram conserva.",
+      "steps": [
+        "Salva questo pulsante nei preferiti: è lo stesso delle storie.",
+        "Apri il profilo su instagram.com, con l'accesso al tuo account.",
+        "Apri il preferito MostSaver: tornerai qui con la foto profilo pronta da scaricare."
+      ],
+      "stepTitles": [
+        "Salva il pulsante",
+        "Usalo sul profilo",
+        "Scarica"
+      ],
+      "phoneHint": "Sul telefono: copia il codice, aggiungi una pagina qualsiasi ai preferiti e sostituisci l'indirizzo del preferito con il codice. Apri il profilo nel browser, non nell'app, e tocca il preferito. In Chrome, scrivi MostSaver nella barra degli indirizzi per trovarlo.",
+      "clicked": "Trascina piuttosto il pulsante nella barra dei preferiti: si usa sul profilo, su instagram.com.",
+      "open": "Apri questo profilo su Instagram",
+      "errors": {
+        "signed_out": "Instagram non trova il tuo accesso. Accedi a instagram.com in questo browser e usa di nuovo il pulsante sul profilo.",
+        "gone": "Instagram non mostra questo profilo: il nome utente potrebbe essere cambiato, oppure l'account è stato eliminato o non è disponibile per te.",
+        "not_profile": "Usa il pulsante con un profilo aperto su instagram.com.",
+        "failed": "Instagram non ha risposto come previsto. Usa di nuovo il pulsante sul profilo tra un momento."
       }
     },
     "facebook": {
@@ -575,9 +646,14 @@
         "Apri la storia su facebook.com, con l'accesso al tuo account.",
         "Apri il preferito MostSaver mentre la storia scorre: tornerai qui con la storia pronta da scaricare."
       ],
+      "stepTitles": [
+        "Salva il pulsante",
+        "Usalo sulla storia",
+        "Scarica"
+      ],
       "phoneHint": "Sul telefono: copia il codice, aggiungi una pagina qualsiasi ai preferiti e sostituisci l'indirizzo del preferito con il codice. Attiva la versione desktop nel menu del browser, apri la storia su facebook.com e tocca il preferito. In Chrome, scrivi MostSaver nella barra degli indirizzi per trovarlo.",
       "clicked": "Questo pulsante va nella barra dei preferiti: trascinalo lì e usalo sulla storia, su facebook.com.",
-      "openStory": "Apri questa storia su Facebook",
+      "open": "Apri questa storia su Facebook",
       "errors": {
         "signed_out": "Facebook non trova il tuo accesso. Accedi a facebook.com in questo browser e usa di nuovo il pulsante sulla storia.",
         "gone": "Questa storia non c'è più: forse sono passate le sue 24 ore o è stata eliminata.",
@@ -590,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Ultimo aggiornamento: 1 dicembre 2026",
+    "updated": "Ultimo aggiornamento: 2 dicembre 2026",
     "contact": "Contatti: {email}",
     "terms": {
       "title": "Termini di utilizzo",
@@ -599,7 +675,7 @@
       "sections": [
         {
           "title": "Cosa fa MostSaver",
-          "body": "MostSaver trova il file dietro un link pubblico di TikTok, Instagram, Facebook o X e ti permette di scaricarlo. Con il pulsante MostSaver prende anche le storie di Instagram e Facebook che il tuo account può vedere, dal tuo browser. Non ospita, archivia né pubblica contenuti."
+          "body": "MostSaver trova il file dietro un link pubblico di TikTok, Instagram, Facebook o X e ti permette di scaricarlo. Con il pulsante MostSaver prende anche le storie di Instagram e Facebook che il tuo account può vedere e le foto profilo di Instagram, dal tuo browser. Non ospita, archivia né pubblica contenuti."
         },
         {
           "title": "La tua responsabilità",
@@ -633,8 +709,8 @@
           "body": "Un link serve solo a trovare il file che hai chiesto. Non viene salvato né scritto nei nostri log. Quando incolli un link nella home, il browser lo tiene per un attimo per aprire lo strumento giusto e lo cancella appena lo strumento lo legge."
         },
         {
-          "title": "Il pulsante MostSaver per le storie",
-          "body": "Il pulsante MostSaver funziona nel tuo browser, su instagram.com o facebook.com, con la sessione che hai già lì, e legge solo la storia che hai aperto. Riporta i link ai suoi file nella parte dell'indirizzo che i browser non inviano mai a un server, e la pagina li cancella dalla barra degli indirizzi dopo averli letti. Quei file si scaricano direttamente dai server di Instagram o di Facebook. La tua password, la tua sessione e il tuo account non arrivano mai a MostSaver."
+          "title": "Il pulsante MostSaver",
+          "body": "Il pulsante MostSaver funziona nel tuo browser, su instagram.com o facebook.com, con la sessione che hai già lì, e legge solo la storia o il profilo che hai aperto. Riporta i link ai file nella parte dell'indirizzo che i browser non inviano mai a un server, e la pagina li cancella dalla barra degli indirizzi dopo averli letti. Quei file si scaricano direttamente dai server di Instagram o di Facebook. La tua password, la tua sessione e il tuo account non arrivano mai a MostSaver."
         },
         {
           "title": "File",
