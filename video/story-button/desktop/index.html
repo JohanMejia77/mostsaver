@@ -2,11 +2,12 @@
 <!--
   "El botón MostSaver, paso a paso", desktop version: the 30 s 16:9 explainer
   of the computer flow (drag the button to the bookmarks bar, press it on the
-  story), shown on the Instagram and Facebook story tools to visitors with a
-  mouse; ../phone/ has the phone flow. One composition for every network and
-  language: each render takes its words, colours and icon from a
-  variants/<network>-<lang>.json file (see ../README.md). SPEC.md has the shots
-  and their timings.
+  story or the profile), shown on the tools read by the MostSaver button to
+  visitors with a mouse; ../phone/ has the phone flow. One composition for every
+  video and language: each render takes its words, colours and icon from a
+  variants/<video>-<lang>.json file (see ../README.md). `kind` says what the
+  button reads: a story (Instagram and Facebook), or an Instagram profile's
+  picture. SPEC.md has the shots and their timings.
 -->
 <html
   lang="es"
@@ -38,7 +39,9 @@
     {"id":"fileType","type":"string","label":"File type","default":"Video"},
     {"id":"storyUser","type":"string","label":"Story account","default":"cuenta.publica"},
     {"id":"storyAge","type":"string","label":"Story age","default":"2 h"},
+    {"id":"profileName","type":"string","label":"Profile name (kind: profile)","default":"Luna"},
     {"id":"networkIcon","type":"string","label":"Network icon","default":"assets/icons/instagram.svg"},
+    {"id":"kind","type":"enum","label":"What the button reads","options":[{"value":"story","label":"A story"},{"value":"profile","label":"A profile picture"}],"default":"story"},
     {"id":"accentFrom","type":"color","label":"Accent from","default":"#C13584"},
     {"id":"accentVia","type":"color","label":"Accent via","default":"#833AB4"},
     {"id":"accentTo","type":"color","label":"Accent to","default":"#405DE6"},
@@ -546,6 +549,70 @@
         opacity: 0.8;
       }
 
+      /* A profile (`kind`: profile), as any profile page shows one on a computer: the
+         account's round picture, its name beside it and its posts. */
+      #profile-page {
+        position: absolute;
+        inset: 0;
+        background: #ffffff;
+      }
+      #pf-ring {
+        position: absolute;
+        left: 56px;
+        top: 50px;
+        width: 264px;
+        height: 264px;
+        border-radius: 50%;
+        padding: 7px;
+        background: var(--accent);
+      }
+      #pf-ring i {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: #ffffff;
+      }
+      #pf-name {
+        position: absolute;
+        left: 372px;
+        top: 98px;
+        font-size: 60px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .pf-line {
+        position: absolute;
+        height: 20px;
+        border-radius: 10px;
+        background: #e9e4f5;
+      }
+      #pf-posts {
+        position: absolute;
+        left: 0;
+        top: 363px;
+        width: 930px;
+        height: 618px;
+      }
+      /* The account's picture, where MostSaver's result shows it: whole and square. On
+         the profile it is small and cut to a circle (the script's start state). */
+      #pic {
+        position: absolute;
+        left: 287px;
+        top: 136px;
+        width: 356px;
+        height: 356px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--picture);
+      }
+      #pic-art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
       /* MostSaver's result: the picture in its dark frame, the file and Descargar. */
       #res-card {
         left: 36px;
@@ -560,6 +627,12 @@
         width: 200px;
         height: 356px;
         background: var(--picture);
+      }
+      /* A profile picture's frame: square, and light so the round picture opens over it. */
+      #res-slot.square {
+        left: 251px;
+        width: 356px;
+        background: #f0ebff;
       }
       #res-name {
         position: absolute;
@@ -828,6 +901,18 @@
                   <span id="story-age" data-var-text="storyAge">2 h</span>
                 </div>
               </div>
+
+              <!-- The profile (`kind`: profile): its round picture opens into MostSaver's result, whole and square -->
+              <div id="profile" class="view">
+                <div id="profile-page">
+                  <div id="pf-ring"><i></i></div>
+                  <p id="pf-name" data-var-text="profileName">Luna</p>
+                  <i class="pf-line" style="left: 372px; top: 200px; width: 430px"></i>
+                  <i class="pf-line" style="left: 372px; top: 242px; width: 300px"></i>
+                  <img id="pf-posts" src="assets/profile/posts.svg" alt="" />
+                </div>
+                <div id="pic"><img id="pic-art" src="assets/profile/luna.svg" alt="" /></div>
+              </div>
             </div>
           </div>
 
@@ -901,6 +986,14 @@
 
     <script>
       const tl = gsap.timeline({ paused: true });
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      // What the button reads: a story as it plays or, on a profile, the account's picture.
+      const profile = vars.kind === "profile";
+      const subject = profile ? "#profile" : "#story";
+      const art = profile ? "#pic-art" : "#story-art";
+      const networkGround = profile ? "#ffffff" : "#16141f";
+      document.querySelector(profile ? "#story" : "#profile").style.display = "none";
+      if (profile) document.getElementById("res-slot").classList.add("square");
 
       // ---------------------------------------------------------------- helpers
       /** A word group arrives whole: blur 8 -> 0 and opacity in, no translate (SPEC: titles). */
@@ -952,17 +1045,21 @@
       gsap.set("#pointer", { x: 1990, y: 1150 });
       gsap.set("#prog1", { scaleX: 0.32 });
       gsap.set(["#prog2", "#prog3"], { scaleX: 0 });
-      gsap.set("#story-art", { scale: 1.02 });
+      gsap.set(art, { scale: 1.02 });
+      if (profile) {
+        gsap.set("#content", { backgroundColor: networkGround });
+        gsap.set("#pic", { x: -218, y: -73, scale: 238 / 356, borderRadius: "50%" });
+      }
       gsap.set("#cam", { transformOrigin: "930px 260px" });
 
-      // ---------------------------------------------------------------- 0.0-3.0 hook: a story playing
+      // ---------------------------------------------------------------- 0.0-3.0 hook: a story playing, or a profile
       tl.to("#prog1", { scaleX: 1, duration: 2.85, ease: "none" }, 0);
-      tl.to("#story-art", { scale: 1.07, duration: 3, ease: "none" }, 0);
+      tl.to(art, { scale: 1.07, duration: 3, ease: "none" }, 0);
       blurOut(["#t-hook-title", "#t-hook-sub"], 2.78);
 
       // ---------------------------------------------------------------- 3.0-11.0 step 1: save the button
       // The same window loads MostSaver.
-      tl.to("#story", { opacity: 0, scale: 0.96, filter: "blur(8px)", duration: 0.22, ease: "power3.in" }, 2.88);
+      tl.to(subject, { opacity: 0, scale: 0.96, filter: "blur(8px)", duration: 0.22, ease: "power3.in" }, 2.88);
       tl.to("#content", { backgroundColor: "#efeafb", duration: 0.2, ease: "power2.inOut" }, 2.92);
       blurOut(["#fav-net", "#addr-story"], 2.92, 0.15);
       blurIn(["#fav-ms", "#addr-ms"], 3.08, 0.18);
@@ -1004,7 +1101,7 @@
       tl.to("#ms-copy-a", { opacity: 1, duration: 0.2, ease: "power2.out" }, 10.76);
       blurOut(["#t-s1-badge", "#t-s1-title", "#t-s1-phone"], 10.78);
 
-      // ---------------------------------------------------------------- 11.0-16.2 step 2: open the story
+      // ---------------------------------------------------------------- 11.0-16.2 step 2: open the story or the profile
       badgeIn("#t-s2-badge", 11.0);
       blurIn("#t-s2-title", 11.04);
       blurIn("#t-s2-sub", 11.24);
@@ -1020,20 +1117,20 @@
       moveTo(1720, 820, 12.1, 0.7, "power3.out");
       tl.to("#addr-focus", { opacity: 0, duration: 0.2, ease: "power2.out" }, 12.8);
 
-      // Enter: the story opens and plays.
+      // Enter: the story opens and plays; a profile just opens.
       tl.to("#view-ms", { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 12.8);
-      tl.to("#content", { backgroundColor: "#16141f", duration: 0.25, ease: "power2.inOut" }, 12.8);
+      tl.to("#content", { backgroundColor: networkGround, duration: 0.25, ease: "power2.inOut" }, 12.8);
       blurInAgain("#fav-net", 12.86, 0.18);
       tl.set("#prog1", { scaleX: 0 }, 12.8);
-      tl.set("#story-art", { scale: 1.02 }, 12.8);
+      tl.set(art, { scale: 1.02 }, 12.8);
       tl.fromTo(
-        "#story",
+        subject,
         { opacity: 0, scale: 0.96, filter: "blur(8px)" },
         { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.42, ease: "expo.out", immediateRender: false },
         12.9,
       );
       tl.to("#prog1", { scaleX: 1, duration: 3.6, ease: "none" }, 13.0);
-      tl.to("#story-art", { scale: 1.09, duration: 4.8, ease: "none" }, 12.9);
+      tl.to(art, { scale: 1.09, duration: 4.8, ease: "none" }, 12.9);
       blurOut(["#t-s2-badge", "#t-s2-title", "#t-s2-sub"], 15.98);
 
       // ---------------------------------------------------------------- 16.2-19.6 step 3: press the bookmark
@@ -1048,18 +1145,26 @@
       tl.to("#bm-ring", { opacity: 0, duration: 0.3, ease: "power2.out" }, 17.5);
       tl.to("#prog2", { scaleX: 0.06, duration: 0.6, ease: "none" }, 16.6);
 
-      // The button reads the story and comes back to MostSaver with it.
+      // The button reads it and comes back to MostSaver with it.
       tl.to("#cam", { scale: 1, duration: 0.7, ease: "power2.inOut" }, 17.45);
       moveTo(1720, 880, 17.5, 0.8, "power3.inOut");
       blurOut(["#fav-net", "#addr-typed"], 17.5, 0.15);
       blurInAgain(["#fav-ms", "#addr-ms"], 17.66, 0.18);
       tl.to("#content", { backgroundColor: "#efeafb", duration: 0.3, ease: "power2.inOut" }, 17.6);
       tl.fromTo("#view-result", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, 17.62);
-      // Carry across: the story shrinks into the result's picture frame, blurred mid-flight.
-      tl.to("#story", { x: 77, y: 116, scale: 0.5666, borderRadius: 0, duration: 0.9, ease: "power3.inOut" }, 17.62);
-      tl.to("#story", { filter: "blur(6px)", duration: 0.45, ease: "power2.in" }, 17.62);
-      tl.to("#story", { filter: "blur(0px)", duration: 0.45, ease: "power2.out" }, 18.07);
-      tl.to(["#story-prog", "#story-head"], { opacity: 0, duration: 0.25, ease: "power2.out" }, 17.66);
+      if (profile) {
+        // Carry across: the round picture grows into the result's frame and opens, whole and square.
+        tl.to("#profile-page", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 17.6);
+        tl.to("#pic", { x: 0, y: 0, scale: 1, duration: 0.9, ease: "power3.inOut" }, 17.62);
+        tl.to("#pic", { borderRadius: "0%", duration: 0.5, ease: "power2.inOut" }, 18.07);
+        tl.to("#pic-art", { scale: 1, duration: 0.82, ease: "power3.inOut" }, 17.7);
+      } else {
+        // Carry across: the story shrinks into the result's picture frame, blurred mid-flight.
+        tl.to("#story", { x: 77, y: 116, scale: 0.5666, borderRadius: 0, duration: 0.9, ease: "power3.inOut" }, 17.62);
+        tl.to("#story", { filter: "blur(6px)", duration: 0.45, ease: "power2.in" }, 17.62);
+        tl.to("#story", { filter: "blur(0px)", duration: 0.45, ease: "power2.out" }, 18.07);
+        tl.to(["#story-prog", "#story-head"], { opacity: 0, duration: 0.25, ease: "power2.out" }, 17.66);
+      }
       tl.fromTo("#res-card", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 17.95);
       blurIn("#res-heading", 18.15);
       tl.fromTo(

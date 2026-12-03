@@ -81,6 +81,8 @@ públicos de marcas (NASA, National Geographic, Instagram).
 - La página no tiene campo, como las historias. Muestra el panel del botón con
   sus pasos para perfiles y, si llegó un perfil pegado, el enlace "Abrir este
   perfil en Instagram".
+- Desde el 3 de diciembre, los videos explicativos del botón ocupan el lugar del
+  campo, como en las historias (ver "Los videos").
 
 ### El lector
 
@@ -130,6 +132,26 @@ cualquiera que abra el perfil.
   anterior: guarda el botón de nuevo…", con el enlace "Ir a Fotos de perfil de
   Instagram". **(mi decisión)**
 - Las historias siguen llegando con los botones de las versiones 1 y 2.
+
+### Los videos (3 de diciembre)
+
+Hay dos por idioma y la página elige por el puntero: el vertical enseña el flujo
+del teléfono y el horizontal, el de la computadora. Están en español y en inglés;
+los demás idiomas ven los ingleses.
+
+- Salen de las composiciones de los videos de las historias
+  (`video/story-button/`), con `kind: profile`. Los videos de las historias no
+  cambiaron.
+- La cuenta, "Luna", es inventada y su foto es un gato dibujado. Su dirección se
+  ve solo como `instagram.com/…`.
+- Cierran con "Al mayor tamaño que guarda Instagram", que es lo que la
+  herramienta ya dice. No mencionan las cuentas privadas, porque sus textos no
+  las prometen.
+- `STORY_VIDEO_LOCALES` y `storyVideos()` van por herramienta
+  (`instagram-story`, `instagram-profile`, `facebook-story`) y ya no por red.
+- **(mi decisión)** Se acortó la entrada de la herramienta en nueve idiomas (de,
+  el, it, ja, nl, pl, pt, ru y uk). Con cinco líneas, el final del video quedaba
+  cortado hasta 17 px en una pantalla de 1280 × 800.
 
 ### Textos
 
@@ -182,7 +204,8 @@ Los pasos del panel se movieron de `storyButton.stepTitles` a cada herramienta
 
 ### e2e
 
-- La página de la herramienta: sin campo y con el código del botón.
+- La página de la herramienta: sin campo, con sus videos (desde el 3 de
+  diciembre) y con el código del botón.
 - Un perfil pegado en la portada y otro en Fotos.
 - El botón que vuelve con una foto (descarga con `dl=1`).
 - El botón que vuelve con `gone` o con un enlace ajeno.
@@ -206,7 +229,7 @@ En el navegador integrado, contra el servidor de desarrollo:
 - Teléfono de 375 × 667 y computadora de 1280 × 800.
 - Sin errores en la consola.
 
-Medidas en el teléfono:
+Medidas en el teléfono, antes de los videos del 3 de diciembre:
 
 - El panel del botón empieza en la primera pantalla, a 449 px.
 - El botón MostSaver queda unos 130 px por debajo, como en las historias,
@@ -246,6 +269,19 @@ marcas:
   - un marcador real de la versión 2 pulsado en un perfil (lo cubren las
     pruebas unitarias y la e2e).
 
+## Verificación de los videos (3 de diciembre)
+
+- Unitarias: 450 pasan y 10 se omiten (`bun test src/lib services`); `tsc` y
+  ESLint, sin errores.
+- e2e: 46 de 46, dos veces seguidas. Antes fallaba una, distinta en cada pasada:
+  la suite hace 21 peticiones a `/api/resolve` y el sitio admite 20 por minuto por
+  visitante. Ahora cada prueba es un visitante distinto.
+- `hyperframes check`: sin errores, ni en las composiciones ni en las cuatro
+  variantes de fotos de perfil. Los fotogramas de los cuatro videos se revisaron.
+- En los 30 idiomas, contra el servidor de desarrollo, el video está siempre en la
+  primera pantalla: en un teléfono de 375 × 667 empieza a 350-471 px (410 en
+  español) y en una computadora de 1280 × 800 termina a 696-786 px.
+
 ## Riesgos
 
 - Instagram puede cambiar la consulta. El documento y las variables se leen de
@@ -256,6 +292,3 @@ marcas:
 - Los marcadores guardados antes de hoy no traen fotos de perfil hasta que el
   visitante guarda el botón de nuevo. El aviso `not_story_outdated` se lo
   pide.
-- La herramienta no tiene video explicativo, a diferencia de las historias.
-  **(mi decisión: los videos de las historias muestran una historia; uno nuevo
-  queda para cuando el dueño lo pida)**

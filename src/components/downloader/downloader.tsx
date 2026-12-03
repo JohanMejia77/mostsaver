@@ -41,15 +41,14 @@ type Labels = Dictionary["downloader"];
 
 /**
  * A tool read by the MostSaver button: which one, the button's texts, the page
- * of every tool the button reads for and, on a story tool, the button's
- * explainer videos (the phone flow and the computer flow) with their
- * accessible name.
+ * of every tool the button reads for, and the button's explainer videos (the
+ * phone flow and the computer flow) with their accessible name.
  */
 export type StoryButton = {
   tool: ButtonTool;
   labels: Dictionary["storyButton"];
   paths: Partial<Record<ButtonTool, string>>;
-  video?: { files: StoryVideos; label: string };
+  video: { files: StoryVideos; label: string };
 };
 
 function startDownload(href: string) {
@@ -106,9 +105,9 @@ function bringIntoView(heading: HTMLElement | null) {
  * a link resolves, the result with its preview in the hero's frame. A tool
  * read by the MostSaver button (`storyButton`: Instagram and Facebook stories,
  * Instagram profile pictures) has no form, since a pasted link cannot read
- * them: its text column shows the button's explainer video when it has one
- * (the phone flow on touch screens, the computer flow elsewhere), and its
- * frame the button's steps until the button comes back with what it read.
+ * them: its text column shows the button's explainer video (the phone flow on
+ * touch screens, the computer flow elsewhere), and its frame the button's steps
+ * until the button comes back with what it read.
  */
 export function Downloader({
   toolId,
@@ -418,7 +417,7 @@ export function Downloader({
                 </p>
               ) : null}
             </div>
-            {storyButton.video ? <StoryVideo videos={storyButton.video.files} label={storyButton.video.label} /> : null}
+            <StoryVideo videos={storyButton.video.files} label={storyButton.video.label} />
           </div>
         ) : (
           <form

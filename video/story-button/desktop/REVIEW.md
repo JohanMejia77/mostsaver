@@ -56,3 +56,23 @@ bookmark" broke into three lines in the 720 px column, so step 3 reads
 both (1920 x 1080, 900 frames, 30.0 s) and looked at their frames; web copies
 525 KB (Instagram) and 536 KB (Facebook), posters 15 KB. Every language but
 Spanish shows them (`STORY_VIDEO_FALLBACK`).
+
+## Profile pictures (2026-12-03)
+
+The computer videos of the Instagram profile picture tool, as in the phone
+version (see its review for the account, the closing line and what `check`
+says): `variants/instagram-profile-*.json`, `kind: profile`.
+
+- A profile is laid out as a computer shows it: the picture on the left, the
+  name beside it and one whole row of posts under them, as the window ends
+  where a second row would start.
+- "Al mayor tamaño que guarda Instagram" takes three lines in the 720 px
+  column in Spanish; it still clears the window and the frame's edges.
+- The story videos did not change: 20 frames of `instagram-es` and
+  `facebook-es` are byte-identical to the ones from before `kind` existed.
+- Rendered both (1920 x 1080, 900 frames, 30.0 s) and looked at their frames;
+  web copies 570 KB (Spanish) and 564 KB (English), posters 19 and 18 KB.
+- On the page at 1280 x 800 with a mouse: 453 x 255 px under the intro. It ends
+  at 786 px in Spanish and was cut by up to 17 px in nine languages, whose
+  intros took five lines (de, it, ja, pl, pt, ru, uk, nl and el). Their intros
+  are now four lines long, so every video is whole on the first screen.

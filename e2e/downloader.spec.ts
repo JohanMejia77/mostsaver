@@ -4,6 +4,14 @@ const field = (page: Page) => page.getByLabel("Enlace para descargar");
 const submit = (page: Page) => page.locator('#downloader button[type="submit"]');
 const result = (page: Page) => page.locator('.hero-art[data-state="result"]');
 
+// The site resolves 20 links a minute per visitor, and this file pastes a few more than that in one run:
+// each test is a visitor of its own. (A test that mocks /api/resolve itself keeps the shared one.)
+test.beforeEach(async ({ page }, { testId }) => {
+  await page.route("**/api/resolve", (route) =>
+    route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": testId } }),
+  );
+});
+
 test("campo y botón visibles sin desplazarse", async ({ page }) => {
   await page.goto("/es/x/descargar-videos");
   for (const locator of [field(page), submit(page)]) {
@@ -254,19 +262,33 @@ test("historias en otros idiomas → sin campo, con los videos en inglés", asyn
   await expect(explainer(page)).toHaveAttribute("poster", "/videos/story-button/facebook-en-phone.webp");
 });
 
+test("fotos de perfil en otros idiomas → con sus videos en inglés", async ({ page }) => {
+  for (const [lang, label] of [["en", "How to download"], ["fr", "Comment télécharger"]] as const) {
+    await page.goto(`/${lang}/instagram/profile-picture-downloader`);
+    await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/instagram-profile-en-phone.mp4");
+    await expect(explainer(page)).toHaveAttribute("poster", "/videos/story-button/instagram-profile-en-phone.webp");
+    await expect(explainer(page)).toHaveAttribute("aria-label", label);
+  }
+});
+
 test.describe("en una computadora", () => {
   test.use({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 800 } });
 
-  test("historias de Instagram → el video del flujo de escritorio, horizontal y en la primera pantalla", async ({ page }) => {
-    await page.goto(STORY_TOOL);
-    await expect(explainer(page)).toHaveCount(1);
-    await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/instagram-es-desktop.mp4");
-    await expect(explainer(page)).toHaveAttribute("poster", "/videos/story-button/instagram-es-desktop.webp");
-    const box = (await explainer(page).boundingBox())!;
-    expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
-    expect(box.y + box.height).toBeLessThanOrEqual(800);
-    await expect(steps(page).getByText("Arrástralo a la barra de marcadores")).toBeVisible();
-  });
+  for (const [name, tool, video] of [
+    ["historias de Instagram", STORY_TOOL, "instagram-es-desktop"],
+    ["fotos de perfil de Instagram", PROFILE_TOOL, "instagram-profile-es-desktop"],
+  ] as const) {
+    test(`${name} → el video del flujo de escritorio, horizontal y en la primera pantalla`, async ({ page }) => {
+      await page.goto(tool);
+      await expect(explainer(page)).toHaveCount(1);
+      await expect(explainer(page)).toHaveAttribute("src", `/videos/story-button/${video}.mp4`);
+      await expect(explainer(page)).toHaveAttribute("poster", `/videos/story-button/${video}.webp`);
+      const box = (await explainer(page).boundingBox())!;
+      expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+      expect(box.y + box.height).toBeLessThanOrEqual(800);
+      await expect(steps(page).getByText("Arrástralo a la barra de marcadores")).toBeVisible();
+    });
+  }
 });
 
 test("el botón MostSaver vuelve con una historia → lista para descargar del CDN, sin el fragmento", async ({ page }) => {
@@ -333,13 +355,17 @@ test("una historia de Instagram pegada en Reels lleva a Historias de Instagram",
   await expect(status.getByRole("link", { name: "Ir a Historias de Instagram" })).toHaveAttribute("href", STORY_TOOL);
 });
 
-test("fotos de perfil de Instagram → sin campo: los pasos del mismo botón; un perfil pegado pide iniciar sesión", async ({ page }) => {
+test("fotos de perfil de Instagram → sin campo: su video y los pasos del mismo botón; un perfil pegado pide iniciar sesión", async ({ page }) => {
   await page.goto(PROFILE_TOOL);
+  // As on the story tools, the button's explainer takes the field's place: here, its phone flow.
   await expect(field(page)).toHaveCount(0);
-  await expect(explainers(page)).toHaveCount(0);
-  const heading = steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" });
-  await expect(heading).toBeVisible();
-  expect((await heading.boundingBox())!.y).toBeLessThan(667);
+  await expect(explainers(page)).toHaveCount(2);
+  await expect(explainer(page)).toHaveCount(1);
+  await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/instagram-profile-es-phone.mp4");
+  await expect(explainer(page)).toHaveAttribute("poster", "/videos/story-button/instagram-profile-es-phone.webp");
+  await expect(explainer(page)).toHaveAttribute("aria-label", "Cómo se descarga");
+  expect((await explainer(page).boundingBox())!.y).toBeLessThan(667);
+  await expect(steps(page).getByRole("heading", { name: "Instagram pide iniciar sesión" })).toBeVisible();
   await expect(steps(page).getByText("Instagram solo muestra los perfiles a cuentas con la sesión iniciada.")).toBeVisible();
   await expect(steps(page).getByText("Abre el perfil en instagram.com, con tu sesión iniciada.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Púlsalo en el perfil", level: 3 })).toBeVisible();

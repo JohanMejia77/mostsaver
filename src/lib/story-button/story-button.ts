@@ -23,8 +23,7 @@ export { STORY_BUTTON_VERSION };
  * on (a story, a profile) and the site.
  */
 
-export const BUTTON_NETWORKS = ["instagram", "facebook"] as const;
-export type ButtonNetwork = (typeof BUTTON_NETWORKS)[number];
+export type ButtonNetwork = "instagram" | "facebook";
 
 /** The tools the button reads for, in the order it looks for one on a site. */
 export const BUTTON_TOOLS = ["instagram-story", "instagram-profile", "facebook-story"] as const satisfies readonly ToolId[];

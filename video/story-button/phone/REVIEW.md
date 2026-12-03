@@ -67,3 +67,28 @@ now a variable (`keyExtra`), empty in English, so the middle row is a-l.
 Rendered both (1080 x 1920, 900 frames, 30.0 s) and looked at their frames;
 web copies 842 KB (Instagram) and 855 KB (Facebook), posters 22 KB. Every
 language but Spanish shows them (`STORY_VIDEO_FALLBACK`).
+
+## Profile pictures (2026-12-03)
+
+The Instagram profile picture tool shipped without videos. These are its phone
+ones, in Spanish and in English (`variants/instagram-profile-*.json`,
+`kind: profile`): the stories' composition, shots and timings, on a profile.
+
+- No real account or person: "Luna" is made up and its picture is a drawn cat;
+  its address is only "instagram.com/…". The profile page is drawn plainly
+  (name, two grey lines, pastel posts), not as a copy of Instagram's own.
+- The circle grows into the result's frame and opens whole and square: what
+  the tool gives, against the little circle on the profile.
+- The closing line is the tool's own claim, "Al mayor tamaño que guarda
+  Instagram". The stories' "Públicas o privadas, si puedes verlas" is not
+  used: the tool's texts do not promise private accounts' pictures.
+- `check`: exit 0 and no errors on the defaults and on both variants (in a
+  copy of the project with the variant's values as its defaults), and no
+  finding the composition did not already have.
+- The story videos did not change: 32 frames of `instagram-es` and
+  `facebook-es` are byte-identical to the ones from before `kind` existed.
+- Rendered both (1080 x 1920, 900 frames, 30.0 s) and looked at their frames;
+  web copies 869 KB (Spanish) and 853 KB (English), posters 28 and 26 KB.
+- On the page (375 x 667, dev server): the video's top is 350-471 px down the
+  page in the 30 languages, 410 in Spanish, so always on the first screen. It
+  plays by itself, muted, and the desktop one is not downloaded.

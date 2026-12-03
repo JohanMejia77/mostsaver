@@ -1,14 +1,14 @@
 # Videos del botón MostSaver
 
-Dos videos de 30 s, sin sonido, que explican paso a paso el botón MostSaver.
-Ocupan, en las herramientas de historias de Instagram y Facebook, el lugar del
-campo para pegar enlaces, que allí no sirve: esas historias solo se leen con el
-botón.
+Videos de 30 s, sin sonido, que explican paso a paso el botón MostSaver. En las
+herramientas que lee el botón (historias de Instagram y Facebook, y fotos de
+perfil de Instagram) ocupan el lugar del campo para pegar enlaces, que allí no
+sirve. Cada herramienta tiene dos:
 
 | Versión   | Formato             | Flujo que enseña                                                                                       | Se ve en                                   |
 | --------- | ------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| `phone/`   | vertical 9:16, 1080 × 1920  | copiar el código, guardarlo como marcador, abrir la historia en el navegador, escribir MostSaver en la barra y tocar el marcador | pantallas táctiles (`pointer: coarse`)     |
-| `desktop/` | horizontal 16:9, 1920 × 1080 | arrastrar el botón a la barra de marcadores y pulsarlo en la historia                                 | el resto (ratón o panel táctil)            |
+| `phone/`   | vertical 9:16, 1080 × 1920  | copiar el código, guardarlo como marcador, abrir la historia o el perfil en el navegador, escribir MostSaver en la barra y tocar el marcador | pantallas táctiles (`pointer: coarse`)     |
+| `desktop/` | horizontal 16:9, 1920 × 1080 | arrastrar el botón a la barra de marcadores y pulsarlo en la historia o el perfil                     | el resto (ratón o panel táctil)            |
 
 Es el mismo criterio con el que el panel del botón elige su pista (arrastrar o
 copiar el código). La versión de Facebook del teléfono activa antes el sitio de
@@ -16,17 +16,21 @@ escritorio (`desktopSite`), porque el sitio para teléfonos no trae la historia.
 
 Cada versión es un proyecto de [HyperFrames](https://hyperframes.heygen.com):
 una sola composición (`index.html`) cuyos textos, colores e icono salen de
-un archivo de `variants/` por red e idioma. Cada carpeta tiene su `SPEC.md`
-(planos y tiempos), `STORYLINES.md` (ideas de guion) y `REVIEW.md` (última
-revisión).
+un archivo de `variants/` por video e idioma. `kind` dice qué lee el botón: una
+historia (`story`, por defecto) o una foto de perfil (`profile`). La cuenta de
+esta última, Luna, es inventada y su foto es un gato dibujado
+(`assets/profile/`): los videos nunca muestran una cuenta ni una persona reales.
+Cada carpeta tiene su `SPEC.md` (planos y tiempos), `STORYLINES.md` (ideas de
+guion) y `REVIEW.md` (última revisión).
 
 ## Versiones publicadas
 
-`public/videos/story-button/<red>-<idioma>-<phone|desktop>.mp4`, con su póster
-`.webp` (primer fotograma). Hoy: Instagram y Facebook en español y en inglés.
-Una página muestra los videos de su idioma si están en `STORY_VIDEO_LOCALES`
-(`src/lib/story-button/video.ts`); los otros 28 idiomas muestran los ingleses
-(`STORY_VIDEO_FALLBACK`), el idioma por defecto del sitio.
+`public/videos/story-button/<video>-<idioma>-<phone|desktop>.mp4`, con su póster
+`.webp` (primer fotograma). `<video>` es `instagram` o `facebook` para las
+historias de cada red, e `instagram-profile` para las fotos de perfil. Hoy: los
+tres en español y en inglés. Una página muestra los videos de su idioma si están
+en `STORY_VIDEO_LOCALES` (`src/lib/story-button/video.ts`); los otros 28 idiomas
+muestran los ingleses (`STORY_VIDEO_FALLBACK`), el idioma por defecto del sitio.
 
 ## Renderizar una versión
 
@@ -36,6 +40,11 @@ El CLI se usa con el lanzador de la skill instalada, desde la raíz del repo
 ```bash
 node .claude/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.10.4 check video/story-button/phone
 ```
+
+`check` y `snapshot` solo leen los valores por defecto de la composición, que son
+los de las historias de Instagram en español. Para revisar otra variante, hay que
+ejecutarlos en una copia del proyecto con sus valores por defecto cambiados por
+los de la variante.
 
 ```bash
 node .claude/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.10.4 render video/story-button/phone --quality delivery --variables-file video/story-button/phone/variants/instagram-es.json --strict-variables -o video/story-button/phone/renders/instagram-es.mp4
@@ -68,7 +77,7 @@ ffmpeg -i video/story-button/desktop/renders/instagram-es.mp4 -frames:v 1 -vf "s
 Hasta entonces ve los ingleses.
 
 1. En `phone/variants/` y `desktop/variants/`, copiar los archivos `-en.json`
-   de cada red como `<red>-<idioma>.json` y traducir los textos. Los de la
+   de cada video como `<video>-<idioma>.json` y traducir los textos. Los de la
    interfaz de MostSaver (panel, "Copiar código", "Listo para descargar",
    "Descargar", "Marcadores") deben ser los del diccionario del sitio
    (`storyButton`, `downloader`); los del navegador, los que use ese idioma.
@@ -76,7 +85,7 @@ Hasta entonces ve los ingleses.
    450 px (escritorio) de ancho. En el teléfono, `keyExtra` es la tecla que
    el teclado de ese idioma añade al final de la fila del medio (la ñ en
    español; vacía la quita).
-2. Renderizar, codificar y crear el póster de los cuatro, como arriba, y mirar
+2. Renderizar, codificar y crear el póster de los seis, como arriba, y mirar
    sus fotogramas.
 3. Añadir el idioma a `STORY_VIDEO_LOCALES`; `bun test src/lib` comprueba que
    los archivos existen.

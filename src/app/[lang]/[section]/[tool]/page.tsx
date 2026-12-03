@@ -12,7 +12,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { breadcrumbLd, faqLd, webApplicationLd } from "@/lib/seo/jsonld";
 import { toolMetadata } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/seo/site";
-import { BUTTON_TOOL_NETWORK, isButtonTool } from "@/lib/story-button/story-button";
+import { isButtonTool } from "@/lib/story-button/story-button";
 import { storyVideos } from "@/lib/story-button/video";
 import {
   findTool,
@@ -52,9 +52,8 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
   );
   // Read in the visitor's own browser with the MostSaver button (Instagram and
   // Facebook stories, Instagram profile pictures). The button knows every tool
-  // it serves, in this language. On the story tools its explainer videos
-  // (phone and computer) take the place of the link field, in the page's
-  // language or else in English; the profile pictures have none yet.
+  // it serves, in this language. Its explainer videos (phone and computer) take
+  // the place of the link field, in the page's language or else in English.
   const buttonPaths = Object.fromEntries(
     liveTools()
       .filter((t) => t.engine === "browser" && isButtonTool(t.id))
@@ -66,9 +65,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
       tool: tool.id,
       labels: dict.storyButton,
       paths: buttonPaths,
-      ...(tool.kind === "story"
-        ? { video: { files: storyVideos(BUTTON_TOOL_NETWORK[tool.id], lang), label: dict.toolPage.howTitle } }
-        : {}),
+      video: { files: storyVideos(tool.id, lang), label: dict.toolPage.howTitle },
     };
   }
 

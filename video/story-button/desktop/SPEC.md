@@ -52,6 +52,18 @@ SHOTS:
   25.6-30.0 "Públicas o privadas, si puedes verlas" (until 2026-12-01
             "Solo historias públicas") / "Tu contraseña nunca llega a
             MostSaver" over the finished result. Held (data-hold).
+PROFILE: the Instagram profile pictures' video (`kind: profile`, 2026-12-03):
+         the same shots and timings on a profile, not a story. The account is
+         made up: "Luna", the phone version's drawn cat. Its picture is on the
+         left, as a computer shows a profile (a 238 px circle in the accent's
+         ring), with its name beside it and one row of pastel posts, on a white
+         page at instagram.com/….
+  0.0-3.0   "¿Quieres guardar esta foto de perfil?"
+  11.0-16.2 2 · Abre el perfil en instagram.com.
+  17.6-18.6 the profile fades (0.3 s); the circle crosses to the result's
+            356 px frame (0.9 s power3.inOut) and, from 18.07, opens whole and
+            square (0.5 s). Nothing else moves differently.
+  25.6-30.0 "Al mayor tamaño que guarda Instagram", the tool's own claim.
 BANNED:  dark void; glow other than the site's ground; glass the site does not
          use; three cards in a row; titles that drift after landing; bounce on
          UI; click rings; a docked logo or a brand end card; a drawn copy of
@@ -60,4 +72,5 @@ BANNED:  dark void; glow other than the site's ground; glass the site does not
 QA:      0 (poster reads alone), 4.4 (cursor on the pill), 5.75 (drop),
          6.4 (bookmark in the bar), 8.8 (phone note + "Código copiado"),
          12.3 (typing), 14 (story open), 17.3 (press, zoomed, "Marcadores" in
-         frame), 18.1 (carry), 21.7 (Descargar), 23 (download done), 28.
+         frame), 18.1 (carry), 21.7 (Descargar), 23 (download done), 28;
+         profile: 17.8, 18.05, 18.2, 18.35.
