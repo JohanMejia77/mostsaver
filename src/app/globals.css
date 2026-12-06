@@ -219,6 +219,14 @@
     outline: 2px solid var(--accent-to);
     outline-offset: 2px;
   }
+  /* Korean puts spaces between words, so headings and other short display
+     text break only there, never between two syllables of a word. A word
+     wider than its line may still break (overflow-wrap), which also keeps
+     grid and flex boxes from growing to fit the longest word. */
+  :where(h1, h2, h3, .t-display, .t-h2, .t-h3, .card):lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
 }
 
 @layer components {
