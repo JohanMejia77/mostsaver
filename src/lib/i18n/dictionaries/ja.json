@@ -72,19 +72,19 @@
   },
   "networks": {
     "tiktok": {
-      "hubTitle": "TikTokダウンローダー",
+      "hubTitle": "TikTok ダウンローダー",
       "hubLead": "ウォーターマークなしの動画、音声つきのフォトスライド、公開中のストーリー。リンクに合ったツールを選んでください。",
       "metaTitle": "TikTok保存：動画・写真・音声 | MostSaver",
       "metaDescription": "TikTok向けMostSaver：透かしなし動画、スライド写真と音声MP3、公開ストーリーを無料で保存できます。アプリもアカウントも不要です。"
     },
     "instagram": {
-      "hubTitle": "Instagramダウンローダー",
+      "hubTitle": "Instagram ダウンローダー",
       "hubLead": "公開アカウントの写真、カルーセル、リール、プロフィール写真と、あなたが見られるストーリー（非公開も）。残したいものを選んでください。",
       "metaTitle": "Instagram保存：写真とリール | MostSaver",
       "metaDescription": "Instagram向けMostSaver：写真やカルーセル、リールを音声つきMP4で、プロフィール写真も。フォロー中の非公開アカウントのストーリーも保存できます。無料。"
     },
     "facebook": {
-      "hubTitle": "Facebookダウンローダー",
+      "hubTitle": "Facebook ダウンローダー",
       "hubLead": "公開動画とリール、そしてあなたのアカウントで見られるストーリーを、友達のものも含めて、Facebookが配信する形式のまま保存します。",
       "metaTitle": "Facebook保存：動画・リール・ストーリー | MostSaver",
       "metaDescription": "Facebook向けMostSaver：公開動画とリールをMP4で、HDがあればHDで保存。友達のストーリーもMostSaverボタンで保存できます。完全無料、登録も不要です。"
@@ -208,7 +208,7 @@
       "cardBlurb": "公開ストーリーを消える前に",
       "metaTitle": "TikTokストーリーを保存 | MostSaver",
       "metaDescription": "公開アカウントのTikTokストーリーを、24時間で消える前に保存。リンクを貼って動画や写真をダウンロード。無料、匿名で使えます。",
-      "h1": "TikTokストーリーを保存",
+      "h1": "TikTok ストーリーを保存",
       "lead": "公開アカウントのTikTokストーリーを、表示されているうちに動画または写真として保存できます。ストーリーの「シェア」ボタンのリンクを使います。",
       "steps": [
         "TikTokでストーリーを開き、「シェア」からリンクをコピーします。",
@@ -289,7 +289,7 @@
       "cardBlurb": "見られるストーリーを、友達のものも",
       "metaTitle": "Facebookストーリーを保存 | MostSaver",
       "metaDescription": "ページ、プロフィール、友達のFacebookストーリーをMostSaverボタンで保存。音声付きのHD動画や写真を、ログイン済みのブラウザからそのまま取り込めます。",
-      "h1": "Facebookストーリーを保存",
+      "h1": "Facebook ストーリーを保存",
       "lead": "あなたが見られるFacebookストーリーを、ページ、プロフィール、友達のものも、音声付きの動画や写真で保存。MostSaverボタンはログイン済みのブラウザで受け取ります。",
       "steps": [
         "MostSaverボタンをブックマークバーに置きます。スマホでは代わりにコードをブックマークとして保存します。",
@@ -413,7 +413,7 @@
       "cardBlurb": "見られるストーリーを、非公開アカウントでも",
       "metaTitle": "Instagramストーリーを保存 | MostSaver",
       "metaDescription": "フォロー中の非公開アカウントも含め、Instagramストーリーを動画や写真で保存。MostSaverボタンはあなたのセッションで動き、パスワードは見ません。",
-      "h1": "Instagramストーリーを保存",
+      "h1": "Instagram ストーリーを保存",
       "lead": "あなたが見られるInstagramストーリーを、非公開アカウントや親しい友達限定のものも、動画や写真でMostSaverボタンから保存。ボタンはログイン済みのブラウザで読み取ります。",
       "steps": [
         "MostSaverボタンをブックマークに保存します。ブックマークバーにドラッグするか、スマホではコードをブックマークにコピーします。",

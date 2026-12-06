@@ -188,6 +188,30 @@
     text-wrap: balance;
     color: var(--on-surface);
   }
+  /* Japanese puts no spaces between words, so a heading could break inside
+     one (「Instagramスト / ーリーを保存」). Where the browser finds phrases
+     (auto-phrase, from lang="ja"), headings and other short display text
+     (a tool card, the landing's tagline) break between them instead;
+     elsewhere none of this applies, and running text keeps its usual breaks.
+     A phrase wider than its line still breaks inside, but never before ー or
+     a small kana, and without widening its box (sizing counts a phrase as one
+     word). */
+  @supports (word-break: auto-phrase) {
+    :where(h1, h2, h3, .t-display, .t-h2, .t-h3, .card, #home-h + .t-lead):lang(ja) {
+      word-break: auto-phrase;
+      line-break: strict;
+      overflow-wrap: anywhere;
+    }
+    /* a card's blurb splits evenly, not after a lone prefix (「非 / 公開」) */
+    .card:lang(ja) {
+      text-wrap: balance;
+    }
+    /* The liquid-type statement is so large that its phrases never fit a
+       line; its usual, balanced breaks read better there. */
+    .mo-lt__type:lang(ja) {
+      word-break: normal;
+    }
+  }
   p {
     text-wrap: pretty;
   }
