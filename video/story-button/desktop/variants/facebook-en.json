@@ -31,5 +31,6 @@
   "accentTo": "#0A4FD6",
   "glowA": "#6FA8FF",
   "glowB": "#0866FF",
-  "glowC": "#C7DCFF"
+  "glowC": "#C7DCFF",
+  "lang": "en"
 }

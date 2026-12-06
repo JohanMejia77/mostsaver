@@ -18,7 +18,8 @@ SOURCE:  the steps are the panel's own phone hint and FAQ: "copia el código,
          escritorio en el menú del navegador".
 LOOK:    as the desktop version (site ground and glows, ink, the network's
          accent only on badges, the MostSaver button, Descargar, the selected
-         checkbox and the keyboard's Ir key; Plus Jakarta Sans 80/50 px). The
+         checkbox and the keyboard's Ir key; Plus Jakarta Sans 80/50 px;
+         Japanese in Noto Sans JP at 72/46 px, broken between phrases). The
          phone: body #121019, radius 120, 16 px bezel, screen radius 104,
          status bar 9:41 with a pill camera; a generic mobile browser: address
          field #f1eff6 radius 48 with ⋮ beside it, white menu radius 28, dark

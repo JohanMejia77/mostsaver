@@ -34,6 +34,14 @@ describe("storyVideos", () => {
     expect(storyVideos("instagram-story", "es").phone.src).toBe("/videos/story-button/instagram-es-phone.mp4");
   });
 
+  test("el japonés tiene los suyos en las tres herramientas", () => {
+    expect(storyVideos("instagram-story", "ja").phone.src).toBe("/videos/story-button/instagram-ja-phone.mp4");
+    expect(storyVideos("facebook-story", "ja").desktop.src).toBe("/videos/story-button/facebook-ja-desktop.mp4");
+    expect(storyVideos("instagram-profile", "ja").phone.poster).toBe(
+      "/videos/story-button/instagram-profile-ja-phone.webp",
+    );
+  });
+
   test("las fotos de perfil tienen los suyos, distintos de los de las historias de Instagram", () => {
     expect(storyVideos("instagram-profile", "es").phone.src).toBe(
       "/videos/story-button/instagram-profile-es-phone.mp4",

@@ -76,3 +76,25 @@ says): `variants/instagram-profile-*.json`, `kind: profile`.
   at 786 px in Spanish and was cut by up to 17 px in nine languages, whose
   intros took five lines (de, it, ja, pl, pt, ru, uk, nl and el). Their intros
   are now four lines long, so every video is whole on the first screen.
+
+## Japanese (2026-12-05)
+
+The computer videos in Japanese, as in the phone version (see its review for
+the words, the font and what `check` says): `variants/*-ja.json`, `lang: ja`.
+
+- Titles are 72 px in Japanese, so the 720 px column holds about ten
+  characters a line. Step 3 reads 「ブックマークのMostSaverを押す」 (two even
+  lines, and the bar is labelled ブックマーク); the profile hook drops この
+  (「この / プロフィール写真を / 保存したい？」 took three lines).
+- The story card is narrow: "public.account" with 「2時間」 ran past it, so the
+  Japanese account is "user.name".
+- 「コードをコピーしました」 is wider than the button: in Japanese it is 580 px
+  wide, and the cursor's click still lands on it.
+- Spanish did not change: 10 frames of the defaults are pixel-identical to the
+  ones from before (PSNR ∞).
+- Rendered the three (1920 x 1080, 900 frames, 30.0 s) and looked at their
+  frames; web copies 519 KB (Instagram), 526 KB (Facebook) and
+  547 KB (profile picture), posters 14 to 16 KB.
+- On the page (1280 x 800, dev server, /ja/instagram/story-downloader and
+  /ja/facebook/story-downloader): the Japanese computer video is the one
+  shown, at the same place (453 x 255, top 459 px), and it starts by itself.

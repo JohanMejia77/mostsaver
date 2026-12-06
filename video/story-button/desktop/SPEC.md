@@ -15,7 +15,9 @@ LOOK:    the site's own hero. Ground: linear #f8f7ff -> #ebe8fc with the
          (135deg from/via/to), only on the step badges, the MostSaver button
          and bookmark, and Descargar. Plus Jakarta Sans (the site's file):
          titles 500 / 80 px / -0.028em / 1.08; lines 400 / 50 px / 1.3,
-         balanced. Product UI on white cards, radius 52-56 (cards), 44
+         balanced. Japanese (lang ja): kana and kanji in Noto Sans JP, titles
+         72 px / 0 / 1.24 with palt, lines 46 px / 1.4, broken between
+         phrases (auto-phrase). Product UI on white cards, radius 52-56 (cards), 44
          (window), pills fully round; card shadow 0 24px 60px -28px
          rgb(74 58 128/.35), window 0 48px 120px -48px rgb(74 58 128/.45).
 LAYOUT:  words in a column at x 110-830, centred vertically, badge above the

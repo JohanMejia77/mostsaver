@@ -12,9 +12,9 @@ import type { ButtonTool } from "./story-button";
  * every other language shows the English ones, the site's default language.
  */
 export const STORY_VIDEO_LOCALES: Record<ButtonTool, readonly Locale[]> = {
-  "instagram-story": ["es", "en"],
-  "instagram-profile": ["es", "en"],
-  "facebook-story": ["es", "en"],
+  "instagram-story": ["es", "en", "ja"],
+  "instagram-profile": ["es", "en", "ja"],
+  "facebook-story": ["es", "en", "ja"],
 };
 
 /** What each tool's files are called, before their language. */

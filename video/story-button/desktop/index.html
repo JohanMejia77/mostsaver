@@ -7,7 +7,9 @@
   video and language: each render takes its words, colours and icon from a
   variants/<video>-<lang>.json file (see ../README.md). `kind` says what the
   button reads: a story (Instagram and Facebook), or an Instagram profile's
-  picture. SPEC.md has the shots and their timings.
+  picture. SPEC.md has the shots and their timings. `lang` is the words'
+  language: Japanese (ja) is drawn with Noto Sans JP and set by its own rules
+  (see the end of the styles).
 -->
 <html
   lang="es"
@@ -42,6 +44,7 @@
     {"id":"profileName","type":"string","label":"Profile name (kind: profile)","default":"Luna"},
     {"id":"networkIcon","type":"string","label":"Network icon","default":"assets/icons/instagram.svg"},
     {"id":"kind","type":"enum","label":"What the button reads","options":[{"value":"story","label":"A story"},{"value":"profile","label":"A profile picture"}],"default":"story"},
+    {"id":"lang","type":"string","label":"Language of the words (BCP 47)","default":"es"},
     {"id":"accentFrom","type":"color","label":"Accent from","default":"#C13584"},
     {"id":"accentVia","type":"color","label":"Accent via","default":"#833AB4"},
     {"id":"accentTo","type":"color","label":"Accent to","default":"#405DE6"},
@@ -73,6 +76,16 @@
           U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
           U+2C60-2C7F, U+A720-A7FF;
       }
+      /* Japanese, which the site's face lacks: a subset of Noto Sans JP (../japanese-font.ts
+         makes it), variable 400-700. Its range is Japanese only, so the Latin words of every
+         language stay in Plus Jakarta Sans. */
+      @font-face {
+        font-family: "Noto Sans JP";
+        font-style: normal;
+        font-weight: 400 700;
+        src: url("assets/fonts/noto-sans-jp.woff2") format("woff2");
+        unicode-range: U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF00-FFEF;
+      }
 
       :root {
         --ink: #1b1831;
@@ -83,7 +96,7 @@
         --surface-container: #f0ebff;
         --picture: #14121f;
         --card-shadow: 0 24px 60px -28px rgb(74 58 128 / 0.35);
-        --font: "Plus Jakarta Sans", system-ui, sans-serif;
+        --font: "Plus Jakarta Sans", "Noto Sans JP", system-ui, sans-serif;
       }
       * {
         margin: 0;
@@ -738,6 +751,27 @@
         grid-area: 1 / 1;
         margin-top: 26px;
       }
+
+      /* ------------------------------------------------ Japanese (lang ja) */
+      /* Lines break between phrases, never inside a word. Kana and kanji fill their em more
+         than Latin letters do, so the words run a size smaller and their lines sit looser. */
+      :lang(ja) #root {
+        word-break: auto-phrase;
+      }
+      :lang(ja) .tgroup .title {
+        font-size: 72px;
+        line-height: 1.24;
+        letter-spacing: 0;
+        font-feature-settings: "palt";
+      }
+      :lang(ja) .tgroup .sub {
+        font-size: 46px;
+        line-height: 1.4;
+      }
+      /* "コードをコピーしました" fits its button. */
+      :lang(ja) #ms-copy {
+        width: 580px;
+      }
     </style>
   </head>
   <body>
@@ -987,6 +1021,8 @@
     <script>
       const tl = gsap.timeline({ paused: true });
       const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      // The words' language: it picks the Japanese rules and Japanese line breaking.
+      if (vars.lang) document.documentElement.lang = vars.lang;
       // What the button reads: a story as it plays or, on a profile, the account's picture.
       const profile = vars.kind === "profile";
       const subject = profile ? "#profile" : "#story";

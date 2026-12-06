@@ -92,3 +92,38 @@ ones, in Spanish and in English (`variants/instagram-profile-*.json`,
 - On the page (375 x 667, dev server): the video's top is 350-471 px down the
   page in the 30 languages, 410 in Spanish, so always on the first screen. It
   plays by itself, muted, and the desktop one is not downloaded.
+
+## Japanese (2026-12-05)
+
+The owner asked for the videos in Japanese. `variants/*-ja.json` (three
+videos) carry the site's own Japanese (ja.json: 「コードをコピー」,
+「コードをコピーしました」, 「Instagramへのログインが必要です」,
+「ダウンロードの準備完了」, 「ダウンロード」, 「動画」/「写真」, and each tool's
+title as the bookmark's old name) and the phone flow of its Japanese phone hint.
+The browser speaks Chrome's Japanese: 新しいタブ, ブックマーク, 履歴, PC 版サイト,
+ブックマークを追加しました · 編集, ブックマークの編集, 貼り付け, 開く; the
+keyboard's extra key is ー, as on a Japanese romaji keyboard.
+
+- Type: Plus Jakarta Sans has no Japanese, so kana and kanji come from a
+  subset of Noto Sans JP (`assets/fonts/noto-sans-jp.woff2`, 110 KB, made by
+  `../japanese-font.ts`), whose range is Japanese only. A new variable,
+  `lang` (default `es`), sets the page's language; with `ja`, `:lang(ja)`
+  rules break lines between phrases (`word-break: auto-phrase`), set titles
+  at 72 px / 1.24 with `palt` and lines at 46 px / 1.4, bring the panel's
+  heading to 42 px (one line) and widen the copy button to 580 px for
+  「コードをコピーしました」.
+- The story's account is "user.name": "public.account" pushed 「2時間」 out of
+  the computer version's story card. The profile video closes on
+  「Instagram上の最大サイズで」, the tool's claim, with no size promised.
+- Spanish did not change: 13 frames of the defaults are pixel-identical to
+  the ones from before (PSNR ∞), and the font face never covers Latin.
+- `check`: exit 0 and no errors on the three (copies with the variant's values
+  as defaults). Beyond the Spanish findings, `line_unread` flags the snackbar
+  and the 貼り付け bubble: browser feedback with the same timing in every
+  language, not lines to read.
+- Rendered the three (1080 x 1920, 900 frames, 30.0 s) and looked at their
+  frames; web copies 810 KB (Instagram), 844 KB (Facebook) and 828 KB
+  (profile picture), posters 21 to 25 KB.
+- On the page (375 x 812, dev server, /ja/instagram/story-downloader): the
+  Japanese phone video is the one shown, at the same place (top 397 px), and
+  it starts by itself.
