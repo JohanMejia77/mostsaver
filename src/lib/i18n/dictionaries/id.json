@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Terakhir diperbarui: 2 Desember 2026",
+    "updated": "Terakhir diperbarui: 9 Desember 2026",
     "contact": "Kontak: {email}",
     "terms": {
       "title": "Ketentuan penggunaan",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Kebijakan privasi",
       "metaTitle": "Kebijakan privasi | MostSaver",
-      "metaDescription": "Cara MostSaver menangani datamu: tanpa akun, tanpa cookie pelacak atau analitik, dan tanpa menyimpan tautan yang kamu tempel atau file yang kamu unduh.",
+      "metaDescription": "Cara MostSaver menangani datamu: tanpa akun atau cookie pelacak, statistik penggunaan di server kami sendiri, dan tanpa menyimpan tautan yang kamu tempel.",
       "sections": [
         {
           "title": "Yang tidak kami kumpulkan",
-          "body": "Tidak ada akun, cookie pelacak, analitik, atau iklan. Kami tidak pernah meminta kredensial media sosialmu."
+          "body": "Tidak ada akun, cookie pelacak, atau iklan. Kami tidak pernah meminta kredensial media sosialmu."
         },
         {
           "title": "Tautan yang kamu tempel",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Data teknis",
-          "body": "Untuk melindungi layanan dari penyalahgunaan, alamat IP-mu disimpan di memori selama satu menit untuk menghitung permintaan. Alamat itu tidak disimpan atau dibagikan."
+          "body": "Untuk melindungi layanan dari penyalahgunaan, alamat IP-mu disimpan di memori selama satu menit untuk menghitung permintaan. Statistik penggunaan juga membacanya, seperti dijelaskan di bawah. Alamat itu tidak disimpan atau dibagikan."
+        },
+        {
+          "title": "Statistik penggunaan",
+          "body": "Untuk mengetahui berapa banyak orang yang memakai situs ini dan alat mana yang perlu diperbaiki, kami menghitung kunjungan dengan Umami, program statistik yang berjalan di server kami sendiri: tidak ada perusahaan lain yang menerima data ini. Untuk setiap halaman yang kamu buka, Umami mencatat tanggal dan jam, halaman mana itu (tanpa bagian lain dari alamatnya), situs yang membawamu ke sini (hanya domainnya), browsermu dan bahasanya, sistemmu, jenis perangkatmu dan ukuran layarnya, serta perkiraan lokasimu (negara, wilayah, dan kota). Saat kamu memakai sebuah alat, Umami mencatat alat yang mana, apakah berhasil (dan jika tidak, apa sebabnya), serta jenis file yang kamu unduh, tidak pernah tautan atau filenya. Alamat IP-mu dipakai saat itu juga untuk menentukan lokasimu dan membedakan pengunjung satu dengan yang lain, dan tidak disimpan: Umami hanya menyimpan kode yang dihitung dari alamat itu dan dari browsermu, yang berubah setiap bulan. Tidak ada cookie yang dipakai dan tidak ada apa pun yang disimpan di perangkatmu. Hanya kami yang melihat statistik ini, dan kami menyimpannya untuk membandingkan bagaimana penggunaan situs berubah dari waktu ke waktu."
+        },
+        {
+          "title": "Laporan error",
+          "body": "Saat ada yang gagal di server kami atau di halaman, sebuah laporan dikirim ke Sentry, layanan yang kami pakai untuk menemukan dan memperbaiki error. Laporan itu menyebutkan apa yang gagal dan di bagian mana kode kami, halaman yang sedang kamu buka dan bahasanya, serta browser dan sistem yang dilaporkan browsermu. Laporan tidak pernah memuat tautan yang kamu tempel, apa yang dibaca tombol MostSaver, alamat IP-mu, atau cookie. Browsermu tidak menghubungi Sentry: halaman mengirim laporan ke server kami, yang memeriksanya lalu meneruskannya. Sentry menghapus laporan paling lambat setelah 90 hari."
         },
         {
           "title": "Perubahan",

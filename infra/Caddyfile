@@ -31,3 +31,14 @@
 		respond 404
 	}
 }
+
+# Usage statistics: Umami's dashboard (README.md, "Estadísticas"). Without
+# STATS_DOMAIN it stays on a port inside this container that is not published.
+{$STATS_DOMAIN} {
+	encode zstd gzip
+	# Page views and tool uses reach Umami only from the web, on the internal
+	# network: nobody can add, or script, visits from outside.
+	@collect path /api/send /api/batch /script.js /p/* /q/*
+	respond @collect 404
+	reverse_proxy umami:3000
+}

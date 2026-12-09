@@ -29,7 +29,17 @@ ARG NEXT_PUBLIC_LEGAL_EMAIL
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
     NEXT_PUBLIC_LEGAL_EMAIL=${NEXT_PUBLIC_LEGAL_EMAIL} \
     NEXT_TELEMETRY_DISABLED=1
-RUN bun run build
+# Error reports (infra/README.md, "Errores"): the build's name, and the Sentry
+# project its source maps go to. Sentry's token is a secret mounted for this
+# step only, never written to a layer; without it nothing is uploaded and the
+# browser gets no source maps either (scripts/upload-source-maps.ts).
+ARG SENTRY_RELEASE
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
+RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN \
+    export SENTRY_RELEASE="${SENTRY_RELEASE:-mostsaver@$(date -u +%Y%m%d.%H%M)}" && \
+    bun run build && \
+    bun scripts/upload-source-maps.ts
 
 FROM node:24-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS run
 WORKDIR /app

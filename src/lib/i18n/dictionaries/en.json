@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Last updated: December 2, 2026",
+    "updated": "Last updated: December 9, 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Terms of use",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Privacy policy",
       "metaTitle": "Privacy policy | MostSaver",
-      "metaDescription": "How MostSaver handles your data: no accounts, no tracking cookies or analytics, and no storage of the links you paste or the files you download.",
+      "metaDescription": "How MostSaver handles your data: no accounts or tracking cookies, usage statistics on our own server, and no storage of links you paste or files you download.",
       "sections": [
         {
           "title": "What we don't collect",
-          "body": "There are no accounts, tracking cookies, analytics or ads. We never ask for your social media credentials."
+          "body": "There are no accounts, tracking cookies or ads. We never ask for your social media credentials."
         },
         {
           "title": "The links you paste",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Technical data",
-          "body": "To protect the service from abuse, your IP address is kept in memory for one minute to count requests. It is not stored or shared."
+          "body": "To protect the service from abuse, your IP address is kept in memory for one minute to count requests. The usage statistics also read it, as explained below. It is not stored or shared."
+        },
+        {
+          "title": "Usage statistics",
+          "body": "To know how many people use the site and which tools to improve, we count visits with Umami, a statistics program that runs on our own server: no other company receives this data. For each page you open, it records the date and time, which page it is (nothing else from its address), the website that brought you here (only its domain), your browser and its language, your system, your type of device and its screen size, and your approximate location (country, region and city). When you use a tool, it records which one, whether it worked (and if not, why) and the type of file you download, never the link or the file. Your IP address is used at that moment to find your location and to tell visitors apart, and it is not stored: Umami keeps only a code calculated from it and from your browser, which changes every month. No cookies are used and nothing is saved on your device. Only we see these statistics, and we keep them to compare how use of the site changes over time."
+        },
+        {
+          "title": "Error reports",
+          "body": "When something fails on our server or in the page, a report goes to Sentry, the service we use to find and fix errors. It says what failed and where in our code, the page you were on and its language, and the browser and system your browser reports. It never includes the links you paste, what the MostSaver button reads, your IP address or cookies. Your browser does not contact Sentry: the page sends the report to our server, which checks it and passes it on. Sentry deletes reports after 90 days at most."
         },
         {
           "title": "Changes",

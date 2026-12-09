@@ -32,6 +32,16 @@ perfil de Instagram (desde el 2026-12-02), en 30 idiomas, móvil primero.
   red. Nunca se guarda ni se registra un enlace pegado.
 - Componentes de servidor por defecto. Islas de cliente: el descargador y el
   campo de la landing. Sin scripts de terceros.
+- Los errores van a Sentry con `src/lib/monitoring`, sin su SDK: el navegador
+  solo habla con `/api/monitoring`, y un aviso nunca lleva enlaces, lo que lee
+  el botón, IP ni cookies. Lo que se añada a un aviso va en palabras fijas, y la
+  política de privacidad dice qué sale (`infra/README.md`, "Errores").
+- Las estadísticas van a Umami, en el propio servidor, con `src/lib/stats` y
+  sin su script: el navegador solo habla con `/api/stats`, que comprueba cada
+  campo. Se cuentan la ruta (nunca el fragmento ni la consulta), el dominio
+  de origen y eventos con valores fijos; nunca enlaces, lo que lee el botón
+  ni cookies. Un dato nuevo entra antes en la política de privacidad, en los
+  30 idiomas (`infra/README.md`, "Estadísticas").
 - Animación solo con CSS y respetando `prefers-reduced-motion`. Sin modo oscuro.
 - Contraste AA, objetivos táctiles de 44 px o más, y campo y botón principal
   visibles sin desplazarse en 375 × 667.

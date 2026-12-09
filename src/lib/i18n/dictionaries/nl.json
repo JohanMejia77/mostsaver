@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Laatst bijgewerkt: 2 december 2026",
+    "updated": "Laatst bijgewerkt: 9 december 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Gebruiksvoorwaarden",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Privacybeleid",
       "metaTitle": "Privacybeleid | MostSaver",
-      "metaDescription": "Hoe MostSaver met je gegevens omgaat: geen accounts, geen trackingcookies of statistieken en geen opslag van links die je plakt of bestanden die je downloadt.",
+      "metaDescription": "Hoe MostSaver met je gegevens omgaat: geen accounts of trackingcookies, gebruiksstatistieken op onze eigen server en geen opslag van links die je plakt.",
       "sections": [
         {
           "title": "Wat we niet verzamelen",
-          "body": "Er zijn geen accounts, trackingcookies, statistieken of advertenties. We vragen nooit om je inloggegevens van sociale media."
+          "body": "Er zijn geen accounts, trackingcookies of advertenties. We vragen nooit om je inloggegevens van sociale media."
         },
         {
           "title": "De links die je plakt",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Technische gegevens",
-          "body": "Om de dienst tegen misbruik te beschermen, blijft je IP-adres één minuut in het geheugen om verzoeken te tellen. Het wordt niet opgeslagen of gedeeld."
+          "body": "Om de dienst tegen misbruik te beschermen, blijft je IP-adres één minuut in het geheugen om verzoeken te tellen. Ook de gebruiksstatistieken lezen het, zoals hieronder uitgelegd. Het wordt niet opgeslagen of gedeeld."
+        },
+        {
+          "title": "Gebruiksstatistieken",
+          "body": "Om te weten hoeveel mensen de site gebruiken en welke tools we moeten verbeteren, tellen we bezoeken met Umami, een statistiekprogramma dat op onze eigen server draait: geen ander bedrijf krijgt deze gegevens. Van elke pagina die je opent, legt het de datum en tijd vast, welke pagina het is (niets anders uit het adres), de website waar je vandaan kwam (alleen het domein), je browser en de taal ervan, je systeem, je soort apparaat en de schermgrootte ervan, en je globale locatie (land, regio en stad). Als je een tool gebruikt, legt het vast welke, of die werkte (en zo niet, waarom) en welk soort bestand je downloadt, nooit de link of het bestand. Je IP-adres wordt op dat moment gebruikt om je locatie te bepalen en bezoekers van elkaar te onderscheiden, en het wordt niet opgeslagen: Umami bewaart alleen een code die uit je IP-adres en je browser wordt berekend en die elke maand verandert. Er worden geen cookies gebruikt en er wordt niets op je apparaat opgeslagen. Alleen wij zien deze statistieken, en we bewaren ze om te vergelijken hoe het gebruik van de site in de loop van de tijd verandert."
+        },
+        {
+          "title": "Foutrapporten",
+          "body": "Als er iets misgaat op onze server of op de pagina, gaat er een rapport naar Sentry, de dienst die we gebruiken om fouten te vinden en op te lossen. Het vermeldt wat er misging en waar in onze code, op welke pagina en in welke taal je was, en welke browser en welk systeem je browser opgeeft. Het bevat nooit de links die je plakt, wat de MostSaver-knop leest, je IP-adres of cookies. Je browser neemt geen contact op met Sentry: de pagina stuurt het rapport naar onze server, die het controleert en doorstuurt. Sentry wist de rapporten na hooguit 90 dagen."
         },
         {
           "title": "Wijzigingen",

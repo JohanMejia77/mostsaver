@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Sist oppdatert: 2. desember 2026",
+    "updated": "Sist oppdatert: 9. desember 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Bruksvilkår",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Personvernerklæring",
       "metaTitle": "Personvernerklæring | MostSaver",
-      "metaDescription": "Slik håndterer MostSaver dataene dine: ingen kontoer, ingen sporingskapsler eller analyse, og ingen lagring av lenker du limer inn eller filer du laster ned.",
+      "metaDescription": "Slik håndterer MostSaver dataene dine: ingen kontoer eller sporingskapsler, bruksstatistikk på vår egen server og ingen lagring av lenker du limer inn.",
       "sections": [
         {
           "title": "Det vi ikke samler inn",
-          "body": "Det finnes ingen kontoer, sporingskapsler, analyse eller annonser. Vi ber aldri om påloggingsinformasjonen din til sosiale medier."
+          "body": "Det finnes ingen kontoer, sporingskapsler eller annonser. Vi ber aldri om påloggingsinformasjonen din til sosiale medier."
         },
         {
           "title": "Lenkene du limer inn",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Tekniske data",
-          "body": "For å beskytte tjenesten mot misbruk holdes IP-adressen din i minnet i ett minutt for å telle forespørsler. Den lagres ikke og deles ikke."
+          "body": "For å beskytte tjenesten mot misbruk holdes IP-adressen din i minnet i ett minutt for å telle forespørsler. Bruksstatistikken leser den også, som forklart nedenfor. Den lagres ikke og deles ikke."
+        },
+        {
+          "title": "Bruksstatistikk",
+          "body": "For å vite hvor mange som bruker nettstedet og hvilke verktøy vi bør forbedre, teller vi besøk med Umami, et statistikkprogram som kjører på vår egen server: ingen andre selskaper får disse dataene. For hver side du åpner, registrerer det dato og klokkeslett, hvilken side det er (ikke noe annet fra adressen), nettstedet du kom fra (bare domenet), nettleseren din og språket i den, systemet ditt, typen enhet og skjermstørrelsen dens, og omtrentlig posisjon (land, region og by). Når du bruker et verktøy, registrerer det hvilket, om det virket (og hvis ikke, hvorfor) og hvilken type fil du laster ned, aldri lenken eller filen. IP-adressen din brukes i øyeblikket til å finne posisjonen din og skille besøkende fra hverandre, og den lagres ikke: Umami beholder bare en kode som regnes ut fra den og nettleseren din, og som endres hver måned. Ingen informasjonskapsler brukes, og ingenting lagres på enheten din. Bare vi ser denne statistikken, og vi tar vare på den for å sammenligne hvordan bruken av nettstedet endrer seg over tid."
+        },
+        {
+          "title": "Feilrapporter",
+          "body": "Når noe feiler på serveren vår eller på siden, sendes en rapport til Sentry, tjenesten vi bruker for å finne og rette feil. Den sier hva som feilet og hvor i koden vår, hvilken side du var på og på hvilket språk, og hvilken nettleser og hvilket system nettleseren din oppgir. Den inneholder aldri lenkene du limer inn, det MostSaver-knappen leser, IP-adressen din eller informasjonskapsler. Nettleseren din kontakter ikke Sentry: siden sender rapporten til serveren vår, som sjekker den og sender den videre. Sentry sletter rapportene etter høyst 90 dager."
         },
         {
           "title": "Endringer",

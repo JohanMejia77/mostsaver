@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Ultima actualizare: 2 decembrie 2026",
+    "updated": "Ultima actualizare: 9 decembrie 2026",
     "contact": "Contact: {email}",
     "terms": {
       "title": "Termeni de utilizare",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Politica de confidențialitate",
       "metaTitle": "Politica de confidențialitate | MostSaver",
-      "metaDescription": "Cum tratează MostSaver datele tale: fără conturi, fără cookie-uri de urmărire sau statistici și fără stocarea linkurilor lipite sau a fișierelor descărcate.",
+      "metaDescription": "Cum tratează MostSaver datele tale: fără conturi sau cookie-uri de urmărire, statistici de utilizare pe serverul nostru și fără stocarea linkurilor lipite.",
       "sections": [
         {
           "title": "Ce nu colectăm",
-          "body": "Nu există conturi, cookie-uri de urmărire, statistici sau reclame. Nu îți cerem niciodată datele de conectare la rețelele sociale."
+          "body": "Nu există conturi, cookie-uri de urmărire sau reclame. Nu îți cerem niciodată datele de conectare la rețelele sociale."
         },
         {
           "title": "Linkurile pe care le lipești",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Date tehnice",
-          "body": "Ca să protejăm serviciul de abuz, adresa ta IP e ținută în memorie un minut pentru a număra cererile. Nu e stocată și nici partajată."
+          "body": "Ca să protejăm serviciul de abuz, adresa ta IP e ținută în memorie un minut pentru a număra cererile. O citesc și statisticile de utilizare, cum explicăm mai jos. Nu e stocată și nici partajată."
+        },
+        {
+          "title": "Statistici de utilizare",
+          "body": "Ca să știm câți oameni folosesc site-ul și ce instrumente să îmbunătățim, numărăm vizitele cu Umami, un program de statistici care rulează pe propriul nostru server: nicio altă companie nu primește aceste date. Pentru fiecare pagină pe care o deschizi, înregistrează data și ora, ce pagină este (nimic altceva din adresa ei), site-ul de pe care vii (doar domeniul lui), browserul tău și limba lui, sistemul, tipul dispozitivului și dimensiunea ecranului lui, plus locația ta aproximativă (țara, regiunea și orașul). Când folosești un instrument, înregistrează care, dacă a funcționat (și dacă nu, de ce) și tipul fișierului pe care îl descarci, niciodată linkul sau fișierul. Adresa ta IP e folosită în acel moment ca să-ți afle locația și să deosebească vizitatorii între ei, și nu e stocată: Umami păstrează doar un cod calculat din ea și din browserul tău, care se schimbă în fiecare lună. Nu se folosesc cookie-uri și nu se salvează nimic pe dispozitivul tău. Doar noi vedem aceste statistici și le păstrăm ca să comparăm cum se schimbă folosirea site-ului în timp."
+        },
+        {
+          "title": "Rapoarte de erori",
+          "body": "Când ceva eșuează pe serverul nostru sau în pagină, un raport ajunge la Sentry, serviciul pe care îl folosim ca să găsim și să reparăm erorile. Spune ce a eșuat și unde în codul nostru, pe ce pagină și în ce limbă erai, plus browserul și sistemul pe care le declară browserul tău. Nu include niciodată linkurile pe care le lipești, ce citește butonul MostSaver, adresa ta IP sau cookie-uri. Browserul tău nu contactează Sentry: pagina trimite raportul serverului nostru, care îl verifică și îl transmite mai departe. Sentry șterge rapoartele după cel mult 90 de zile."
         },
         {
           "title": "Modificări",

@@ -1,5 +1,6 @@
 import { getEngines } from "@/lib/engines";
-import { rateLimitKey } from "@/lib/resolve/client-key";
+import { reportEngineFailure } from "@/lib/monitoring/server";
+import { clientIp, rateLimitKey } from "@/lib/resolve/client-key";
 import { createRateLimiter } from "@/lib/resolve/rate-limit";
 import { readCappedText } from "@/lib/resolve/read-body";
 import {
@@ -10,15 +11,6 @@ import {
 const limiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
 const MAX_BODY_BYTES = 8 * 1024;
 const NO_STORE = { "Cache-Control": "no-store" };
-
-/** Caddy replaces X-Forwarded-For, so its first value is the real client. */
-function clientIp(headers: Headers): string {
-  return (
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
 
 async function readJson(request: Request): Promise<unknown> {
   const text = await readCappedText(request, MAX_BODY_BYTES);
@@ -41,7 +33,8 @@ export async function POST(request: Request) {
   }
 
   const { http, result } = await resolveRequest(await readJson(request), {
-    engines: getEngines(process.env),
+    // Why an engine gave no answer goes to the error reports, in fixed words.
+    engines: getEngines(process.env, { onFailure: reportEngineFailure }),
     disabledTools: parseDisabledTools(process.env.DISABLED_TOOLS),
   });
   return Response.json(result, { status: http, headers: NO_STORE });

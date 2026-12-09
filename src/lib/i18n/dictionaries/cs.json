@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Naposledy aktualizováno: 2. prosince 2026",
+    "updated": "Naposledy aktualizováno: 9. prosince 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Podmínky užívání",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Zásady ochrany soukromí",
       "metaTitle": "Zásady ochrany soukromí | MostSaver",
-      "metaDescription": "Jak MostSaver nakládá s vašimi daty: žádné účty, žádné sledovací cookies ani analytika a žádné ukládání vložených odkazů ani stažených souborů.",
+      "metaDescription": "Jak MostSaver nakládá s vašimi daty: žádné účty ani sledovací cookies, statistiky návštěvnosti na našem serveru a žádné ukládání vložených odkazů.",
       "sections": [
         {
           "title": "Co neshromažďujeme",
-          "body": "Nejsou tu účty, sledovací cookies, analytika ani reklamy. Nikdy nechceme vaše přihlašovací údaje k sociálním sítím."
+          "body": "Nejsou tu účty, sledovací cookies ani reklamy. Nikdy nechceme vaše přihlašovací údaje k sociálním sítím."
         },
         {
           "title": "Odkazy, které vkládáte",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Technické údaje",
-          "body": "Kvůli ochraně služby před zneužitím se vaše IP adresa drží jednu minutu v paměti, aby se počítaly požadavky. Neukládá se ani nesdílí."
+          "body": "Kvůli ochraně služby před zneužitím se vaše IP adresa drží jednu minutu v paměti, aby se počítaly požadavky. Čtou ji také statistiky návštěvnosti, jak vysvětlujeme níže. Neukládá se ani nesdílí."
+        },
+        {
+          "title": "Statistiky návštěvnosti",
+          "body": "Abychom věděli, kolik lidí web používá a které nástroje vylepšit, počítáme návštěvy pomocí Umami, statistického programu, který běží na našem vlastním serveru: žádná jiná firma tato data nedostává. U každé stránky, kterou otevřete, zaznamená datum a čas, o jakou stránku jde (nic dalšího z její adresy), web, který vás sem přivedl (jen jeho doménu), váš prohlížeč a jeho jazyk, systém, typ zařízení a velikost jeho obrazovky a vaši přibližnou polohu (zemi, region a město). Když použijete nástroj, zaznamená, který, zda fungoval (a pokud ne, proč) a jaký typ souboru stahujete, nikdy odkaz ani soubor. Vaše IP adresa se v tu chvíli použije k určení polohy a k rozlišení návštěvníků a neukládá se: Umami si ponechá jen kód vypočtený z ní a z vašeho prohlížeče, který se každý měsíc mění. Nepoužívají se žádné cookies a do vašeho zařízení se nic neukládá. Tyto statistiky vidíme jen my a uchováváme je, abychom mohli porovnávat, jak se používání webu v čase mění."
+        },
+        {
+          "title": "Hlášení chyb",
+          "body": "Když něco selže na našem serveru nebo na stránce, odejde hlášení do Sentry, služby, kterou používáme k hledání a opravě chyb. Obsahuje, co selhalo a kde v našem kódu, na jaké stránce a v jakém jazyce jste byli a jaký prohlížeč a systém hlásí váš prohlížeč. Nikdy v něm nejsou odkazy, které vkládáte, to, co čte tlačítko MostSaver, vaše IP adresa ani cookies. Váš prohlížeč Sentry nekontaktuje: stránka pošle hlášení našemu serveru, který ho zkontroluje a předá dál. Sentry hlášení maže nejpozději po 90 dnech."
         },
         {
           "title": "Změny",

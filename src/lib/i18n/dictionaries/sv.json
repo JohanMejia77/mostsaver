@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Senast uppdaterad: 2 december 2026",
+    "updated": "Senast uppdaterad: 9 december 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Användarvillkor",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Integritetspolicy",
       "metaTitle": "Integritetspolicy | MostSaver",
-      "metaDescription": "Så hanterar MostSaver dina uppgifter: inga konton, inga spårningscookies eller analyser, och ingen lagring av länkar du klistrar in eller filer du laddar ner.",
+      "metaDescription": "Så hanterar MostSaver dina uppgifter: inga konton eller spårningscookies, användningsstatistik på vår egen server och ingen lagring av länkar du klistrar in.",
       "sections": [
         {
           "title": "Det vi inte samlar in",
-          "body": "Det finns inga konton, spårningscookies, analyser eller annonser. Vi ber aldrig om dina inloggningsuppgifter till sociala medier."
+          "body": "Det finns inga konton, spårningscookies eller annonser. Vi ber aldrig om dina inloggningsuppgifter till sociala medier."
         },
         {
           "title": "Länkarna du klistrar in",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Tekniska uppgifter",
-          "body": "För att skydda tjänsten mot missbruk hålls din IP-adress i minnet i en minut för att räkna förfrågningar. Den lagras inte och delas inte."
+          "body": "För att skydda tjänsten mot missbruk hålls din IP-adress i minnet i en minut för att räkna förfrågningar. Användningsstatistiken läser den också, som förklaras nedan. Den lagras inte och delas inte."
+        },
+        {
+          "title": "Användningsstatistik",
+          "body": "För att veta hur många som använder webbplatsen och vilka verktyg vi ska förbättra räknar vi besök med Umami, ett statistikprogram som körs på vår egen server: inget annat företag får de här uppgifterna. För varje sida du öppnar registrerar det datum och tid, vilken sida det är (inget annat ur adressen), webbplatsen du kom från (bara dess domän), din webbläsare och dess språk, ditt system, din typ av enhet och dess skärmstorlek samt din ungefärliga plats (land, region och stad). När du använder ett verktyg registrerar det vilket, om det fungerade (och om inte, varför) och vilken typ av fil du laddar ner, aldrig länken eller filen. Din IP-adress används i det ögonblicket för att hitta din plats och skilja besökare åt, och den lagras inte: Umami sparar bara en kod som beräknas från den och din webbläsare och som ändras varje månad. Inga cookies används och inget sparas på din enhet. Bara vi ser den här statistiken, och vi sparar den för att jämföra hur användningen av webbplatsen förändras över tid."
+        },
+        {
+          "title": "Felrapporter",
+          "body": "När något går fel på vår server eller på sidan skickas en rapport till Sentry, tjänsten vi använder för att hitta och rätta fel. Den säger vad som gick fel och var i vår kod, vilken sida du var på och på vilket språk, och vilken webbläsare och vilket system din webbläsare uppger. Den innehåller aldrig länkarna du klistrar in, det MostSaver-knappen läser, din IP-adress eller cookies. Din webbläsare kontaktar inte Sentry: sidan skickar rapporten till vår server, som kontrollerar den och skickar den vidare. Sentry raderar rapporterna efter högst 90 dagar."
         },
         {
           "title": "Ändringar",

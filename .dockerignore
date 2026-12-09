@@ -16,6 +16,7 @@ blob-report
 infra
 services
 scripts
+!scripts/upload-source-maps.ts
 docs
 e2e
 playwright.config.ts

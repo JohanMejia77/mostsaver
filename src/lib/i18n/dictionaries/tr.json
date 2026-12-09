@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Son güncelleme: 2 Aralık 2026",
+    "updated": "Son güncelleme: 9 Aralık 2026",
     "contact": "İletişim: {email}",
     "terms": {
       "title": "Kullanım koşulları",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Gizlilik politikası",
       "metaTitle": "Gizlilik politikası | MostSaver",
-      "metaDescription": "MostSaver verilerini nasıl ele alır: hesap yok, izleme çerezi veya analiz yok; yapıştırdığın bağlantılar ve indirdiğin dosyalar saklanmaz.",
+      "metaDescription": "MostSaver verilerini nasıl ele alır: hesap ve izleme çerezi yok, kullanım istatistikleri kendi sunucumuzda; yapıştırdığın bağlantılar saklanmaz.",
       "sections": [
         {
           "title": "Toplamadıklarımız",
-          "body": "Hesap, izleme çerezi, analiz ya da reklam yok. Sosyal medya giriş bilgilerini asla istemeyiz."
+          "body": "Hesap, izleme çerezi ya da reklam yok. Sosyal medya giriş bilgilerini asla istemeyiz."
         },
         {
           "title": "Yapıştırdığın bağlantılar",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Teknik veriler",
-          "body": "Hizmeti kötüye kullanıma karşı korumak için IP adresin istekleri saymak üzere bir dakika bellekte tutulur. Depolanmaz ve paylaşılmaz."
+          "body": "Hizmeti kötüye kullanıma karşı korumak için IP adresin istekleri saymak üzere bir dakika bellekte tutulur. Aşağıda anlatıldığı gibi kullanım istatistikleri de onu okur. Depolanmaz ve paylaşılmaz."
+        },
+        {
+          "title": "Kullanım istatistikleri",
+          "body": "Siteyi kaç kişinin kullandığını ve hangi araçları geliştirmemiz gerektiğini bilmek için ziyaretleri, kendi sunucumuzda çalışan bir istatistik programı olan Umami ile sayıyoruz: bu verileri başka hiçbir şirket almaz. Açtığın her sayfa için tarih ve saati, hangi sayfa olduğunu (adresin geri kalanı olmadan), seni buraya getiren siteyi (yalnızca alan adını), tarayıcını ve dil ayarını, sistemini, cihazının türü ile ekran boyutunu ve yaklaşık konumunu (ülke, bölge ve şehir) kaydeder. Bir aracı kullandığında hangisi olduğunu, çalışıp çalışmadığını (çalışmadıysa nedenini) ve indirdiğin dosyanın türünü kaydeder; bağlantıyı ya da dosyayı asla kaydetmez. IP adresin o anda konumunu bulmak ve ziyaretçileri birbirinden ayırt etmek için kullanılır ve saklanmaz: Umami yalnızca IP adresinden ve tarayıcından hesaplanan, her ay değişen bir kod tutar. Çerez kullanılmaz ve cihazına hiçbir şey kaydedilmez. Bu istatistikleri yalnızca biz görürüz ve sitenin kullanımının zamanla nasıl değiştiğini karşılaştırmak için saklarız."
+        },
+        {
+          "title": "Hata raporları",
+          "body": "Sunucumuzda ya da sayfada bir şey ters gittiğinde, hataları bulup düzeltmek için kullandığımız hizmet olan Sentry'ye bir rapor gönderilir. Raporda neyin başarısız olduğu ve bunun kodumuzun neresinde olduğu, hangi sayfada ve hangi dilde olduğun, ayrıca tarayıcının bildirdiği tarayıcı ve sistem yer alır. Raporda yapıştırdığın bağlantılar, MostSaver düğmesinin okuduğu içerik, IP adresin ya da çerezler asla bulunmaz. Tarayıcın Sentry'ye bağlanmaz: sayfa raporu sunucumuza gönderir, sunucumuz da onu kontrol edip iletir. Sentry raporları en geç 90 gün sonra siler."
         },
         {
           "title": "Değişiklikler",

@@ -52,3 +52,31 @@ export type ResolveResult =
 export interface MediaEngine {
   resolve(input: { url: URL; tool: Tool }): Promise<ResolveResult>;
 }
+
+/**
+ * Why an engine gave no answer about the post (`engine_down` or
+ * `rate_limited`), in fixed words for the error reports
+ * (src/lib/monitoring/server.ts): never the link.
+ */
+export type EngineFailure = {
+  reason:
+    /** The site has no address or key for the engine. */
+    | "not_configured"
+    /** The request failed: the engine is down or restarting. */
+    | "unreachable"
+    /** No answer in time. */
+    | "timeout"
+    /** An answer that is not JSON, such as a proxy's 502 page. */
+    | "bad_response"
+    /** JSON the adapter does not know. */
+    | "unexpected_answer"
+    /** The engine could not get the post from the network (Cobalt's `error.api.fetch.fail`…). */
+    | "engine_error"
+    /** The engine, or the network, is turning requests away. */
+    | "rate_limited";
+  /** The engine's own error code, in Cobalt's vocabulary, for `engine_error` and `rate_limited`. */
+  code?: string;
+  /** The HTTP status of an answer that is not JSON. */
+  status?: number;
+  tool: ToolId;
+};

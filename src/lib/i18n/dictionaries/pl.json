@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Ostatnia aktualizacja: 2 grudnia 2026",
+    "updated": "Ostatnia aktualizacja: 9 grudnia 2026",
     "contact": "Kontakt: {email}",
     "terms": {
       "title": "Warunki korzystania",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Polityka prywatności",
       "metaTitle": "Polityka prywatności | MostSaver",
-      "metaDescription": "Jak MostSaver traktuje twoje dane: bez kont, bez śledzących ciasteczek i analityki, bez przechowywania wklejanych linków ani pobieranych plików.",
+      "metaDescription": "Jak MostSaver traktuje twoje dane: bez kont i śledzących ciasteczek, statystyki użycia na naszym własnym serwerze, bez przechowywania wklejanych linków.",
       "sections": [
         {
           "title": "Czego nie zbieramy",
-          "body": "Nie ma kont, śledzących ciasteczek, analityki ani reklam. Nigdy nie prosimy o dane logowania do mediów społecznościowych."
+          "body": "Nie ma kont, śledzących ciasteczek ani reklam. Nigdy nie prosimy o dane logowania do mediów społecznościowych."
         },
         {
           "title": "Linki, które wklejasz",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Dane techniczne",
-          "body": "Aby chronić usługę przed nadużyciami, twój adres IP jest trzymany w pamięci przez minutę, by liczyć żądania. Nie jest przechowywany ani udostępniany."
+          "body": "Aby chronić usługę przed nadużyciami, twój adres IP jest trzymany w pamięci przez minutę, by liczyć żądania. Odczytują go też statystyki użycia, jak wyjaśniamy niżej. Nie jest przechowywany ani udostępniany."
+        },
+        {
+          "title": "Statystyki użycia",
+          "body": "Aby wiedzieć, ile osób korzysta ze strony i które narzędzia ulepszyć, liczymy wizyty za pomocą Umami, programu do statystyk działającego na naszym własnym serwerze: żadna inna firma nie dostaje tych danych. Dla każdej otwartej strony zapisuje datę i godzinę, jaka to strona (nic więcej z jej adresu), witrynę, która cię tu skierowała (tylko jej domenę), twoją przeglądarkę i jej język, system, rodzaj urządzenia i rozmiar jego ekranu oraz przybliżoną lokalizację (kraj, region i miasto). Gdy używasz narzędzia, zapisuje, którego, czy zadziałało (a jeśli nie, to dlaczego) i rodzaj pobieranego pliku, nigdy link ani plik. Twój adres IP jest używany w tej chwili, by ustalić lokalizację i odróżnić od siebie odwiedzających, i nie jest przechowywany: Umami zachowuje tylko kod obliczony z niego i z twojej przeglądarki, który zmienia się co miesiąc. Nie używamy plików cookie i nic nie jest zapisywane na twoim urządzeniu. Tylko my widzimy te statystyki i przechowujemy je, by porównywać, jak z czasem zmienia się korzystanie ze strony."
+        },
+        {
+          "title": "Zgłoszenia błędów",
+          "body": "Gdy coś zawiedzie na naszym serwerze lub na stronie, zgłoszenie trafia do Sentry, usługi, której używamy do znajdowania i naprawiania błędów. Zawiera informację, co zawiodło i gdzie w naszym kodzie, jaka strona była otwarta i w jakim języku oraz jaką przeglądarkę i system podaje twoja przeglądarka. Nigdy nie zawiera linków, które wklejasz, tego, co odczytuje przycisk MostSaver, twojego adresu IP ani plików cookie. Twoja przeglądarka nie łączy się z Sentry: strona wysyła zgłoszenie do naszego serwera, który je sprawdza i przekazuje dalej. Sentry usuwa zgłoszenia najpóźniej po 90 dniach."
         },
         {
           "title": "Zmiany",

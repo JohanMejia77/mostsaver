@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 
+// Error reports (src/lib/monitoring) point at the source, not at minified
+// code: with Sentry's token (a BuildKit secret in the Dockerfile) the build
+// writes source maps and gives every script a debug ID, and
+// scripts/upload-source-maps.ts uploads them and deletes the browser's.
+// Without the token the build is the same as ever.
+const uploadsSourceMaps = Boolean(process.env.SENTRY_AUTH_TOKEN);
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  productionBrowserSourceMaps: uploadsSourceMaps,
   // The site has no next/image. Without this, anyone could make the server load
   // sharp and libvips (memory it never gives back) through /_next/image, for
   // example with a share card's URL.
@@ -31,8 +39,11 @@ const nextConfig: NextConfig = {
   // during prerendering (Cache Components forbids it).
   env: {
     BUILD_YEAR: String(new Date().getFullYear()),
+    // The build's name in error reports, set by the Dockerfile.
+    ...(process.env.SENTRY_RELEASE ? { SENTRY_RELEASE: process.env.SENTRY_RELEASE } : {}),
   },
   turbopack: {
+    debugIds: uploadsSourceMaps,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

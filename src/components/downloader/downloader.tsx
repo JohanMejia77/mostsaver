@@ -12,8 +12,11 @@ import {
 } from "react";
 import { rememberPendingUrl, takePendingUrl } from "@/lib/downloader/pending";
 import { PrepareError, prepareVideo } from "@/lib/downloader/prepare";
-import { isStale, initialState, reducer } from "@/lib/downloader/reducer";
+import { type DownloaderState, isStale, initialState, reducer } from "@/lib/downloader/reducer";
 import { requestResolve } from "@/lib/downloader/request";
+import { reportProblem } from "@/lib/monitoring/client";
+import { trackEvent } from "@/lib/stats/client";
+import type { DownloadFile } from "@/lib/stats/hit";
 import type { ResolveResult } from "@/lib/engines/types";
 import { formatMessage } from "@/lib/i18n/format";
 import type { Dictionary } from "@/lib/i18n/types";
@@ -64,6 +67,13 @@ function hrefFor(result: ResolveResult, target: DownloadTarget): string | undefi
   if (target.kind === "single") return result.status === "single" ? result.file.url : undefined;
   if (result.status !== "picker") return undefined;
   return target.kind === "audio" ? result.audio?.url : result.items[target.index]?.url;
+}
+
+/** What a download link gives, as the usage statistics name it. */
+function downloadFile(state: DownloaderState, target: DownloadTarget): DownloadFile | undefined {
+  if (target.kind === "audio") return "audio";
+  if (target.kind === "single") return state.phase === "single" ? state.file.type : undefined;
+  return state.phase === "picker" ? state.items[target.index]?.type : undefined;
 }
 
 const subscribeNever = () => () => {};
@@ -173,8 +183,11 @@ export function Downloader({
     setButtonError(null);
     dispatch({ type: "submit", url });
     try {
-      dispatch({ type: "resolved", result: await requestResolve(url, toolId), at: Date.now() });
+      const result = await requestResolve(url, toolId);
+      trackEvent({ name: "resolve", data: { tool: toolId, result: result.status === "error" ? result.code : "ok" } });
+      dispatch({ type: "resolved", result, at: Date.now() });
     } catch {
+      trackEvent({ name: "resolve", data: { tool: toolId, result: "failed" } });
       dispatch({ type: "failed" });
     } finally {
       busy.current = false;
@@ -210,9 +223,13 @@ export function Downloader({
       if (!handOver) return;
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
       setPendingStory(null);
+      trackEvent({ name: "button", data: { tool, result: handOver.status === "error" ? handOver.error : "ok" } });
       if (handOver.status === "error") {
         dispatch({ type: "reset" });
         setButtonError(handOver.error);
+        // The button failed on the network's page, or handed over what the
+        // page refused: both mean Instagram or Facebook changed something.
+        if (handOver.error === "failed") reportProblem("story_button", tool, handOver.invalid ? "invalid" : "failed");
         return;
       }
       const url = handOverPageUrl(handOver);
@@ -262,6 +279,8 @@ export function Downloader({
       event.preventDefault();
       return;
     }
+    const file = downloadFile(state, target);
+    if (file) trackEvent({ name: "download", data: { tool: toolId, file } });
     if (!isStale(state, Date.now())) return;
     event.preventDefault();
     void refresh().then((fresh) => {
@@ -272,6 +291,7 @@ export function Downloader({
 
   async function onDownloadSelected() {
     if (state.phase !== "picker" || state.selected.length === 0 || refreshing.current) return;
+    trackEvent({ name: "download", data: { tool: toolId, file: "selection" } });
     const indexes = state.selected;
     let items = state.items;
     if (isStale(state, Date.now())) {
@@ -313,11 +333,14 @@ export function Downloader({
       });
       if (run.signal.aborted) return;
       startDownload(href);
+      trackEvent({ name: "download", data: { tool: toolId, file: "slideshow" } });
       setVideo({ phase: "started" });
     } catch (failure) {
       if (run.signal.aborted) return;
       const reason = failure instanceof PrepareError ? failure.reason : "failed";
       setVideo({ phase: "failed", reason, progress: reached });
+      // The media service could not make it (not a busy one, nor a dropped connection).
+      if (failure instanceof PrepareError && failure.reason === "failed") reportProblem("video_prepare", toolId, "failed");
     } finally {
       if (videoRun.current === run) videoRun.current = null;
     }

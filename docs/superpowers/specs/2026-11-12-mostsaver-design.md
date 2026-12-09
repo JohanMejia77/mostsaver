@@ -32,7 +32,10 @@ inglés.
 
 **No-objetivos de esta versión**
 
-- Publicidad, analítica, cuentas de usuario, historial de descargas.
+- Publicidad, ~~analítica,~~ cuentas de usuario, historial de descargas.
+  Cambiado por el dueño el 2026-12-09: las visitas y el uso de las
+  herramientas se cuentan con Umami en el propio servidor, sin script de
+  terceros ni cookies (`infra/README.md`, "Estadísticas").
 - Modo oscuro (`DESIGN.md` solo define el claro). **(mi decisión)**
 - ~~Unir fotos y audio de TikTok en un MP4. Se entregan por separado.~~
   Cambiado por el dueño el 2026-11-20: el video es la descarga por defecto
@@ -87,8 +90,11 @@ Reglas:
 - **Apagado sin redesplegar** **(mi decisión)**: la variable de entorno
   `DISABLED_TOOLS` (lista de herramientas) hace que `/api/resolve` responda
   `tool_disabled` y la página muestre "temporalmente no disponible". La URL
-  sigue viva, sin 404. No hay monitorización automática en esta versión: el
-  dueño ejecuta `bun run check:tools` cuando quiera comprobar el estado.
+  sigue viva, sin 404. ~~No hay monitorización automática en esta versión.~~
+  Desde el 2026-12-09, por decisión del dueño, los fallos del servidor, de los
+  motores, del servicio `ytdlp` y de las páginas se avisan en Sentry en la nube,
+  sin su SDK y sin datos del visitante (`infra/README.md`, "Errores"). El dueño
+  ejecuta `bun run check:tools` cuando quiera comprobar el estado.
 - "Solo contenido público" es una regla del producto. ~~No se pide al
   visitante que inicie sesión, nunca.~~ Desde el 2026-11-24 (Instagram) y el
   2026-11-29 (Facebook), por decisión del dueño, las historias de esas dos

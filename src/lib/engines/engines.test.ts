@@ -3,7 +3,7 @@ import { getTool } from "@/lib/tools/registry";
 import { createCobaltEngine } from "./cobalt";
 import { getEngines } from "./index";
 import { createMockEngine } from "./mock";
-import type { ResolveErrorCode } from "./types";
+import type { EngineFailure, ResolveErrorCode } from "./types";
 
 const tool = getTool("tiktok-video");
 const url = new URL("https://www.tiktok.com/@u/video/1");
@@ -202,6 +202,71 @@ describe("cobalt engine", () => {
     }).resolve({ url, tool });
     expect(result).toEqual({ status: "error", code: "engine_down" });
     expect(Date.now() - started).toBeLessThan(1000);
+  });
+});
+
+describe("por qué un motor no da respuesta (avisos de error)", () => {
+  async function failureOf(respond: Parameters<typeof fakeFetch>[0], timeoutMs = 50) {
+    const failures: EngineFailure[] = [];
+    const result = await createCobaltEngine({
+      apiUrl: "http://cobalt:9000/",
+      apiKey: "k",
+      fetch: fakeFetch(respond),
+      timeoutMs,
+      onFailure: (failure) => failures.push(failure),
+    }).resolve({ url, tool });
+    return { result, failures };
+  }
+
+  test("caído, lento, una respuesta que no es JSON o un JSON desconocido", async () => {
+    const refused = await failureOf(() => {
+      throw new TypeError("connect ECONNREFUSED");
+    });
+    expect(refused.failures).toEqual([{ reason: "unreachable", tool: "tiktok-video" }]);
+    const html = await failureOf(() => new Response("<html>Bad gateway</html>", { status: 502 }));
+    expect(html.failures).toEqual([{ reason: "bad_response", status: 502, tool: "tiktok-video" }]);
+    expect((await failureOf(() => json({ status: "local-processing" }))).failures).toEqual([
+      { reason: "unexpected_answer", tool: "tiktok-video" },
+    ]);
+    expect((await failureOf(() => json({ status: "tunnel" }))).failures).toEqual([{ reason: "unexpected_answer", tool: "tiktok-video" }]);
+    expect((await failureOf(() => json("ok"))).failures).toEqual([{ reason: "unexpected_answer", tool: "tiktok-video" }]);
+    const slow = await failureOf(() => new Promise<Response>(() => {}), 10);
+    expect(slow).toEqual({ result: { status: "error", code: "engine_down" }, failures: [{ reason: "timeout", tool: "tiktok-video" }] });
+  });
+
+  test("el código del motor cuando no pudo leer la publicación o lo limitan", async () => {
+    const error = (code: unknown) => () => json({ status: "error", error: { code } }, 400);
+    expect((await failureOf(error("error.api.fetch.fail"))).failures).toEqual([
+      { reason: "engine_error", code: "error.api.fetch.fail", tool: "tiktok-video" },
+    ]);
+    expect((await failureOf(error("error.api.fetch.rate"))).failures).toEqual([
+      { reason: "rate_limited", code: "error.api.fetch.rate", tool: "tiktok-video" },
+    ]);
+    // Never words of the answer outside Cobalt's vocabulary.
+    expect((await failureOf(error("error.api.<b>https://x.com</b>"))).failures[0].code).toBe("unknown");
+    expect((await failureOf(error(42))).failures).toEqual([{ reason: "engine_error", code: "unknown", tool: "tiktok-video" }]);
+  });
+
+  test("nada cuando la publicación no está o el enlace no vale, ni cuando todo va bien", async () => {
+    for (const code of ["error.api.content.post.private", "error.api.fetch.empty", "error.api.link.unsupported"]) {
+      expect((await failureOf(() => json({ status: "error", error: { code } }, 400))).failures, code).toEqual([]);
+    }
+    expect((await failureOf(() => json({ status: "picker", picker: [] }))).failures).toEqual([]);
+    expect((await failureOf(() => json({ status: "tunnel", url: "https://m/t", filename: "a.mp4" }))).failures).toEqual([]);
+  });
+
+  test("getEngines dice qué motor falló, también si le falta configuración", async () => {
+    const heard: [string, EngineFailure][] = [];
+    const engines = getEngines({}, { onFailure: (engine, failure) => heard.push([engine, failure]) });
+    await engines.cobalt.resolve({ url, tool });
+    await engines.ytdlp.resolve({ url, tool });
+    expect(heard).toEqual([
+      ["cobalt", { reason: "not_configured", tool: "tiktok-video" }],
+      ["ytdlp", { reason: "not_configured", tool: "tiktok-video" }],
+    ]);
+    const mock = getEngines({ MEDIA_ENGINE: "mock" }, { onFailure: (engine, failure) => heard.push([engine, failure]) });
+    await mock.cobalt.resolve({ url: new URL("https://www.tiktok.com/@down/video/1"), tool });
+    expect(heard).toHaveLength(2);
   });
 });
 

@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Päivitetty viimeksi: 2. joulukuuta 2026",
+    "updated": "Päivitetty viimeksi: 9. joulukuuta 2026",
     "contact": "Yhteystiedot: {email}",
     "terms": {
       "title": "Käyttöehdot",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Tietosuojakäytäntö",
       "metaTitle": "Tietosuojakäytäntö | MostSaver",
-      "metaDescription": "Miten MostSaver käsittelee tietojasi: ei tilejä, ei seurantaevästeitä tai analytiikkaa, eikä liittämiesi linkkien tai lataamiesi tiedostojen tallennusta.",
+      "metaDescription": "Miten MostSaver käsittelee tietojasi: ei tilejä eikä seurantaevästeitä, käyttötilastot omalla palvelimellamme eikä liittämiesi linkkien tallennusta.",
       "sections": [
         {
           "title": "Mitä emme kerää",
-          "body": "Tilejä, seurantaevästeitä, analytiikkaa tai mainoksia ei ole. Emme koskaan pyydä somepalvelujesi kirjautumistietoja."
+          "body": "Tilejä, seurantaevästeitä tai mainoksia ei ole. Emme koskaan pyydä somepalvelujesi kirjautumistietoja."
         },
         {
           "title": "Liittämäsi linkit",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Tekniset tiedot",
-          "body": "Väärinkäytösten estämiseksi IP-osoitteesi pidetään muistissa minuutin ajan pyyntöjen laskemista varten. Sitä ei tallenneta eikä jaeta."
+          "body": "Väärinkäytösten estämiseksi IP-osoitteesi pidetään muistissa minuutin ajan pyyntöjen laskemista varten. Myös käyttötilastot lukevat sen, kuten alla kerrotaan. Sitä ei tallenneta eikä jaeta."
+        },
+        {
+          "title": "Käyttötilastot",
+          "body": "Jotta tietäisimme, kuinka moni käyttää sivustoa ja mitä työkaluja kannattaa parantaa, laskemme käynnit Umamilla, tilasto-ohjelmalla, joka toimii omalla palvelimellamme: mikään muu yritys ei saa näitä tietoja. Jokaisesta avaamastasi sivusta se kirjaa päivämäärän ja kellonajan, mikä sivu on kyseessä (ei mitään muuta sen osoitteesta), sivuston, jolta tulit (vain sen verkkotunnuksen), selaimesi ja sen kielen, järjestelmäsi, laitteesi tyypin ja sen näytön koon sekä likimääräisen sijaintisi (maa, alue ja kaupunki). Kun käytät työkalua, se kirjaa, mitä työkalua, toimiko se (ja jos ei, miksi) ja lataamasi tiedoston tyypin, ei koskaan linkkiä eikä tiedostoa. IP-osoitettasi käytetään sillä hetkellä sijaintisi selvittämiseen ja kävijöiden erottamiseen toisistaan, eikä sitä tallenneta: Umami säilyttää vain siitä ja selaimestasi lasketun koodin, joka vaihtuu joka kuukausi. Evästeitä ei käytetä eikä laitteellesi tallenneta mitään. Vain me näemme nämä tilastot, ja säilytämme ne verrataksemme, miten sivuston käyttö muuttuu ajan myötä."
+        },
+        {
+          "title": "Virheraportit",
+          "body": "Kun jokin epäonnistuu palvelimellamme tai sivulla, raportti lähtee Sentryyn, palveluun, jolla löydämme ja korjaamme virheitä. Siinä kerrotaan, mikä epäonnistui ja missä koodissamme, millä sivulla ja millä kielellä olit sekä selain ja järjestelmä, jotka selaimesi ilmoittaa. Siinä ei ole koskaan liittämiäsi linkkejä, sitä mitä MostSaver-painike lukee, IP-osoitettasi eikä evästeitä. Selaimesi ei ota yhteyttä Sentryyn: sivu lähettää raportin palvelimellemme, joka tarkistaa sen ja välittää sen eteenpäin. Sentry poistaa raportit viimeistään 90 päivän kuluttua."
         },
         {
           "title": "Muutokset",

@@ -26,3 +26,12 @@ export function rateLimitKey(ip: string): string {
   if (!groups) return value;
   return `${groups.slice(0, 4).join(":")}::/64`;
 }
+
+/** The visitor's address: Caddy replaces X-Forwarded-For, so its first value is the real client. */
+export function clientIp(headers: Headers): string {
+  return (
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    headers.get("x-real-ip") ||
+    "unknown"
+  );
+}

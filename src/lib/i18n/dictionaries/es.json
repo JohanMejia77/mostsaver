@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Última actualización: 2 de diciembre de 2026",
+    "updated": "Última actualización: 9 de diciembre de 2026",
     "contact": "Contacto: {email}",
     "terms": {
       "title": "Términos de uso",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Política de privacidad",
       "metaTitle": "Política de privacidad | MostSaver",
-      "metaDescription": "Cómo trata MostSaver tus datos: sin cuentas, sin cookies de seguimiento ni analítica, y sin guardar los enlaces que pegas ni los archivos que descargas.",
+      "metaDescription": "Cómo trata MostSaver tus datos: sin cuentas ni cookies de seguimiento, estadísticas de uso en nuestro propio servidor y sin guardar los enlaces que pegas.",
       "sections": [
         {
           "title": "Lo que no recogemos",
-          "body": "No hay cuentas, cookies de seguimiento, analítica ni publicidad. Nunca te pedimos las credenciales de tus redes sociales."
+          "body": "No hay cuentas, cookies de seguimiento ni publicidad. Nunca te pedimos las credenciales de tus redes sociales."
         },
         {
           "title": "Los enlaces que pegas",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Datos técnicos",
-          "body": "Para proteger el servicio de abusos, tu dirección IP se mantiene en memoria durante un minuto para contar peticiones. No se guarda ni se comparte."
+          "body": "Para proteger el servicio de abusos, tu dirección IP se mantiene en memoria durante un minuto para contar peticiones. Las estadísticas de uso también la leen, como se explica más abajo. No se guarda ni se comparte."
+        },
+        {
+          "title": "Estadísticas de uso",
+          "body": "Para saber cuántas personas usan el sitio y qué herramientas mejorar, contamos las visitas con Umami, un programa de estadísticas que funciona en nuestro propio servidor: ninguna otra empresa recibe estos datos. De cada página que abres registra la fecha y la hora, qué página es (sin nada más de su dirección), el sitio web que te trajo (solo su dominio), tu navegador y su idioma, tu sistema, tu tipo de dispositivo y el tamaño de su pantalla, y tu ubicación aproximada (país, región y ciudad). Cuando usas una herramienta, registra cuál, si funcionó (y si no, por qué) y qué tipo de archivo descargas, nunca el enlace ni el archivo. Tu dirección IP se usa en ese momento para saber tu ubicación y distinguir a unos visitantes de otros, y no se guarda: Umami conserva solo un código calculado a partir de ella y de tu navegador, que cambia cada mes. No se usan cookies ni se guarda nada en tu dispositivo. Solo nosotros vemos estas estadísticas, y las conservamos para comparar cómo cambia el uso del sitio con el tiempo."
+        },
+        {
+          "title": "Informes de errores",
+          "body": "Cuando algo falla en nuestro servidor o en la página, se envía un informe a Sentry, el servicio que usamos para encontrar y corregir errores. Dice qué falló y en qué parte de nuestro código, en qué página estabas y en qué idioma, y el navegador y el sistema que indica tu navegador. Nunca incluye los enlaces que pegas, lo que lee el botón MostSaver, tu dirección IP ni cookies. Tu navegador no se comunica con Sentry: la página envía el informe a nuestro servidor, que lo revisa y lo reenvía. Sentry borra los informes a los 90 días como mucho."
         },
         {
           "title": "Cambios",

@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Kemas kini terakhir: 2 Disember 2026",
+    "updated": "Kemas kini terakhir: 9 Disember 2026",
     "contact": "Hubungi: {email}",
     "terms": {
       "title": "Terma penggunaan",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Dasar privasi",
       "metaTitle": "Dasar privasi | MostSaver",
-      "metaDescription": "Cara MostSaver mengendalikan data anda: tiada akaun, tiada kuki penjejak atau analitik, dan tiada penyimpanan pautan yang ditampal atau fail yang dimuat turun.",
+      "metaDescription": "Cara MostSaver mengendalikan data anda: tiada akaun atau kuki penjejak, statistik penggunaan di pelayan kami sendiri, dan tiada penyimpanan pautan anda.",
       "sections": [
         {
           "title": "Apa yang tidak kami kumpul",
-          "body": "Tiada akaun, kuki penjejak, analitik atau iklan. Kami tidak pernah meminta maklumat log masuk media sosial anda."
+          "body": "Tiada akaun, kuki penjejak atau iklan. Kami tidak pernah meminta maklumat log masuk media sosial anda."
         },
         {
           "title": "Pautan yang anda tampal",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Data teknikal",
-          "body": "Untuk melindungi perkhidmatan daripada penyalahgunaan, alamat IP anda disimpan dalam memori selama seminit untuk mengira permintaan. Ia tidak disimpan atau dikongsi."
+          "body": "Untuk melindungi perkhidmatan daripada penyalahgunaan, alamat IP anda disimpan dalam memori selama seminit untuk mengira permintaan. Statistik penggunaan juga membacanya, seperti yang diterangkan di bawah. Ia tidak disimpan atau dikongsi."
+        },
+        {
+          "title": "Statistik penggunaan",
+          "body": "Untuk mengetahui berapa ramai orang menggunakan laman ini dan alat mana yang perlu diperbaiki, kami mengira lawatan dengan Umami, program statistik yang berjalan di pelayan kami sendiri: tiada syarikat lain yang menerima data ini. Bagi setiap halaman yang anda buka, ia merekodkan tarikh dan masa, halaman mana itu (tanpa bahagian lain daripada alamatnya), laman web yang membawa anda ke sini (hanya domainnya), pelayar anda dan bahasanya, sistem anda, jenis peranti anda dan saiz skrinnya, serta anggaran lokasi anda (negara, wilayah dan bandar). Apabila anda menggunakan alat, ia merekodkan alat yang mana, sama ada ia berjaya (dan jika tidak, sebabnya) serta jenis fail yang anda muat turun, tidak sekali-kali pautan atau fail itu. Alamat IP anda digunakan pada ketika itu untuk mencari lokasi anda dan membezakan pelawat, dan ia tidak disimpan: Umami hanya menyimpan kod yang dikira daripadanya dan daripada pelayar anda, yang berubah setiap bulan. Tiada kuki digunakan dan tiada apa-apa disimpan pada peranti anda. Hanya kami yang melihat statistik ini, dan kami menyimpannya untuk membandingkan bagaimana penggunaan laman berubah dari semasa ke semasa."
+        },
+        {
+          "title": "Laporan ralat",
+          "body": "Apabila sesuatu gagal di pelayan kami atau di halaman, satu laporan dihantar ke Sentry, perkhidmatan yang kami gunakan untuk mencari dan membaiki ralat. Laporan itu menyatakan apa yang gagal dan di mana dalam kod kami, halaman yang anda buka dan bahasanya, serta pelayar dan sistem yang dilaporkan oleh pelayar anda. Ia tidak sekali-kali mengandungi pautan yang anda tampal, apa yang dibaca oleh butang MostSaver, alamat IP anda atau kuki. Pelayar anda tidak menghubungi Sentry: halaman menghantar laporan ke pelayan kami, yang menyemaknya lalu memajukannya. Sentry memadam laporan selewat-lewatnya selepas 90 hari."
         },
         {
           "title": "Perubahan",

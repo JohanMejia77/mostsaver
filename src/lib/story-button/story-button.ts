@@ -146,7 +146,16 @@ export type HandOver =
       /** Its profile picture, on Instagram's CDN, at the largest size Instagram gave. */
       picture: string;
     }
-  | { status: "error"; error: ButtonError };
+  | {
+      status: "error";
+      error: ButtonError;
+      /**
+       * The page refused what the button handed over (a link off Meta's file
+       * servers, an unknown version or error…), rather than the button
+       * failing on the network's page: the error reports tell them apart.
+       */
+      invalid?: true;
+    };
 
 /** Meta's file servers: scontent-….cdninstagram.com and scontent.….fna.fbcdn.net, Facebook's and Instagram's alike. */
 const CDN_DOMAINS = ["cdninstagram.com", "fbcdn.net"];
@@ -193,12 +202,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-const FAILED: HandOver = { status: "error", error: "failed" };
+const FAILED: HandOver = { status: "error", error: "failed", invalid: true };
 
-/** A known error of the tool, or `failed`. */
+/** A known error of the tool, or `failed` (refused) for one it does not know. */
 function buttonError(tool: ButtonTool, error: unknown): HandOver {
   const known = (BUTTON_ERRORS[tool] as readonly unknown[]).includes(error);
-  return { status: "error", error: known ? (error as ButtonError) : "failed" };
+  return known ? { status: "error", error: error as ButtonError } : FAILED;
 }
 
 function readStories(tool: ButtonTool, data: Record<string, unknown>): HandOver {

@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Cập nhật lần cuối: 2 tháng 12 năm 2026",
+    "updated": "Cập nhật lần cuối: 9 tháng 12 năm 2026",
     "contact": "Liên hệ: {email}",
     "terms": {
       "title": "Điều khoản sử dụng",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Chính sách quyền riêng tư",
       "metaTitle": "Chính sách quyền riêng tư | MostSaver",
-      "metaDescription": "Cách MostSaver xử lý dữ liệu của bạn: không tài khoản, không cookie theo dõi hay phân tích, và không lưu liên kết bạn dán hay tệp bạn tải xuống.",
+      "metaDescription": "Cách MostSaver xử lý dữ liệu của bạn: không tài khoản hay cookie theo dõi, thống kê sử dụng trên máy chủ riêng của chúng tôi, không lưu liên kết bạn dán.",
       "sections": [
         {
           "title": "Những gì chúng tôi không thu thập",
-          "body": "Không có tài khoản, cookie theo dõi, phân tích hay quảng cáo. Chúng tôi không bao giờ hỏi thông tin đăng nhập mạng xã hội của bạn."
+          "body": "Không có tài khoản, cookie theo dõi hay quảng cáo. Chúng tôi không bao giờ hỏi thông tin đăng nhập mạng xã hội của bạn."
         },
         {
           "title": "Liên kết bạn dán",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Dữ liệu kỹ thuật",
-          "body": "Để bảo vệ dịch vụ khỏi lạm dụng, địa chỉ IP của bạn được giữ trong bộ nhớ một phút để đếm số yêu cầu. Nó không được lưu trữ hay chia sẻ."
+          "body": "Để bảo vệ dịch vụ khỏi lạm dụng, địa chỉ IP của bạn được giữ trong bộ nhớ một phút để đếm số yêu cầu. Thống kê sử dụng cũng đọc địa chỉ này, như giải thích bên dưới. Nó không được lưu trữ hay chia sẻ."
+        },
+        {
+          "title": "Thống kê sử dụng",
+          "body": "Để biết có bao nhiêu người dùng trang và nên cải thiện công cụ nào, chúng tôi đếm lượt truy cập bằng Umami, một chương trình thống kê chạy trên máy chủ của chính chúng tôi: không công ty nào khác nhận được dữ liệu này. Với mỗi trang bạn mở, Umami ghi lại ngày giờ, đó là trang nào (không kèm phần nào khác của địa chỉ), trang web đã đưa bạn đến đây (chỉ tên miền), trình duyệt của bạn và ngôn ngữ của nó, hệ thống, loại thiết bị và kích thước màn hình, cùng vị trí gần đúng của bạn (quốc gia, vùng và thành phố). Khi bạn dùng một công cụ, Umami ghi lại đó là công cụ nào, có hoạt động không (nếu không thì vì sao) và loại tệp bạn tải xuống, không bao giờ ghi liên kết hay tệp. Địa chỉ IP của bạn được dùng ngay lúc đó để xác định vị trí và phân biệt các khách truy cập, rồi không được lưu lại: Umami chỉ giữ một mã được tính từ địa chỉ đó và trình duyệt của bạn, mã này thay đổi mỗi tháng. Không dùng cookie và không lưu gì trên thiết bị của bạn. Chỉ chúng tôi xem được các số liệu thống kê này, và chúng tôi giữ chúng để so sánh việc sử dụng trang thay đổi thế nào theo thời gian."
+        },
+        {
+          "title": "Báo cáo lỗi",
+          "body": "Khi có sự cố trên máy chủ của chúng tôi hoặc trên trang, một báo cáo được gửi đến Sentry, dịch vụ chúng tôi dùng để tìm và sửa lỗi. Báo cáo cho biết điều gì đã hỏng và ở đâu trong mã của chúng tôi, bạn đang ở trang nào và bằng ngôn ngữ nào, cùng trình duyệt và hệ thống mà trình duyệt của bạn khai báo. Báo cáo không bao giờ chứa các liên kết bạn dán, nội dung nút MostSaver đọc, địa chỉ IP của bạn hay cookie. Trình duyệt của bạn không liên lạc với Sentry: trang gửi báo cáo đến máy chủ của chúng tôi, máy chủ kiểm tra rồi chuyển tiếp. Sentry xóa báo cáo sau tối đa 90 ngày."
         },
         {
           "title": "Thay đổi",

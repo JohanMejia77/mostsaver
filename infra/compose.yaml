@@ -1,14 +1,22 @@
 # MostSaver on one server: Caddy (TLS) in front of the web and Cobalt.
 # Copy .env.example to .env and keys.example.json to keys.json first (README.md).
+# The usage statistics (Umami and its database) start only with
+# COMPOSE_PROFILES=stats in .env (README.md, "Estadísticas").
 #
 # Memory: every service has a hard cap (mem_limit) above what it was measured
 # to use under load, so none can starve the others on a small server; the
 # measurements and the knobs are in README.md, "Memoria".
 
+# Logs rotate (5 files of 20 MB per container) instead of growing until the
+# disk fills, as Docker's default does.
+x-logging: &logging
+  driver: local
+
 services:
   proxy:
     image: caddy:2
     restart: unless-stopped
+    logging: *logging
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
@@ -16,6 +24,10 @@ services:
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN}
       MEDIA_DOMAIN: ${MEDIA_DOMAIN}
+      # Umami's dashboard (README.md, "Estadísticas"). Set it only once Umami's
+      # admin password is changed: until then the dashboard stays on a port
+      # inside this container that nothing outside reaches.
+      STATS_DOMAIN: ${STATS_DOMAIN:-http://127.0.0.1:2020}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
@@ -38,7 +50,15 @@ services:
       args:
         NEXT_PUBLIC_SITE_URL: ${SITE_URL}
         NEXT_PUBLIC_LEGAL_EMAIL: ${LEGAL_EMAIL:-}
+        # Error reports (README.md, "Errores"): the build's name and where its
+        # source maps go. The token reaches only the build step, as a secret.
+        SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+        SENTRY_ORG: ${SENTRY_ORG:-}
+        SENTRY_PROJECT: ${SENTRY_PROJECT:-}
+      secrets:
+        - sentry_auth_token
     restart: unless-stopped
+    logging: *logging
     # tini as PID 1: Node stops at once on SIGTERM instead of after 10 s.
     init: true
     environment:
@@ -47,6 +67,13 @@ services:
       YTDLP_API_URL: http://ytdlp:9100/
       YTDLP_API_KEY: ${YTDLP_API_KEY}
       DISABLED_TOOLS: ${DISABLED_TOOLS:-}
+      # Where error reports go (README.md, "Errores"); empty sends none.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      # Usage statistics (README.md, "Estadísticas"): page views and tool uses
+      # go to Umami on the internal network; without a website id nothing is
+      # counted.
+      UMAMI_URL: http://umami:3000
+      UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
     # About 45 MB at rest and 125 MB with 96 requests at once (Node's memory
     # flags are in the Dockerfile).
     mem_limit: 256m
@@ -66,6 +93,7 @@ services:
     init: true
     read_only: true
     restart: unless-stopped
+    logging: *logging
     environment:
       # The public address of the tunnels: the media domain behind Caddy.
       API_URL: ${MEDIA_URL}
@@ -103,6 +131,7 @@ services:
     build:
       context: ../services/ytdlp
     restart: unless-stopped
+    logging: *logging
     # tini as PID 1: it reaps whatever a killed yt-dlp leaves behind, so the
     # process cap below never fills with zombies.
     init: true
@@ -129,6 +158,8 @@ services:
       PUBLIC_URL: ${MEDIA_URL}
       # Photo posts' videos made at once (each keeps a CPU busy); 0 turns them off.
       SLIDESHOW_RENDERS: ${SLIDESHOW_RENDERS:-2}
+      # Its failures go to Sentry with the web's (README.md, "Errores").
+      SENTRY_DSN: ${SENTRY_DSN:-}
     # bash's /dev/tcp: lighter than starting Bun for every check.
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9100 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ $$status == 'HTTP/1.1 200'* ]]"]
@@ -143,6 +174,7 @@ services:
     # 1.7.1 is the image `latest` pointed to; pinned so it never changes unannounced.
     image: ghcr.io/containrrr/watchtower:1.7.1
     restart: unless-stopped
+    logging: *logging
     command: --cleanup --scope cobalt --interval 900 --include-restarting
     environment:
       # Watchtower's client defaults to Docker API 1.25; Docker 25+ requires 1.40 or later.
@@ -152,6 +184,75 @@ services:
     # About 5 MB at rest.
     mem_limit: 64m
 
+  # Usage statistics (README.md, "Estadísticas"), only with
+  # COMPOSE_PROFILES=stats. The web sends page views and tool uses here on the
+  # internal network; Caddy keeps the collection endpoints from the world. The
+  # dashboard listens on the server's own loopback, for an SSH tunnel, and
+  # behind Caddy once STATS_DOMAIN is set.
+  umami:
+    # Pinned: Umami migrates its database when its version changes.
+    image: ghcr.io/umami-software/umami:3.5.1
+    profiles: [stats]
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:-}@umami-db:5432/umami
+      # Signs the dashboard's logins and keys the visitor codes, which change
+      # every month. Umami refuses to work without it.
+      APP_SECRET: ${UMAMI_APP_SECRET:-}
+      # Lets the dashboard's users turn on two-step logins.
+      TWO_FACTOR_ENCRYPTION_KEY: ${UMAMI_2FA_KEY:-}
+      # The dashboard sends no pixel to Umami's own servers.
+      DISABLE_TELEMETRY: 1
+    ports:
+      # Only on the server itself: the first login goes through an SSH tunnel.
+      - "127.0.0.1:${STATS_TUNNEL_PORT:-3001}:3000"
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    # About 110 MB at start and 180 MB once it has placed some visitors: it
+    # loads its 50 MB city database (MaxMind GeoLite2) into memory at the
+    # first lookup. 600 hits in 4 s stayed under 260 MB.
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/heartbeat"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+  umami-db:
+    image: postgres:18-alpine
+    profiles: [stats]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:-}
+    volumes:
+      # Postgres 18 keeps its data in a folder per major version under this one.
+      - umami-db-data:/var/lib/postgresql
+    # About 15 MB plus 20-30 MB of shared buffers; 50 MB in all with 600 hits
+    # in 4 s.
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "umami", "-d", "umami"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
 volumes:
   caddy-data:
   caddy-config:
+  umami-db-data:
+
+secrets:
+  # Sentry's token for uploading the web's source maps, from .env; read only
+  # while the web's image is built.
+  sentry_auth_token:
+    environment: SENTRY_AUTH_TOKEN

@@ -666,7 +666,7 @@
     }
   },
   "legal": {
-    "updated": "Utolsó frissítés: 2026. december 2.",
+    "updated": "Utolsó frissítés: 2026. december 9.",
     "contact": "Kapcsolat: {email}",
     "terms": {
       "title": "Felhasználási feltételek",
@@ -698,11 +698,11 @@
     "privacy": {
       "title": "Adatvédelmi irányelvek",
       "metaTitle": "Adatvédelmi irányelvek | MostSaver",
-      "metaDescription": "Hogyan kezeli a MostSaver az adataidat: nincs fiók, nincs követő süti vagy analitika, és nem tároljuk a beillesztett linkeket és a letöltött fájlokat.",
+      "metaDescription": "Hogyan kezeli a MostSaver az adataidat: nincs fiók és követő süti, használati statisztika a saját szerverünkön, a beillesztett linkeket nem tároljuk.",
       "sections": [
         {
           "title": "Amit nem gyűjtünk",
-          "body": "Nincsenek fiókok, követő sütik, analitika vagy hirdetések. Soha nem kérjük a közösségimédia-belépési adataidat."
+          "body": "Nincsenek fiókok, követő sütik vagy hirdetések. Soha nem kérjük a közösségimédia-belépési adataidat."
         },
         {
           "title": "A beillesztett linkek",
@@ -718,7 +718,15 @@
         },
         {
           "title": "Technikai adatok",
-          "body": "A visszaélések elleni védelem miatt az IP-címed egy percig a memóriában marad a kérések számlálásához. Nem tároljuk és nem osztjuk meg."
+          "body": "A visszaélések elleni védelem miatt az IP-címed egy percig a memóriában marad a kérések számlálásához. A használati statisztika is felhasználja, ahogy lent leírjuk. Nem tároljuk és nem osztjuk meg."
+        },
+        {
+          "title": "Használati statisztika",
+          "body": "Hogy tudjuk, hányan használják az oldalt, és mely eszközöket érdemes fejleszteni, a látogatásokat az Umamival számoljuk, egy statisztikai programmal, amely a saját szerverünkön fut: más cég nem kapja meg ezeket az adatokat. Minden megnyitott oldalnál rögzíti a dátumot és az időt, hogy melyik oldalról van szó (a címéből semmi mást), a webhelyet, ahonnan érkeztél (csak a domainjét), a böngésződet és annak nyelvét, a rendszeredet, a készüléked típusát és képernyőjének méretét, valamint a hozzávetőleges helyedet (ország, régió és város). Ha használsz egy eszközt, rögzíti, melyiket, hogy működött-e (és ha nem, miért), valamint hogy milyen típusú fájlt töltesz le, de soha nem a linket vagy a fájlt. Az IP-címedet ebben a pillanatban arra használja, hogy megállapítsa a helyedet és megkülönböztesse a látogatókat, és nem tárolja: az Umami csak egy belőle és a böngésződből kiszámított kódot őriz meg, amely minden hónapban változik. Nem használunk sütiket, és semmit nem mentünk a készülékedre. Ezeket a statisztikákat csak mi látjuk, és azért őrizzük meg őket, hogy összevethessük, hogyan változik az oldal használata az idő során."
+        },
+        {
+          "title": "Hibajelentések",
+          "body": "Ha valami hibára fut a szerverünkön vagy az oldalon, jelentés megy a Sentryhez, ahhoz a szolgáltatáshoz, amellyel a hibákat megtaláljuk és kijavítjuk. Leírja, mi hibázott és hol a kódunkban, melyik oldalon és milyen nyelven voltál, valamint hogy a böngésződ milyen böngészőként és rendszerként mutatkozik be. Soha nem tartalmazza a beillesztett linkeket, azt, amit a MostSaver gomb beolvas, sem az IP-címedet vagy a sütiket. A böngésződ nem lép kapcsolatba a Sentryvel: az oldal a szerverünknek küldi a jelentést, amely ellenőrzi és továbbítja. A Sentry legfeljebb 90 nap után törli a jelentéseket."
         },
         {
           "title": "Változások",

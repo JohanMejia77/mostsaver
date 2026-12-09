@@ -163,12 +163,12 @@ describe("readHandOver", () => {
     expect(readHandOver("facebook-story", fragment("facebook-story", { v, e: "no_media" }))).toEqual({ status: "error", error: "no_media" });
     expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "private" }))).toEqual({ status: "error", error: "private" });
     // Instagram's button never says these; Facebook's no longer says private, and no button says outdated
-    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "desktop_site" }))).toEqual({ status: "error", error: "failed" });
-    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "not_profile" }))).toEqual({ status: "error", error: "failed" });
-    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "something" }))).toEqual({ status: "error", error: "failed" });
-    expect(readHandOver("facebook-story", fragment("facebook-story", { v, e: "private" }))).toEqual({ status: "error", error: "failed" });
-    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "outdated" }))).toEqual({ status: "error", error: "failed" });
-    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "not_story_outdated" }))).toEqual({ status: "error", error: "failed" });
+    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "desktop_site" }))).toEqual({ status: "error", error: "failed", invalid: true });
+    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "not_profile" }))).toEqual({ status: "error", error: "failed", invalid: true });
+    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "something" }))).toEqual({ status: "error", error: "failed", invalid: true });
+    expect(readHandOver("facebook-story", fragment("facebook-story", { v, e: "private" }))).toEqual({ status: "error", error: "failed", invalid: true });
+    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "outdated" }))).toEqual({ status: "error", error: "failed", invalid: true });
+    expect(readHandOver("instagram-story", fragment("instagram-story", { v, e: "not_story_outdated" }))).toEqual({ status: "error", error: "failed", invalid: true });
   });
 
   test("takes a profile picture and the profile reader's errors", () => {
@@ -181,7 +181,7 @@ describe("readHandOver", () => {
       expect(readHandOver("instagram-profile", fragment("instagram-profile", { v, e: error })), error).toEqual({ status: "error", error });
     }
     for (const error of ["not_story", "private", "outdated", "desktop_site", "nope"]) {
-      expect(readHandOver("instagram-profile", fragment("instagram-profile", { v, e: error })), error).toEqual({ status: "error", error: "failed" });
+      expect(readHandOver("instagram-profile", fragment("instagram-profile", { v, e: error })), error).toEqual({ status: "error", error: "failed", invalid: true });
     }
   });
 
@@ -217,7 +217,7 @@ describe("readHandOver", () => {
   });
 
   test("refuses anything it cannot trust whole", () => {
-    const failed: HandOver = { status: "error", error: "failed" };
+    const failed: HandOver = { status: "error", error: "failed", invalid: true };
     const instagram: unknown[] = [
       { v: 4, u: "natgeo", i: [igStory] },
       { v: 0, u: "natgeo", i: [igStory] },

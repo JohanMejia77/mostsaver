@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { MAX_BODY_BYTES, createApp } from "./app";
 import { relayFile } from "./relay";
 import { createRenderer } from "./render";
+import { createFailureReporter } from "./report";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
 import { runYtdlp, startDownload } from "./ytdlp";
@@ -23,8 +24,15 @@ const port = Number(process.env.PORT ?? 9100);
 // Photo posts' videos made at once: each keeps a CPU busy. 0 turns the videos off.
 const renders = Math.max(0, Math.floor(Number(process.env.SLIDESHOW_RENDERS ?? 2)) || 0);
 
+// Failure lines also go to Sentry when SENTRY_DSN is set (report.ts).
+const report = createFailureReporter({ dsn: process.env.SENTRY_DSN, release: process.env.SENTRY_RELEASE || undefined });
+
 const app = createApp({
   apiKey,
+  log: (line) => {
+    console.error(line);
+    report?.(line);
+  },
   publicUrl: publicUrl.endsWith("/") ? publicUrl : `${publicUrl}/`,
   resolve: (url, timeoutMs) => runYtdlp(url, { bin, timeoutMs, pluginDir }),
   // Tunnels live 10 minutes, like Cobalt's; the site resolves again after 8.

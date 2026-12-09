@@ -234,6 +234,6 @@ describe("the profile reader", () => {
 
   test("a link off Meta's file servers is refused by the page", async () => {
     const { handOver } = await press({ pathname: "/nasa/", graphql: graphql({ hd_profile_pic_url_info: { url: "https://evil.example/a.jpg" } }) });
-    expect(handOver).toEqual({ status: "error", error: "failed" });
+    expect(handOver).toEqual({ status: "error", error: "failed", invalid: true });
   });
 });

@@ -5,10 +5,12 @@ Todo corre en un solo servidor con Docker Compose:
 | Servicio | Qué hace | Expuesto |
 |---|---|---|
 | `proxy` (Caddy) | HTTPS automático, compresión, enruta por dominio | Puertos 80 y 443 |
-| `web` (Next.js con Node.js) | Páginas y `POST /api/resolve` | Solo a Caddy |
+| `web` (Next.js con Node.js) | Páginas, `POST /api/resolve`, `POST /api/monitoring` (los avisos de error de las páginas) y `POST /api/stats` (las visitas y el uso de las herramientas) | Solo a Caddy |
 | `cobalt` | Resuelve enlaces y sirve los archivos (túneles) de Instagram, Facebook y X | Solo `/tunnel` a través de Caddy |
 | `ytdlp` | Lo mismo para TikTok, con la misma API que Cobalt: videos, publicaciones de fotos e historias con yt-dlp (más un plugin propio para las fotos y las historias); de las fotos entrega cada foto, el sonido en MP3 y un video con todo | Solo `/ytdlp/tunnel` a través de Caddy |
 | `watchtower` | Actualiza Cobalt cuando sale una versión nueva | Nada |
+| `umami` (opcional) | Las estadísticas de uso y su panel (ver [Estadísticas](#estadísticas)) | El panel, en `STATS_DOMAIN` a través de Caddy o por un túnel SSH |
+| `umami-db` (opcional) | La base de datos PostgreSQL de Umami | Nada |
 
 Los puntos que resuelven enlaces (`POST /` de Cobalt y del servicio `ytdlp`)
 no son accesibles desde internet: solo la web los llama, por la red interna de
@@ -20,11 +22,12 @@ Los archivos bajan directamente de `media.tu-dominio` y no pasan por la web.
 ## Requisitos
 
 - Un VPS Linux con Docker 25 o posterior y el plugin de Compose (2 GB de RAM
-  como mínimo: en reposo la pila usa unos 130 MB, pero el video de una
-  publicación de fotos de TikTok y la unión de audio y video de Cobalt piden
-  más).
+  como mínimo: en reposo la pila usa unos 130 MB, unos 350 MB con las
+  estadísticas, pero el video de una publicación de fotos de TikTok y la unión
+  de audio y video de Cobalt piden más).
 - Un dominio con dos registros DNS `A` (y `AAAA` si hay IPv6) apuntando al VPS:
-  `tu-dominio.com` y `media.tu-dominio.com`.
+  `tu-dominio.com` y `media.tu-dominio.com`. Para ver las estadísticas sin
+  túnel SSH, un tercero: `stats.tu-dominio.com`.
 - Puertos 80 y 443 abiertos.
 - Elige la región del VPS cerca de tu público principal: la velocidad de carga
   (y con ella el posicionamiento) depende de esa distancia.
@@ -305,14 +308,184 @@ activas (botón Compartir) y pásalos al script; solo comprueba esos:
 CHECK_BASE_URL=https://tu-dominio.com bun run check:tools tiktok-story https://vt.tiktok.com/… https://vt.tiktok.com/…
 ```
 
-No hay monitorización automática en esta fase.
+Los fallos, en cambio, se avisan solos si configuras Sentry: ver
+[Errores](#errores).
+
+## Errores
+
+Con `SENTRY_DSN` en `.env`, los fallos llegan solos a
+[Sentry](https://sentry.io), que te escribe cuando aparece uno nuevo:
+
+- **Del servidor**: los errores que Next.js no controla en una página o una
+  ruta (`onRequestError`, en `src/instrumentation.ts`) y las promesas
+  rechazadas que nadie recoge.
+- **De los motores**: por qué Cobalt o yt-dlp no dieron respuesta (caídos,
+  lentos, con una respuesta que no se entiende, sin configurar o limitados por
+  la red), con la herramienta. Que la publicación sea privada o el enlace no
+  valga no es un fallo y no se avisa.
+- **Del servicio `ytdlp`**: las mismas líneas de fallo que escribe en su
+  registro (descargas, fotos y videos de publicaciones de fotos), salvo los
+  reintentos que salieron bien.
+- **De las páginas**: los errores de JavaScript que pasan por los scripts del
+  sitio (no los de extensiones ni de otros sitios), y dos problemas que el
+  visitante ve sin error de JavaScript: el botón MostSaver que falla o trae
+  algo que la página no acepta, y el video de una publicación de fotos que no
+  se pudo preparar.
+
+Qué nunca sale, como dice la política de privacidad: los enlaces pegados, lo
+que lee el botón, las IP, las cookies y los cuerpos de las peticiones. El
+navegador no habla con Sentry: manda un resumen a `/api/monitoring`, que
+comprueba cada campo y lo reenvía, y cualquier enlace que aparezca en un
+mensaje se cambia por `[link]` (`src/lib/monitoring`). De cada tipo de fallo
+sale como mucho un aviso cada 10 minutos (con cuántos se retuvieron), y en
+total 60 por hora del servidor y 30 de las páginas: una caída de TikTok no
+gasta la cuota del mes. No usa el SDK de Sentry, que pesaba unos 45 MB más en
+la web (medido el 9 de diciembre de 2026); este código, alrededor de 1 MB, y
+1,5 KB en las páginas.
+
+### Configurar Sentry
+
+1. Crea una cuenta en [sentry.io](https://sentry.io). El plan Developer,
+   gratis, admite 5.000 errores al mes y los guarda 30 días; el Team, 90. Al
+   crearla eliges la región de los datos: la de la UE si prefieres que se
+   queden en Europa.
+2. Crea un proyecto de JavaScript (cualquier plataforma vale: el sitio no
+   instala su SDK) y copia su DSN (*Settings → Client Keys (DSN)*) a `.env`
+   como `SENTRY_DSN`.
+3. En *Settings → Security & Privacy* activa *Prevent Storing of IP
+   Addresses*: los avisos nunca llevan la IP del visitante, y así Sentry
+   tampoco guarda la del servidor que los envía.
+4. Comprueba en *Alerts* que haya una regla que te escriba con cada fallo
+   nuevo (Sentry la propone al crear el proyecto).
+5. Opcional, para que los avisos señalen el código fuente y no el minificado:
+   crea un token de organización (*Settings → Developer Settings →
+   Organization Tokens*) y pon en `.env` `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` y
+   `SENTRY_PROJECT` (los nombres cortos de la organización y del proyecto, como
+   aparecen en sus direcciones). El build sube los source maps y borra los del
+   navegador, que nunca los recibe; el token llega al build como secreto de
+   BuildKit y no queda en la imagen. Sin él, nada cambia.
+6. Aplica los cambios:
+
+   ```bash
+   docker compose up -d --build web ytdlp
+   ```
+
+7. Comprueba que llegan: este aviso de prueba debe responder `204` y aparecer
+   en Sentry al minuto como "MostSaver button failed: instagram-story,
+   failed". Resuélvelo después.
+
+   ```bash
+   curl -i -X POST https://tu-dominio.com/api/monitoring -H 'Content-Type: application/json' -d '{"v":1,"kind":"problem","problem":"story_button","tool":"instagram-story","code":"failed","path":"/es","lang":"es"}'
+   ```
+
+Cada imagen de la web lleva el nombre de su versión, la hora del build
+(`mostsaver@AAAAMMDD.HHMM`), para que Sentry diga desde cuándo falla algo.
+Para usar el commit en su lugar:
+
+```bash
+SENTRY_RELEASE=$(git rev-parse --short HEAD) docker compose up -d --build web
+```
+
+Lo que Sentry no ve (un contenedor que se reinicia sin llegar a avisar, por
+ejemplo) sigue en `docker compose logs`. Los registros rotan: cinco archivos de
+20 MB por contenedor, para que no llenen el disco.
+
+## Estadísticas
+
+Con el perfil `stats`, [Umami](https://umami.is) cuenta en este mismo servidor
+las visitas y el uso de las herramientas, y su panel enseña cómo crece el
+sitio: visitantes y visitas por día, páginas, de dónde llegan, idiomas,
+países, dispositivos y cada evento. No hay script de terceros: cada página
+manda un resumen a `/api/stats`, que comprueba cada campo
+(`src/lib/stats/hit.ts`) y se lo pasa a Umami por la red interna. Sin
+`UMAMI_WEBSITE_ID`, la web no cuenta nada.
+
+Qué se cuenta:
+
+- **Cada página vista**: su ruta y nada más (ni el fragmento `#ig=`, `#fb=` o
+  `#igp=` del botón MostSaver ni ninguna consulta), el dominio que trajo al
+  visitante (solo en la primera página), el idioma del navegador y el tamaño
+  de pantalla. Umami añade el navegador, el sistema, el tipo de dispositivo y
+  el país, la región y la ciudad, que saca de la IP con su propia base de
+  datos (GeoLite2) sin salir del servidor.
+- **`resolve`**: un enlace pegado que se resolvió, con la herramienta y el
+  resultado (`ok` o el código de error, como `private_or_gone`).
+- **`download`**: una descarga, con la herramienta y el tipo de archivo
+  (`video`, `photo`, `gif`, `audio`, `slideshow` o `selection`).
+- **`button`**: la vuelta del botón MostSaver, con la herramienta y el
+  resultado (`ok` o el error, como `signed_out`).
+
+Qué nunca se cuenta, como dice la política de privacidad: los enlaces, lo que
+lee el botón y las cookies (no hay ninguna). La IP la usa Umami al llegar, para
+el país y para distinguir visitantes, y no la guarda: guarda un código hecho
+con la IP, el navegador y `UMAMI_APP_SECRET`, que cambia cada mes. Los
+navegadores manejados por un programa (`navigator.webdriver`) no envían nada,
+y Umami descarta los bots que reconoce por su navegador. Cada página envía
+como mucho 50 avisos, y cada IP, 60 por minuto. La política de privacidad
+describe todo esto en la sección "Estadísticas de uso": si cambia lo que se
+cuenta, cámbiala antes en los 30 idiomas.
+
+### Ponerlas en marcha
+
+1. En `.env`, descomenta `COMPOSE_PROFILES=stats` y rellena
+   `UMAMI_DB_PASSWORD`, `UMAMI_APP_SECRET` y `UMAMI_2FA_KEY`, cada una con su
+   propio `openssl rand -hex 32`. No las cambies después: con otra
+   `UMAMI_APP_SECRET` los visitantes del mes contarían dos veces, y la base ya
+   creada sigue esperando la primera `UMAMI_DB_PASSWORD`.
+2. Arranca Umami y su base de datos:
+
+   ```bash
+   docker compose up -d umami
+   ```
+
+3. Abre el panel desde tu ordenador con un túnel SSH (el puerto 3001 solo
+   escucha en el propio servidor) y entra en <http://localhost:3001> como
+   `admin`, con la contraseña `umami`. Umami pide cambiarla al entrar: ponle
+   una larga y única. En *Settings → Profile* puedes activar además la
+   verificación en dos pasos.
+
+   ```bash
+   ssh -L 3001:127.0.0.1:3001 usuario@tu-servidor
+   ```
+
+4. En *Settings → Websites*, añade el sitio con tu dominio
+   (`tu-dominio.com`), copia su *Website ID* a `.env` como `UMAMI_WEBSITE_ID`
+   y aplica:
+
+   ```bash
+   docker compose up -d web
+   ```
+
+5. Abre el sitio en tu navegador: la visita aparece al momento en *Realtime*.
+
+Para entrar sin túnel, crea el registro DNS de `stats.tu-dominio.com`, ponlo en
+`.env` como `STATS_DOMAIN` y aplica con `docker compose up -d proxy`. Hazlo
+solo después de cambiar la contraseña de `admin`: hasta entonces, cualquiera
+entraría con la de fábrica. Por ese dominio Caddy solo deja pasar el panel:
+las rutas por las que Umami recibe visitas (`/api/send`, `/api/batch`, su
+script y sus píxeles) responden 404, así que nadie puede sumar visitas desde
+fuera.
+
+La imagen de Umami está fijada (3.5.1) porque cada versión migra la base de
+datos al arrancar, y Watchtower solo actualiza Cobalt. Para actualizarla, lee
+sus [notas de versión](https://github.com/umami-software/umami/releases),
+guarda una copia de la base, cambia la versión en `compose.yaml` y aplica:
+
+```bash
+docker compose exec umami-db pg_dump -U umami umami | gzip > umami-$(date +%F).sql.gz
+docker compose up -d umami
+```
+
+Umami no borra nada por su cuenta. *Reset website*, en los ajustes del sitio
+dentro del panel, vacía sus datos; para dejar de contar, vacía
+`UMAMI_WEBSITE_ID` y aplica con `docker compose up -d web`.
 
 ## Memoria
 
 Cada servicio tiene un tope (`mem_limit` en `compose.yaml`) por encima de lo
 que usa con carga, para que ninguno deje sin memoria a los demás en un
-servidor pequeño. Medido en local el 23 de noviembre de 2026 (memoria anónima
-de cada contenedor, sin la caché de archivos):
+servidor pequeño. Medido en local el 23 de noviembre de 2026, Umami el 9 de
+diciembre (memoria anónima de cada contenedor, sin la caché de archivos):
 
 | Servicio | En reposo | Con carga | Tope |
 |---|---|---|---|
@@ -321,6 +494,8 @@ de cada contenedor, sin la caché de archivos):
 | `cobalt` | 47 MB | 55 MB | 512 MB |
 | `ytdlp` | 6–10 MB | 110 MB con `check:tools`; cada video de fotos, unos 100 MB aunque tenga 35 | 1,5 GB |
 | `watchtower` | 5 MB | — | 64 MB |
+| `umami` | 106 MB al arrancar; 180 MB tras las primeras visitas | 185–255 MB con 600 visitas en 4 s | 512 MB |
+| `umami-db` | 5–15 MB, más 20–30 MB compartidos | 25 MB, más 24 MB compartidos | 256 MB |
 
 Qué la mantiene baja (antes → ahora):
 
@@ -329,7 +504,8 @@ Qué la mantiene baja (antes → ahora):
   copia en memoria de las páginas prerenderizadas (`cacheMaxMemorySize: 0`) y
   sin optimizador de imágenes (`images.unoptimized`, que además impide que
   alguien haga cargar sharp a través de `/_next/image`). En reposo, 60 → 45 MB;
-  con 96 peticiones a la vez, 272 → 124 MB.
+  con 96 peticiones a la vez, 272 → 124 MB. Los avisos de error no cargan el
+  SDK de Sentry (ver [Errores](#errores)): unos 45 → 1 MB.
 - `cobalt`: los mismos parámetros de V8, en `NODE_OPTIONS`. En reposo,
   70 → 47 MB; tras una ráfaga, 107 → 55 MB.
 - `ytdlp`: Bun con `--smol` (14 → 10 MB) y yt-dlp descomprimido con su bytecode
@@ -377,7 +553,8 @@ otros continentes. Si lo pones:
 
 Usa los valores comentados al final de `.env.example` (dominios
 `*.mostsaver.localhost` y el puerto 8080) y abre
-`http://mostsaver.localhost:8080/es`.
+`http://mostsaver.localhost:8080/es`. Con las estadísticas, el panel de Umami
+queda en `http://stats.mostsaver.localhost:8080`.
 
 ## Cobalt y yt-dlp, para desarrollar
 
