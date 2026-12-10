@@ -44,6 +44,11 @@ jobs:
           tags: |
             ghcr.io/${{ steps.owner.outputs.name }}/mostsaver-ytdlp:latest
             ghcr.io/${{ steps.owner.outputs.name }}/mostsaver-ytdlp:${{ github.sha }}
+          # Without these the base image's labels stay, and the source would
+          # point at Bun's repository.
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=ytdlp
           cache-to: type=gha,scope=ytdlp,mode=max
 
@@ -76,6 +81,9 @@ jobs:
           tags: |
             ghcr.io/${{ steps.owner.outputs.name }}/mostsaver-web:latest
             ghcr.io/${{ steps.owner.outputs.name }}/mostsaver-web:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
           build-args: |
             NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL }}
             NEXT_PUBLIC_LEGAL_EMAIL=${{ vars.LEGAL_EMAIL }}

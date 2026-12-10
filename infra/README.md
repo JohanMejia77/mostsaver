@@ -118,12 +118,13 @@ Una sola vez:
    Sin `SITE_URL` el flujo solo construye `ytdlp`: las páginas llevan la
    dirección del sitio desde el build. Al cambiar una variable, vuelve a
    lanzarlo con `gh workflow run images.yml`.
-2. Cuando el flujo haya publicado cada imagen por primera vez, hazla pública:
-   en GitHub, *tu perfil → Packages → el paquete → Package settings → Change
-   visibility → Public*. GHCR crea los paquetes privados aunque el repositorio
-   sea público, y así el servidor los descarga sin credenciales. No se puede
-   deshacer. Las imágenes no llevan claves: el token de Sentry es un secreto
-   del build y el resto llega en `.env` al arrancar.
+2. Cuando el flujo haya publicado cada imagen por primera vez, comprueba que
+   su paquete sea público, para que el servidor la descargue sin credenciales:
+   si `docker compose pull` responde `unauthorized`, no lo es. GitHub puede
+   crearlos privados aunque el repositorio sea público; en ese caso, en GitHub,
+   *tu perfil → Packages → el paquete → Package settings → Change visibility →
+   Public*. No se puede deshacer. Las imágenes no llevan claves: el token de
+   Sentry es un secreto del build y el resto llega en `.env` al arrancar.
 3. En el servidor, añade a `infra/.env`:
 
    ```bash
