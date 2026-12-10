@@ -1,0 +1,88 @@
+# Builds MostSaver's own two images (the web and the yt-dlp service) and
+# publishes them on GitHub's registry, so a server too small to build them only
+# pulls and runs them (infra/README.md, "Imágenes construidas en GitHub").
+# Runs on every push to main, and by hand from the Actions tab.
+name: Images
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push cancels the build still running for an older one.
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read the code, publish the packages; nothing else.
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  ytdlp:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions pinned by commit, like the base images by digest: a tag can move.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # ghcr.io takes lower-case names only.
+      - id: owner
+        run: echo "name=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # The FFmpeg build is cached between runs: it is rebuilt only when the
+      # Dockerfile's FFmpeg stage changes.
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: services/ytdlp
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.name }}/mostsaver-ytdlp:latest
+            ghcr.io/${{ steps.owner.outputs.name }}/mostsaver-ytdlp:${{ github.sha }}
+          cache-from: type=gha,scope=ytdlp
+          cache-to: type=gha,scope=ytdlp,mode=max
+
+  web:
+    # The pages carry the site's address, so the web is built only once the
+    # repository variable SITE_URL exists (Settings → Secrets and variables →
+    # Actions → Variables).
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: owner
+        run: |
+          echo "name=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+          echo "commit=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # The same build arguments as infra/compose.yaml. Sentry's token is a
+      # BuildKit secret, never written to a layer; without it no source maps are
+      # uploaded and nothing else changes.
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.name }}/mostsaver-web:latest
+            ghcr.io/${{ steps.owner.outputs.name }}/mostsaver-web:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL }}
+            NEXT_PUBLIC_LEGAL_EMAIL=${{ vars.LEGAL_EMAIL }}
+            SENTRY_RELEASE=mostsaver@${{ steps.owner.outputs.commit }}
+            SENTRY_ORG=${{ vars.SENTRY_ORG }}
+            SENTRY_PROJECT=${{ vars.SENTRY_PROJECT }}
+          secrets: |
+            sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max

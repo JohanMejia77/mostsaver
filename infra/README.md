@@ -24,7 +24,9 @@ Los archivos bajan directamente de `media.tu-dominio` y no pasan por la web.
 - Un VPS Linux con Docker 25 o posterior y el plugin de Compose (2 GB de RAM
   como mínimo: en reposo la pila usa unos 130 MB, unos 350 MB con las
   estadísticas, pero el video de una publicación de fotos de TikTok y la unión
-  de audio y video de Cobalt piden más).
+  de audio y video de Cobalt piden más). Con 1 GB solo sirve con las
+  [imágenes construidas en GitHub](#imágenes-construidas-en-github), sin
+  estadísticas y con poco tráfico.
 - Un dominio con dos registros DNS `A` (y `AAAA` si hay IPv6) apuntando al VPS:
   `tu-dominio.com` y `media.tu-dominio.com`. Para ver las estadísticas sin
   túnel SSH, un tercero: `stats.tu-dominio.com`.
@@ -35,7 +37,7 @@ Los archivos bajan directamente de `media.tu-dominio` y no pasan por la web.
 ## Primer despliegue
 
 ```bash
-git clone <repositorio> mostsaver && cd mostsaver/infra
+git clone https://github.com/JohanMejia77/mostsaver.git && cd mostsaver/infra
 cp .env.example .env
 cp keys.example.json keys.json
 ```
@@ -58,6 +60,9 @@ cp keys.example.json keys.json
    ```bash
    docker compose up -d --build
    ```
+
+   Con las [imágenes construidas en GitHub](#imágenes-construidas-en-github),
+   `docker compose pull && docker compose up -d`.
 
 5. Comprueba que todo responde:
 
@@ -82,6 +87,65 @@ docker compose restart proxy
 ```
 
 Cobalt se actualiza solo (Watchtower revisa cada 15 minutos).
+
+Con las imágenes construidas en GitHub, se actualiza como dice
+[esa sección](#imágenes-construidas-en-github).
+
+## Imágenes construidas en GitHub
+
+Construir las imágenes pide mucha más memoria y CPU que servirlas: en un VPS de
+1 GB (como la e2-micro gratuita de Google Cloud) el build de la web y la
+compilación de FFmpeg tardan mucho o se quedan sin memoria. Para esos
+servidores, GitHub Actions construye las dos imágenes propias en cada push a
+`main` (`.github/workflows/images.yml`) y las publica en `ghcr.io` como
+`mostsaver-web` y `mostsaver-ytdlp`; el servidor solo las descarga. Caddy,
+Cobalt y Watchtower ya llegan como imágenes publicadas.
+
+Una sola vez:
+
+1. En el repositorio de GitHub, *Settings → Secrets and variables → Actions*,
+   crea las variables `SITE_URL` (`https://tu-dominio.com`) y `LEGAL_EMAIL`
+   y, para los source maps de Sentry, `SENTRY_ORG`, `SENTRY_PROJECT` y el
+   secreto `SENTRY_AUTH_TOKEN` (ver [Configurar Sentry](#configurar-sentry)).
+   Con `gh`, desde el repositorio:
+
+   ```bash
+   gh variable set SITE_URL --body https://tu-dominio.com
+   gh variable set LEGAL_EMAIL --body contacto@tu-dominio.com
+   gh secret set SENTRY_AUTH_TOKEN    # lo pide sin mostrarlo
+   ```
+
+   Sin `SITE_URL` el flujo solo construye `ytdlp`: las páginas llevan la
+   dirección del sitio desde el build. Al cambiar una variable, vuelve a
+   lanzarlo con `gh workflow run images.yml`.
+2. Cuando el flujo haya publicado cada imagen por primera vez, hazla pública:
+   en GitHub, *tu perfil → Packages → el paquete → Package settings → Change
+   visibility → Public*. GHCR crea los paquetes privados aunque el repositorio
+   sea público, y así el servidor los descarga sin credenciales. No se puede
+   deshacer. Las imágenes no llevan claves: el token de Sentry es un secreto
+   del build y el resto llega en `.env` al arrancar.
+3. En el servidor, añade a `infra/.env`:
+
+   ```bash
+   COMPOSE_FILE=compose.yaml:compose.ghcr.yaml
+   ```
+
+   Así cada `docker compose` usa las imágenes de GitHub y nunca construye.
+
+Para actualizar, sube el cambio a `main`, espera a que termine el flujo
+*Images* (`gh run watch`) y, en el servidor:
+
+```bash
+git pull
+cd infra && docker compose pull && docker compose up -d
+```
+
+Donde esta guía dice `docker compose up -d --build …` (al actualizar yt-dlp o
+FFmpeg, o al configurar Sentry), con estas imágenes es lo mismo: sube el cambio
+y actualiza así. Un `docker compose up -d` también trae la imagen `latest` si
+hay una más nueva. Cada imagen lleva además la etiqueta de su commit completo:
+para volver a una anterior, pon ese commit en `WEB_TAG` o `YTDLP_TAG` en `.env`
+y ejecuta `docker compose up -d`.
 
 ## Apagar una herramienta sin redesplegar
 

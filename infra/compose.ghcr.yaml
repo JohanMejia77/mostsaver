@@ -1,0 +1,17 @@
+# On a server too small to build (README.md, "Imágenes construidas en GitHub"):
+# the web and the yt-dlp service come from the images GitHub Actions publishes
+# (.github/workflows/images.yml) and are never built here. Used through
+#   COMPOSE_FILE=compose.yaml:compose.ghcr.yaml
+# in .env, so every `docker compose` command reads both files.
+#
+# Each image is also tagged with its full commit; to go back to one, set
+# WEB_TAG or YTDLP_TAG in .env to that commit and run `docker compose up -d`.
+
+services:
+  web:
+    image: ghcr.io/johanmejia77/mostsaver-web:${WEB_TAG:-latest}
+    build: !reset null
+
+  ytdlp:
+    image: ghcr.io/johanmejia77/mostsaver-ytdlp:${YTDLP_TAG:-latest}
+    build: !reset null

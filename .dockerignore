@@ -2,6 +2,7 @@
 # no secrets, and none of the other services, tests, docs or tooling (they
 # would only slow the build and its type check).
 .git
+.github
 .next
 node_modules
 .agents
