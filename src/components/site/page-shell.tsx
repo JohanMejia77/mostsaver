@@ -5,11 +5,13 @@ import { themeStyle } from "@/lib/theme/style";
 import type { Locale, NetworkId, NetworkTheme } from "@/lib/tools/types";
 import { SiteFooter } from "./footer";
 import { SiteHeader } from "./header";
+import { KitMotion } from "./kit-motion";
 
 /**
  * The body every page renders: the fixed header, `main` with the page's
- * sections, and the closing footer. A network's theme recolours the accent
- * of main and the footer.
+ * sections, the closing footer, and the design kit's motion, started once all
+ * of them are hydrated. A network's theme recolours the accent of main and the
+ * footer.
  */
 export function PageShell({
   locale,
@@ -51,6 +53,7 @@ export function PageShell({
         closeHref={closeHref}
         style={style}
       />
+      <KitMotion />
     </>
   );
 }

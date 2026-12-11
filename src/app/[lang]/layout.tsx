@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
-import { KitMotion } from "@/components/site/kit-motion";
 import { isLocale, localeDir } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { siteUrl } from "@/lib/seo/site";
@@ -50,7 +49,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           {dict.common.skipToContent}
         </a>
         {children}
-        <KitMotion />
       </body>
     </html>
   );
