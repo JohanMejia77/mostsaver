@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
@@ -7,7 +7,7 @@ import { errorCodeFor, failureClass } from "./errors";
 import { FACEBOOK_MEDIA_UA, expandFacebookUrl, needsFacebookRedirect, normalizeFacebookUrl } from "./facebook";
 import { type YtdlpFormat, pickFacebookFormat, pickThumbnail } from "./formats";
 import { FACEBOOK_HOSTS, isFacebookCdnUrl, isFacebookUrl, networkOf } from "./hosts";
-import { MUX_FFMPEG_ARGS, muxStreams } from "./mux";
+import { MUX_FFMPEG_ARGS, createByteBudget, muxFileArgs, muxStreams } from "./mux";
 import { relayFile, relayVideo } from "./relay";
 import { FACEBOOK_EXTRACTORS, runYtdlp } from "./ytdlp";
 
@@ -522,6 +522,132 @@ describe("muxStreams", () => {
       const streams = (JSON.parse(probe.stdout.toString()) as { streams: { codec_type: string; width?: number; height?: number }[] }).streams;
       expect(streams.find((s) => s.codec_type === "video")).toMatchObject({ width: 1080, height: 1920 });
       expect(streams.find((s) => s.codec_type === "audio")).toBeTruthy();
+
+      // Buffered mode (tmpDir + budget): produces +faststart MP4 with exact size and cleans up afterwards.
+      const muxTmp = mkdtempSync(join(dir, "buf-real-"));
+      const budget = createByteBudget(16 << 20);
+      const buffered = muxStreams({
+        videoUrl: vidUrl,
+        audioUrl: audUrl,
+        ffmpeg: "ffmpeg",
+        maxBytes: 16 << 20,
+        maxMs: 15_000,
+        tmpDir: muxTmp,
+        maxBufferedBytes: 16 << 20,
+        budget,
+        fetch: doFetch,
+      });
+      const bufferedBytes = await bytesOf(buffered.stdout);
+      expect(await buffered.exited).toBe(0);
+      expect(await buffered.size).toBe(bufferedBytes.byteLength);
+      expect(readdirSync(muxTmp)).toEqual([]);
+      expect(budget.used()).toBe(0);
+      const fastPath = join(dir, "muxed-faststart.mp4");
+      writeFileSync(fastPath, bufferedBytes);
+      const fastProbe = Bun.spawnSync([
+        "ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height", "-of", "json", fastPath,
+      ]);
+      expect(fastProbe.exitCode).toBe(0);
+      const fastStreams = (JSON.parse(fastProbe.stdout.toString()) as { streams: { codec_type: string; width?: number; height?: number }[] }).streams;
+      expect(fastStreams.find((s) => s.codec_type === "video")).toMatchObject({ width: 1080, height: 1920 });
+      expect(fastStreams.find((s) => s.codec_type === "audio")).toBeTruthy();
     },
   );
+
+  test("modo en memoria temporal calcula tamaño exacto, limpia el archivo y recurre a pipes si no cabe", async () => {
+    const muxTmp = mkdtempSync(join(dir, "buf-fake-"));
+    const argsFile = join(dir, "mux-file-args.txt");
+    // Writes its muxed payload to the last argument (outputPath) when `-y` is passed, else stdout.
+    const hybridFfmpeg = script(
+      "hybrid-ffmpeg",
+      `printf '%s' "$*" > "${argsFile}"\nv=$(cat)\na=$(cat <&3)\nfor last; do :; done\nif [ "$last" = "pipe:1" ]; then printf 'PIPE:%s|%s' "$v" "$a"; else printf 'FILE:%s|%s' "$v" "$a" > "$last"; fi`,
+    );
+    const { doFetch } = fakeFetch((u) =>
+      new Response(u === vidUrl ? "VIDDATA" : "AUDDATA", {
+        headers: { "content-type": "video/mp4", "content-length": "7" },
+      }),
+    );
+
+    // 1. Fits within cap + budget -> muxes to tmpDir, reports exact size, cleans up tmp file and budget.
+    const budget = createByteBudget(1024 * 1024);
+    const ok = muxStreams({
+      videoUrl: vidUrl,
+      audioUrl: audUrl,
+      ffmpeg: hybridFfmpeg,
+      maxBytes: 1024,
+      maxMs: 5000,
+      tmpDir: muxTmp,
+      maxBufferedBytes: 1024,
+      budget,
+      fetch: doFetch,
+    });
+    const out = new TextDecoder().decode(await bytesOf(ok.stdout));
+    expect(out).toBe("FILE:VIDDATA|AUDDATA");
+    expect(await ok.size).toBe(Buffer.byteLength(out));
+    expect(await ok.exited).toBe(0);
+    expect(readdirSync(muxTmp)).toEqual([]);
+    expect(budget.used()).toBe(0);
+    const recordedArgs = readFileSync(argsFile, "utf8");
+    expect(recordedArgs).toBe(muxFileArgs(recordedArgs.split(" ").at(-1)!).join(" "));
+
+    // 2. Exceeds maxBufferedBytes -> falls back cleanly to streaming pipes (size undefined).
+    const overCap = muxStreams({
+      videoUrl: vidUrl,
+      audioUrl: audUrl,
+      ffmpeg: hybridFfmpeg,
+      maxBytes: 1024,
+      maxMs: 5000,
+      tmpDir: muxTmp,
+      maxBufferedBytes: 10,
+      budget,
+      fetch: doFetch,
+    });
+    expect(new TextDecoder().decode(await bytesOf(overCap.stdout))).toBe("PIPE:VIDDATA|AUDDATA");
+    expect(await overCap.size).toBeUndefined();
+    expect(await overCap.exited).toBe(0);
+    expect(readdirSync(muxTmp)).toEqual([]);
+
+    // 3. Shared budget exhausted -> falls back to streaming pipes instead of failing.
+    const tightBudget = createByteBudget(1024);
+    const overBudget = muxStreams({
+      videoUrl: vidUrl,
+      audioUrl: audUrl,
+      ffmpeg: hybridFfmpeg,
+      maxBytes: 1024,
+      maxMs: 5000,
+      tmpDir: muxTmp,
+      maxBufferedBytes: 1024,
+      budget: tightBudget,
+      fetch: doFetch,
+    });
+    expect(new TextDecoder().decode(await bytesOf(overBudget.stdout))).toBe("PIPE:VIDDATA|AUDDATA");
+    expect(await overBudget.size).toBeUndefined();
+    expect(await overBudget.exited).toBe(0);
+    expect(tightBudget.used()).toBe(0);
+
+    // 4. Visitor cancels mid-stream -> temp file deleted and budget released.
+    const bigFfmpeg = script(
+      "big-ffmpeg",
+      `cat > /dev/null; cat <&3 > /dev/null\nfor last; do :; done\nhead -c 262144 /dev/zero > "$last"`,
+    );
+    const cancelled = muxStreams({
+      videoUrl: vidUrl,
+      audioUrl: audUrl,
+      ffmpeg: bigFfmpeg,
+      maxBytes: 1024,
+      maxMs: 5000,
+      tmpDir: muxTmp,
+      maxBufferedBytes: 1024,
+      budget,
+      fetch: doFetch,
+    });
+    const reader = cancelled.stdout.getReader();
+    const first = await reader.read();
+    expect(first.value?.byteLength).toBeGreaterThan(0);
+    expect(await cancelled.size).toBe(262144);
+    await reader.cancel();
+    expect(await cancelled.exited).toBe(1);
+    expect(readdirSync(muxTmp)).toEqual([]);
+    expect(budget.used()).toBe(0);
+  });
 });

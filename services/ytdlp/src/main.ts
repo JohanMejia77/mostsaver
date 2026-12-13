@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { MAX_BODY_BYTES, createApp } from "./app";
-import { muxStreams } from "./mux";
+import { createByteBudget, muxStreams } from "./mux";
 import { downloadWithFallback, relayFile, relayVideo } from "./relay";
 import { createRenderer } from "./render";
 import { createFailureReporter } from "./report";
@@ -25,6 +25,11 @@ const ffprobe = process.env.FFPROBE_BIN ?? "ffprobe";
 const port = Number(process.env.PORT ?? 9100);
 // Photo posts' videos made at once: each keeps a CPU busy. 0 turns the videos off.
 const renders = Math.max(0, Math.floor(Number(process.env.SLIDESHOW_RENDERS ?? 2)) || 0);
+// A tmpfs in the container: slideshow renders and buffered Facebook DASH muxes never touch disk.
+const tmpDir = process.env.TMPDIR ?? tmpdir();
+// At most 128 MiB of `/tmp` (256 MiB tmpfs) held across concurrent Facebook DASH muxes;
+// videos up to 96 MiB remux to `+faststart` for exact Content-Length, larger/overflow stream live.
+const muxBudget = createByteBudget(128 << 20);
 
 // Failure lines also go to Sentry when SENTRY_DSN is set (report.ts).
 const report = createFailureReporter({ dsn: process.env.SENTRY_DSN, release: process.env.SENTRY_RELEASE || undefined });
@@ -79,6 +84,9 @@ const app = createApp({
         ffmpeg,
         maxBytes: 1024 * 1024 * 1024,
         maxMs: 15 * 60_000,
+        tmpDir,
+        maxBufferedBytes: 96 << 20,
+        budget: muxBudget,
       });
     }
     // Photos weigh well under 1 MB and sounds a few MB: the caps only stop what is not a post's file.
@@ -96,7 +104,7 @@ const app = createApp({
           // Below the site and the downloads: a render never slows a page down.
           nice: Bun.which("nice") ?? undefined,
           // A tmpfs in the container: photos, sound and video never touch a disk.
-          tmpDir: process.env.TMPDIR ?? tmpdir(),
+          tmpDir,
           slots: createSlots(renders, { maxWaiting: 8 }),
           slotWaitMs: 2 * 60_000,
           maxMs: 10 * 60_000,
