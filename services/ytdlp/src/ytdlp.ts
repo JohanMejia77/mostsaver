@@ -33,10 +33,15 @@ export function resolveArgs(pluginDir: string): string[] {
   ];
 }
 
+/** Prefix of yt-dlp's single progress line, used to learn the exact Content-Length from TikTok. */
+export const SIZE_PREFIX = "mostsaver-size:";
+
 /**
  * A download with yt-dlp's own client, written to stdout. TikTok refuses the
  * format URL when another client replays yt-dlp's headers and cookies, so the
- * service relays this output instead of fetching the URL itself.
+ * service relays this output instead of fetching the URL itself. One progress
+ * line on stderr (`--progress-delta 3600` prints the first chunk's status and
+ * stays quiet until the end) carries the exact `Content-Length` from TikTok.
  */
 export const DOWNLOAD_ARGS = [
   "--ignore-config",
@@ -44,7 +49,12 @@ export const DOWNLOAD_ARGS = [
   "--no-cache-dir",
   "--no-warnings",
   "--quiet",
-  "--no-progress",
+  "--progress",
+  "--newline",
+  "--progress-delta",
+  "3600",
+  "--progress-template",
+  `download:${SIZE_PREFIX}%(progress.status)s:%(progress.total_bytes)s`,
   "--no-part",
   "--use-extractors",
   "TikTok,vm.tiktok",
@@ -54,8 +64,17 @@ export interface Download {
   stdout: ReadableStream<Uint8Array>;
   kill(): void;
   exited: Promise<number>;
+  /** Exact file size in bytes once known (before or with the first bytes), or undefined when unknown. */
+  size?: Promise<number | undefined>;
   /** What yt-dlp wrote to stderr (its last 4 KB), once it exits. */
   stderr?: Promise<string>;
+}
+
+function parseByteSize(raw: string): number | undefined {
+  const trimmed = raw.trim();
+  if (!/^[1-9]\d*$/.test(trimmed)) return undefined;
+  const value = Number(trimmed);
+  return Number.isSafeInteger(value) ? value : undefined;
 }
 
 export function startDownload(
@@ -68,14 +87,55 @@ export function startDownload(
     stderr: "pipe",
     stdin: "ignore",
   });
-  // Read as it comes, so yt-dlp never blocks on a full pipe; only the tail is kept.
-  const stderr = new Response(proc.stderr).text().then(
-    (text) => text.slice(-4096),
-    () => "",
-  );
+  let resolveSize!: (bytes: number | undefined) => void;
+  let sizeSettled = false;
+  const settleSize = (bytes: number | undefined) => {
+    if (sizeSettled) return;
+    sizeSettled = true;
+    resolveSize(bytes);
+  };
+  const size = new Promise<number | undefined>((resolve) => {
+    resolveSize = resolve;
+  });
+
+  // Read as it comes, so yt-dlp never blocks on a full pipe; progress lines
+  // yield the exact size and stay out of the error tail kept for logs.
+  const stderr = (async () => {
+    const reader = proc.stderr.getReader();
+    const decoder = new TextDecoder();
+    let pending = "";
+    let tail = "";
+    const handleLine = (line: string, withNewline: boolean) => {
+      if (line.startsWith(SIZE_PREFIX)) {
+        const rest = line.slice(SIZE_PREFIX.length);
+        if (rest.startsWith("downloading:")) settleSize(parseByteSize(rest.slice("downloading:".length)));
+        return;
+      }
+      tail += withNewline ? `${line}\n` : line;
+      if (tail.length > 8192) tail = tail.slice(-4096);
+    };
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        pending += decoder.decode(value, { stream: true });
+        const lines = pending.split(/\r?\n/);
+        pending = lines.pop() ?? "";
+        for (const line of lines) handleLine(line, true);
+      }
+      pending += decoder.decode();
+      if (pending) handleLine(pending, false);
+    } catch {
+      // process killed or pipe closed
+    } finally {
+      settleSize(undefined);
+    }
+    return tail.slice(-4096);
+  })();
+
   const timer = setTimeout(() => proc.kill("SIGKILL"), options.maxMs);
   const exited = proc.exited.finally(() => clearTimeout(timer));
-  return { stdout: proc.stdout, kill: () => proc.kill("SIGKILL"), exited, stderr };
+  return { stdout: proc.stdout, kill: () => proc.kill("SIGKILL"), exited, size, stderr };
 }
 
 /** A photo of a photo post as the plugin lists it: TikTok's URLs for it, and its size. */

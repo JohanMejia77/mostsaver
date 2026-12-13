@@ -18,6 +18,8 @@ export const DEFAULT_RESOLVE_TIMEOUT_MS = 18_000;
 export const DEFAULT_SLOT_WAIT_MS = 8_000;
 /** How long a download may take to send its first byte before answering 502. */
 export const DEFAULT_FIRST_BYTE_MS = 30_000;
+/** How long a tunnel waits after the first byte for an out-of-band exact size (yt-dlp's stderr line). */
+export const DEFAULT_SIZE_WAIT_MS = 200;
 /** Downloads of one tunnel at the same time: a retry or a second tab, never the whole pool. */
 export const MAX_DOWNLOADS_PER_TUNNEL = 2;
 /** How long a video's download waits for the video to be made (a render takes 10 minutes at most). */
@@ -69,6 +71,7 @@ export interface AppDeps {
   resolveTimeoutMs?: number;
   slotWaitMs?: number;
   firstByteMs?: number;
+  sizeWaitMs?: number;
   /** How long a download waits for a free slot before answering 503. */
   downloadWaitMs?: number;
   /** The pause before the second try of a resolve TikTok turned away (tests shorten it). */
@@ -151,6 +154,7 @@ export function createApp(deps: AppDeps) {
   const resolveTimeoutMs = deps.resolveTimeoutMs ?? DEFAULT_RESOLVE_TIMEOUT_MS;
   const slotWaitMs = Math.min(deps.slotWaitMs ?? DEFAULT_SLOT_WAIT_MS, resolveTimeoutMs);
   const firstByteMs = deps.firstByteMs ?? DEFAULT_FIRST_BYTE_MS;
+  const sizeWaitMs = deps.sizeWaitMs ?? DEFAULT_SIZE_WAIT_MS;
   const downloadWaitMs = deps.downloadWaitMs ?? 10_000;
   const retryPauseMs = deps.retryPauseMs ?? RETRY_PAUSE_MS;
   const renderWaitMs = deps.renderWaitMs ?? DEFAULT_RENDER_WAIT_MS;
@@ -265,8 +269,9 @@ export function createApp(deps: AppDeps) {
   /**
    * The finished video; it waits for the render when the page did not prepare
    * it first. It goes out as a stream of its own, like every tunnel here, so
-   * the end of the download is known (and the video deleted). Bun sends such a
-   * stream chunked: a Content-Length would be dropped, so none is set.
+   * the end of the download is known (and the video deleted), with its exact
+   * Content-Length so browsers can show download progress (server.ts streams
+   * through node:http so Bun does not drop Content-Length).
    */
   async function videoFile(
     request: Request,
@@ -297,8 +302,10 @@ export function createApp(deps: AppDeps) {
       leave();
       return plain(502, "Bad gateway");
     }
+    const contentLength = outcome.size > 0 && Number.isSafeInteger(outcome.size) ? outcome.size : undefined;
     const reader = file.stream().getReader();
     let over = false;
+    let sent = 0;
     const finish = () => {
       if (over) return;
       over = true;
@@ -310,10 +317,20 @@ export function createApp(deps: AppDeps) {
         try {
           const next = await reader.read();
           if (!next.done) {
+            if (contentLength !== undefined && sent + next.value.byteLength > contentLength) {
+              finish();
+              controller.error(new Error("video exceeded declared length"));
+              return;
+            }
+            sent += next.value.byteLength;
             controller.enqueue(next.value);
             return;
           }
           finish();
+          if (contentLength !== undefined && sent !== contentLength) {
+            controller.error(new Error("video ended before declared length"));
+            return;
+          }
           // Sent whole: the video is not kept a moment longer.
           deps.renders?.delivered(id);
           controller.close();
@@ -331,6 +348,7 @@ export function createApp(deps: AppDeps) {
       headers: {
         ...NO_STORE,
         "Content-Type": "video/mp4",
+        ...(contentLength !== undefined ? { "Content-Length": String(contentLength) } : {}),
         "Content-Disposition": `attachment; filename="${entry.filename}"`,
         "Access-Control-Allow-Origin": "*",
       },
@@ -467,7 +485,17 @@ export function createApp(deps: AppDeps) {
       return plain(502, "Bad gateway");
     }
     const firstChunk = first.value;
+    // Wait briefly for the exact byte count when it arrives out of band
+    // (yt-dlp writes it on stderr around the first stdout chunk; CDN relays
+    // already resolved it before returning the first chunk).
+    const knownSize = download.size ? await within(download.size, sizeWaitMs) : undefined;
+    if (over) return plain(499, "Client closed request");
+    const contentLength =
+      typeof knownSize === "number" && Number.isSafeInteger(knownSize) && knownSize >= firstChunk.byteLength
+        ? knownSize
+        : undefined;
 
+    let sent = firstChunk.byteLength;
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
         controller.enqueue(firstChunk);
@@ -476,6 +504,13 @@ export function createApp(deps: AppDeps) {
         try {
           const next = await reader.read();
           if (!next.done) {
+            if (contentLength !== undefined && sent + next.value.byteLength > contentLength) {
+              finish();
+              log("ytdlp: download exceeded declared length");
+              controller.error(new Error("download exceeded declared length"));
+              return;
+            }
+            sent += next.value.byteLength;
             controller.enqueue(next.value);
             return;
           }
@@ -484,12 +519,15 @@ export function createApp(deps: AppDeps) {
           const code = await download.exited;
           const left = over; // the visitor had already gone: not a failure
           finish();
-          if (code === 0) {
+          if (code === 0 && (contentLength === undefined || sent === contentLength)) {
             controller.close();
             return;
           }
-          if (!left) log(`ytdlp: download failed: exit ${code}, ${failureClass(await stderrOf(download))}`);
-          controller.error(new Error(`download exited with ${code}`));
+          if (!left) {
+            if (code !== 0) log(`ytdlp: download failed: exit ${code}, ${failureClass(await stderrOf(download))}`);
+            else log("ytdlp: download ended before declared length");
+          }
+          controller.error(new Error(code !== 0 ? `download exited with ${code}` : "download ended before declared length"));
         } catch (failure) {
           finish();
           controller.error(failure);
@@ -504,6 +542,7 @@ export function createApp(deps: AppDeps) {
       headers: {
         ...NO_STORE,
         "Content-Type": CONTENT_TYPES[entry.ext] ?? "application/octet-stream",
+        ...(contentLength !== undefined ? { "Content-Length": String(contentLength) } : {}),
         "Content-Disposition": `attachment; filename="${entry.filename}"`,
         // The site's preview reads the file from its own origin, as it does Cobalt's.
         "Access-Control-Allow-Origin": "*",

@@ -48,15 +48,60 @@ describe("isMp3", () => {
 });
 
 describe("relayFile: fotos", () => {
-  test("la foto pasa tal cual, y nada se pide antes de leer", async () => {
+  test("la foto pasa tal cual, informa su tamaño y nada se pide antes de leer", async () => {
     const { doFetch, urls } = fakeFetch(file(JPEG, "image/jpeg"));
     const download = photo(doFetch);
     await Bun.sleep(5);
     expect(urls).toHaveLength(0);
     expect(await bytesOf(download.stdout)).toEqual(JPEG);
+    expect(await download.size).toBe(JPEG.byteLength);
     expect(await download.exited).toBe(0);
     expect(await download.stderr).toBe("");
     expect(urls).toEqual([PHOTO]);
+  });
+
+  test("una foto comprimida en tránsito (Content-Encoding) no declara Content-Length", async () => {
+    const { doFetch } = fakeFetch(
+      () =>
+        new Response(JPEG, {
+          headers: { "content-type": "image/jpeg", "content-length": String(JPEG.byteLength), "content-encoding": "gzip" },
+        }),
+    );
+    const download = photo(doFetch);
+    expect(await bytesOf(download.stdout)).toEqual(JPEG);
+    expect(await download.size).toBeUndefined();
+    expect(await download.exited).toBe(0);
+  });
+
+  test("una foto cuyo Content-Length supera el tope se rechaza sin leerla", async () => {
+    const { doFetch } = fakeFetch(
+      () => new Response(JPEG, { headers: { "content-type": "image/jpeg", "content-length": "99999" } }),
+    );
+    const download = photo(doFetch, { maxBytes: 1024 });
+    expect((await bytesOf(download.stdout)).byteLength).toBe(0);
+    expect(await download.size).toBeUndefined();
+    expect(await download.exited).toBe(1);
+    expect(await download.stderr).toBe("relay: too large");
+  });
+
+  test("una foto que acaba antes de su Content-Length falla como truncada", async () => {
+    const { doFetch } = fakeFetch(
+      () =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              controller.enqueue(JPEG);
+              controller.close();
+            },
+          }),
+          { headers: { "content-type": "image/jpeg", "content-length": String(JPEG.byteLength + 10) } },
+        ),
+    );
+    const download = photo(doFetch);
+    expect(await bytesOf(download.stdout)).toEqual(JPEG);
+    expect(await download.size).toBe(JPEG.byteLength + 10);
+    expect(await download.exited).toBe(1);
+    expect(await download.stderr).toBe("relay: truncated");
   });
 
   test("un error HTTP → sin bytes, exit 1 y el estado como motivo", async () => {
@@ -161,21 +206,23 @@ describe("relayFile: sonido", () => {
   const audio = (doFetch: typeof fetch, ffmpeg?: string) =>
     relayFile(SOUND, { kind: "audio", maxBytes: 1 << 20, maxMs: 5000, fetch: doFetch, ffmpeg });
 
-  test("un MP3 pasa tal cual, sin ffmpeg", async () => {
+  test("un MP3 pasa tal cual, sin ffmpeg, e informa su tamaño", async () => {
     const never = script("never", `echo called > "${join(dir, "never-called")}"; exit 9`);
     const { doFetch } = fakeFetch(file(ID3, "audio/mpeg"));
     const download = audio(doFetch, never);
     expect(await bytesOf(download.stdout)).toEqual(ID3);
+    expect(await download.size).toBe(ID3.byteLength);
     expect(await download.exited).toBe(0);
     expect(() => readFileSync(join(dir, "never-called"))).toThrow();
   });
 
-  test("otro formato pasa por ffmpeg con sus argumentos, y sale lo que ffmpeg escribe", async () => {
+  test("otro formato pasa por ffmpeg con sus argumentos, sin tamaño previo, y sale lo que ffmpeg escribe", async () => {
     const args = join(dir, "args.txt");
     const ffmpeg = script("ffmpeg", `echo "$@" > "${args}"\nprintf 'MP3:'\ncat`);
     const { doFetch } = fakeFetch(file(M4A, "audio/x-m4a"));
     const download = audio(doFetch, ffmpeg);
     const out = await bytesOf(download.stdout);
+    expect(await download.size).toBeUndefined();
     expect(new TextDecoder().decode(out.slice(0, 4))).toBe("MP3:");
     expect(out.slice(4)).toEqual(M4A);
     expect(await download.exited).toBe(0);

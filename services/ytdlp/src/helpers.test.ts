@@ -8,7 +8,7 @@ import { type YtdlpFormat, pickFormat } from "./formats";
 import { TIKTOK_HOSTS, isTikTokCdnUrl, isTikTokUrl } from "./hosts";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
-import { PHOTO_EXTRACTOR, POST_EXTRACTOR, runYtdlp, startDownload } from "./ytdlp";
+import { PHOTO_EXTRACTOR, POST_EXTRACTOR, SIZE_PREFIX, runYtdlp, startDownload } from "./ytdlp";
 
 describe("isTikTokUrl", () => {
   test("acepta solo TikTok por https", () => {
@@ -329,9 +329,45 @@ describe("runYtdlp", () => {
     const download = startDownload("https://www.tiktok.com/@u/video/7", "h264_540p", { bin, maxMs: 5000 });
     const args = await new Response(download.stdout).text();
     expect(await download.exited).toBe(0);
+    expect(await download.size).toBeUndefined();
     expect(args).toContain("-f h264_540p -o - -- https://www.tiktok.com/@u/video/7");
     expect(args).toContain("--use-extractors TikTok,vm.tiktok");
+    expect(args).toContain("--progress --newline --progress-delta 3600");
+    expect(args).toContain(`download:${SIZE_PREFIX}%(progress.status)s:%(progress.total_bytes)s`);
     expect(args).not.toContain("impersonate");
+  });
+
+  test("startDownload lee el tamaño exacto del progreso y lo deja fuera del registro de error", async () => {
+    const bin = script(
+      "dl-size.sh",
+      `echo "${SIZE_PREFIX}downloading:13952987" >&2\nprintf 'VIDEOBYTES'\necho "${SIZE_PREFIX}finished:13952987" >&2`,
+    );
+    const download = startDownload("https://www.tiktok.com/@u/video/7", "h264_540p", { bin, maxMs: 5000 });
+    expect(await download.size).toBe(13952987);
+    expect(await new Response(download.stdout).text()).toBe("VIDEOBYTES");
+    expect(await download.exited).toBe(0);
+    expect(await download.stderr).toBe("");
+  });
+
+  test("startDownload mantiene el error real en stderr tras una línea de tamaño", async () => {
+    const bin = script(
+      "dl-size-err.sh",
+      `echo "${SIZE_PREFIX}downloading:5000" >&2\nprintf 'PART'\necho "ERROR: HTTP Error 503: Service Unavailable" >&2\nexit 1`,
+    );
+    const download = startDownload("https://www.tiktok.com/@u/video/7", "h264_540p", { bin, maxMs: 5000 });
+    expect(await download.size).toBe(5000);
+    expect(await download.exited).toBe(1);
+    expect(await download.stderr).toBe("ERROR: HTTP Error 503: Service Unavailable\n");
+  });
+
+  test("startDownload resuelve size a undefined al instante si el tamaño llega como NA", async () => {
+    const bin = script("dl-na.sh", `echo "${SIZE_PREFIX}downloading:NA" >&2\nsleep 2`);
+    const started = Date.now();
+    const download = startDownload("https://www.tiktok.com/@u/video/7", "h264_540p", { bin, maxMs: 5000 });
+    expect(await download.size).toBeUndefined();
+    expect(Date.now() - started).toBeLessThan(1000);
+    download.kill();
+    await download.exited;
   });
 
   test("startDownload guarda lo que yt-dlp escribe en su salida de error", async () => {

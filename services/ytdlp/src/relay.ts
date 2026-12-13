@@ -86,12 +86,23 @@ async function readHead(reader: ReadableStreamDefaultReader<Uint8Array>, size: n
   return chunks.length === 1 ? chunks[0] : new Uint8Array(Buffer.concat(chunks));
 }
 
-/** The head already read, then the rest of the file; past `max` bytes it fails and errors. */
+/** The declared Content-Length when the response is not content-encoded, or undefined. */
+function declaredLengthOf(response: Response): number | undefined {
+  const encoding = response.headers.get("content-encoding")?.trim().toLowerCase();
+  if (encoding && encoding !== "identity") return undefined;
+  const raw = response.headers.get("content-length")?.trim();
+  if (!raw || !/^[1-9]\d*$/.test(raw)) return undefined;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) ? value : undefined;
+}
+
+/** The head already read, then the rest of the file; past `max` bytes (or short of `expected`) it fails and errors. */
 function capped(
   head: Uint8Array,
   reader: ReadableStreamDefaultReader<Uint8Array>,
   max: number,
   failed: (reason: string) => void,
+  expected?: number,
 ): ReadableStream<Uint8Array> {
   let size = head.byteLength;
   let sentHead = false;
@@ -110,11 +121,16 @@ function capped(
       try {
         const next = await reader.read();
         if (next.done) {
+          if (expected !== undefined && size !== expected) {
+            failed("relay: truncated");
+            controller.error(new Error("truncated"));
+            return;
+          }
           controller.close();
           return;
         }
         size += next.value.byteLength;
-        if (size > max) {
+        if (size > max || (expected !== undefined && size > expected)) {
           failed("relay: too large");
           controller.error(new Error("too large"));
           return;
@@ -147,6 +163,16 @@ export function relayFile(url: string, options: RelayOptions): Download {
   const exited = new Promise<number>((resolve) => {
     settle = resolve;
   });
+  let sizeSettled = false;
+  let resolveSize!: (bytes: number | undefined) => void;
+  const settleSize = (bytes: number | undefined) => {
+    if (sizeSettled) return;
+    sizeSettled = true;
+    resolveSize(bytes);
+  };
+  const size = new Promise<number | undefined>((resolve) => {
+    resolveSize = resolve;
+  });
 
   const fail = (why: string) => {
     if (settled) return;
@@ -155,12 +181,14 @@ export function relayFile(url: string, options: RelayOptions): Download {
     clearTimeout(timer);
     controller.abort();
     converter?.kill("SIGKILL");
+    settleSize(undefined);
     settle(1);
   };
   const succeed = () => {
     if (settled) return;
     settled = true;
     clearTimeout(timer);
+    settleSize(undefined);
     settle(0);
   };
   const timer = setTimeout(() => fail("relay: timed out"), options.maxMs);
@@ -169,6 +197,12 @@ export function relayFile(url: string, options: RelayOptions): Download {
     const response = await openCdnFile(url, controller.signal, doFetch);
     if (typeof response === "string") {
       fail(response);
+      return null;
+    }
+    const declared = declaredLengthOf(response);
+    if (declared !== undefined && declared > options.maxBytes) {
+      response.body?.cancel().catch(() => {});
+      fail("relay: too large");
       return null;
     }
     const type = response.headers.get("content-type") ?? "";
@@ -184,8 +218,15 @@ export function relayFile(url: string, options: RelayOptions): Download {
       fail(options.kind === "photo" ? "relay: not an image" : "relay: not audio");
       return null;
     }
-    const source = capped(head, reader, options.maxBytes, fail);
-    if (options.kind === "photo" || isMp3(head)) return source;
+    const passthrough = options.kind === "photo" || isMp3(head);
+    const expected = passthrough && declared !== undefined && head.byteLength <= declared ? declared : undefined;
+    const source = capped(head, reader, options.maxBytes, fail, expected);
+    if (passthrough) {
+      settleSize(expected);
+      return source;
+    }
+    // Converting to MP3 on the fly: final size is not known ahead of time.
+    settleSize(undefined);
     if (!options.ffmpeg) {
       fail("relay: no converter");
       return null;
@@ -231,6 +272,7 @@ export function relayFile(url: string, options: RelayOptions): Download {
     stdout,
     kill: () => fail("relay: stopped"),
     exited,
+    size,
     stderr: exited.then(() => reason),
   };
 }

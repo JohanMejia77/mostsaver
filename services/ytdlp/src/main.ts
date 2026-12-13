@@ -4,6 +4,7 @@ import { MAX_BODY_BYTES, createApp } from "./app";
 import { relayFile } from "./relay";
 import { createRenderer } from "./render";
 import { createFailureReporter } from "./report";
+import { serveApp } from "./server";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
 import { runYtdlp, startDownload } from "./ytdlp";
@@ -73,13 +74,14 @@ const app = createApp({
 });
 
 // idleTimeout covers a stalled download; a flowing stream keeps it alive.
-// The app refuses resolve bodies over 8 KB; Bun answers 413 to larger ones
-// before they reach it.
-Bun.serve({
+// The app refuses resolve bodies over 8 KB; the server answers 413 to larger
+// ones before they reach it. node:http (server.ts) preserves Content-Length on
+// streamed downloads, which Bun.serve drops in favour of chunked encoding.
+const server = await serveApp({
   port,
   hostname: "0.0.0.0",
   idleTimeout: 60,
   maxRequestBodySize: 2 * MAX_BODY_BYTES,
   fetch: app.fetch,
 });
-console.log(`ytdlp: listening on ${port}`);
+console.log(`ytdlp: listening on ${server.port}`);

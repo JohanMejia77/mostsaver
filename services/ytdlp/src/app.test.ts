@@ -11,6 +11,7 @@ import {
 } from "./app";
 import type { YtdlpFormat } from "./formats";
 import type { RenderJob, RenderOutcome, SlideshowSource, createRenderer } from "./render";
+import { serveApp } from "./server";
 import { createSlots } from "./slots";
 import { type TunnelEntry, createTunnelStore } from "./tunnels";
 import type { YtdlpInfo, YtdlpResult } from "./ytdlp";
@@ -47,12 +48,14 @@ type FakeDownload = {
   stdout: ReadableStream<Uint8Array>;
   kill(): void;
   exited: Promise<number>;
+  size?: Promise<number | undefined>;
   stderr?: Promise<string>;
 };
-const bytes = (text: string, code = 0, stderr = ""): FakeDownload => ({
+const bytes = (text: string, code = 0, stderr = "", size?: number): FakeDownload => ({
   stdout: new Response(text).body as ReadableStream<Uint8Array>,
   kill() {},
   exited: Promise.resolve(code),
+  ...(size !== undefined ? { size: Promise.resolve(size) } : {}),
   stderr: Promise.resolve(stderr),
 });
 // What yt-dlp prints when TikTok refuses: the link and the video id are in it.
@@ -71,6 +74,7 @@ function setup(
     resolveTimeoutMs?: number;
     slotWaitMs?: number;
     firstByteMs?: number;
+    sizeWaitMs?: number;
     retryPauseMs?: number;
   } = {},
 ) {
@@ -103,6 +107,7 @@ function setup(
     resolveTimeoutMs: options.resolveTimeoutMs,
     slotWaitMs: options.slotWaitMs,
     firstByteMs: options.firstByteMs,
+    sizeWaitMs: options.sizeWaitMs,
     downloadWaitMs: 50,
     retryPauseMs: options.retryPauseMs ?? 5,
     log: (line) => logs.push(line),
@@ -313,10 +318,11 @@ describe("POST /", () => {
 
 describe("GET /tunnel", () => {
   test("retransmite la descarga de yt-dlp del enlace y formato que el servicio resolvió", async () => {
-    const { app, fetched, logs } = setup();
+    const { app, fetched, logs } = setup({ download: () => bytes("VIDEOBYTES", 0, "", 10) });
     const id = await tunnelId(app);
     const response = await app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${id}`));
     expect(response.status).toBe(200);
+    expect(response.headers.get("content-length")).toBe("10");
     expect(await response.text()).toBe("VIDEOBYTES");
     expect(response.headers.get("content-type")).toBe("video/mp4");
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="tiktok-7704834703446117662.mp4"');
@@ -326,6 +332,59 @@ describe("GET /tunnel", () => {
       { kind: "video", source: VIDEO, formatId: "h264_540p", filename: "tiktok-7704834703446117662.mp4", ext: "mp4" },
     ]);
     expect(logs).toEqual([]);
+  });
+
+  test("si la descarga no anuncia tamaño (o tarda demasiado en hacerlo), sale sin Content-Length", async () => {
+    const noSize = setup({ download: () => bytes("VIDEOBYTES") });
+    const id1 = await tunnelId(noSize.app);
+    const res1 = await noSize.app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${id1}`));
+    expect(res1.status).toBe(200);
+    expect(res1.headers.get("content-length")).toBeNull();
+    expect(await res1.text()).toBe("VIDEOBYTES");
+
+    const slowSize = setup({
+      sizeWaitMs: 20,
+      download: () => ({
+        stdout: new Response("VIDEOBYTES").body as ReadableStream<Uint8Array>,
+        kill() {},
+        exited: Promise.resolve(0),
+        size: new Promise(() => {}),
+      }),
+    });
+    const id2 = await tunnelId(slowSize.app);
+    const res2 = await slowSize.app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${id2}`));
+    expect(res2.status).toBe(200);
+    expect(res2.headers.get("content-length")).toBeNull();
+    expect(await res2.text()).toBe("VIDEOBYTES");
+  });
+
+  test("si la descarga acaba antes o pasa de su Content-Length, el flujo se rompe", async () => {
+    const short = setup({ download: () => bytes("PART", 0, "", 10) });
+    const shortId = await tunnelId(short.app);
+    const shortRes = await short.app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${shortId}`));
+    expect(shortRes.headers.get("content-length")).toBe("10");
+    await expect(shortRes.text()).rejects.toThrow();
+    expect(short.logs).toEqual(["ytdlp: download ended before declared length"]);
+
+    const over = setup({
+      download: () => ({
+        stdout: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode("1234"));
+            controller.enqueue(new TextEncoder().encode("567890"));
+            controller.close();
+          },
+        }),
+        kill() {},
+        exited: Promise.resolve(0),
+        size: Promise.resolve(6),
+      }),
+    });
+    const overId = await tunnelId(over.app);
+    const overRes = await over.app.fetch(new Request(`http://ytdlp:9100/ytdlp/tunnel?id=${overId}`));
+    expect(overRes.headers.get("content-length")).toBe("6");
+    await expect(overRes.text()).rejects.toThrow();
+    expect(over.logs).toEqual(["ytdlp: download exceeded declared length"]);
   });
 
   test("si el visitante cancela, se mata la descarga", async () => {
@@ -401,7 +460,7 @@ describe("GET /tunnel", () => {
   test("una desconexión real por el socket mata la descarga", async () => {
     let killed = false;
     const { app } = setup({ download: () => endless(() => (killed = true)) });
-    const server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: app.fetch });
+    const server = await serveApp({ port: 0, hostname: "127.0.0.1", fetch: app.fetch });
     try {
       const id = await tunnelId(app);
       const visitor = new AbortController();
@@ -846,6 +905,7 @@ describe("el video de una publicación de fotos", () => {
     const response = await pending;
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("video/mp4");
+    expect(response.headers.get("content-length")).toBe(String(file.size));
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="tiktok-7704774145829063967.mp4"');
     expect(await response.text()).toBe("MP4BYTES");
     expect(delivered).toEqual([new URL(url).searchParams.get("id") ?? ""]);
