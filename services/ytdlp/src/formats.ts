@@ -178,31 +178,51 @@ function isDirectMedia(format: YtdlpFormat): boolean {
   return true;
 }
 
+const NON_H264_TAG = /(?:^|[._-])(?:av1|av01|vp9|vp09|hevc|h265)(?:$|[._-])/i;
+const H264_TAG = /(?:^|[._-])(?:h264|avc\d?|sve_(?:sd|hd))(?:$|[._-])/i;
+
 /**
- * Facebook leaves width/tbr out of progressive `hd`/`sd` JSON entries, but
- * encodes the width in the URL's `efg` tag (`…C3.<width>…`) and bitrate in
- * `?bitrate=<bps>`. Used only as a tie-breaker against DASH streams.
+ * Facebook leaves width/tbr/vcodec out of progressive `hd`/`sd` JSON entries,
+ * but encodes width and codec in the URL's `efg` tag (`…C3.<width>.<tag>`) and
+ * bitrate in `?bitrate=<bps>`.
  */
-function progressiveHints(url: string): { width: number; tbr: number } {
+function progressiveHints(url: string): { width: number; tbr: number; tag?: string } {
   let width = 0;
   let tbr = 0;
+  let tag: string | undefined;
   try {
     const parsed = new URL(url);
     const efg = parsed.searchParams.get("efg");
     if (efg) {
       const json = Buffer.from(efg.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
-      const tag = (JSON.parse(json) as { vencode_tag?: unknown }).vencode_tag;
-      if (typeof tag === "string") {
-        const match = /\.C\d+\.(\d+)\./.exec(tag);
+      const rawTag = (JSON.parse(json) as { vencode_tag?: unknown }).vencode_tag;
+      if (typeof rawTag === "string") {
+        tag = rawTag;
+        const match = /\.C\d+\.(\d+)\./.exec(rawTag);
         if (match) width = Number(match[1]) || 0;
       }
     }
     const bitrate = Number(parsed.searchParams.get("bitrate"));
     if (Number.isFinite(bitrate) && bitrate > 0) tbr = bitrate / 1000;
   } catch {
-    // Missing or changed hint params: fall back to 0.
+    // Missing or changed hint params: fall back to defaults.
   }
-  return { width, tbr };
+  return { width, tbr, tag };
+}
+
+/**
+ * Playback compatibility tier for a Facebook video stream:
+ * 2 = confirmed H.264 (`avc1`/`h264` or Facebook's `dash_h264`/`sve_sd`/`sve_hd`),
+ * 1 = unknown codec (progressive URL with no codec metadata),
+ * 0 = confirmed non-H.264 (AV1, VP9, HEVC — unplayable in QuickTime / older Apple devices).
+ */
+function facebookCodecTier(format: YtdlpFormat, tag?: string): number {
+  if (hasVideo(format)) return isH264(format) ? 2 : 0;
+  if (tag) {
+    if (NON_H264_TAG.test(tag)) return 0;
+    if (H264_TAG.test(tag)) return 2;
+  }
+  return 1;
 }
 
 function bestBy<T>(items: readonly T[], rank: (item: T) => readonly number[]): T | null {
@@ -217,13 +237,15 @@ function bestBy<T>(items: readonly T[], rank: (item: T) => readonly number[]): T
 }
 
 /**
- * Picks the highest-resolution Facebook stream (original resolution, e.g.
- * 1080p/1152p/4K from DASH instead of Facebook's 720p progressive cap).
+ * Picks the best universally playable Facebook stream: H.264 first (matching
+ * TikTok so files play everywhere, including QuickTime/Safari/iOS), then
+ * highest resolution and bitrate.
  *
- * When Facebook's DASH video is strictly wider than progressive `hd` (or
- * progressive has unknown width), returns a DASH video + audio pair to mux
- * with ffmpeg. When progressive matches or beats DASH in resolution and
- * bitrate, or when no DASH manifest exists, returns progressive directly.
+ * When Facebook offers H.264 DASH at higher resolution than progressive H.264,
+ * returns a DASH video + audio pair to remux with ffmpeg. When DASH only has
+ * AV1/VP9 and a progressive H.264 stream exists (`hd` or `sd`), prefers the
+ * progressive H.264 stream directly. Falls back to AV1/VP9 only when no H.264
+ * stream is available.
  */
 export function pickFacebookFormat(formats: readonly YtdlpFormat[]): FacebookMedia | null {
   const direct = formats.filter(isDirectMedia);
@@ -237,15 +259,16 @@ export function pickFacebookFormat(formats: readonly YtdlpFormat[]): FacebookMed
   );
 
   const bestDashVideo = bestBy(dashVideos, (f) => [
+    facebookCodecTier(f),
     (f.width ?? 0) * (f.height ?? 0),
     Math.max(f.width ?? 0, f.height ?? 0),
-    isH264(f) ? 1 : 0,
     f.tbr ?? 0,
   ]);
   const bestDashAudio = bestBy(dashAudios, (f) => [isAac(f) ? 1 : 0, f.abr ?? f.tbr ?? 0]);
   const bestProgressive = bestBy(progressive, (f) => {
     const hints = progressiveHints(f.url);
     return [
+      facebookCodecTier(f, hints.tag),
       f.width ?? hints.width,
       f.format_id === "hd" ? 1 : 0,
       f.tbr ?? hints.tbr,
@@ -255,8 +278,13 @@ export function pickFacebookFormat(formats: readonly YtdlpFormat[]): FacebookMed
   if (bestDashVideo && bestDashAudio) {
     if (!bestProgressive) return { kind: "mux", video: bestDashVideo, audio: bestDashAudio };
 
-    const dashWidth = bestDashVideo.width ?? 0;
     const progHints = progressiveHints(bestProgressive.url);
+    const dashTier = facebookCodecTier(bestDashVideo);
+    const progTier = facebookCodecTier(bestProgressive, progHints.tag);
+    if (dashTier > progTier) return { kind: "mux", video: bestDashVideo, audio: bestDashAudio };
+    if (progTier > dashTier) return { kind: "progressive", video: bestProgressive };
+
+    const dashWidth = bestDashVideo.width ?? 0;
     const progWidth = bestProgressive.width ?? progHints.width;
 
     if (dashWidth === 0) return { kind: "progressive", video: bestProgressive };
@@ -275,10 +303,15 @@ export function pickFacebookFormat(formats: readonly YtdlpFormat[]): FacebookMed
   }
 
   if (bestDashVideo && rawDashAudioCount === 0) {
-    // Genuinely silent video (no audio track in DASH): keep DASH if higher resolution than progressive.
+    // Genuinely silent video (no audio track in DASH): respect H.264 first, then higher resolution.
     if (!bestProgressive) return { kind: "video_only", video: bestDashVideo };
+    const progHints = progressiveHints(bestProgressive.url);
+    const dashTier = facebookCodecTier(bestDashVideo);
+    const progTier = facebookCodecTier(bestProgressive, progHints.tag);
+    if (dashTier > progTier) return { kind: "video_only", video: bestDashVideo };
+    if (progTier > dashTier) return { kind: "progressive", video: bestProgressive };
     const dashWidth = bestDashVideo.width ?? 0;
-    const progWidth = bestProgressive.width ?? progressiveHints(bestProgressive.url).width;
+    const progWidth = bestProgressive.width ?? progHints.width;
     if (dashWidth > progWidth && dashWidth > 0) return { kind: "video_only", video: bestDashVideo };
   }
 

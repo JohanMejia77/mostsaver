@@ -1029,7 +1029,7 @@ describe("POST / con videos de Facebook", () => {
   const FB_CDN = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/";
   const FB_THUMB = "https://scontent.feyp1-1.fna.fbcdn.net/v/t15.5256-10/thumb.jpg";
 
-  test("video DASH 1080p → túnel fb_mux con miniatura de Facebook y nombre facebook-<id>.mp4", async () => {
+  test("video DASH H.264 1080p → túnel fb_mux con miniatura de Facebook y nombre facebook-<id>.mp4", async () => {
     const efg720 = encodeURIComponent(
       Buffer.from(JSON.stringify({ vencode_tag: "xpv_progressive.FACEBOOK..C3.720.dash_h264-basic-gen2_720p" })).toString("base64"),
     );
@@ -1042,7 +1042,7 @@ describe("POST / con videos de Facebook", () => {
           formats: [
             { format_id: "aud", url: `${FB_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 54 },
             { format_id: "hd", url: `${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829`, ext: "mp4" },
-            { format_id: "v1080", url: `${FB_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "av01.0.08M.08", acodec: "none", tbr: 882 },
+            { format_id: "v1080", url: `${FB_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "avc1.640028", acodec: "none", tbr: 882 },
           ],
         },
       }),
