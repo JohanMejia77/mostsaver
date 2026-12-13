@@ -3,7 +3,6 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
-  FAST_TRANSCODE_MAX_SECONDS,
   MAX_TRANSCODE_SECONDS,
   PARALLEL_PROBES,
   type RendererOptions,
@@ -342,32 +341,30 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
   const FB_VID = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/1080.mp4";
   const FB_AUD = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/audio.m4a";
 
-  test("transcodeArgs bloquea entradas a file, copia AAC si ya es AAC, omite crop si es par y adapta preset según duración", () => {
-    const fastDash = transcodeArgs(
+  test("transcodeArgs bloquea entradas a file, copia AAC si ya es AAC, omite crop si es par y aplica compresión compacta", () => {
+    const dash = transcodeArgs(
       { video: "/tmp/in.mp4", audio: "/tmp/a.m4a", output: "/tmp/out.mp4" },
-      { threads: 2, copyAudio: true, evenDimensions: true, duration: FAST_TRANSCODE_MAX_SECONDS },
+      { threads: 2, copyAudio: true, evenDimensions: true },
     );
-    expect(fastDash).toContain("-protocol_whitelist");
-    expect(fastDash).toContain("1:a:0");
-    expect(fastDash).toContain("ultrafast");
-    expect(fastDash).toContain("cabac=1:deblock=0,0");
-    expect(fastDash).toContain("19");
-    expect(fastDash).toContain("copy");
-    expect(fastDash).not.toContain("-vf");
-    expect(fastDash).toContain("yuv420p");
-    expect(fastDash).toContain("+faststart");
-    expect(fastDash.at(-1)).toBe("/tmp/out.mp4");
+    expect(dash).toContain("-protocol_whitelist");
+    expect(dash).toContain("1:a:0");
+    expect(dash).toContain("veryfast");
+    expect(dash).toContain("24");
+    expect(dash).toContain("aq-mode=2:trellis=1");
+    expect(dash).toContain("copy");
+    expect(dash).not.toContain("-vf");
+    expect(dash).toContain("yuv420p");
+    expect(dash).toContain("+faststart");
+    expect(dash.at(-1)).toBe("/tmp/out.mp4");
 
-    const longSingle = transcodeArgs(
+    const single = transcodeArgs(
       { video: "/tmp/in.mp4", output: "/tmp/out.mp4" },
-      { threads: 2, copyAudio: false, evenDimensions: false, duration: FAST_TRANSCODE_MAX_SECONDS + 1 },
+      { threads: 2, copyAudio: false, evenDimensions: false },
     );
-    expect(longSingle).toContain("0:a:0?");
-    expect(longSingle).not.toContain("1:a:0");
-    expect(longSingle).toContain("-vf");
-    expect(longSingle).toContain("superfast");
-    expect(longSingle).toContain("20");
-    expect(longSingle).toContain("192k");
+    expect(single).toContain("0:a:0?");
+    expect(single).not.toContain("1:a:0");
+    expect(single).toContain("-vf");
+    expect(single).toContain("128k");
   });
 
   test("rechaza URLs fuera de fbcdn.net, HTML, duraciones largas y falta de turno sin ejecutar ffmpeg", async () => {
