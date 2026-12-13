@@ -39,7 +39,7 @@ function isH264(format: YtdlpFormat): boolean {
   return /^(h264|avc)/i.test(format.vcodec ?? "");
 }
 
-function isAac(format: YtdlpFormat): boolean {
+export function isAac(format: YtdlpFormat): boolean {
   return /^(aac|mp4a)/i.test(format.acodec ?? "");
 }
 

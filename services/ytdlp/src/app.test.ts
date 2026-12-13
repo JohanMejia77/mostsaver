@@ -1139,6 +1139,8 @@ describe("POST / con videos de Facebook", () => {
     expect(transcoded[0].source).toEqual({
       videoUrl: `${FB_CDN}1080.mp4`,
       audioUrl: `${FB_CDN}a.m4a`,
+      copyAudio: true,
+      evenDimensions: true,
       duration: 6.6,
     });
 

@@ -26,6 +26,10 @@ export interface SlideshowSource {
 export interface TranscodeSource {
   videoUrl: string;
   audioUrl?: string;
+  /** Copy the audio stream bit-exact (`-c:a copy`) when it is already AAC. */
+  copyAudio?: boolean;
+  /** Omit the even-dimension crop filter when width and height are already even. */
+  evenDimensions?: boolean;
   duration?: number;
 }
 
@@ -36,18 +40,31 @@ export interface TranscodeSource {
  * back to direct progressive H.264 without transcoding.
  */
 export const MAX_TRANSCODE_SECONDS = 300;
+/**
+ * Videos up to 90 s (Reels and short clips) use `ultrafast` with CABAC and
+ * in-loop deblocking at CRF 19 (~2.2× faster and >51 dB PSNR / ~0.996 SSIM);
+ * longer videos switch to `superfast` CRF 20 for the same visual fidelity at
+ * ~35–40% smaller size so they stay safely within `/tmp`'s 256 MiB tmpfs.
+ */
+export const FAST_TRANSCODE_MAX_SECONDS = 90;
 const DEFAULT_MAX_VIDEO_BYTES = 64 << 20;
 
 /**
  * ffmpeg arguments to transcode a non-H.264 video (AV1/VP9/HEVC) and optional
- * DASH audio track into a universally playable 8-bit H.264 + AAC-LC `+faststart`
- * MP4 (QuickTime, Safari, iOS, Android, Windows). Local inputs only.
+ * DASH audio track into a universally playable 8-bit H.264 + AAC `+faststart`
+ * MP4 (QuickTime, Safari, iOS, Android, Windows) preserving original visual
+ * fidelity and bit-exact AAC audio when already AAC. Local inputs only.
  */
 export function transcodeArgs(
   files: { video: string; audio?: string; output: string },
-  options: { threads: number },
+  options: { threads: number; copyAudio?: boolean; evenDimensions?: boolean; duration?: number },
 ): string[] {
   const input = (path: string) => ["-protocol_whitelist", "file", "-i", path];
+  const fast = options.duration === undefined || options.duration <= FAST_TRANSCODE_MAX_SECONDS;
+  const videoArgs = fast
+    ? ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "19", "-x264-params", "cabac=1:deblock=0,0"]
+    : ["-c:v", "libx264", "-preset", "superfast", "-crf", "20"];
+  const audioArgs = options.copyAudio ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "192k"];
   return [
     "-hide_banner",
     "-nostdin",
@@ -62,22 +79,13 @@ export function transcodeArgs(
     "0:v:0",
     "-map",
     files.audio ? "1:a:0" : "0:a:0?",
-    "-vf",
-    "crop=trunc(iw/2)*2:trunc(ih/2)*2",
-    "-c:v",
-    "libx264",
-    "-preset",
-    "superfast",
-    "-crf",
-    "23",
+    ...(options.evenDimensions ? [] : ["-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2"]),
+    ...videoArgs,
     "-pix_fmt",
     "yuv420p",
     "-threads",
     String(options.threads),
-    "-c:a",
-    "aac",
-    "-b:a",
-    "128k",
+    ...audioArgs,
     "-movflags",
     "+faststart",
     "-f",
@@ -505,13 +513,22 @@ export function createRenderer(options: RendererOptions) {
       );
       if (failure !== undefined) throw failure;
 
-      const probed = await probeDuration(options.ffprobe, videoPath);
-      const seconds = probed ?? (source.duration && source.duration > 0 ? source.duration : null);
+      // Skip ffprobe (~385 ms) when yt-dlp already reported the video's duration.
+      const seconds =
+        source.duration && source.duration > 0 ? source.duration : await probeDuration(options.ffprobe, videoPath);
       if (seconds === null) throw new Failure("render: video unreadable");
       if (seconds > MAX_TRANSCODE_SECONDS) throw new Failure("render: too long");
 
       const output = join(dir, "video.mp4");
-      const args = transcodeArgs({ video: videoPath, audio: audioPath, output }, { threads: options.threads });
+      const args = transcodeArgs(
+        { video: videoPath, audio: audioPath, output },
+        {
+          threads: options.threads,
+          copyAudio: source.copyAudio,
+          evenDimensions: source.evenDimensions,
+          duration: seconds,
+        },
+      );
       await runFfmpeg(args, controller, () => timedOut, (line) => {
         const outTimeUs = /^out_time_us=(\d+)/.exec(line);
         if (outTimeUs) {

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
-import { mirrorUrlsFor, pickFacebookFormat, pickFormat, pickThumbnail } from "./formats";
+import { isAac, mirrorUrlsFor, pickFacebookFormat, pickFormat, pickThumbnail } from "./formats";
 import { networkOf } from "./hosts";
 import { type PhotoPost, photoPostFrom } from "./posts";
 import { MAX_TRANSCODE_SECONDS, type RenderJob, type createRenderer } from "./render";
@@ -412,12 +412,28 @@ export function createApp(deps: AppDeps) {
             ? "mp4"
             : (picked.video.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
         const filename = `facebook-${safeId}.${ext}`;
+        const copyAudio =
+          picked.kind === "transcode"
+            ? picked.audio
+              ? isAac(picked.audio)
+              : isAac(picked.video)
+            : false;
+        const evenDimensions =
+          picked.kind === "transcode" &&
+          Boolean(
+            picked.video.width &&
+              picked.video.height &&
+              picked.video.width % 2 === 0 &&
+              picked.video.height % 2 === 0,
+          );
         const url =
           picked.kind === "transcode"
             ? tunnelUrl({
                 kind: "fb_transcode",
                 videoUrl: picked.video.url,
                 ...(picked.audio ? { audioUrl: picked.audio.url } : {}),
+                ...(copyAudio ? { copyAudio: true } : {}),
+                ...(evenDimensions ? { evenDimensions: true } : {}),
                 ...(result.info.duration ? { duration: result.info.duration } : {}),
                 filename,
                 ext: "mp4",
@@ -515,6 +531,8 @@ export function createApp(deps: AppDeps) {
           : deps.renders.startTranscode(id, {
               videoUrl: entry.videoUrl,
               audioUrl: entry.audioUrl,
+              copyAudio: entry.copyAudio,
+              evenDimensions: entry.evenDimensions,
               duration: entry.duration,
             });
       return prepare ? videoProgress(job, leave) : videoFile(request, id, entry, job, leave, server);

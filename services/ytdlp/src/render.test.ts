@@ -2,7 +2,14 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { MAX_TRANSCODE_SECONDS, PARALLEL_PROBES, type RendererOptions, createRenderer, transcodeArgs } from "./render";
+import {
+  FAST_TRANSCODE_MAX_SECONDS,
+  MAX_TRANSCODE_SECONDS,
+  PARALLEL_PROBES,
+  type RendererOptions,
+  createRenderer,
+  transcodeArgs,
+} from "./render";
 import { planPasses, planSlideshow } from "./slideshow";
 import { createSlots } from "./slots";
 
@@ -335,18 +342,32 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
   const FB_VID = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/1080.mp4";
   const FB_AUD = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/audio.m4a";
 
-  test("transcodeArgs bloquea entradas a file y mapea audio separado u opcional del mismo contenedor", () => {
-    const dash = transcodeArgs({ video: "/tmp/in.mp4", audio: "/tmp/a.m4a", output: "/tmp/out.mp4" }, { threads: 2 });
-    expect(dash).toContain("-protocol_whitelist");
-    expect(dash).toContain("1:a:0");
-    expect(dash).toContain("libx264");
-    expect(dash).toContain("yuv420p");
-    expect(dash).toContain("+faststart");
-    expect(dash.at(-1)).toBe("/tmp/out.mp4");
+  test("transcodeArgs bloquea entradas a file, copia AAC si ya es AAC, omite crop si es par y adapta preset según duración", () => {
+    const fastDash = transcodeArgs(
+      { video: "/tmp/in.mp4", audio: "/tmp/a.m4a", output: "/tmp/out.mp4" },
+      { threads: 2, copyAudio: true, evenDimensions: true, duration: FAST_TRANSCODE_MAX_SECONDS },
+    );
+    expect(fastDash).toContain("-protocol_whitelist");
+    expect(fastDash).toContain("1:a:0");
+    expect(fastDash).toContain("ultrafast");
+    expect(fastDash).toContain("cabac=1:deblock=0,0");
+    expect(fastDash).toContain("19");
+    expect(fastDash).toContain("copy");
+    expect(fastDash).not.toContain("-vf");
+    expect(fastDash).toContain("yuv420p");
+    expect(fastDash).toContain("+faststart");
+    expect(fastDash.at(-1)).toBe("/tmp/out.mp4");
 
-    const single = transcodeArgs({ video: "/tmp/in.mp4", output: "/tmp/out.mp4" }, { threads: 2 });
-    expect(single).toContain("0:a:0?");
-    expect(single).not.toContain("1:a:0");
+    const longSingle = transcodeArgs(
+      { video: "/tmp/in.mp4", output: "/tmp/out.mp4" },
+      { threads: 2, copyAudio: false, evenDimensions: false, duration: FAST_TRANSCODE_MAX_SECONDS + 1 },
+    );
+    expect(longSingle).toContain("0:a:0?");
+    expect(longSingle).not.toContain("1:a:0");
+    expect(longSingle).toContain("-vf");
+    expect(longSingle).toContain("superfast");
+    expect(longSingle).toContain("20");
+    expect(longSingle).toContain("192k");
   });
 
   test("rechaza URLs fuera de fbcdn.net, HTML, duraciones largas y falta de turno sin ejecutar ffmpeg", async () => {
@@ -403,9 +424,11 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
         [FB_AUD]: { bytes: dashAudio, type: "audio/mp4" },
       });
       const tmp = work();
-      const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, maxVideoBytes: 16 << 20 });
-      const job = instance.startTranscode("fb1", { videoUrl: FB_VID, audioUrl: FB_AUD, duration: 2 });
-      expect(instance.startTranscode("fb1", { videoUrl: FB_VID, audioUrl: FB_AUD, duration: 2 })).toBe(job);
+      // Passing a bogus ffprobe binary proves duration from yt-dlp avoids spawning ffprobe.
+      const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, ffprobe: "/nonexistent/ffprobe", maxVideoBytes: 16 << 20 });
+      const source = { videoUrl: FB_VID, audioUrl: FB_AUD, copyAudio: true, evenDimensions: true, duration: 2 };
+      const job = instance.startTranscode("fb1", source);
+      expect(instance.startTranscode("fb1", source)).toBe(job);
       const seen: number[] = [];
       const watch = setInterval(() => seen.push(job.progress), 5);
       const outcome = await job.done;

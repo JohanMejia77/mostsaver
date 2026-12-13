@@ -37,6 +37,10 @@ export type TunnelEntry =
       kind: "fb_transcode";
       videoUrl: string;
       audioUrl?: string;
+      /** True when audio is already AAC (`mp4a.*`) and can be copied bit-exact without re-encoding. */
+      copyAudio?: boolean;
+      /** True when width and height are already known to be even (skips the crop filter). */
+      evenDimensions?: boolean;
       duration?: number;
       filename: string;
       ext: "mp4";

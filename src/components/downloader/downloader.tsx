@@ -149,9 +149,11 @@ export function Downloader({
   // One silent refresh at a time: a second tap while it runs is ignored.
   const refreshing = useRef(false);
   const [refreshingNow, setRefreshingNow] = useState(false);
-  // A photo post's video, while the server makes it: one at a time, stopped by a new link.
+  // An on-demand video (slideshow or transcoded HD video), while the server makes it: one at a time, stopped by a new link.
   const [video, setVideo] = useState<VideoState>({ phase: "idle" });
   const videoRun = useRef<AbortController | null>(null);
+  // Silent background pre-warm for single prepared videos while the user views the preview card.
+  const prewarmRun = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const stepsRef = useRef<HTMLHeadingElement>(null);
@@ -163,13 +165,37 @@ export function Downloader({
     () => false,
   );
 
+  function stopPrewarm() {
+    prewarmRun.current?.abort();
+    prewarmRun.current = null;
+  }
+
   function stopVideo() {
+    stopPrewarm();
     videoRun.current?.abort();
     videoRun.current = null;
     setVideo({ phase: "idle" });
   }
 
-  useEffect(() => () => videoRun.current?.abort(), []);
+  useEffect(() => () => {
+    prewarmRun.current?.abort();
+    videoRun.current?.abort();
+  }, []);
+
+  // A single prepared video has only one action (Download): quietly warm the
+  // server's render while the user sees the thumbnail so clicking Download
+  // joins in progress or starts immediately.
+  const prewarmUrl = state.phase === "single" && state.file.prepare ? state.file.url : null;
+  useEffect(() => {
+    if (!prewarmUrl) return;
+    const warm = new AbortController();
+    prewarmRun.current = warm;
+    void prepareVideo(prewarmUrl, { signal: warm.signal }).catch(() => {});
+    return () => {
+      warm.abort();
+      if (prewarmRun.current === warm) prewarmRun.current = null;
+    };
+  }, [prewarmUrl]);
 
   async function resolve(raw: string) {
     const url = raw.trim();
@@ -315,6 +341,7 @@ export function Downloader({
     const isSlideshow = state.phase === "picker" && Boolean(state.slideshow);
     const isPreparedSingle = state.phase === "single" && Boolean(state.file.prepare);
     if ((!isSlideshow && !isPreparedSingle) || refreshing.current || videoRun.current) return;
+    stopPrewarm();
     const run = new AbortController();
     videoRun.current = run;
     setVideo({ phase: "preparing", progress: 0 });
