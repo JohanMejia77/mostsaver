@@ -20,7 +20,7 @@ import { BUTTON_TOOL_NETWORK, isButtonTool } from "../src/lib/story-button/story
 import links from "./check-links.json";
 
 type Result =
-  | { status: "single"; file: { url: string; filename: string }; story?: boolean; suggestedTool?: string }
+  | { status: "single"; file: { url: string; filename: string; prepare?: boolean }; story?: boolean; suggestedTool?: string }
   | {
       status: "picker";
       items: { url: string }[];
@@ -93,7 +93,8 @@ for (const [tool, urls] of Object.entries(toCheck)) {
         const count = data.status === "picker" ? `${data.items.length} items${data.audio ? " + audio" : ""}` : "1 file";
         // A story, and content the site points to another tool, still download: say so.
         const notes = [data.story ? "story" : "", data.suggestedTool ? `suggests ${data.suggestedTool}` : ""].filter(Boolean);
-        detail = `${data.status}, ${count}, ${notes.map((note) => `${note}, `).join("")}${await firstBytes(fileUrl)}`;
+        const prepared = data.status === "single" && data.file.prepare ? `prepared ${await preparedVideo(fileUrl)}, ` : "";
+        detail = `${data.status}, ${count}, ${notes.map((note) => `${note}, `).join("")}${prepared}${await firstBytes(fileUrl)}`;
         // The sound of a photo post has its own path (an MP3 relay or ffmpeg): it is checked too.
         if (data.status === "picker" && data.audio) detail += `; audio ${await firstBytes(data.audio.url)}`;
         // So is the post as one video, made by ffmpeg on request.

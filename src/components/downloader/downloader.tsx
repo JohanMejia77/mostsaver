@@ -306,34 +306,49 @@ export function Downloader({
   }
 
   /**
-   * The video of a photo post: the server makes it (the button shows how far
-   * it has got) and the download starts by itself once it is ready. A result
-   * older than 8 minutes is resolved again first, as with any download.
+   * Prepares an on-demand video on the media service (a photo-post slideshow
+   * or a transcoded high-resolution video): the button shows how far it has
+   * got and the download starts by itself once it is ready. A result older
+   * than 8 minutes is resolved again first, as with any download.
    */
   async function onDownloadVideo() {
-    if (state.phase !== "picker" || !state.slideshow || refreshing.current || videoRun.current) return;
+    const isSlideshow = state.phase === "picker" && Boolean(state.slideshow);
+    const isPreparedSingle = state.phase === "single" && Boolean(state.file.prepare);
+    if ((!isSlideshow && !isPreparedSingle) || refreshing.current || videoRun.current) return;
     const run = new AbortController();
     videoRun.current = run;
     setVideo({ phase: "preparing", progress: 0 });
     // Kept for a failure, so the button's fill and label fade out where they stopped.
     let reached = 0;
     try {
-      let href = state.slideshow.url;
+      let href =
+        state.phase === "picker" ? (state.slideshow?.url ?? "") : state.file.url;
+      let needsPrepare = true;
+      let fileKind: DownloadFile = state.phase === "picker" ? "slideshow" : state.file.type;
       if (isStale(state, Date.now())) {
         const fresh = await refresh();
-        if (!fresh || fresh.status !== "picker" || !fresh.slideshow) throw new PrepareError("failed");
-        href = fresh.slideshow.url;
+        if (isSlideshow) {
+          if (!fresh || fresh.status !== "picker" || !fresh.slideshow) throw new PrepareError("failed");
+          href = fresh.slideshow.url;
+        } else {
+          if (!fresh || fresh.status !== "single") throw new PrepareError("failed");
+          href = fresh.file.url;
+          fileKind = fresh.file.type;
+          needsPrepare = Boolean(fresh.file.prepare);
+        }
       }
-      await prepareVideo(href, {
-        signal: run.signal,
-        onProgress: (progress) => {
-          reached = progress;
-          if (!run.signal.aborted) setVideo({ phase: "preparing", progress });
-        },
-      });
+      if (needsPrepare) {
+        await prepareVideo(href, {
+          signal: run.signal,
+          onProgress: (progress) => {
+            reached = progress;
+            if (!run.signal.aborted) setVideo({ phase: "preparing", progress });
+          },
+        });
+      }
       if (run.signal.aborted) return;
       startDownload(href);
-      trackEvent({ name: "download", data: { tool: toolId, file: "slideshow" } });
+      trackEvent({ name: "download", data: { tool: toolId, file: fileKind } });
       setVideo({ phase: "started" });
     } catch (failure) {
       if (run.signal.aborted) return;
@@ -376,8 +391,10 @@ export function Downloader({
       ? toolLinks[state.suggestedTool]
       : undefined;
   // The video's progress shows on its button; this region only says when it starts, ends or fails.
+  const hasPreparedVideo =
+    state.phase === "picker" || (state.phase === "single" && Boolean(state.file.prepare));
   const videoStatus =
-    state.phase !== "picker"
+    !hasPreparedVideo
       ? ""
       : video.phase === "preparing"
         ? labels.videoStatusPreparing
@@ -545,7 +562,14 @@ export function Downloader({
             <div className="rounded-3xl bg-white p-4 shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] sm:p-5">
               {state.phase === "single" ? (
                 // keyed by the file: a refreshed tunnel starts a fresh preview
-                <SingleResult key={state.file.url} file={state.file} labels={labels} onDownload={onDownload} />
+                <SingleResult
+                  key={state.file.url}
+                  file={state.file}
+                  labels={labels}
+                  video={state.file.prepare ? video : undefined}
+                  onDownload={onDownload}
+                  onPrepare={state.file.prepare ? onDownloadVideo : undefined}
+                />
               ) : (
                 <PickerResult
                   items={state.items}

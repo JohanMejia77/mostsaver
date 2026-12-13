@@ -106,6 +106,7 @@ function mapResponse(data: Record<string, unknown>): Mapped {
       const filename = typeof data.filename === "string" ? data.filename : "file";
       const file: MediaFile = { url: data.url, filename, type: typeFromFilename(filename) };
       if (typeof data.thumb === "string") file.thumb = data.thumb;
+      if (data.prepare === true) file.prepare = true;
       return {
         result: {
           status: "single",

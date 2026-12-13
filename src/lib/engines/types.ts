@@ -23,6 +23,8 @@ export type MediaFile = {
   type: MediaType;
   /** A picture of a video, when its source gives one (a TikTok/Facebook video or an Instagram/Facebook story). */
   thumb?: string;
+  /** True when the media service prepares/transcodes the file on demand (`?prepare=1` progress stream). */
+  prepare?: true;
 };
 
 export type PickerItem = {

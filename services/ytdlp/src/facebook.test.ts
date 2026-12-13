@@ -203,9 +203,9 @@ describe("pickFacebookFormat", () => {
     expect(picked.audio.format_id).toBe("aud");
   });
 
-  test("si DASH solo trae AV1 o VP9, prefiere progresivo H.264 (hd o sd) para reproducción universal", () => {
-    // 1080p AV1 DASH vs 720p H.264 progressive hd -> picks hd H.264.
-    const av1DashVsHdH264 = pickFacebookFormat([
+  test("si la mayor resolución en Facebook solo existe en AV1/VP9, la marca para transcodificar a H.264 sin perder calidad", () => {
+    // 1080p AV1 DASH vs 720p H.264 progressive hd -> transcodes 1080p AV1 + audio; without transcode falls back to hd H.264.
+    const av1DashFormats = [
       f({ format_id: "aud", url: `${FB_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 54 }),
       f({ format_id: "sd", url: efgUrl("sd.mp4", "xpv_progressive.FACEBOOK..C3.360.sve_sd", 300_000) }),
       f({
@@ -213,11 +213,18 @@ describe("pickFacebookFormat", () => {
         url: efgUrl("hd.mp4", "xpv_progressive.FACEBOOK..C3.720.dash_h264-basic-gen2_720p", 967_829),
       }),
       f({ format_id: "v1080", url: `${FB_CDN}1080.mp4`, width: 1080, height: 1920, vcodec: "av01.0.08M.08", acodec: "none", tbr: 882 }),
-    ]);
-    expect(av1DashVsHdH264?.kind).toBe("progressive");
-    if (av1DashVsHdH264?.kind === "progressive") expect(av1DashVsHdH264.video.format_id).toBe("hd");
+    ];
+    const transcodedDash = pickFacebookFormat(av1DashFormats);
+    expect(transcodedDash?.kind).toBe("transcode");
+    if (transcodedDash?.kind === "transcode") {
+      expect(transcodedDash.video.format_id).toBe("v1080");
+      expect(transcodedDash.audio?.format_id).toBe("aud");
+    }
+    const fallbackDash = pickFacebookFormat(av1DashFormats, { allowTranscode: false });
+    expect(fallbackDash?.kind).toBe("progressive");
+    if (fallbackDash?.kind === "progressive") expect(fallbackDash.video.format_id).toBe("hd");
 
-    // Unknown/VP9 hd (compressed_source) + VP9 DASH vs H.264 sd (sve_sd) -> picks sd H.264.
+    // Equal resolution (640): H.264 sd (sve_sd) beats unknown/VP9 hd (compressed_source) and VP9 DASH -> no transcode.
     const vp9VsSdH264 = pickFacebookFormat([
       f({ format_id: "aud", ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 6 }),
       f({ format_id: "sd", url: efgUrl("sd.mp4", "xpv_progressive.FACEBOOK..C3.640.sve_sd", 285_000) }),
@@ -227,31 +234,46 @@ describe("pickFacebookFormat", () => {
     expect(vp9VsSdH264?.kind).toBe("progressive");
     if (vp9VsSdH264?.kind === "progressive") expect(vp9VsSdH264.video.format_id).toBe("sd");
 
-    // AV1 progressive hd (av1_compressed_source) vs H.264 sd (sve_sd) -> picks sd H.264.
-    const av1HdVsSdH264 = pickFacebookFormat([
+    // AV1 progressive hd 720p (av1_compressed_source) vs H.264 sd 360p -> transcodes 720p progressive; without transcode picks sd.
+    const av1ProgFormats = [
       f({ format_id: "sd", url: efgUrl("sd.mp4", "xpv_progressive.FACEBOOK..C3.360.sve_sd") }),
       f({ format_id: "hd", url: efgUrl("hd.mp4", "xpv_progressive.FACEBOOK..C3.720.av1_compressed_source") }),
-    ]);
-    expect(av1HdVsSdH264?.kind).toBe("progressive");
-    if (av1HdVsSdH264?.kind === "progressive") expect(av1HdVsSdH264.video.format_id).toBe("sd");
+    ];
+    const transcodedProg = pickFacebookFormat(av1ProgFormats);
+    expect(transcodedProg?.kind).toBe("transcode");
+    if (transcodedProg?.kind === "transcode") {
+      expect(transcodedProg.video.format_id).toBe("hd");
+      expect(transcodedProg.audio).toBeUndefined();
+    }
+    const fallbackProg = pickFacebookFormat(av1ProgFormats, { allowTranscode: false });
+    expect(fallbackProg?.kind).toBe("progressive");
+    if (fallbackProg?.kind === "progressive") expect(fallbackProg.video.format_id).toBe("sd");
   });
 
-  test("en DASH prefiere H.264 incluso sobre AV1 de mayor resolución; sin H.264 usa el mejor DASH", () => {
-    const h264Wins = pickFacebookFormat([
+  test("en DASH sin progresivo elige la mayor resolución (transcode si es AV1); con allowTranscode=false prefiere H.264", () => {
+    const mixedDash = [
       f({ format_id: "aud", ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 64 }),
       f({ format_id: "av1_1080", width: 1920, height: 1080, vcodec: "av01.0.08M.08", acodec: "none", tbr: 2000 }),
       f({ format_id: "avc_720", width: 1280, height: 720, vcodec: "avc1.64001f", acodec: "none", tbr: 1500 }),
-    ]);
-    expect(h264Wins?.kind).toBe("mux");
-    if (h264Wins?.kind === "mux") expect(h264Wins.video.format_id).toBe("avc_720");
+    ];
+    const bestRes = pickFacebookFormat(mixedDash);
+    expect(bestRes?.kind).toBe("transcode");
+    if (bestRes?.kind === "transcode") expect(bestRes.video.format_id).toBe("av1_1080");
 
-    const av1Fallback = pickFacebookFormat([
-      f({ format_id: "aud", ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 64 }),
-      f({ format_id: "av1_720", width: 1280, height: 720, vcodec: "av01.0.05M.08", acodec: "none", tbr: 900 }),
-      f({ format_id: "av1_1080", width: 1920, height: 1080, vcodec: "av01.0.08M.08", acodec: "none", tbr: 1800 }),
-    ]);
-    expect(av1Fallback?.kind).toBe("mux");
-    if (av1Fallback?.kind === "mux") expect(av1Fallback.video.format_id).toBe("av1_1080");
+    const h264Fallback = pickFacebookFormat(mixedDash, { allowTranscode: false });
+    expect(h264Fallback?.kind).toBe("mux");
+    if (h264Fallback?.kind === "mux") expect(h264Fallback.video.format_id).toBe("avc_720");
+
+    const av1Only = pickFacebookFormat(
+      [
+        f({ format_id: "aud", ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 64 }),
+        f({ format_id: "av1_720", width: 1280, height: 720, vcodec: "av01.0.05M.08", acodec: "none", tbr: 900 }),
+        f({ format_id: "av1_1080", width: 1920, height: 1080, vcodec: "av01.0.08M.08", acodec: "none", tbr: 1800 }),
+      ],
+      { allowTranscode: false },
+    );
+    expect(av1Only?.kind).toBe("mux");
+    if (av1Only?.kind === "mux") expect(av1Only.video.format_id).toBe("av1_1080");
   });
 
   test("si el progresivo H.264 iguala la resolución de DASH H.264 con buena tasa de bits, evita remuxar", () => {
@@ -273,18 +295,19 @@ describe("pickFacebookFormat", () => {
     if (picked?.kind === "progressive") expect(picked.video.format_id).toBe("hd");
   });
 
-  test("video mudo (DASH sin audio): H.264 de mayor resolución → video_only; si es AV1 o audio fuera de fbcdn, usa progresivo H.264", () => {
+  test("video mudo (DASH sin audio): H.264 → video_only, AV1 de mayor resolución → transcode; audio fuera de fbcdn usa progresivo", () => {
     const silentH264 = pickFacebookFormat([
       f({ format_id: "hd", url: efgUrl("hd.mp4", "xpv_progressive.FACEBOOK..C3.720.dash_h264-basic-gen2_720p") }),
       f({ format_id: "v1080", width: 1080, height: 1920, vcodec: "avc1.640028", acodec: "none", tbr: 900 }),
     ]);
     expect(silentH264?.kind).toBe("video_only");
 
-    const silentAv1 = pickFacebookFormat([
+    const silentAv1Formats = [
       f({ format_id: "hd", url: efgUrl("hd.mp4", "xpv_progressive.FACEBOOK..C3.720.dash_h264-basic-gen2_720p") }),
       f({ format_id: "v1080", width: 1080, height: 1920, vcodec: "av01.0.08M.08", acodec: "none", tbr: 900 }),
-    ]);
-    expect(silentAv1?.kind).toBe("progressive");
+    ];
+    expect(pickFacebookFormat(silentAv1Formats)).toMatchObject({ kind: "transcode", video: { format_id: "v1080" } });
+    expect(pickFacebookFormat(silentAv1Formats, { allowTranscode: false })?.kind).toBe("progressive");
 
     const offCdnAudio = pickFacebookFormat([
       f({ format_id: "aud", url: "https://evil.example/a.m4a", vcodec: "none", acodec: "mp4a.40.5" }),

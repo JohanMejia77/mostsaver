@@ -4,7 +4,7 @@ import { errorCodeFor, failureClass, isTransient } from "./errors";
 import { mirrorUrlsFor, pickFacebookFormat, pickFormat, pickThumbnail } from "./formats";
 import { networkOf } from "./hosts";
 import { type PhotoPost, photoPostFrom } from "./posts";
-import type { RenderJob, createRenderer } from "./render";
+import { MAX_TRANSCODE_SECONDS, type RenderJob, type createRenderer } from "./render";
 import { MAX_VIDEO_SECONDS } from "./slideshow";
 import type { createSlots } from "./slots";
 import type { TunnelEntry, createTunnelStore } from "./tunnels";
@@ -277,7 +277,7 @@ export function createApp(deps: AppDeps) {
   async function videoFile(
     request: Request,
     id: string,
-    entry: Extract<TunnelEntry, { kind: "slideshow" }>,
+    entry: Extract<TunnelEntry, { kind: "slideshow" | "fb_transcode" }>,
     job: RenderJob,
     leave: () => void,
     server?: IdleTimeouts,
@@ -400,29 +400,42 @@ export function createApp(deps: AppDeps) {
       }
 
       if (network === "facebook") {
-        const picked = pickFacebookFormat(result.info.formats);
+        const allowTranscode = Boolean(deps.renders) && !((result.info.duration ?? 0) > MAX_TRANSCODE_SECONDS);
+        const picked = pickFacebookFormat(result.info.formats, { allowTranscode });
         if (!picked) {
           log("ytdlp: resolve found no usable format");
           return error(400, "error.api.fetch.empty");
         }
         const safeId = result.info.id.replace(/[^\w-]/g, "") || "video";
-        const ext = picked.kind === "mux" ? "mp4" : (picked.video.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
+        const ext =
+          picked.kind === "mux" || picked.kind === "transcode"
+            ? "mp4"
+            : (picked.video.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
         const filename = `facebook-${safeId}.${ext}`;
         const url =
-          picked.kind === "mux"
+          picked.kind === "transcode"
             ? tunnelUrl({
-                kind: "fb_mux",
+                kind: "fb_transcode",
                 videoUrl: picked.video.url,
-                audioUrl: picked.audio.url,
+                ...(picked.audio ? { audioUrl: picked.audio.url } : {}),
+                ...(result.info.duration ? { duration: result.info.duration } : {}),
                 filename,
-                ext,
+                ext: "mp4",
               })
-            : tunnelUrl({
-                kind: "fb_video",
-                url: picked.video.url,
-                filename,
-                ext,
-              });
+            : picked.kind === "mux"
+              ? tunnelUrl({
+                  kind: "fb_mux",
+                  videoUrl: picked.video.url,
+                  audioUrl: picked.audio.url,
+                  filename,
+                  ext,
+                })
+              : tunnelUrl({
+                  kind: "fb_video",
+                  url: picked.video.url,
+                  filename,
+                  ext,
+                });
         const cover = pickThumbnail(result.info.thumbnails, "facebook");
         const thumb = cover
           ? tunnelUrl({
@@ -434,7 +447,13 @@ export function createApp(deps: AppDeps) {
             })
           : undefined;
         return Response.json(
-          { status: "tunnel", url, filename, ...(thumb ? { thumb } : {}) },
+          {
+            status: "tunnel",
+            url,
+            filename,
+            ...(picked.kind === "transcode" ? { prepare: true } : {}),
+            ...(thumb ? { thumb } : {}),
+          },
           { headers: NO_STORE },
         );
       }
@@ -486,11 +505,18 @@ export function createApp(deps: AppDeps) {
     const entry = id ? deps.store.get(id) : undefined;
     if (!id || !entry) return plain(404, "Not found");
 
-    if (entry.kind === "slideshow") {
+    if (entry.kind === "slideshow" || entry.kind === "fb_transcode") {
       if (!deps.renders) return plain(404, "Not found");
       const leave = enter(id);
       if (!leave) return tooMany();
-      const job = deps.renders.start(id, { photos: entry.photos, audio: entry.audio });
+      const job =
+        entry.kind === "slideshow"
+          ? deps.renders.start(id, { photos: entry.photos, audio: entry.audio })
+          : deps.renders.startTranscode(id, {
+              videoUrl: entry.videoUrl,
+              audioUrl: entry.audioUrl,
+              duration: entry.duration,
+            });
       return prepare ? videoProgress(job, leave) : videoFile(request, id, entry, job, leave, server);
     }
 

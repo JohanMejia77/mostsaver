@@ -10,7 +10,7 @@ import {
   createApp,
 } from "./app";
 import type { YtdlpFormat } from "./formats";
-import type { RenderJob, RenderOutcome, SlideshowSource, createRenderer } from "./render";
+import { MAX_TRANSCODE_SECONDS, type RenderJob, type RenderOutcome, type SlideshowSource, type TranscodeSource, type createRenderer } from "./render";
 import { serveApp } from "./server";
 import { createSlots } from "./slots";
 import { type TunnelEntry, createTunnelStore } from "./tunnels";
@@ -847,20 +847,28 @@ afterAll(() => rmSync(videoDir, { recursive: true, force: true }));
 /** A renderer stand-in: one job per key, settled when the test says so (or born settled with `outcome`). */
 function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
   const started: { key: string; source: SlideshowSource }[] = [];
+  const transcoded: { key: string; source: TranscodeSource }[] = [];
   const delivered: string[] = [];
   const jobs = new Map<string, RenderJob & { settle: (outcome: RenderOutcome) => void }>();
+  const getOrCreate = (key: string) => {
+    let job = jobs.get(key);
+    if (!job) {
+      let settle!: (outcome: RenderOutcome) => void;
+      const done = new Promise<RenderOutcome>((resolve) => (settle = resolve));
+      job = { progress, done, settle };
+      jobs.set(key, job);
+      if (outcome) settle(outcome);
+    }
+    return job;
+  };
   const renders = {
     start(key: string, source: SlideshowSource) {
       started.push({ key, source });
-      let job = jobs.get(key);
-      if (!job) {
-        let settle!: (outcome: RenderOutcome) => void;
-        const done = new Promise<RenderOutcome>((resolve) => (settle = resolve));
-        job = { progress, done, settle };
-        jobs.set(key, job);
-        if (outcome) settle(outcome);
-      }
-      return job;
+      return getOrCreate(key);
+    },
+    startTranscode(key: string, source: TranscodeSource) {
+      transcoded.push({ key, source });
+      return getOrCreate(key);
     },
     delivered(key: string) {
       delivered.push(key);
@@ -870,7 +878,7 @@ function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
   const settleAll = (outcome: RenderOutcome) => {
     for (const job of jobs.values()) job.settle(outcome);
   };
-  return { renders, started, delivered, settleAll };
+  return { renders, started, transcoded, delivered, settleAll };
 }
 
 function videoFile(content: string): { path: string; size: number } {
@@ -1086,6 +1094,85 @@ describe("POST / con videos de Facebook", () => {
     expect(fetched).toEqual([
       { kind: "fb_video", url: `${FB_CDN}hd.mp4`, filename: "facebook-2316577405780062.mp4", ext: "mp4" },
     ]);
+  });
+
+  test("video DASH AV1 1080p con renderer → prepare: true, progreso NDJSON y MP4 con Content-Length", async () => {
+    const efg720 = encodeURIComponent(
+      Buffer.from(JSON.stringify({ vencode_tag: "xpv_progressive.FACEBOOK..C3.720.dash_h264-basic-gen2_720p" })).toString("base64"),
+    );
+    const { renders, transcoded, delivered, settleAll } = fakeRenders(0.5);
+    const { app } = setup({
+      renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "1460786532926224",
+          duration: 6.6,
+          thumbnails: [{ id: "thumbnail", url: FB_THUMB }],
+          formats: [
+            { format_id: "aud", url: `${FB_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 54 },
+            { format_id: "hd", url: `${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829`, ext: "mp4" },
+            { format_id: "v1080", url: `${FB_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "av01.0.08M.08", acodec: "none", tbr: 882 },
+          ],
+        },
+      }),
+    });
+    const data = (await (await app.fetch(post({ url: FB_LINK }))).json()) as {
+      status: string;
+      url: string;
+      filename: string;
+      prepare?: boolean;
+      thumb?: string;
+    };
+    expect(data.status).toBe("tunnel");
+    expect(data.filename).toBe("facebook-1460786532926224.mp4");
+    expect(data.prepare).toBe(true);
+    expect(data.thumb).toBeTruthy();
+
+    const localUrl = data.url.replace("https://media.example.com/", "http://ytdlp:9100/");
+    const file = videoFile("H264MP4BYTES");
+    const progressRes = await app.fetch(new Request(`${localUrl}&prepare=1`));
+    setTimeout(() => settleAll({ ok: true, ...file }), 30);
+    const received = await lines(progressRes);
+    expect(received[0]).toEqual({ progress: 0.5 });
+    expect(received.at(-1)).toEqual({ ready: true, size: file.size });
+    expect(transcoded[0].source).toEqual({
+      videoUrl: `${FB_CDN}1080.mp4`,
+      audioUrl: `${FB_CDN}a.m4a`,
+      duration: 6.6,
+    });
+
+    const downloadRes = await app.fetch(new Request(localUrl));
+    expect(downloadRes.status).toBe(200);
+    expect(downloadRes.headers.get("content-type")).toBe("video/mp4");
+    expect(downloadRes.headers.get("content-length")).toBe(String(file.size));
+    expect(await downloadRes.text()).toBe("H264MP4BYTES");
+    expect(delivered).toEqual([new URL(localUrl).searchParams.get("id") ?? ""]);
+  });
+
+  test("video AV1 de más de MAX_TRANSCODE_SECONDS (o sin renderer) recurre al progresivo H.264 sin prepare", async () => {
+    const efg720 = encodeURIComponent(
+      Buffer.from(JSON.stringify({ vencode_tag: "xpv_progressive.FACEBOOK..C3.720.dash_h264-basic-gen2_720p" })).toString("base64"),
+    );
+    const formatsWithAv1: YtdlpFormat[] = [
+      { format_id: "aud", url: `${FB_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 54 },
+      { format_id: "hd", url: `${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829`, ext: "mp4" },
+      { format_id: "v1080", url: `${FB_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "av01.0.08M.08", acodec: "none", tbr: 882 },
+    ];
+    const longVideo = setup({
+      renders: fakeRenders().renders,
+      resolve: async () => ({
+        ok: true,
+        info: { id: "99", duration: MAX_TRANSCODE_SECONDS + 1, formats: formatsWithAv1 },
+      }),
+    });
+    const longData = (await (await longVideo.app.fetch(post({ url: FB_LINK }))).json()) as {
+      url: string;
+      prepare?: boolean;
+    };
+    expect(longData.prepare).toBeUndefined();
+    await (await longVideo.app.fetch(new Request(longData.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(longVideo.fetched).toMatchObject([{ kind: "fb_video", url: `${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829` }]);
   });
 
   test("video borrado o privado de Facebook (Cannot parse data) → fetch.empty sin reintentar", async () => {

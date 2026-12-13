@@ -1,23 +1,23 @@
 # syntax=docker/dockerfile:1
 
 # MostSaver's yt-dlp service: TikTok videos and photo posts (through its own
-# yt-dlp plugin) and Facebook videos/reels in full DASH resolution (remuxed
-# with FFmpeg), with the same API as Cobalt.
+# yt-dlp plugin) and Facebook videos/reels in full resolution (remuxed or
+# transcoded to H.264 + AAC with FFmpeg), with the same API as Cobalt.
 
 # Bun 1.4.4, pinned by the digest of its multi-platform index (amd64 and arm64),
 # so a rebuild never changes base unannounced; the web builds on the same
 # image. To update: copy the Digest from
 # `docker buildx imagetools inspect oven/bun:1.4-slim` (infra/README.md).
 FROM oven/bun:1.4-slim@sha256:1846adf22496bd711036aae8be147e57bdebbaea2e5264e3e0b5af1db187d9a4 AS base
-# yt-dlp runs on Python; ca-certificates for TikTok's HTTPS; Debian's x264 and
-# LAME for the FFmpeg built below (they keep getting Debian's security fixes
+# yt-dlp runs on Python; ca-certificates for HTTPS; Debian's x264, LAME and
+# dav1d for the FFmpeg built below (they keep getting Debian's security fixes
 # with a rebuild without cache). Apt's lists and downloads stay in BuildKit's
 # cache, out of the image.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
  && apt-get update \
- && apt-get install -y --no-install-recommends python3 ca-certificates libx264-164 libmp3lame0
+ && apt-get install -y --no-install-recommends python3 ca-certificates libx264-164 libmp3lame0 libdav1d7
 
 # FFmpeg 7.1.5 with only what the service reads, filters and writes: it turns a
 # photo post's sound into MP3 when TikTok serves it as M4A, and makes the post's
@@ -38,7 +38,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
  && apt-get update \
  && apt-get install -y --no-install-recommends build-essential nasm pkg-config xz-utils \
-      libx264-dev libmp3lame-dev zlib1g-dev
+      libx264-dev libmp3lame-dev libdav1d-dev zlib1g-dev
 ADD --checksum=sha256:de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f \
     https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz /tmp/ffmpeg.tar.xz
 WORKDIR /tmp/ffmpeg
@@ -56,14 +56,15 @@ RUN tar -xJf /tmp/ffmpeg.tar.xz --strip-components=1 \
       --enable-zlib \
       --enable-libx264 \
       --enable-libmp3lame \
+      --enable-libdav1d \
       --enable-protocol=file,pipe \
       --enable-demuxer=mov,mp3,aac,image2,image_jpeg_pipe,image_png_pipe,image_webp_pipe,concat \
-      --enable-decoder=aac,mp3,mp3float,mjpeg,png,webp,hevc,h264 \
-      --enable-parser=aac,mpegaudio,mjpeg,png,webp,hevc,h264,av1,vp9 \
+      --enable-decoder=aac,mp3,mp3float,opus,mjpeg,png,webp,hevc,h264,libdav1d,vp9 \
+      --enable-parser=aac,mpegaudio,opus,mjpeg,png,webp,hevc,h264,av1,vp9 \
       --enable-encoder=libx264,aac,libmp3lame \
       --enable-muxer=mp4,mp3 \
       --enable-bsf=aac_adtstoasc,h264_mp4toannexb,vp9_superframe \
-      --enable-filter=scale,crop,setsar,format,split,gblur,eq,overlay,loop,settb,setpts,hstack,concat,fps,aresample,aformat,anull,null,xstack,pad \
+      --enable-filter=scale,crop,setsar,format,split,gblur,eq,overlay,loop,settb,setpts,hstack,concat,fps,aresample,aformat,anull,null,xstack,pad,transpose,hflip,vflip \
       --enable-indev=lavfi \
       --enable-decoder=wrapped_avframe,pcm_s16le \
       --enable-filter=color,sine,select \

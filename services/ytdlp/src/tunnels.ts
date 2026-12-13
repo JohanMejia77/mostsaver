@@ -33,6 +33,15 @@ export type TunnelEntry =
       ext: string;
     }
   | {
+      /** A Facebook non-H.264 video (AV1/VP9/HEVC) on `*.fbcdn.net`, transcoded to H.264 + AAC on demand. */
+      kind: "fb_transcode";
+      videoUrl: string;
+      audioUrl?: string;
+      duration?: number;
+      filename: string;
+      ext: "mp4";
+    }
+  | {
       /** A photo (TikTok photo post, or TikTok/Facebook video thumbnail) or sound (TikTok MP3). */
       kind: "photo" | "audio";
       /** The file on the network's CDN. */

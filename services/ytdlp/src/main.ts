@@ -94,7 +94,7 @@ const app = createApp({
       return relayFile(entry.url, { kind: "photo", cdn: entry.cdn, maxBytes: 32 << 20, maxMs: 2 * 60_000 });
     }
     if (entry.kind === "audio") return relayFile(entry.url, { kind: "audio", ffmpeg, maxBytes: 64 << 20, maxMs: 5 * 60_000 });
-    throw new Error("videos of photo posts go through the renderer");
+    throw new Error("rendered videos go through the renderer");
   },
   renders:
     renders > 0
@@ -112,6 +112,7 @@ const app = createApp({
           maxKept: 12,
           maxPhotoBytes: 32 << 20,
           maxAudioBytes: 64 << 20,
+          maxVideoBytes: 64 << 20,
           threads: 2,
         })
       : undefined,

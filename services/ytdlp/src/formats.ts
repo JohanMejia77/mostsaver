@@ -161,11 +161,19 @@ export function pickThumbnail(
   return { url: best.url, ext: thumbnailExt(best.url) };
 }
 
-/** What to deliver for a Facebook video: a muxed DASH video+audio pair, a progressive file, or silent DASH video. */
+/**
+ * What to deliver for a Facebook video:
+ * - `mux`: H.264 DASH video + audio remuxed with `-c copy`
+ * - `progressive`: progressive MP4 relayed directly
+ * - `video_only`: silent H.264 DASH video relayed directly
+ * - `transcode`: higher-resolution non-H.264 stream (AV1/VP9/HEVC), optionally paired with DASH audio,
+ *   transcoded on demand to universally playable H.264 + AAC MP4
+ */
 export type FacebookMedia =
   | { kind: "mux"; video: YtdlpFormat; audio: YtdlpFormat }
   | { kind: "progressive"; video: YtdlpFormat }
-  | { kind: "video_only"; video: YtdlpFormat };
+  | { kind: "video_only"; video: YtdlpFormat }
+  | { kind: "transcode"; video: YtdlpFormat; audio?: YtdlpFormat };
 
 function isDirectMedia(format: YtdlpFormat): boolean {
   if (!format.url || !isFacebookCdnUrl(format.url)) return false;
@@ -237,17 +245,26 @@ function bestBy<T>(items: readonly T[], rank: (item: T) => readonly number[]): T
 }
 
 /**
- * Picks the best universally playable Facebook stream: H.264 first (matching
- * TikTok so files play everywhere, including QuickTime/Safari/iOS), then
- * highest resolution and bitrate.
+ * Picks the best Facebook stream for universal playback (QuickTime/Safari/iOS
+ * and every other player).
  *
- * When Facebook offers H.264 DASH at higher resolution than progressive H.264,
- * returns a DASH video + audio pair to remux with ffmpeg. When DASH only has
- * AV1/VP9 and a progressive H.264 stream exists (`hd` or `sd`), prefers the
- * progressive H.264 stream directly. Falls back to AV1/VP9 only when no H.264
- * stream is available.
+ * When `allowTranscode` is true (default), resolution comes first: if the
+ * highest-resolution stream is already H.264 (or an untagged progressive file),
+ * it is delivered directly (`progressive`, `mux`, or `video_only`); if Facebook
+ * only serves the highest resolution in AV1/VP9/HEVC (common for 1080p Reels),
+ * it returns `transcode` so the renderer converts it to H.264 + AAC on demand
+ * without losing resolution. At equal resolution, H.264 always beats AV1/VP9 so
+ * no CPU is wasted transcoding.
+ *
+ * When `allowTranscode` is false (e.g. videos longer than the transcode cap or
+ * renderer disabled), H.264 comes first so long videos still download directly
+ * in a playable codec.
  */
-export function pickFacebookFormat(formats: readonly YtdlpFormat[]): FacebookMedia | null {
+export function pickFacebookFormat(
+  formats: readonly YtdlpFormat[],
+  options: { allowTranscode?: boolean } = {},
+): FacebookMedia | null {
+  const allowTranscode = options.allowTranscode ?? true;
   const direct = formats.filter(isDirectMedia);
   if (direct.length === 0) return null;
 
@@ -258,64 +275,104 @@ export function pickFacebookFormat(formats: readonly YtdlpFormat[]): FacebookMed
     (f) => (hasVideo(f) && hasAudio(f)) || (!f.vcodec && !f.acodec),
   );
 
-  const bestDashVideo = bestBy(dashVideos, (f) => [
-    facebookCodecTier(f),
-    (f.width ?? 0) * (f.height ?? 0),
-    Math.max(f.width ?? 0, f.height ?? 0),
-    f.tbr ?? 0,
-  ]);
+  const bestDashVideo = bestBy(dashVideos, (f) =>
+    allowTranscode
+      ? [
+          (f.width ?? 0) * (f.height ?? 0),
+          Math.max(f.width ?? 0, f.height ?? 0),
+          facebookCodecTier(f),
+          f.tbr ?? 0,
+        ]
+      : [
+          facebookCodecTier(f),
+          (f.width ?? 0) * (f.height ?? 0),
+          Math.max(f.width ?? 0, f.height ?? 0),
+          f.tbr ?? 0,
+        ],
+  );
   const bestDashAudio = bestBy(dashAudios, (f) => [isAac(f) ? 1 : 0, f.abr ?? f.tbr ?? 0]);
   const bestProgressive = bestBy(progressive, (f) => {
     const hints = progressiveHints(f.url);
-    return [
-      facebookCodecTier(f, hints.tag),
-      f.width ?? hints.width,
-      f.format_id === "hd" ? 1 : 0,
-      f.tbr ?? hints.tbr,
-    ];
+    return allowTranscode
+      ? [
+          f.width ?? hints.width,
+          facebookCodecTier(f, hints.tag),
+          f.format_id === "hd" ? 1 : 0,
+          f.tbr ?? hints.tbr,
+        ]
+      : [
+          facebookCodecTier(f, hints.tag),
+          f.width ?? hints.width,
+          f.format_id === "hd" ? 1 : 0,
+          f.tbr ?? hints.tbr,
+        ];
   });
 
+  const deliverDash = (video: YtdlpFormat, audio: YtdlpFormat): FacebookMedia =>
+    allowTranscode && facebookCodecTier(video) === 0
+      ? { kind: "transcode", video, audio }
+      : { kind: "mux", video, audio };
+
+  const deliverVideoOnly = (video: YtdlpFormat): FacebookMedia =>
+    allowTranscode && facebookCodecTier(video) === 0
+      ? { kind: "transcode", video }
+      : { kind: "video_only", video };
+
+  const deliverProgressive = (video: YtdlpFormat, tag?: string): FacebookMedia =>
+    allowTranscode && facebookCodecTier(video, tag) === 0
+      ? { kind: "transcode", video }
+      : { kind: "progressive", video };
+
   if (bestDashVideo && bestDashAudio) {
-    if (!bestProgressive) return { kind: "mux", video: bestDashVideo, audio: bestDashAudio };
+    if (!bestProgressive) return deliverDash(bestDashVideo, bestDashAudio);
 
     const progHints = progressiveHints(bestProgressive.url);
     const dashTier = facebookCodecTier(bestDashVideo);
     const progTier = facebookCodecTier(bestProgressive, progHints.tag);
-    if (dashTier > progTier) return { kind: "mux", video: bestDashVideo, audio: bestDashAudio };
-    if (progTier > dashTier) return { kind: "progressive", video: bestProgressive };
+    if (!allowTranscode) {
+      if (dashTier > progTier) return { kind: "mux", video: bestDashVideo, audio: bestDashAudio };
+      if (progTier > dashTier) return { kind: "progressive", video: bestProgressive };
+    }
 
     const dashWidth = bestDashVideo.width ?? 0;
     const progWidth = bestProgressive.width ?? progHints.width;
 
-    if (dashWidth === 0) return { kind: "progressive", video: bestProgressive };
+    if (dashWidth === 0) return deliverProgressive(bestProgressive, progHints.tag);
     if (progWidth === 0 || dashWidth > progWidth) {
-      return { kind: "mux", video: bestDashVideo, audio: bestDashAudio };
+      return deliverDash(bestDashVideo, bestDashAudio);
     }
     if (progWidth > dashWidth) {
-      return { kind: "progressive", video: bestProgressive };
+      return deliverProgressive(bestProgressive, progHints.tag);
     }
+    // Equal resolution: prefer H.264 over AV1/VP9 so we never transcode unnecessarily.
+    if (progTier > dashTier) return deliverProgressive(bestProgressive, progHints.tag);
+    if (dashTier > progTier) return deliverDash(bestDashVideo, bestDashAudio);
+
     const dashTbr = (bestDashVideo.tbr ?? 0) + (bestDashAudio.abr ?? bestDashAudio.tbr ?? 0);
     const progTbr = bestProgressive.tbr ?? progHints.tbr;
     if (progTbr >= dashTbr * 0.85) {
-      return { kind: "progressive", video: bestProgressive };
+      return deliverProgressive(bestProgressive, progHints.tag);
     }
-    return { kind: "mux", video: bestDashVideo, audio: bestDashAudio };
+    return deliverDash(bestDashVideo, bestDashAudio);
   }
 
   if (bestDashVideo && rawDashAudioCount === 0) {
-    // Genuinely silent video (no audio track in DASH): respect H.264 first, then higher resolution.
-    if (!bestProgressive) return { kind: "video_only", video: bestDashVideo };
+    // Genuinely silent video (no audio track in DASH).
+    if (!bestProgressive) return deliverVideoOnly(bestDashVideo);
     const progHints = progressiveHints(bestProgressive.url);
     const dashTier = facebookCodecTier(bestDashVideo);
     const progTier = facebookCodecTier(bestProgressive, progHints.tag);
-    if (dashTier > progTier) return { kind: "video_only", video: bestDashVideo };
-    if (progTier > dashTier) return { kind: "progressive", video: bestProgressive };
+    if (!allowTranscode) {
+      if (dashTier > progTier) return { kind: "video_only", video: bestDashVideo };
+      if (progTier > dashTier) return { kind: "progressive", video: bestProgressive };
+    }
     const dashWidth = bestDashVideo.width ?? 0;
     const progWidth = bestProgressive.width ?? progHints.width;
-    if (dashWidth > progWidth && dashWidth > 0) return { kind: "video_only", video: bestDashVideo };
+    if (dashWidth > progWidth && dashWidth > 0) return deliverVideoOnly(bestDashVideo);
+    if (dashWidth === progWidth && dashWidth > 0 && dashTier > progTier) return deliverVideoOnly(bestDashVideo);
   }
 
-  if (bestProgressive) return { kind: "progressive", video: bestProgressive };
-  if (bestDashVideo) return { kind: "video_only", video: bestDashVideo };
+  if (bestProgressive) return deliverProgressive(bestProgressive, progressiveHints(bestProgressive.url).tag);
+  if (bestDashVideo) return deliverVideoOnly(bestDashVideo);
   return null;
 }

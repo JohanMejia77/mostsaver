@@ -42,19 +42,28 @@ const GUESSED_RATIO = 9 / 16;
 export function SingleResult({
   file,
   labels,
+  video,
   onDownload,
+  onPrepare,
 }: {
   file: MediaFile;
   labels: Labels;
+  video?: VideoState;
   onDownload: DownloadClick;
+  onPrepare?: () => void;
 }) {
+  const errorId = useId();
   const Glyph = FILE_GLYPH[file.type];
   const isVideo = file.type === "video";
   const isImage = file.type === "photo" || file.type === "gif";
   // A video's own picture, shown like a photo: its first frame is not drawn.
   const poster = isVideo ? file.thumb : undefined;
+  // Prepared files (on-demand transcodes) never fetch the video URL just to draw a frame.
+  const skipFramePreview = Boolean(poster) || Boolean(file.prepare);
   // `undefined` while the thumbnail loads, `null` when there is none to show.
-  const [thumbnail, setThumbnail] = useState<VideoThumbnail | null | undefined>(isVideo && !poster ? undefined : null);
+  const [thumbnail, setThumbnail] = useState<VideoThumbnail | null | undefined>(
+    isVideo && !skipFramePreview ? undefined : null,
+  );
   const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   // The picture has loaded and fades in over its placeholder.
@@ -62,7 +71,7 @@ export function SingleResult({
   const loading = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!isVideo || poster) return;
+    if (!isVideo || skipFramePreview) return;
     const controller = new AbortController();
     loading.current = controller;
     let shown: string | undefined;
@@ -80,7 +89,7 @@ export function SingleResult({
       controller.abort();
       if (shown) URL.revokeObjectURL(shown);
     };
-  }, [file.url, isVideo, poster]);
+  }, [file.url, isVideo, skipFramePreview]);
 
   /** A download started while the thumbnail still loads gets the whole connection. */
   function stopLoadingThumbnail() {
@@ -141,21 +150,89 @@ export function SingleResult({
           <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
           <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
         </div>
-        <a
-          href={file.url}
-          download={file.filename}
-          rel="noopener"
-          onClick={(event) => {
-            stopLoadingThumbnail();
-            onDownload(event, { kind: "single" });
-          }}
-          className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
-        >
+        {file.prepare && onPrepare && video ? (
+          <PreparedSingleDownload
+            video={video}
+            labels={labels}
+            errorId={errorId}
+            onPrepare={() => {
+              stopLoadingThumbnail();
+              onPrepare();
+            }}
+          />
+        ) : (
+          <a
+            href={file.url}
+            download={file.filename}
+            rel="noopener"
+            onClick={(event) => {
+              stopLoadingThumbnail();
+              onDownload(event, { kind: "single" });
+            }}
+            className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
+          >
+            <DownloadGlyph />
+            {labels.download}
+          </a>
+        )}
+      </div>
+      {file.prepare && video?.phase === "failed" ? (
+        <p id={errorId} className="mt-2 text-[13px] font-medium text-ink">
+          {video.reason === "busy" ? labels.videoBusy : labels.videoFailed}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Download button for a single video that the media service transcodes on
+ * demand (for example a 1080p AV1 Facebook reel converted to H.264 + AAC):
+ * shows live progress while preparing and starts the download automatically.
+ */
+function PreparedSingleDownload({
+  video,
+  labels,
+  errorId,
+  onPrepare,
+}: {
+  video: VideoState;
+  labels: Labels;
+  errorId: string;
+  onPrepare: () => void;
+}) {
+  const preparing = video.phase === "preparing";
+  const progress =
+    video.phase === "preparing" || video.phase === "failed" ? video.progress : video.phase === "started" ? 1 : 0;
+  const percent = Math.round(progress * 100);
+  return (
+    <button
+      type="button"
+      onClick={onPrepare}
+      aria-disabled={preparing}
+      aria-describedby={video.phase === "failed" ? errorId : undefined}
+      className="btn btn-accent relative inline-flex h-12 w-full items-center justify-center overflow-hidden rounded-full px-6 text-[15px] font-medium tabular-nums aria-disabled:cursor-progress sm:w-auto"
+    >
+      {video.phase === "idle" ? null : (
+        <span
+          key={preparing ? "run" : "end"}
+          aria-hidden="true"
+          className="progress-fill"
+          data-ended={preparing ? undefined : ""}
+          style={{ ["--progress" as string]: progress }}
+        />
+      )}
+      <span className="label-stack">
+        <span aria-hidden="true" className="invisible">
+          {formatMessage(labels.videoPreparing, { percent: 100 })}
+        </span>
+        <span aria-hidden={preparing}>
           <DownloadGlyph />
           {labels.download}
-        </a>
-      </div>
-    </div>
+        </span>
+        <span aria-hidden={!preparing}>{formatMessage(labels.videoPreparing, { percent })}</span>
+      </span>
+    </button>
   );
 }
 

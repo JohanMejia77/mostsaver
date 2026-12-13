@@ -1,6 +1,7 @@
 import { rmSync } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
+import type { SupportedNetwork } from "./hosts";
 import { isImage, openCdnFile } from "./relay";
 import {
   MAX_VIDEO_SECONDS,
@@ -19,6 +20,71 @@ import type { createSlots } from "./slots";
 export interface SlideshowSource {
   photos: { url: string; ext: string }[];
   audio?: string;
+}
+
+/** A Facebook non-H.264 video (AV1/VP9/HEVC), optionally with a separate DASH audio track, to transcode to H.264 + AAC. */
+export interface TranscodeSource {
+  videoUrl: string;
+  audioUrl?: string;
+  duration?: number;
+}
+
+/**
+ * Longest video transcoded on demand (5 minutes): covers Facebook Reels and
+ * standard clips while keeping input + H.264 output well inside `/tmp`'s
+ * 256 MiB tmpfs and finishing comfortably within `maxMs`. Longer videos fall
+ * back to direct progressive H.264 without transcoding.
+ */
+export const MAX_TRANSCODE_SECONDS = 300;
+const DEFAULT_MAX_VIDEO_BYTES = 64 << 20;
+
+/**
+ * ffmpeg arguments to transcode a non-H.264 video (AV1/VP9/HEVC) and optional
+ * DASH audio track into a universally playable 8-bit H.264 + AAC-LC `+faststart`
+ * MP4 (QuickTime, Safari, iOS, Android, Windows). Local inputs only.
+ */
+export function transcodeArgs(
+  files: { video: string; audio?: string; output: string },
+  options: { threads: number },
+): string[] {
+  const input = (path: string) => ["-protocol_whitelist", "file", "-i", path];
+  return [
+    "-hide_banner",
+    "-nostdin",
+    "-loglevel",
+    "error",
+    "-nostats",
+    "-progress",
+    "pipe:1",
+    ...input(files.video),
+    ...(files.audio ? input(files.audio) : []),
+    "-map",
+    "0:v:0",
+    "-map",
+    files.audio ? "1:a:0" : "0:a:0?",
+    "-vf",
+    "crop=trunc(iw/2)*2:trunc(ih/2)*2",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "superfast",
+    "-crf",
+    "23",
+    "-pix_fmt",
+    "yuv420p",
+    "-threads",
+    String(options.threads),
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-movflags",
+    "+faststart",
+    "-f",
+    "mp4",
+    "-y",
+    files.output,
+  ];
 }
 
 /** The finished video, or why it failed: a fixed vocabulary, never a URL or a path. */
@@ -50,6 +116,8 @@ export interface RendererOptions {
   maxKept: number;
   maxPhotoBytes: number;
   maxAudioBytes: number;
+  /** Largest downloaded video track for on-demand transcoding (64 MiB by default). */
+  maxVideoBytes?: number;
   /** ffmpeg's encoder threads. */
   threads: number;
   /** Photos ffmpeg reads in one run (PHOTOS_PER_PASS by default); a post with more is made in several. */
@@ -86,19 +154,35 @@ type Job = {
 
 class Failure extends Error {}
 
-/** Writes a file from TikTok's file servers to `path`, refusing what is not the expected kind or is too big. */
+function looksLikeHtml(head: Uint8Array): boolean {
+  const prefix = new TextDecoder().decode(head.subarray(0, 32)).trimStart().toLowerCase();
+  return prefix.startsWith("<!doctype") || prefix.startsWith("<html");
+}
+
+function declaredLengthOf(response: Response): number | undefined {
+  const encoding = response.headers.get("content-encoding")?.trim().toLowerCase();
+  if (encoding && encoding !== "identity") return undefined;
+  const raw = response.headers.get("content-length")?.trim();
+  if (!raw || !/^[1-9]\d*$/.test(raw)) return undefined;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) ? value : undefined;
+}
+
+/** Writes a file from a supported network's file servers to `path`, refusing what is not the expected kind or is too big. */
 async function fetchTo(
   url: string,
   path: string,
-  kind: "photo" | "audio",
+  kind: "photo" | "audio" | "video",
   max: number,
   signal: AbortSignal,
   doFetch: typeof fetch,
+  cdn: SupportedNetwork = "tiktok",
 ): Promise<void> {
-  const response = await openCdnFile(url, signal, doFetch);
+  const response = await openCdnFile(url, signal, doFetch, cdn);
   if (typeof response === "string") throw new Failure(`render: ${kind} ${response.replace("relay: ", "")}`);
   const type = response.headers.get("content-type") ?? "";
-  if (Number(response.headers.get("content-length")) > max) {
+  const declared = declaredLengthOf(response);
+  if ((declared ?? Number(response.headers.get("content-length"))) > max) {
     response.body?.cancel().catch(() => {});
     throw new Failure(`render: ${kind} too large`);
   }
@@ -110,8 +194,15 @@ async function fetchTo(
       const { done, value: chunk } = await reader.read();
       if (done) break;
       if (size === 0) {
-        const wrong = kind === "photo" ? !isImage(type, chunk) : /^text\//i.test(type);
-        if (wrong) throw new Failure(`render: ${kind === "photo" ? "not an image" : "not audio"}`);
+        const wrong =
+          kind === "photo"
+            ? !isImage(type, chunk)
+            : /^text\//i.test(type) || looksLikeHtml(chunk);
+        if (wrong) {
+          throw new Failure(
+            `render: ${kind === "photo" ? "not an image" : kind === "audio" ? "not audio" : "not video"}`,
+          );
+        }
       }
       size += chunk.byteLength;
       if (size > max) throw new Failure(`render: ${kind} too large`);
@@ -124,6 +215,7 @@ async function fetchTo(
     await writer.end();
   }
   if (size === 0) throw new Failure(`render: ${kind} empty`);
+  if (declared !== undefined && size !== declared) throw new Failure(`render: ${kind} truncated`);
 }
 
 /**
@@ -189,16 +281,33 @@ async function probePhoto(ffprobe: string, path: string): Promise<PhotoSize | nu
   }
 }
 
+/** A video container's duration in seconds, read by ffprobe; null when it cannot be read. */
+async function probeDuration(ffprobe: string, path: string): Promise<number | null> {
+  const proc = Bun.spawn(
+    [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration", "-of", "json", path],
+    { stdin: "ignore", stdout: "pipe", stderr: "ignore", timeout: PROBE_MS, killSignal: "SIGKILL" },
+  );
+  const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
+  if (code !== 0) return null;
+  try {
+    const seconds = Number((JSON.parse(text) as { format?: { duration?: unknown } }).format?.duration);
+    return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Photo posts' videos, made with ffmpeg on demand. One render per key (the
- * tunnel's id), shared by every request for it while it lasts. The photos,
- * the sound and the video live in the render's own folder: the inputs go as
- * soon as the video is made, and the video once it has been delivered whole,
- * or after `keepMs` if nobody downloads it.
+ * Videos made with ffmpeg on demand (TikTok photo-post slideshows and
+ * Facebook AV1/VP9 → H.264 transcodes). One render per key (the tunnel's id),
+ * shared by every request for it while it lasts. The inputs and output live in
+ * the render's own folder: the inputs go as soon as the video is made, and the
+ * video once it has been delivered whole, or after `keepMs` if nobody downloads it.
  */
 export function createRenderer(options: RendererOptions) {
   const doFetch = options.fetch ?? fetch;
   const log = options.log ?? ((line: string) => console.error(line));
+  const maxVideoBytes = options.maxVideoBytes ?? DEFAULT_MAX_VIDEO_BYTES;
   const jobs = new Map<string, Job>();
 
   function discard(key: string) {
@@ -218,6 +327,37 @@ export function createRenderer(options: RendererOptions) {
   function evict() {
     const finished = [...jobs].filter(([, job]) => job.finished);
     for (const [key] of finished.slice(0, Math.max(0, finished.length - options.maxKept))) discard(key);
+  }
+
+  /** Runs ffmpeg (below the site with `nice`) until `controller` aborts; each `-progress` line goes to `onLine`. */
+  async function runFfmpeg(
+    args: string[],
+    controller: AbortController,
+    isTimedOut: () => boolean,
+    onLine: (line: string) => void = () => {},
+  ) {
+    if (controller.signal.aborted) throw new Failure("render: timed out");
+    const command = options.nice ? [options.nice, "-n", "10", options.ffmpeg, ...args] : [options.ffmpeg, ...args];
+    const proc = Bun.spawn(command, { stdin: "ignore", stdout: "pipe", stderr: "ignore" });
+    const stop = () => proc.kill("SIGKILL");
+    controller.signal.addEventListener("abort", stop, { once: true });
+    let pending = "";
+    const decoder = new TextDecoder();
+    const progress = (proc.stdout as ReadableStream<Uint8Array>).getReader();
+    for (;;) {
+      const { done, value: chunk } = await progress.read();
+      if (done) break;
+      pending += decoder.decode(chunk, { stream: true });
+      const lines = pending.split("\n");
+      pending = lines.pop() ?? "";
+      for (const line of lines) onLine(line.trim());
+    }
+    const tail = (pending + decoder.decode()).trim();
+    if (tail) onLine(tail);
+    const code = await proc.exited;
+    controller.signal.removeEventListener("abort", stop);
+    if (isTimedOut()) throw new Failure("render: timed out");
+    if (code !== 0) throw new Failure("render: ffmpeg failed");
   }
 
   async function render(job: Job, source: SlideshowSource): Promise<RenderOutcome> {
@@ -278,32 +418,11 @@ export function createRenderer(options: RendererOptions) {
       const output = join(dir, "video.mp4");
       const soundFile = audio && sound ? { path: audio, aac: sound.aac } : undefined;
 
-      /** Runs ffmpeg (below the site with `nice`) until the render's time runs out; "frame=N" lines go to `onFrame`. */
-      const ffmpeg = async (args: string[], onFrame: (frame: number) => void = () => {}) => {
-        if (controller.signal.aborted) throw new Failure("render: timed out");
-        const command = options.nice ? [options.nice, "-n", "10", options.ffmpeg, ...args] : [options.ffmpeg, ...args];
-        const proc = Bun.spawn(command, { stdin: "ignore", stdout: "pipe", stderr: "ignore" });
-        const stop = () => proc.kill("SIGKILL");
-        controller.signal.addEventListener("abort", stop, { once: true });
-        // ffmpeg's -progress lines: "frame=1234" says how far the video has got.
-        let pending = "";
-        const progress = (proc.stdout as ReadableStream<Uint8Array>).getReader();
-        for (;;) {
-          const { done, value: chunk } = await progress.read();
-          if (done) break;
-          pending += new TextDecoder().decode(chunk);
-          const lines = pending.split("\n");
-          pending = lines.pop() ?? "";
-          for (const line of lines) {
-            const frame = /^frame=(\d+)/.exec(line.trim());
-            if (frame) onFrame(Number(frame[1]));
-          }
-        }
-        const code = await proc.exited;
-        controller.signal.removeEventListener("abort", stop);
-        if (timedOut) throw new Failure("render: timed out");
-        if (code !== 0) throw new Failure("render: ffmpeg failed");
-      };
+      const ffmpeg = (args: string[], onFrame: (frame: number) => void = () => {}) =>
+        runFfmpeg(args, controller, () => timedOut, (line) => {
+          const frame = /^frame=(\d+)/.exec(line);
+          if (frame) onFrame(Number(frame[1]));
+        });
       const reached = (frames: number) => {
         job.progress = 0.1 + 0.9 * Math.min(1, frames / plan.frames);
       };
@@ -346,30 +465,107 @@ export function createRenderer(options: RendererOptions) {
     }
   }
 
-  return {
-    /** The render for `key`, started on the first call; later calls share it until it is discarded. */
-    start(key: string, source: SlideshowSource): RenderJob {
-      const existing = jobs.get(key);
-      if (existing) return existing;
-      const job: Job = { progress: 0, finished: false, done: Promise.resolve({ ok: false, reason: "render: failed" }) };
-      jobs.set(key, job);
-      job.done = render(job, source).then((outcome) => {
-        if (!outcome.ok) {
-          // A failed render is forgotten at once: asking again starts afresh.
-          log(`ytdlp: video failed: ${outcome.reason}`);
-          discard(key);
-          return outcome;
+  async function transcode(job: Job, source: TranscodeSource): Promise<RenderOutcome> {
+    if (source.duration && source.duration > MAX_TRANSCODE_SECONDS) {
+      return { ok: false, reason: "render: too long" };
+    }
+    const release = await options.slots.acquire(options.slotWaitMs);
+    if (!release) return { ok: false, reason: "render: busy" };
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, options.maxMs);
+    try {
+      job.dir = await mkdtemp(join(options.tmpDir, "transcode-"));
+      const dir = job.dir;
+      const videoPath = join(dir, "source.mp4");
+      const audioPath = source.audioUrl ? join(dir, "audio.m4a") : undefined;
+      const tasks = [
+        () => fetchTo(source.videoUrl, videoPath, "video", maxVideoBytes, controller.signal, doFetch, "facebook"),
+        ...(source.audioUrl && audioPath
+          ? [() => fetchTo(source.audioUrl as string, audioPath, "audio", options.maxAudioBytes, controller.signal, doFetch, "facebook")]
+          : []),
+      ];
+      let fetched = 0;
+      let failure: unknown;
+      await Promise.all(
+        tasks.map(async (task) => {
+          try {
+            await task();
+          } catch (error) {
+            failure ??= error;
+            controller.abort();
+            return;
+          }
+          fetched += 1;
+          job.progress = 0.1 * (fetched / tasks.length);
+        }),
+      );
+      if (failure !== undefined) throw failure;
+
+      const probed = await probeDuration(options.ffprobe, videoPath);
+      const seconds = probed ?? (source.duration && source.duration > 0 ? source.duration : null);
+      if (seconds === null) throw new Failure("render: video unreadable");
+      if (seconds > MAX_TRANSCODE_SECONDS) throw new Failure("render: too long");
+
+      const output = join(dir, "video.mp4");
+      const args = transcodeArgs({ video: videoPath, audio: audioPath, output }, { threads: options.threads });
+      await runFfmpeg(args, controller, () => timedOut, (line) => {
+        const outTimeUs = /^out_time_us=(\d+)/.exec(line);
+        if (outTimeUs) {
+          const outSeconds = Number(outTimeUs[1]) / 1_000_000;
+          job.progress = Math.max(job.progress, 0.1 + 0.89 * Math.min(1, outSeconds / seconds));
         }
-        if (jobs.get(key) !== job) {
-          rm(outcome.path, { force: true }).catch(() => {});
-          return outcome;
-        }
-        job.finished = true;
-        job.expiry = setTimeout(() => discard(key), options.keepMs);
-        evict();
-        return outcome;
       });
-      return job;
+
+      await Promise.all([videoPath, ...(audioPath ? [audioPath] : [])].map((path) => rm(path, { force: true })));
+      const { size } = await stat(output);
+      if (!(size > 0)) throw new Failure("render: ffmpeg failed");
+      job.progress = 1;
+      return { ok: true, path: output, size };
+    } catch (error) {
+      const reason = timedOut ? "render: timed out" : error instanceof Failure ? error.message : "render: failed";
+      return { ok: false, reason };
+    } finally {
+      clearTimeout(timer);
+      release();
+    }
+  }
+
+  function launch(key: string, work: (job: Job) => Promise<RenderOutcome>): RenderJob {
+    const existing = jobs.get(key);
+    if (existing) return existing;
+    const job: Job = { progress: 0, finished: false, done: Promise.resolve({ ok: false, reason: "render: failed" }) };
+    jobs.set(key, job);
+    job.done = work(job).then((outcome) => {
+      if (!outcome.ok) {
+        // A failed render is forgotten at once: asking again starts afresh.
+        log(`ytdlp: video failed: ${outcome.reason}`);
+        discard(key);
+        return outcome;
+      }
+      if (jobs.get(key) !== job) {
+        rm(outcome.path, { force: true }).catch(() => {});
+        return outcome;
+      }
+      job.finished = true;
+      job.expiry = setTimeout(() => discard(key), options.keepMs);
+      evict();
+      return outcome;
+    });
+    return job;
+  }
+
+  return {
+    /** The slideshow render for `key`, started on the first call; later calls share it until it is discarded. */
+    start(key: string, source: SlideshowSource): RenderJob {
+      return launch(key, (job) => render(job, source));
+    },
+    /** The Facebook H.264 transcode for `key`, started on the first call; later calls share it until it is discarded. */
+    startTranscode(key: string, source: TranscodeSource): RenderJob {
+      return launch(key, (job) => transcode(job, source));
     },
     /** The video went out whole: its files go at once. */
     delivered(key: string): void {

@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { PARALLEL_PROBES, type RendererOptions, createRenderer } from "./render";
+import { MAX_TRANSCODE_SECONDS, PARALLEL_PROBES, type RendererOptions, createRenderer, transcodeArgs } from "./render";
 import { planPasses, planSlideshow } from "./slideshow";
 import { createSlots } from "./slots";
 
@@ -329,4 +329,116 @@ describe.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))("createRenderer c
     expect(readdirSync(tmp)).toEqual([]);
     expect(instance.size()).toBe(0);
   });
+});
+
+describe("startTranscode (Facebook H.264 + AAC)", () => {
+  const FB_VID = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/1080.mp4";
+  const FB_AUD = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/audio.m4a";
+
+  test("transcodeArgs bloquea entradas a file y mapea audio separado u opcional del mismo contenedor", () => {
+    const dash = transcodeArgs({ video: "/tmp/in.mp4", audio: "/tmp/a.m4a", output: "/tmp/out.mp4" }, { threads: 2 });
+    expect(dash).toContain("-protocol_whitelist");
+    expect(dash).toContain("1:a:0");
+    expect(dash).toContain("libx264");
+    expect(dash).toContain("yuv420p");
+    expect(dash).toContain("+faststart");
+    expect(dash.at(-1)).toBe("/tmp/out.mp4");
+
+    const single = transcodeArgs({ video: "/tmp/in.mp4", output: "/tmp/out.mp4" }, { threads: 2 });
+    expect(single).toContain("0:a:0?");
+    expect(single).not.toContain("1:a:0");
+  });
+
+  test("rechaza URLs fuera de fbcdn.net, HTML, duraciones largas y falta de turno sin ejecutar ffmpeg", async () => {
+    const tmp = work();
+    const { doFetch, requests } = server({
+      [FB_VID]: { bytes: new TextEncoder().encode("<!doctype html>denied"), type: "video/mp4" },
+    });
+    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch });
+
+    expect(
+      await instance.startTranscode("long", { videoUrl: FB_VID, duration: MAX_TRANSCODE_SECONDS + 1 }).done,
+    ).toEqual({ ok: false, reason: "render: too long" });
+    expect(requests).toHaveLength(0);
+
+    expect(
+      await instance.startTranscode("off", { videoUrl: "https://evil.example/v.mp4", duration: 5 }).done,
+    ).toEqual({ ok: false, reason: "render: video off cdn" });
+
+    expect(await instance.startTranscode("html", { videoUrl: FB_VID, duration: 5 }).done).toEqual({
+      ok: false,
+      reason: "render: not video",
+    });
+    expect(readdirSync(tmp)).toEqual([]);
+
+    const busySlots = createSlots(1);
+    await busySlots.acquire(10);
+    const { instance: busy } = renderer({ tmpDir: work(), fetch: doFetch, slots: busySlots, slotWaitMs: 20 });
+    expect(await busy.startTranscode("b", { videoUrl: FB_VID, duration: 5 }).done).toEqual({
+      ok: false,
+      reason: "render: busy",
+    });
+  });
+
+  test.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))(
+    "con ffmpeg real, transcodifica DASH 1080p + audio a H.264 yuv420p + AAC +faststart, informa progreso y limpia temporales",
+    async () => {
+      const media = mkdtempSync(join(dir, "transcode-media-"));
+      const make = (args: string[], file: string): Uint8Array<ArrayBuffer> => {
+        const path = join(media, file);
+        const run = Bun.spawnSync(["ffmpeg", "-hide_banner", "-loglevel", "error", ...args, "-y", path]);
+        if (run.exitCode !== 0) throw new Error(run.stderr.toString());
+        return new Uint8Array(readFileSync(path));
+      };
+      const dashVideo = make(
+        ["-f", "lavfi", "-i", "color=c=blue:s=1080x1920:d=2:r=24", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+frag_keyframe+empty_moov", "-f", "mp4"],
+        "dash-v.mp4",
+      );
+      const dashAudio = make(
+        ["-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-c:a", "aac", "-b:a", "64k", "-movflags", "+frag_keyframe+empty_moov", "-f", "mp4"],
+        "dash-a.m4a",
+      );
+      const { doFetch, requests } = server({
+        [FB_VID]: { bytes: dashVideo, type: "video/mp4" },
+        [FB_AUD]: { bytes: dashAudio, type: "audio/mp4" },
+      });
+      const tmp = work();
+      const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, maxVideoBytes: 16 << 20 });
+      const job = instance.startTranscode("fb1", { videoUrl: FB_VID, audioUrl: FB_AUD, duration: 2 });
+      expect(instance.startTranscode("fb1", { videoUrl: FB_VID, audioUrl: FB_AUD, duration: 2 })).toBe(job);
+      const seen: number[] = [];
+      const watch = setInterval(() => seen.push(job.progress), 5);
+      const outcome = await job.done;
+      clearInterval(watch);
+      expect(outcome.ok).toBe(true);
+      if (!outcome.ok) return;
+
+      expect(job.progress).toBe(1);
+      expect(seen.every((value, n) => n === 0 || value >= seen[n - 1])).toBe(true);
+      expect(requests.sort()).toEqual([FB_AUD, FB_VID].sort());
+      // Inputs were deleted immediately; only the transcoded MP4 remains until delivered.
+      expect(readdirSync(dirname(outcome.path))).toEqual(["video.mp4"]);
+      expect(outcome.size).toBe(readFileSync(outcome.path).byteLength);
+
+      const probe = JSON.parse(
+        Bun.spawnSync([
+          "ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,pix_fmt,width,height:format=duration",
+          "-of", "json", outcome.path,
+        ]).stdout.toString(),
+      ) as { streams: Record<string, string | number>[]; format: { duration: string } };
+      expect(probe.streams.find((s) => s.codec_type === "video")).toMatchObject({
+        codec_name: "h264",
+        pix_fmt: "yuv420p",
+        width: 1080,
+        height: 1920,
+      });
+      expect(probe.streams.find((s) => s.codec_type === "audio")).toMatchObject({ codec_name: "aac" });
+      expect(Math.abs(Number(probe.format.duration) - 2)).toBeLessThan(0.2);
+
+      instance.delivered("fb1");
+      expect(existsSync(dirname(outcome.path))).toBe(false);
+      expect(readdirSync(tmp)).toEqual([]);
+      expect(instance.size()).toBe(0);
+    },
+  );
 });

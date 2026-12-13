@@ -78,6 +78,22 @@ describe("cobalt engine", () => {
       status: "single",
       file: { url: "https://m/t?id=1", filename: "a.mp4", type: "video", thumb: "https://m/t?id=2" },
     });
+
+    const withPrepare = await cobalt(() =>
+      json({ status: "tunnel", url: "https://m/t?id=1", filename: "fb.mp4", prepare: true }),
+    ).resolve({ url, tool });
+    expect(withPrepare).toEqual({
+      status: "single",
+      file: { url: "https://m/t?id=1", filename: "fb.mp4", type: "video", prepare: true },
+    });
+
+    const ignoredPrepare = await cobalt(() =>
+      json({ status: "tunnel", url: "https://m/t?id=1", filename: "fb.mp4", prepare: false }),
+    ).resolve({ url, tool });
+    expect(ignoredPrepare).toEqual({
+      status: "single",
+      file: { url: "https://m/t?id=1", filename: "fb.mp4", type: "video" },
+    });
   });
 
   test.each([
