@@ -21,6 +21,8 @@ TikTokIE's web extraction (`_create_url`, `_extract_web_data_and_status`,
 `_parse_aweme_video_web`): after updating yt-dlp, run `bun run check:tools`.
 """
 
+import urllib.parse
+
 from yt_dlp.extractor.tiktok import TikTokIE
 from yt_dlp.utils import ExtractorError, int_or_none, url_or_none
 from yt_dlp.utils.traversal import traverse_obj
@@ -42,6 +44,15 @@ class MostSaverTikTokIE(TikTokIE):
             } for image in images]
         # A story says when it expires, in milliseconds; other posts have no such field.
         info['mostsaver_story'] = bool(traverse_obj(aweme_detail, ('story', 'ExpiredAt', {int_or_none})))
+        # TikTok lists all CDN mirrors (e.g. v16 Akamai and v19 Fastly) in PlayAddrStruct.UrlList,
+        # while yt-dlp only reads the single playAddr string when bitrateInfo is absent (e.g. 4K posts).
+        play_urls = [
+            self._proto_relative_url(u)
+            for u in traverse_obj(aweme_detail, ('video', 'PlayAddrStruct', 'UrlList', ..., {url_or_none})) or []
+        ]
+        play_urls = [u for u in play_urls if urllib.parse.urlparse(u).hostname != 'www.tiktok.com']
+        if play_urls:
+            info['mostsaver_play_urls'] = play_urls
         return info
 
 

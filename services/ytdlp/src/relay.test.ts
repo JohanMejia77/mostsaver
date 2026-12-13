@@ -2,7 +2,8 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FFMPEG_ARGS, isMp3, relayFile } from "./relay";
+import { FFMPEG_ARGS, downloadWithFallback, isMp3, relayFile, relayVideo } from "./relay";
+import type { Download } from "./ytdlp";
 
 const PHOTO = "https://p16-common-sign.tiktokcdn.com/tos/a~tplv-photomode-image.jpeg?x-signature=1";
 const SOUND = "https://v77.tiktokcdn.com/abc/video/tos/sound/?mime_type=audio_mp4";
@@ -266,5 +267,194 @@ describe("relayFile: sonido", () => {
     expect(await download.exited).toBe(0);
     expect(out.byteLength).toBeGreaterThan(1000);
     expect(isMp3(out)).toBe(true);
+  });
+});
+
+describe("relayVideo: relevo directo de video y carrera entre espejos", () => {
+  const V16 = "https://v16-webapp-prime.tiktok.com/video/tos/clip/?a=1988";
+  const V19 = "https://v19-webapp-prime.tiktok.com/video/tos/clip/?a=1988";
+  const MP4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+
+  test("retransmite el video directo con cabeceras y cookies sin comillas, e informa el tamaño exacto", async () => {
+    const seen: { url: string; headers: Headers }[] = [];
+    const doFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seen.push({ url: String(input), headers: new Headers(init?.headers) });
+      return new Response(MP4, {
+        headers: { "content-type": "video/mp4", "content-length": String(MP4.byteLength) },
+      });
+    }) as typeof fetch;
+
+    const dl = relayVideo({
+      urls: [V16],
+      headers: { "User-Agent": "UA", Referer: "https://www.tiktok.com/@u/video/1" },
+      cookie: "ttwid=abc; tt_chain_token=xyz==",
+      maxBytes: 1024,
+      maxMs: 2000,
+      fetch: doFetch,
+    });
+    await Bun.sleep(5);
+    expect(seen).toHaveLength(0);
+    expect(await bytesOf(dl.stdout)).toEqual(MP4);
+    expect(await dl.size).toBe(MP4.byteLength);
+    expect(await dl.exited).toBe(0);
+    expect(seen[0].headers.get("cookie")).toBe("ttwid=abc; tt_chain_token=xyz==");
+    expect(seen[0].headers.get("referer")).toBe("https://www.tiktok.com/@u/video/1");
+    expect(seen[0].headers.get("accept-encoding")).toBe("identity");
+  });
+
+  test("compite espejos en paralelo: el más rápido gana y el lento se aborta al instante", async () => {
+    let slowAborted = false;
+    const doFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === V19) {
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            slowAborted = true;
+            reject(new DOMException("aborted", "AbortError"));
+          });
+        });
+      }
+      await Bun.sleep(10);
+      return new Response(MP4, { headers: { "content-type": "video/mp4", "content-length": String(MP4.byteLength) } });
+    }) as typeof fetch;
+
+    const dl = relayVideo({ urls: [V19, V16], maxBytes: 1024, maxMs: 2000, fetch: doFetch });
+    expect(await bytesOf(dl.stdout)).toEqual(MP4);
+    expect(await dl.size).toBe(MP4.byteLength);
+    expect(await dl.exited).toBe(0);
+    expect(slowAborted).toBe(true);
+  });
+
+  test("si un espejo responde 403, el otro espejo entrega el video", async () => {
+    const doFetch = (async (input: RequestInfo | URL) => {
+      if (String(input) === V19) return new Response("Forbidden", { status: 403 });
+      await Bun.sleep(15);
+      return new Response(MP4, { headers: { "content-type": "video/mp4", "content-length": String(MP4.byteLength) } });
+    }) as typeof fetch;
+
+    const dl = relayVideo({ urls: [V19, V16], maxBytes: 1024, maxMs: 2000, fetch: doFetch });
+    expect(await bytesOf(dl.stdout)).toEqual(MP4);
+    expect(await dl.exited).toBe(0);
+  });
+
+  test("no envía cookies al redirigir fuera de .tiktok.com y rechaza redirecciones fuera de TikTok", async () => {
+    const sentCookies: Array<string | null> = [];
+    const okRedirect = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      sentCookies.push(new Headers(init?.headers).get("cookie"));
+      if (String(input) === V16) {
+        return new Response(null, { status: 302, headers: { location: "https://v16m-default.tiktokcdn-us.com/clip.mp4" } });
+      }
+      return new Response(MP4, { headers: { "content-type": "video/mp4", "content-length": String(MP4.byteLength) } });
+    }) as typeof fetch;
+    const dl = relayVideo({ urls: [V16], cookie: "tt_chain_token=secret", maxBytes: 1024, maxMs: 2000, fetch: okRedirect });
+    expect(await bytesOf(dl.stdout)).toEqual(MP4);
+    expect(sentCookies).toEqual(["tt_chain_token=secret", null]);
+
+    const badRedirect = (async () =>
+      new Response(null, { status: 302, headers: { location: "https://evil.example/video.mp4" } })) as unknown as typeof fetch;
+    const blocked = relayVideo({ urls: [V16], maxBytes: 1024, maxMs: 2000, fetch: badRedirect });
+    expect((await bytesOf(blocked.stdout)).byteLength).toBe(0);
+    expect(await blocked.exited).toBe(1);
+    expect(await blocked.stderr).toBe("relay: off cdn");
+  });
+
+  test("rechaza respuestas HTML y descargas truncadas", async () => {
+    const htmlFetch = (async () =>
+      new Response("<html>Access Denied</html>", { headers: { "content-type": "application/octet-stream" } })) as unknown as typeof fetch;
+    const html = relayVideo({ urls: [V16], maxBytes: 1024, maxMs: 2000, fetch: htmlFetch });
+    expect((await bytesOf(html.stdout)).byteLength).toBe(0);
+    expect(await html.stderr).toBe("relay: not video");
+
+    const shortFetch = (async () =>
+      new Response(MP4, { headers: { "content-type": "video/mp4", "content-length": String(MP4.byteLength + 50) } })) as unknown as typeof fetch;
+    const truncated = relayVideo({ urls: [V16], maxBytes: 1024, maxMs: 2000, fetch: shortFetch });
+    expect(await bytesOf(truncated.stdout)).toEqual(MP4);
+    expect(await truncated.exited).toBe(1);
+    expect(await truncated.stderr).toBe("relay: truncated");
+  });
+});
+
+describe("downloadWithFallback", () => {
+  const makeDl = (text: string, code = 0, stderr = "", size?: number): Download => ({
+    stdout: new Response(text).body as ReadableStream<Uint8Array>,
+    kill() {},
+    exited: Promise.resolve(code),
+    size: Promise.resolve(size),
+    stderr: Promise.resolve(stderr),
+  });
+
+  test("usa el relevo directo cuando entrega bytes y nunca arranca el respaldo", async () => {
+    let fallbackCalls = 0;
+    const dl = downloadWithFallback(
+      () => makeDl("DIRECT", 0, "", 6),
+      () => {
+        fallbackCalls += 1;
+        return makeDl("FALLBACK", 0, "", 8);
+      },
+    );
+    expect(await new Response(dl.stdout).text()).toBe("DIRECT");
+    expect(await dl.size).toBe(6);
+    expect(await dl.exited).toBe(0);
+    expect(fallbackCalls).toBe(0);
+  });
+
+  test("si el relevo directo falla sin enviar bytes, pasa al respaldo sin interrumpir", async () => {
+    let fallbackCalls = 0;
+    const dl = downloadWithFallback(
+      () => makeDl("", 1, "relay: HTTP 403"),
+      () => {
+        fallbackCalls += 1;
+        return makeDl("FALLBACK", 0, "", 8);
+      },
+    );
+    expect(await new Response(dl.stdout).text()).toBe("FALLBACK");
+    expect(await dl.size).toBe(8);
+    expect(await dl.exited).toBe(0);
+    expect(fallbackCalls).toBe(1);
+  });
+
+  test("si falla a mitad de descarga tras enviar bytes, nunca salta al respaldo", async () => {
+    let fallbackCalls = 0;
+    const dl = downloadWithFallback(
+      () => makeDl("PART", 1, "relay: truncated", 10),
+      () => {
+        fallbackCalls += 1;
+        return makeDl("FALLBACK", 0, "", 8);
+      },
+    );
+    expect(await new Response(dl.stdout).text()).toBe("PART");
+    expect(await dl.size).toBe(10);
+    expect(await dl.exited).toBe(1);
+    expect(await dl.stderr).toBe("relay: truncated");
+    expect(fallbackCalls).toBe(0);
+  });
+
+  test("kill mientras espera al relevo directo lo corta y nunca arranca el respaldo", async () => {
+    let primaryKilled = false;
+    let fallbackCalls = 0;
+    const dl = downloadWithFallback(
+      () => ({
+        stdout: new ReadableStream<Uint8Array>({
+          cancel() {
+            primaryKilled = true;
+          },
+        }),
+        kill() {
+          primaryKilled = true;
+        },
+        exited: new Promise(() => {}),
+      }),
+      () => {
+        fallbackCalls += 1;
+        return makeDl("FALLBACK");
+      },
+    );
+    const reader = dl.stdout.getReader();
+    const pending = reader.read();
+    await Bun.sleep(10);
+    dl.kill();
+    await pending.catch(() => {});
+    expect(primaryKilled).toBe(true);
+    expect(fallbackCalls).toBe(0);
   });
 });

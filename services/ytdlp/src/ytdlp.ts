@@ -1,4 +1,6 @@
-import type { YtdlpFormat } from "./formats";
+import { expandFacebookUrl } from "./facebook";
+import type { YtdlpFormat, YtdlpThumbnail } from "./formats";
+import { networkOf } from "./hosts";
 
 /**
  * This service's yt-dlp plugin (plugins/mostsaver): TikTok's own extractor for
@@ -8,6 +10,8 @@ import type { YtdlpFormat } from "./formats";
 export const POST_EXTRACTOR = "MostSaverTikTok";
 /** …and the same for /photo/ links, which no built-in extractor takes. */
 export const PHOTO_EXTRACTOR = "MostSaverTikTokPhoto";
+/** Built-in yt-dlp extractors for Facebook videos and reels (never `generic`). */
+export const FACEBOOK_EXTRACTORS = "facebook,facebook:reel";
 
 /**
  * Metadata only, TikTok's extractors only (this service's plugin in place of
@@ -33,15 +37,35 @@ export function resolveArgs(pluginDir: string): string[] {
   ];
 }
 
+/**
+ * Metadata only for Facebook videos and reels: only yt-dlp's Facebook
+ * extractors (short/share links are expanded safely in `facebook.ts` first so
+ * `generic` is never enabled). Never `--impersonate`.
+ */
+export function facebookResolveArgs(): string[] {
+  return [
+    "--ignore-config",
+    "--no-playlist",
+    "--no-cache-dir",
+    "--no-warnings",
+    "--no-plugin-dirs",
+    "--use-extractors",
+    FACEBOOK_EXTRACTORS,
+    "--dump-single-json",
+    "--no-download",
+  ];
+}
+
 /** Prefix of yt-dlp's single progress line, used to learn the exact Content-Length from TikTok. */
 export const SIZE_PREFIX = "mostsaver-size:";
 
 /**
- * A download with yt-dlp's own client, written to stdout. TikTok refuses the
- * format URL when another client replays yt-dlp's headers and cookies, so the
- * service relays this output instead of fetching the URL itself. One progress
- * line on stderr (`--progress-delta 3600` prints the first chunk's status and
- * stays quiet until the end) carries the exact `Content-Length` from TikTok.
+ * Fallback download with yt-dlp's own client, written to stdout when direct CDN
+ * replay is unavailable or rejected. Fixed 64 KB reads (`--buffer-size 64K
+ * --no-resize-buffer`) avoid yt-dlp's dynamic block size growing to 4 MB and
+ * stalling the pipe between TikTok and the visitor. One progress line on stderr
+ * (`--progress-delta 3600` prints the first chunk's status and stays quiet
+ * until the end) carries the exact `Content-Length` from TikTok.
  */
 export const DOWNLOAD_ARGS = [
   "--ignore-config",
@@ -55,6 +79,9 @@ export const DOWNLOAD_ARGS = [
   "3600",
   "--progress-template",
   `download:${SIZE_PREFIX}%(progress.status)s:%(progress.total_bytes)s`,
+  "--buffer-size",
+  "64K",
+  "--no-resize-buffer",
   "--no-part",
   "--use-extractors",
   "TikTok,vm.tiktok",
@@ -148,6 +175,10 @@ export interface YtdlpPhoto {
 export interface YtdlpInfo {
   id: string;
   formats: YtdlpFormat[];
+  /** Video cover thumbnails listed by yt-dlp. */
+  thumbnails?: YtdlpThumbnail[];
+  /** Additional CDN mirrors for `play` from `PlayAddrStruct.UrlList` (the plugin). */
+  playUrls?: string[];
   /** Only for photo posts (the plugin), in the post's order. */
   photos?: YtdlpPhoto[];
   /** Seconds: a video's length, or a photo post's sound. */
@@ -170,12 +201,62 @@ function photosOf(value: unknown): YtdlpPhoto[] | undefined {
   });
 }
 
+function thumbnailsOf(value: unknown, fallback?: unknown): YtdlpThumbnail[] | undefined {
+  const list: YtdlpThumbnail[] = [];
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const { id, url, preference } = (item ?? {}) as { id?: unknown; url?: unknown; preference?: unknown };
+      if (typeof url !== "string") continue;
+      list.push({
+        url,
+        ...(typeof id === "string" ? { id } : {}),
+        ...(typeof preference === "number" ? { preference } : {}),
+      });
+    }
+  }
+  if (typeof fallback === "string" && !list.some((t) => t.url === fallback)) {
+    list.push({ id: "thumbnail", url: fallback });
+  }
+  return list.length > 0 ? list : undefined;
+}
+
+function stringsOf(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const list = value.filter((item): item is string => typeof item === "string");
+  return list.length > 0 ? list : undefined;
+}
+
+type RawYtdlpJson = {
+  id?: unknown;
+  formats?: unknown;
+  entries?: unknown;
+  thumbnail?: unknown;
+  thumbnails?: unknown;
+  mostsaver_play_urls?: unknown;
+  mostsaver_photos?: unknown;
+  mostsaver_story?: unknown;
+  duration?: unknown;
+};
+
 /** Runs yt-dlp on one link; the link goes after `--` so it can never be read as an option. */
 export async function runYtdlp(
   url: string,
-  options: { bin: string; timeoutMs: number; pluginDir: string },
+  options: { bin: string; timeoutMs: number; pluginDir: string; fetch?: typeof fetch },
 ): Promise<YtdlpResult> {
-  const proc = Bun.spawn([options.bin, ...resolveArgs(options.pluginDir), "--", url], {
+  const facebook = networkOf(url) === "facebook";
+  let targetUrl = url;
+  let remainingMs = options.timeoutMs;
+  if (facebook) {
+    const started = Date.now();
+    const expanded = await expandFacebookUrl(url, { timeoutMs: options.timeoutMs, fetch: options.fetch });
+    if (!expanded.ok) return expanded;
+    targetUrl = expanded.url;
+    remainingMs = options.timeoutMs - (Date.now() - started);
+    if (remainingMs <= 0) return { ok: false, stderr: "ERROR: yt-dlp timed out" };
+  }
+
+  const args = facebook ? facebookResolveArgs() : resolveArgs(options.pluginDir);
+  const proc = Bun.spawn([options.bin, ...args, "--", targetUrl], {
     stdout: "pipe",
     stderr: "pipe",
     stdin: "ignore",
@@ -184,7 +265,7 @@ export async function runYtdlp(
   const timer = setTimeout(() => {
     timedOut = true;
     proc.kill("SIGKILL");
-  }, options.timeoutMs);
+  }, remainingMs);
 
   const [stdout, stderr, code] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -196,14 +277,18 @@ export async function runYtdlp(
   if (timedOut) return { ok: false, stderr: "ERROR: yt-dlp timed out" };
   if (code !== 0) return { ok: false, stderr };
   try {
-    const info = JSON.parse(stdout) as {
-      id?: unknown;
-      formats?: unknown;
-      mostsaver_photos?: unknown;
-      mostsaver_story?: unknown;
-      duration?: unknown;
-    } | null;
+    const parsed = JSON.parse(stdout) as RawYtdlpJson | null;
+    const firstEntry =
+      parsed && !Array.isArray(parsed.formats) && Array.isArray(parsed.entries)
+        ? (parsed.entries.find(
+            (entry): entry is RawYtdlpJson =>
+              Boolean(entry) && typeof entry === "object" && Array.isArray((entry as RawYtdlpJson).formats),
+          ) ?? null)
+        : null;
+    const info = firstEntry ?? parsed;
     const photos = photosOf(info?.mostsaver_photos);
+    const thumbnails = thumbnailsOf(info?.thumbnails, info?.thumbnail);
+    const playUrls = stringsOf(info?.mostsaver_play_urls);
     // yt-dlp can print "null" and exit 0 when no extractor takes the link; its reason is on stderr
     if (!info || (!Array.isArray(info.formats) && !photos)) return { ok: false, stderr: stderr || "ERROR: no formats" };
     return {
@@ -211,6 +296,8 @@ export async function runYtdlp(
       info: {
         id: String(info.id ?? "video"),
         formats: Array.isArray(info.formats) ? (info.formats as YtdlpFormat[]) : [],
+        ...(thumbnails ? { thumbnails } : {}),
+        ...(playUrls ? { playUrls } : {}),
         ...(photos ? { photos } : {}),
         ...(typeof info.duration === "number" && info.duration > 0 ? { duration: info.duration } : {}),
         ...(typeof info.mostsaver_story === "boolean" ? { story: info.mostsaver_story } : {}),

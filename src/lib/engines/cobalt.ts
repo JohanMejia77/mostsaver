@@ -1,6 +1,7 @@
 import type {
   EngineFailure,
   MediaEngine,
+  MediaFile,
   MediaType,
   PickerItem,
   ResolveErrorCode,
@@ -103,10 +104,12 @@ function mapResponse(data: Record<string, unknown>): Mapped {
     case "redirect": {
       if (typeof data.url !== "string") break;
       const filename = typeof data.filename === "string" ? data.filename : "file";
+      const file: MediaFile = { url: data.url, filename, type: typeFromFilename(filename) };
+      if (typeof data.thumb === "string") file.thumb = data.thumb;
       return {
         result: {
           status: "single",
-          file: { url: data.url, filename, type: typeFromFilename(filename) },
+          file,
           ...storyFlag(data),
         },
       };

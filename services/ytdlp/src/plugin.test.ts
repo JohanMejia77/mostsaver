@@ -53,6 +53,7 @@ type Outcome = {
     id: string;
     duration?: number;
     formats: { format_id: string; url: string; ext: string; vcodec: string }[];
+    mostsaver_play_urls?: string[];
     mostsaver_photos?: { urls: string[]; width: number; height: number }[];
     mostsaver_story: boolean;
   };
@@ -168,10 +169,18 @@ describe.skipIf(!available)("plugin de yt-dlp para enlaces /video/ (videos, foto
   });
 
   test("un video sale como lo da yt-dlp, sin fotos, y no es una historia", () => {
-    const info = extract("MostSaverTikTokIE", { url: VIDEO_URL, post: videoPost(), status: 0 }).info!;
+    const MIRROR = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/clip/?a=1988&mime_type=video_mp4";
+    const postWithMirrors = videoPost({
+      video: {
+        ...videoPost().video,
+        PlayAddrStruct: { UrlList: [PLAY, MIRROR, "https://www.tiktok.com/aweme/v1/play/"] },
+      },
+    });
+    const info = extract("MostSaverTikTokIE", { url: VIDEO_URL, post: postWithMirrors, status: 0 }).info!;
     expect(info.formats).toEqual(
       expect.arrayContaining([expect.objectContaining({ format_id: "play", url: PLAY, vcodec: "h264" })]),
     );
+    expect(info.mostsaver_play_urls).toEqual([PLAY, MIRROR]);
     expect(info.mostsaver_photos).toBeUndefined();
     expect(info.mostsaver_story).toBe(false);
   });

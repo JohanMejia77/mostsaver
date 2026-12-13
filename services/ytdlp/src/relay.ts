@@ -1,4 +1,5 @@
-import { isTikTokCdnUrl } from "./hosts";
+import { FACEBOOK_MEDIA_UA } from "./facebook";
+import { type SupportedNetwork, isFacebookCdnUrl, isTikTokCdnUrl, isTikTokCookieHost, isTikTokVideoUrl } from "./hosts";
 import type { Download } from "./ytdlp";
 
 /**
@@ -29,6 +30,8 @@ export const FFMPEG_ARGS = [
 export interface RelayOptions {
   /** A photo is relayed as it is; a sound always leaves as MP3. */
   kind: "photo" | "audio";
+  /** Which network's CDN hosts are allowed for this relay (TikTok by default). */
+  cdn?: SupportedNetwork;
   /** The largest file relayed, in bytes; a larger one breaks the download. */
   maxBytes: number;
   /** How long the whole relay may take. */
@@ -50,14 +53,22 @@ export function isImage(type: string, head: Uint8Array): boolean {
 }
 
 /**
- * Opens a file on TikTok's file servers, following at most two redirects and
- * only while they stay there. A string is the failure, for the logs.
+ * Opens a file on TikTok's or Facebook's file servers, following at most two
+ * redirects and only while they stay there. A string is the failure, for the
+ * logs.
  */
-export async function openCdnFile(url: string, signal: AbortSignal, doFetch: typeof fetch): Promise<Response | string> {
+export async function openCdnFile(
+  url: string,
+  signal: AbortSignal,
+  doFetch: typeof fetch,
+  cdn: SupportedNetwork = "tiktok",
+): Promise<Response | string> {
+  const isAllowed = cdn === "facebook" ? isFacebookCdnUrl : isTikTokCdnUrl;
+  const headers = cdn === "facebook" ? { "User-Agent": FACEBOOK_MEDIA_UA, "Accept-Encoding": "identity" } : undefined;
   let next = url;
   for (let hop = 0; hop < 3; hop += 1) {
-    if (!isTikTokCdnUrl(next)) return "relay: off cdn";
-    const response = await doFetch(next, { redirect: "manual", signal });
+    if (!isAllowed(next)) return "relay: off cdn";
+    const response = await doFetch(next, { redirect: "manual", signal, ...(headers ? { headers } : {}) });
     const location = response.headers.get("location");
     if (response.status >= 300 && response.status < 400 && location) {
       response.body?.cancel().catch(() => {});
@@ -194,7 +205,7 @@ export function relayFile(url: string, options: RelayOptions): Download {
   const timer = setTimeout(() => fail("relay: timed out"), options.maxMs);
 
   async function start(): Promise<ReadableStream<Uint8Array> | null> {
-    const response = await openCdnFile(url, controller.signal, doFetch);
+    const response = await openCdnFile(url, controller.signal, doFetch, options.cdn);
     if (typeof response === "string") {
       fail(response);
       return null;
@@ -275,4 +286,421 @@ export function relayFile(url: string, options: RelayOptions): Download {
     size,
     stderr: exited.then(() => reason),
   };
+}
+
+export interface VideoRelayOptions {
+  /** Candidate CDN mirror URLs for the same video. */
+  urls: readonly string[];
+  /** Which network's CDN hosts are allowed (TikTok by default). */
+  cdn?: SupportedNetwork;
+  /** HTTP headers extracted by yt-dlp (User-Agent, Referer, Accept…). */
+  headers?: Record<string, string>;
+  /** Unquoted Cookie request header; sent only to `.tiktok.com` hosts. */
+  cookie?: string;
+  /** Maximum video size in bytes; larger files fail. */
+  maxBytes: number;
+  /** Maximum total transfer duration in milliseconds. */
+  maxMs: number;
+  /** Maximum wait in milliseconds for a mirror to deliver its first video bytes. */
+  connectMs?: number;
+  fetch?: typeof fetch;
+}
+
+const SKIPPED_VIDEO_HEADERS = new Set([
+  "cookie",
+  "host",
+  "range",
+  "accept-encoding",
+  "connection",
+  "content-length",
+  "transfer-encoding",
+]);
+
+function buildVideoHeaders(
+  raw: Record<string, string> | undefined,
+  cookie: string | undefined,
+  url: string,
+  cdn: SupportedNetwork,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (raw) {
+    for (const [key, value] of Object.entries(raw)) {
+      if (typeof value !== "string" || SKIPPED_VIDEO_HEADERS.has(key.toLowerCase())) continue;
+      if (/[\r\n]/.test(key) || /[\r\n]/.test(value)) continue;
+      out[key] = value;
+    }
+  }
+  out["Accept-Encoding"] = "identity";
+  if (cdn === "facebook" && !Object.keys(out).some((k) => k.toLowerCase() === "user-agent")) {
+    out["User-Agent"] = FACEBOOK_MEDIA_UA;
+  }
+  if (cdn === "tiktok" && cookie && isTikTokCookieHost(url)) {
+    out.Cookie = cookie;
+  }
+  return out;
+}
+
+function looksLikeHtml(head: Uint8Array): boolean {
+  const prefix = new TextDecoder().decode(head.subarray(0, 32)).trimStart().toLowerCase();
+  return prefix.startsWith("<!doctype") || prefix.startsWith("<html");
+}
+
+type OpenedMirror = {
+  head: Uint8Array;
+  reader: ReadableStreamDefaultReader<Uint8Array>;
+  declared: number | undefined;
+  abort: AbortController;
+};
+
+async function openVideoMirror(
+  url: string,
+  options: VideoRelayOptions,
+  abort: AbortController,
+  doFetch: typeof fetch,
+): Promise<{ ok: true; mirror: OpenedMirror } | { ok: false; reason: string }> {
+  const cdn = options.cdn ?? "tiktok";
+  const isAllowed = cdn === "facebook" ? isFacebookCdnUrl : isTikTokVideoUrl;
+  let next = url;
+  for (let hop = 0; hop < 3; hop += 1) {
+    if (!isAllowed(next)) return { ok: false, reason: "relay: off cdn" };
+    let response: Response;
+    try {
+      response = await doFetch(next, {
+        headers: buildVideoHeaders(options.headers, options.cookie, next, cdn),
+        redirect: "manual",
+        signal: abort.signal,
+      });
+    } catch {
+      return { ok: false, reason: abort.signal.aborted ? "relay: timed out" : "relay: source failed" };
+    }
+    const location = response.headers.get("location");
+    if (response.status >= 300 && response.status < 400 && location) {
+      response.body?.cancel().catch(() => {});
+      try {
+        next = new URL(location, next).href;
+      } catch {
+        return { ok: false, reason: "relay: off cdn" };
+      }
+      continue;
+    }
+    if (!response.ok || !response.body) {
+      response.body?.cancel().catch(() => {});
+      return { ok: false, reason: `relay: HTTP ${response.status}` };
+    }
+    const declared = declaredLengthOf(response);
+    if (declared !== undefined && declared > options.maxBytes) {
+      response.body.cancel().catch(() => {});
+      return { ok: false, reason: "relay: too large" };
+    }
+    const type = response.headers.get("content-type") ?? "";
+    if (/^text\//i.test(type)) {
+      response.body.cancel().catch(() => {});
+      return { ok: false, reason: "relay: not video" };
+    }
+    const reader = response.body.getReader();
+    let first: Awaited<ReturnType<typeof reader.read>>;
+    try {
+      first = await reader.read();
+    } catch {
+      reader.cancel().catch(() => {});
+      return { ok: false, reason: abort.signal.aborted ? "relay: timed out" : "relay: source failed" };
+    }
+    if (first.done || !first.value?.byteLength) {
+      reader.cancel().catch(() => {});
+      return { ok: false, reason: "relay: empty file" };
+    }
+    const head = first.value;
+    if (head.byteLength > options.maxBytes || (declared !== undefined && head.byteLength > declared)) {
+      reader.cancel().catch(() => {});
+      return { ok: false, reason: "relay: too large" };
+    }
+    if (looksLikeHtml(head)) {
+      reader.cancel().catch(() => {});
+      return { ok: false, reason: "relay: not video" };
+    }
+    return { ok: true, mirror: { head, reader, declared, abort } };
+  }
+  return { ok: false, reason: "relay: too many redirects" };
+}
+
+/**
+ * Relays a TikTok video directly from TikTok's CDN mirrors using the URLs,
+ * headers and unquoted cookies yt-dlp already extracted — skipping a second
+ * yt-dlp process and TikTok webpage round-trip. When multiple mirrors exist
+ * (such as v16 Akamai and v19 Fastly), they are raced and the first to deliver
+ * valid video bytes wins while losing connections are aborted immediately.
+ */
+export function relayVideo(options: VideoRelayOptions): Download {
+  const doFetch = options.fetch ?? fetch;
+  const master = new AbortController();
+  let reason = "";
+  let settled = false;
+  let settle!: (code: number) => void;
+  const exited = new Promise<number>((resolve) => {
+    settle = resolve;
+  });
+  let sizeSettled = false;
+  let resolveSize!: (bytes: number | undefined) => void;
+  const settleSize = (bytes: number | undefined) => {
+    if (sizeSettled) return;
+    sizeSettled = true;
+    resolveSize(bytes);
+  };
+  const size = new Promise<number | undefined>((resolve) => {
+    resolveSize = resolve;
+  });
+
+  let activeReader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  const fail = (why: string) => {
+    if (settled) return;
+    settled = true;
+    reason = why;
+    clearTimeout(timer);
+    master.abort();
+    activeReader?.cancel().catch(() => {});
+    settleSize(undefined);
+    settle(1);
+  };
+  const succeed = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    settleSize(undefined);
+    settle(0);
+  };
+  const timer = setTimeout(() => fail("relay: timed out"), options.maxMs);
+
+  async function raceMirrors(): Promise<OpenedMirror | null> {
+    const isAllowed = (options.cdn ?? "tiktok") === "facebook" ? isFacebookCdnUrl : isTikTokVideoUrl;
+    const candidates = [...new Set(options.urls)].filter((url) => isAllowed(url));
+    if (candidates.length === 0) {
+      fail("relay: off cdn");
+      return null;
+    }
+    const connectMs = Math.min(options.connectMs ?? 10_000, options.maxMs);
+    const children = candidates.map(() => new AbortController());
+    const abortAll = () => {
+      for (const child of children) child.abort();
+    };
+    if (master.signal.aborted) {
+      abortAll();
+      return null;
+    }
+    master.signal.addEventListener("abort", abortAll, { once: true });
+    let timedOut = false;
+    const connectTimer = setTimeout(() => {
+      timedOut = true;
+      abortAll();
+    }, connectMs);
+
+    return new Promise<OpenedMirror | null>((resolve) => {
+      let won = false;
+      let failed = 0;
+      let bestReason = "relay: source failed";
+
+      candidates.forEach((url, index) => {
+        const child = children[index];
+        openVideoMirror(url, options, child, doFetch).then((outcome) => {
+          if (outcome.ok) {
+            if (won || master.signal.aborted) {
+              outcome.mirror.reader.cancel().catch(() => {});
+              child.abort();
+              return;
+            }
+            won = true;
+            clearTimeout(connectTimer);
+            children.forEach((other, otherIndex) => {
+              if (otherIndex !== index) other.abort();
+            });
+            resolve(outcome.mirror);
+            return;
+          }
+          if (won) return;
+          if (!bestReason.startsWith("relay: HTTP ") || outcome.reason.startsWith("relay: HTTP ")) {
+            bestReason = outcome.reason;
+          }
+          failed += 1;
+          if (failed === candidates.length) {
+            clearTimeout(connectTimer);
+            master.signal.removeEventListener("abort", abortAll);
+            fail(timedOut ? "relay: timed out" : bestReason);
+            resolve(null);
+          }
+        });
+      });
+    });
+  }
+
+  let winner: OpenedMirror | undefined;
+  let sent = 0;
+  const stdout = new ReadableStream<Uint8Array>({
+    async pull(out) {
+      try {
+        if (!winner) {
+          const opened = await raceMirrors();
+          if (!opened) {
+            out.close();
+            return;
+          }
+          winner = opened;
+          activeReader = opened.reader;
+          sent = opened.head.byteLength;
+          settleSize(opened.declared);
+          out.enqueue(opened.head);
+          return;
+        }
+        const next = await winner.reader.read();
+        if (!next.done) {
+          sent += next.value.byteLength;
+          if (sent > options.maxBytes || (winner.declared !== undefined && sent > winner.declared)) {
+            fail("relay: too large");
+            out.close();
+            return;
+          }
+          out.enqueue(next.value);
+          return;
+        }
+        if (winner.declared !== undefined && sent !== winner.declared) {
+          fail("relay: truncated");
+          out.close();
+          return;
+        }
+        succeed();
+        out.close();
+      } catch {
+        fail("relay: source failed");
+        out.close();
+      }
+    },
+    cancel() {
+      fail("relay: stopped");
+    },
+  }, { highWaterMark: 0 });
+
+  return {
+    stdout,
+    kill: () => fail("relay: stopped"),
+    exited,
+    size,
+    stderr: exited.then(() => reason),
+  };
+}
+
+/**
+ * Tries `primary` first; if it closes without sending a single byte (for
+ * example an expired signed URL or HTTP 403), transparently switches to
+ * `fallback` before emitting the first chunk. Once a byte has been emitted from
+ * `primary`, it never falls back mid-stream.
+ */
+export function downloadWithFallback(primary: () => Download, fallback: () => Download): Download {
+  let active: Download | undefined;
+  let activeReader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let killed = false;
+
+  let settleExit!: (code: number) => void;
+  let exitSettled = false;
+  const finishExit = (code: number) => {
+    if (exitSettled) return;
+    exitSettled = true;
+    settleExit(code);
+  };
+  const exited = new Promise<number>((resolve) => {
+    settleExit = resolve;
+  });
+
+  let settleSize!: (bytes: number | undefined) => void;
+  let sizeSettled = false;
+  const finishSize = (bytes: number | undefined) => {
+    if (sizeSettled) return;
+    sizeSettled = true;
+    settleSize(bytes);
+  };
+  const size = new Promise<number | undefined>((resolve) => {
+    settleSize = resolve;
+  });
+
+  let settleStderr!: (text: string) => void;
+  let stderrSettled = false;
+  const finishStderr = (text: string) => {
+    if (stderrSettled) return;
+    stderrSettled = true;
+    settleStderr(text);
+  };
+  const stderr = new Promise<string>((resolve) => {
+    settleStderr = resolve;
+  });
+
+  const bind = (dl: Download) => {
+    active = dl;
+    (dl.size ?? Promise.resolve(undefined)).then(finishSize, () => finishSize(undefined));
+    dl.exited.then(finishExit, () => finishExit(1));
+    (dl.stderr ?? Promise.resolve("")).then(finishStderr, () => finishStderr(""));
+  };
+
+  const stop = () => {
+    if (killed) return;
+    killed = true;
+    active?.kill();
+    activeReader?.cancel().catch(() => {});
+    finishSize(undefined);
+    finishStderr("relay: stopped");
+    finishExit(1);
+  };
+
+  const stdout = new ReadableStream<Uint8Array>({
+    async pull(out) {
+      try {
+        if (!activeReader) {
+          const firstTry = primary();
+          active = firstTry;
+          const firstReader = firstTry.stdout.getReader();
+          activeReader = firstReader;
+          let firstChunk: Awaited<ReturnType<typeof firstReader.read>>;
+          try {
+            firstChunk = await firstReader.read();
+          } catch {
+            firstChunk = { done: true, value: undefined };
+          }
+          if (killed) {
+            firstTry.kill();
+            out.close();
+            return;
+          }
+          if (!firstChunk.done && firstChunk.value?.byteLength) {
+            bind(firstTry);
+            out.enqueue(firstChunk.value);
+            return;
+          }
+          // Primary yielded no bytes: fall back before sending anything downstream.
+          firstTry.kill();
+          firstReader.cancel().catch(() => {});
+          const secondTry = fallback();
+          bind(secondTry);
+          const secondReader = secondTry.stdout.getReader();
+          activeReader = secondReader;
+          const fallbackChunk = await secondReader.read();
+          if (killed || fallbackChunk.done || !fallbackChunk.value?.byteLength) {
+            out.close();
+            return;
+          }
+          out.enqueue(fallbackChunk.value);
+          return;
+        }
+        const next = await activeReader.read();
+        if (!next.done) {
+          out.enqueue(next.value);
+          return;
+        }
+        out.close();
+      } catch {
+        stop();
+        out.close();
+      }
+    },
+    cancel() {
+      stop();
+    },
+  }, { highWaterMark: 0 });
+
+  return { stdout, kill: stop, exited, size, stderr };
 }

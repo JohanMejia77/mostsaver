@@ -23,12 +23,13 @@ export type EngineHooks = {
 
 /**
  * Engines by id. `MEDIA_ENGINE=mock` answers offline for development and
- * tests. The yt-dlp service (TikTok videos, photo posts and stories) speaks
- * Cobalt's API, pickers included, so it uses the same adapter with its own
- * address and key. Instagram and Facebook show stories only to a signed-in
- * session, and the visitor's own browser reads them with the MostSaver
- * button, so `browser` always answers `login_required`, in tests as well.
- * There is no stories service (spec §10).
+ * tests. The yt-dlp service (TikTok videos, photo posts and stories, plus
+ * Facebook videos/reels in full DASH resolution) speaks Cobalt's API, pickers
+ * included, so it uses the same adapter with its own address and key.
+ * Instagram and Facebook show stories only to a signed-in session, and the
+ * visitor's own browser reads them with the MostSaver button, so `browser`
+ * always answers `login_required`, in tests as well. There is no stories
+ * service (spec §10).
  */
 export function getEngines(env: Env, hooks: EngineHooks = {}): Record<EngineId, MediaEngine> {
   const browser = failingEngine("login_required");

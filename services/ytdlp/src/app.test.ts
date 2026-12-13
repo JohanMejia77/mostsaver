@@ -334,6 +334,74 @@ describe("GET /tunnel", () => {
     expect(logs).toEqual([]);
   });
 
+  test("guarda espejos CDN, cabeceras, cookies sin comillas y devuelve túnel de portada para videos de TikTok", async () => {
+    const V16 = "https://v16-webapp-prime.tiktok.com/video/tos/clip/?a=1988";
+    const V19 = "https://v19-webapp-prime.tiktok.com/video/tos/clip/?a=1988";
+    const COVER = `${CDN}cover.jpeg?x=1`;
+    const { app, fetched } = setup({
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "7698454171590184244",
+          formats: [
+            {
+              format_id: "play",
+              url: V19,
+              ext: "mp4",
+              vcodec: "h264",
+              height: 3840,
+              http_headers: { Referer: VIDEO, "User-Agent": "UA" },
+              cookies: 'ttwid=abc; Domain=.tiktok.com; Path=/; tt_chain_token="tok=="; Domain=.tiktok.com',
+            },
+          ],
+          playUrls: [V16, V19, "https://www.tiktok.com/aweme/v1/play/"],
+          thumbnails: [
+            { id: "dynamicCover", url: `${CDN}dyn.webp`, preference: -2 },
+            { id: "cover", url: COVER, preference: -1 },
+          ],
+        },
+      }),
+      download: () => bytes("BYTES", 0, "", 5),
+    });
+
+    const answer = (await (await app.fetch(post({ url: VIDEO }))).json()) as {
+      status: string;
+      url: string;
+      filename: string;
+      thumb?: string;
+    };
+    expect(answer.status).toBe("tunnel");
+    expect(answer.thumb).toMatch(/^https:\/\/media\.example\.com\/ytdlp\/tunnel\?id=[\w-]{22,}$/);
+
+    const videoRes = await app.fetch(new Request(answer.url));
+    expect(videoRes.status).toBe(200);
+    expect(await videoRes.text()).toBe("BYTES");
+
+    const thumbRes = await app.fetch(new Request(answer.thumb!));
+    expect(thumbRes.status).toBe(200);
+    expect(thumbRes.headers.get("content-type")).toBe("image/jpeg");
+    expect(await thumbRes.text()).toBe("BYTES");
+
+    expect(fetched).toEqual([
+      {
+        kind: "video",
+        source: VIDEO,
+        formatId: "play",
+        urls: [V19, V16],
+        headers: { Referer: VIDEO, "User-Agent": "UA" },
+        cookie: "ttwid=abc; tt_chain_token=tok==",
+        filename: "tiktok-7698454171590184244.mp4",
+        ext: "mp4",
+      },
+      {
+        kind: "photo",
+        url: COVER,
+        filename: "tiktok-7698454171590184244-thumb.jpg",
+        ext: "jpg",
+      },
+    ]);
+  });
+
   test("si la descarga no anuncia tamaño (o tarda demasiado en hacerlo), sale sin Content-Length", async () => {
     const noSize = setup({ download: () => bytes("VIDEOBYTES") });
     const id1 = await tunnelId(noSize.app);
@@ -953,6 +1021,80 @@ describe("el video de una publicación de fotos", () => {
     expect((await app.fetch(new Request(`${url}&prepare=1`))).status).toBe(429);
     await first.body?.cancel();
     expect((await app.fetch(new Request(`${url}&prepare=1`))).status).toBe(200);
+  });
+});
+
+describe("POST / con videos de Facebook", () => {
+  const FB_LINK = "https://www.facebook.com/share/r/1FCEBSJXpu/?mibextid=wwXIfr";
+  const FB_CDN = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/";
+  const FB_THUMB = "https://scontent.feyp1-1.fna.fbcdn.net/v/t15.5256-10/thumb.jpg";
+
+  test("video DASH 1080p → túnel fb_mux con miniatura de Facebook y nombre facebook-<id>.mp4", async () => {
+    const efg720 = encodeURIComponent(
+      Buffer.from(JSON.stringify({ vencode_tag: "xpv_progressive.FACEBOOK..C3.720.dash_h264-basic-gen2_720p" })).toString("base64"),
+    );
+    const { app, resolved, fetched } = setup({
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "1460786532926224",
+          thumbnails: [{ id: "thumbnail", url: FB_THUMB }],
+          formats: [
+            { format_id: "aud", url: `${FB_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 54 },
+            { format_id: "hd", url: `${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829`, ext: "mp4" },
+            { format_id: "v1080", url: `${FB_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "av01.0.08M.08", acodec: "none", tbr: 882 },
+          ],
+        },
+      }),
+    });
+    const response = await app.fetch(post({ url: FB_LINK }));
+    expect(response.status).toBe(200);
+    const data = (await response.json()) as { status: string; url: string; filename: string; thumb?: string };
+    expect(data.status).toBe("tunnel");
+    expect(data.filename).toBe("facebook-1460786532926224.mp4");
+    expect(data.thumb).toMatch(/^https:\/\/media\.example\.com\/ytdlp\/tunnel\?id=[\w-]{22,}$/);
+    expect(resolved).toEqual([FB_LINK]);
+
+    await (await app.fetch(new Request(data.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    await (await app.fetch(new Request(data.thumb!.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(fetched).toEqual([
+      { kind: "fb_mux", videoUrl: `${FB_CDN}1080.mp4`, audioUrl: `${FB_CDN}a.m4a`, filename: "facebook-1460786532926224.mp4", ext: "mp4" },
+      { kind: "photo", cdn: "facebook", url: FB_THUMB, filename: "facebook-1460786532926224-thumb.jpg", ext: "jpg" },
+    ]);
+  });
+
+  test("video solo progresivo → túnel fb_video directo", async () => {
+    const { app, fetched } = setup({
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "2316577405780062",
+          formats: [{ format_id: "hd", url: `${FB_CDN}hd.mp4`, ext: "mp4" }],
+        },
+      }),
+    });
+    const data = (await (await app.fetch(post({ url: "https://www.facebook.com/100088728371740/videos/2316577405780062/" }))).json()) as {
+      status: string;
+      url: string;
+      filename: string;
+      thumb?: string;
+    };
+    expect(data.status).toBe("tunnel");
+    expect(data.filename).toBe("facebook-2316577405780062.mp4");
+    expect(data.thumb).toBeUndefined();
+    await (await app.fetch(new Request(data.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(fetched).toEqual([
+      { kind: "fb_video", url: `${FB_CDN}hd.mp4`, filename: "facebook-2316577405780062.mp4", ext: "mp4" },
+    ]);
+  });
+
+  test("video borrado o privado de Facebook (Cannot parse data) → fetch.empty sin reintentar", async () => {
+    const { app, resolved } = setup({
+      resolve: async () => ({ ok: false, stderr: "ERROR: [facebook] 999: Cannot parse data" }),
+    });
+    const data = await (await app.fetch(post({ url: "https://www.facebook.com/reel/999/" }))).json();
+    expect(data).toEqual({ status: "error", error: { code: "error.api.fetch.empty" } });
+    expect(resolved).toHaveLength(1);
   });
 });
 

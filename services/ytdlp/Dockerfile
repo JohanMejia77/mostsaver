@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 
-# MostSaver's yt-dlp service: TikTok videos and photo posts (the latter through
-# its own yt-dlp plugin), with the same API as Cobalt.
+# MostSaver's yt-dlp service: TikTok videos and photo posts (through its own
+# yt-dlp plugin) and Facebook videos/reels in full DASH resolution (remuxed
+# with FFmpeg), with the same API as Cobalt.
 
 # Bun 1.4.4, pinned by the digest of its multi-platform index (amd64 and arm64),
 # so a rebuild never changes base unannounced; the web builds on the same
@@ -58,10 +59,10 @@ RUN tar -xJf /tmp/ffmpeg.tar.xz --strip-components=1 \
       --enable-protocol=file,pipe \
       --enable-demuxer=mov,mp3,aac,image2,image_jpeg_pipe,image_png_pipe,image_webp_pipe,concat \
       --enable-decoder=aac,mp3,mp3float,mjpeg,png,webp,hevc,h264 \
-      --enable-parser=aac,mpegaudio,mjpeg,png,webp,hevc,h264 \
+      --enable-parser=aac,mpegaudio,mjpeg,png,webp,hevc,h264,av1,vp9 \
       --enable-encoder=libx264,aac,libmp3lame \
       --enable-muxer=mp4,mp3 \
-      --enable-bsf=aac_adtstoasc,h264_mp4toannexb \
+      --enable-bsf=aac_adtstoasc,h264_mp4toannexb,vp9_superframe \
       --enable-filter=scale,crop,setsar,format,split,gblur,eq,overlay,loop,settb,setpts,hstack,concat,fps,aresample,aformat,anull,null,xstack,pad \
       --enable-indev=lavfi \
       --enable-decoder=wrapped_avframe,pcm_s16le \

@@ -6,8 +6,8 @@ Todo corre en un solo servidor con Docker Compose:
 |---|---|---|
 | `proxy` (Caddy) | HTTPS automático, compresión, enruta por dominio | Puertos 80 y 443 |
 | `web` (Next.js con Node.js) | Páginas, `POST /api/resolve`, `POST /api/monitoring` (los avisos de error de las páginas) y `POST /api/stats` (las visitas y el uso de las herramientas) | Solo a Caddy |
-| `cobalt` | Resuelve enlaces y sirve los archivos (túneles) de Instagram, Facebook y X | Solo `/tunnel` a través de Caddy |
-| `ytdlp` | Lo mismo para TikTok, con la misma API que Cobalt: videos, publicaciones de fotos e historias con yt-dlp (más un plugin propio para las fotos y las historias); de las fotos entrega cada foto, el sonido en MP3 y un video con todo | Solo `/ytdlp/tunnel` a través de Caddy |
+| `cobalt` | Resuelve enlaces y sirve los archivos (túneles) de Instagram y X | Solo `/tunnel` a través de Caddy |
+| `ytdlp` | Lo mismo para TikTok y los videos/reels de Facebook, con la misma API que Cobalt: TikTok (videos, fotos e historias con plugin propio) y Facebook en su resolución original DASH (1080p+, uniendo video y audio al vuelo con FFmpeg) | Solo `/ytdlp/tunnel` a través de Caddy |
 | `watchtower` | Actualiza Cobalt cuando sale una versión nueva | Nada |
 | `umami` (opcional) | Las estadísticas de uso y su panel (ver [Estadísticas](#estadísticas)) | El panel, en `STATS_DOMAIN` a través de Caddy o por un túnel SSH |
 | `umami-db` (opcional) | La base de datos PostgreSQL de Umami | Nada |
@@ -202,8 +202,11 @@ navegador del visitante con el botón MostSaver (ver
 [Fase 3](#fase-3-historias-de-facebook)).
 
 Las tres herramientas de TikTok (`tiktok-video`, `tiktok-photo` y
-`tiktok-story`) usan el servicio `ytdlp`, no Cobalt: Cobalt 11.7.1 falla con
-todos los enlaces de TikTok (comprobado el 13 de noviembre de 2026).
+`tiktok-story`) y `facebook-video` usan el servicio `ytdlp`, no Cobalt: Cobalt
+11.7.1 falla con todos los enlaces de TikTok (comprobado el 13 de noviembre de
+2026) y en Facebook solo lee `browser_native_hd_url`, limitado a 720p, mientras
+la resolución original (1080p+) está en el manifiesto DASH (comprobado el 13 de
+diciembre de 2026).
 
 ## Fotos de TikTok
 

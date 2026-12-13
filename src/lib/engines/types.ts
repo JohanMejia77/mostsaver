@@ -21,7 +21,7 @@ export type MediaFile = {
   url: string;
   filename: string;
   type: MediaType;
-  /** A picture of a video, when its source gives one (an Instagram or Facebook story). */
+  /** A picture of a video, when its source gives one (a TikTok/Facebook video or an Instagram/Facebook story). */
   thumb?: string;
 };
 

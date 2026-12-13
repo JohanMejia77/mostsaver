@@ -1,7 +1,8 @@
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { MAX_BODY_BYTES, createApp } from "./app";
-import { relayFile } from "./relay";
+import { muxStreams } from "./mux";
+import { downloadWithFallback, relayFile, relayVideo } from "./relay";
 import { createRenderer } from "./render";
 import { createFailureReporter } from "./report";
 import { serveApp } from "./server";
@@ -46,9 +47,44 @@ const app = createApp({
   // Photos are plain relays, but a carousel's previews load several at once.
   relays: createSlots(32, { maxWaiting: 64 }),
   download: (entry) => {
-    if (entry.kind === "video") return startDownload(entry.source, entry.formatId, { bin, maxMs: 15 * 60_000 });
+    if (entry.kind === "video") {
+      const fallback = () => startDownload(entry.source, entry.formatId, { bin, maxMs: 15 * 60_000 });
+      if (entry.urls && entry.urls.length > 0) {
+        return downloadWithFallback(
+          () =>
+            relayVideo({
+              urls: entry.urls!,
+              headers: entry.headers,
+              cookie: entry.cookie,
+              maxBytes: 1024 * 1024 * 1024,
+              maxMs: 15 * 60_000,
+            }),
+          fallback,
+        );
+      }
+      return fallback();
+    }
+    if (entry.kind === "fb_video") {
+      return relayVideo({
+        urls: [entry.url],
+        cdn: "facebook",
+        maxBytes: 1024 * 1024 * 1024,
+        maxMs: 15 * 60_000,
+      });
+    }
+    if (entry.kind === "fb_mux") {
+      return muxStreams({
+        videoUrl: entry.videoUrl,
+        audioUrl: entry.audioUrl,
+        ffmpeg,
+        maxBytes: 1024 * 1024 * 1024,
+        maxMs: 15 * 60_000,
+      });
+    }
     // Photos weigh well under 1 MB and sounds a few MB: the caps only stop what is not a post's file.
-    if (entry.kind === "photo") return relayFile(entry.url, { kind: "photo", maxBytes: 32 << 20, maxMs: 2 * 60_000 });
+    if (entry.kind === "photo") {
+      return relayFile(entry.url, { kind: "photo", cdn: entry.cdn, maxBytes: 32 << 20, maxMs: 2 * 60_000 });
+    }
     if (entry.kind === "audio") return relayFile(entry.url, { kind: "audio", ffmpeg, maxBytes: 64 << 20, maxMs: 5 * 60_000 });
     throw new Error("videos of photo posts go through the renderer");
   },

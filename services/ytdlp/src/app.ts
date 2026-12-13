@@ -1,7 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
+import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
-import { pickFormat } from "./formats";
-import { isTikTokUrl } from "./hosts";
+import { mirrorUrlsFor, pickFacebookFormat, pickFormat, pickThumbnail } from "./formats";
+import { networkOf } from "./hosts";
 import { type PhotoPost, photoPostFrom } from "./posts";
 import type { RenderJob, createRenderer } from "./render";
 import { MAX_VIDEO_SECONDS } from "./slideshow";
@@ -366,12 +367,13 @@ export function createApp(deps: AppDeps) {
     } catch {
       input = null;
     }
-    if (typeof input !== "string" || !isTikTokUrl(input)) {
+    const network = typeof input === "string" ? networkOf(input) : null;
+    if (!network) {
       return error(400, "error.api.link.unsupported");
     }
     // yt-dlp gets the link as it was checked, never the pasted text, which
     // another URL parser could read differently (spaces, tabs, backslashes).
-    const link = new URL(input).href;
+    const link = new URL(input as string).href;
 
     const started = Date.now();
     const release = await deps.slots.acquire(slotWaitMs);
@@ -397,6 +399,46 @@ export function createApp(deps: AppDeps) {
         return error(400, errorCodeFor(result.stderr));
       }
 
+      if (network === "facebook") {
+        const picked = pickFacebookFormat(result.info.formats);
+        if (!picked) {
+          log("ytdlp: resolve found no usable format");
+          return error(400, "error.api.fetch.empty");
+        }
+        const safeId = result.info.id.replace(/[^\w-]/g, "") || "video";
+        const ext = picked.kind === "mux" ? "mp4" : (picked.video.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
+        const filename = `facebook-${safeId}.${ext}`;
+        const url =
+          picked.kind === "mux"
+            ? tunnelUrl({
+                kind: "fb_mux",
+                videoUrl: picked.video.url,
+                audioUrl: picked.audio.url,
+                filename,
+                ext,
+              })
+            : tunnelUrl({
+                kind: "fb_video",
+                url: picked.video.url,
+                filename,
+                ext,
+              });
+        const cover = pickThumbnail(result.info.thumbnails, "facebook");
+        const thumb = cover
+          ? tunnelUrl({
+              kind: "photo",
+              cdn: "facebook",
+              url: cover.url,
+              filename: `facebook-${safeId}-thumb.${cover.ext}`,
+              ext: cover.ext,
+            })
+          : undefined;
+        return Response.json(
+          { status: "tunnel", url, filename, ...(thumb ? { thumb } : {}) },
+          { headers: NO_STORE },
+        );
+      }
+
       // A photo post (a /photo/ link, or a short link that leads to one): the plugin listed its photos.
       const photos = photoPostFrom(result.info);
       if (photos && !photos.ok) {
@@ -412,9 +454,29 @@ export function createApp(deps: AppDeps) {
       }
 
       const ext = (format.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
-      const filename = `tiktok-${result.info.id.replace(/[^\w-]/g, "")}.${ext}`;
-      const url = tunnelUrl({ kind: "video", source: link, formatId: format.format_id, filename, ext });
-      return Response.json({ status: "tunnel", url, filename, ...storyOf(result.info) }, { headers: NO_STORE });
+      const safeId = result.info.id.replace(/[^\w-]/g, "");
+      const filename = `tiktok-${safeId}.${ext}`;
+      const urls = mirrorUrlsFor(format, result.info.formats, result.info.playUrls);
+      const cookie = cookieHeader(format.cookies);
+      const headers = format.http_headers && Object.keys(format.http_headers).length > 0 ? format.http_headers : undefined;
+      const url = tunnelUrl({
+        kind: "video",
+        source: link,
+        formatId: format.format_id,
+        ...(urls.length > 0 ? { urls } : {}),
+        ...(urls.length > 0 && headers ? { headers } : {}),
+        ...(urls.length > 0 && cookie ? { cookie } : {}),
+        filename,
+        ext,
+      });
+      const cover = pickThumbnail(result.info.thumbnails);
+      const thumb = cover
+        ? tunnelUrl({ kind: "photo", url: cover.url, filename: `tiktok-${safeId}-thumb.${cover.ext}`, ext: cover.ext })
+        : undefined;
+      return Response.json(
+        { status: "tunnel", url, filename, ...(thumb ? { thumb } : {}), ...storyOf(result.info) },
+        { headers: NO_STORE },
+      );
     } finally {
       release();
     }

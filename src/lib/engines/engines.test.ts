@@ -62,13 +62,21 @@ describe("cobalt engine", () => {
     });
   });
 
-  test("tunnel → single con el tipo según la extensión", async () => {
+  test("tunnel → single con el tipo según la extensión, y portada cuando el motor la envía", async () => {
     const result = await cobalt(() =>
       json({ status: "tunnel", url: "https://m/t?id=1", filename: "a.mp4" }),
     ).resolve({ url, tool });
     expect(result).toEqual({
       status: "single",
       file: { url: "https://m/t?id=1", filename: "a.mp4", type: "video" },
+    });
+
+    const withThumb = await cobalt(() =>
+      json({ status: "tunnel", url: "https://m/t?id=1", filename: "a.mp4", thumb: "https://m/t?id=2" }),
+    ).resolve({ url, tool });
+    expect(withThumb).toEqual({
+      status: "single",
+      file: { url: "https://m/t?id=1", filename: "a.mp4", type: "video", thumb: "https://m/t?id=2" },
     });
   });
 

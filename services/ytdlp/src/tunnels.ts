@@ -1,19 +1,44 @@
+import type { SupportedNetwork } from "./hosts";
+
 export type TunnelEntry =
   | {
-      /** A video, downloaded by yt-dlp. */
+      /** A TikTok video: relayed directly from TikTok's CDN mirrors when available, with yt-dlp as fallback. */
       kind: "video";
-      /** The TikTok link this service resolved (already checked as TikTok). */
+      /** The TikTok link this service resolved (already checked as TikTok), used for fallback. */
       source: string;
       /** The format yt-dlp picked for it, without a watermark. */
       formatId: string;
+      /** Candidate TikTok video CDN mirrors for the picked format (e.g. v16 Akamai and v19 Fastly). */
+      urls?: string[];
+      /** HTTP headers yt-dlp extracted for the video request (User-Agent, Referer…). */
+      headers?: Record<string, string>;
+      /** Unquoted Cookie request header for `.tiktok.com` video hosts. */
+      cookie?: string;
       filename: string;
       ext: string;
     }
   | {
-      /** A photo of a photo post, or its sound (which always leaves as MP3). */
-      kind: "photo" | "audio";
-      /** The file on TikTok's file servers, read from the post's page. */
+      /** A Facebook progressive (or silent DASH) video on `*.fbcdn.net`, relayed directly. */
+      kind: "fb_video";
       url: string;
+      filename: string;
+      ext: string;
+    }
+  | {
+      /** A Facebook DASH video + audio pair on `*.fbcdn.net`, remuxed on the fly with ffmpeg. */
+      kind: "fb_mux";
+      videoUrl: string;
+      audioUrl: string;
+      filename: string;
+      ext: string;
+    }
+  | {
+      /** A photo (TikTok photo post, or TikTok/Facebook video thumbnail) or sound (TikTok MP3). */
+      kind: "photo" | "audio";
+      /** The file on the network's CDN. */
+      url: string;
+      /** Which network's CDN hosts are allowed (TikTok by default). */
+      cdn?: SupportedNetwork;
       filename: string;
       ext: string;
     }

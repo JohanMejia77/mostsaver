@@ -113,10 +113,14 @@ export const TOOLS: Tool[] = [
     slug: { es: "descargar-historias", en: "story-downloader" },
   },
   {
+    // yt-dlp: Cobalt only reads Facebook's progressive `browser_native_hd_url`,
+    // which Facebook caps at 720p (or 576p on vertical videos), while 1080p+
+    // lives in the DASH manifest as separate video + audio tracks that
+    // services/ytdlp remuxes with FFmpeg (checked 2026-12-13).
     id: "facebook-video",
     network: "facebook",
     kind: "video",
-    engine: "cobalt",
+    engine: "ytdlp",
     status: "live",
     slug: { es: "descargar-videos", en: "video-downloader" },
   },

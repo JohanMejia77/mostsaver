@@ -124,9 +124,9 @@ services:
     # no ports: the web calls it on the internal network, the world reaches
     # only /tunnel through Caddy
 
-  # TikTok videos (yt-dlp) and photo posts (the service reads the post itself),
-  # behind Cobalt's API (services/ytdlp). The world reaches only /ytdlp/tunnel
-  # through Caddy.
+  # TikTok videos (yt-dlp), TikTok photo posts and Facebook videos/reels in
+  # full DASH resolution (remuxed with ffmpeg), behind Cobalt's API
+  # (services/ytdlp). The world reaches only /ytdlp/tunnel through Caddy.
   ytdlp:
     build:
       context: ../services/ytdlp

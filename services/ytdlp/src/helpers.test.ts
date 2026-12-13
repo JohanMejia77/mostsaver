@@ -3,9 +3,10 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
+import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
-import { type YtdlpFormat, pickFormat } from "./formats";
-import { TIKTOK_HOSTS, isTikTokCdnUrl, isTikTokUrl } from "./hosts";
+import { type YtdlpFormat, mirrorUrlsFor, pickFormat, pickThumbnail } from "./formats";
+import { TIKTOK_HOSTS, isTikTokCdnUrl, isTikTokCookieHost, isTikTokUrl, isTikTokVideoUrl } from "./hosts";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
 import { PHOTO_EXTRACTOR, POST_EXTRACTOR, SIZE_PREFIX, runYtdlp, startDownload } from "./ytdlp";
@@ -76,6 +77,56 @@ describe("pickFormat", () => {
     ];
     expect(pickFormat(formats)?.format_id).toBe("h264_720p_1-0");
     expect(pickFormat(formats.slice(0, 6))).toBeNull();
+  });
+});
+
+describe("cookieHeader", () => {
+  test("quita atributos y las comillas de Python SimpleCookie (como tt_chain_token en base64)", () => {
+    const raw =
+      'ttwid=1%7Cabc; Domain=.tiktok.com; Path=/; Secure; Expires=1828282743; ' +
+      'tt_csrf_token=tok123; Domain=.tiktok.com; Path=/; Secure; ' +
+      'tt_chain_token="p987hBn7Cjm8mMRVVnekbQ=="; Domain=.tiktok.com; Path=/; Secure; Expires=1812730743';
+    expect(cookieHeader(raw)).toBe("ttwid=1%7Cabc; tt_csrf_token=tok123; tt_chain_token=p987hBn7Cjm8mMRVVnekbQ==");
+  });
+
+  test("decodifica escapes octales y barras, y descarta saltos de línea o entradas vacías", () => {
+    expect(cookieHeader('a="x\\073y\\\\z\\""; Version=0; b=1\r\nEvil: 1')).toBe('a=x;y\\z"');
+    expect(cookieHeader(undefined)).toBe("");
+    expect(cookieHeader("")).toBe("");
+  });
+});
+
+describe("mirrorUrlsFor y pickThumbnail", () => {
+  const V16 = "https://v16-webapp-prime.tiktok.com/video/tos/1/?a=1988";
+  const V19 = "https://v19-webapp-prime.tiktok.com/video/tos/1/?a=1988";
+
+  test("recoge los espejos hermanos (-0/-1) de la misma codificación y pone hosts distintos primero", () => {
+    const formats: YtdlpFormat[] = [
+      { format_id: "h264_720p_1300-0", url: V19, vcodec: "h264", height: 1280, tbr: 1300 },
+      { format_id: "h264_720p_1300-1", url: V16, vcodec: "h264", height: 1280, tbr: 1300 },
+      { format_id: "bytevc1_720p_600-0", url: "https://v16-webapp-prime.tiktok.com/other", vcodec: "h265", height: 1280, tbr: 600 },
+    ];
+    expect(mirrorUrlsFor(formats[0], formats)).toEqual([V19, V16]);
+  });
+
+  test("para play incluye los espejos de PlayAddrStruct filtrando hosts no permitidos", () => {
+    const play: YtdlpFormat = { format_id: "play", url: V19, vcodec: "h264", height: 3840 };
+    expect(
+      mirrorUrlsFor(play, [play], [V16, V19, "https://www.tiktok.com/aweme/v1/play/", "https://evil.example/v.mp4"]),
+    ).toEqual([V19, V16]);
+  });
+
+  test("pickThumbnail prefiere cover y originCover sobre dynamicCover y solo en el CDN de TikTok", () => {
+    const CDN = "https://p16-common-sign.tiktokcdn.com/tos/";
+    expect(
+      pickThumbnail([
+        { id: "dynamicCover", url: `${CDN}dyn.webp`, preference: -2 },
+        { id: "originCover", url: `${CDN}orig.jpeg`, preference: -1 },
+        { id: "cover", url: `${CDN}cover.jpeg`, preference: -1 },
+        { id: "cover", url: "https://evil.example/cover.jpg", preference: 10 },
+      ]),
+    ).toEqual({ url: `${CDN}cover.jpeg`, ext: "jpg" });
+    expect(pickThumbnail([{ id: "cover", url: "https://evil.example/cover.jpg" }])).toBeNull();
   });
 });
 
@@ -236,6 +287,37 @@ describe("isTikTokCdnUrl", () => {
   });
 });
 
+describe("isTikTokVideoUrl e isTikTokCookieHost", () => {
+  test("acepta subdominios de video y CDN de TikTok, nunca páginas ni hosts externos", () => {
+    for (const url of [
+      "https://v16-webapp-prime.tiktok.com/video/tos/a/?a=1988",
+      "https://v19-webapp-prime.tiktok.com/video/tos/a/?a=1988",
+      "https://v16-webapp-prime.us.tiktok.com/video/tos/a/?a=1988",
+      "https://v16m-default.tiktokcdn-us.com/video/a.mp4",
+      "https://v77.tiktokcdn.com/video/a.mp4",
+      "https://api16-normal-c-useast1a.tiktokv.com/aweme/v1/play/",
+    ]) {
+      expect(isTikTokVideoUrl(url), url).toBe(true);
+    }
+    for (const url of [
+      "https://www.tiktok.com/@u/video/1",
+      "https://m.tiktok.com/v/1",
+      "https://vm.tiktok.com/ZMabc/",
+      "https://vt.tiktok.com/ZSGBe71sp/",
+      "https://tiktok.com/video",
+      "http://v16-webapp-prime.tiktok.com/video",
+      "https://v16-webapp-prime.tiktok.com:8443/video",
+      "https://v16-webapp-prime.tiktok.com.evil.com/video",
+      "https://169.254.169.254/latest/meta-data",
+    ]) {
+      expect(isTikTokVideoUrl(url), url).toBe(false);
+    }
+    expect(isTikTokCookieHost("https://v16-webapp-prime.tiktok.com/v")).toBe(true);
+    expect(isTikTokCookieHost("https://v16m-default.tiktokcdn-us.com/v")).toBe(false);
+    expect(isTikTokCookieHost("https://evil.example/v")).toBe(false);
+  });
+});
+
 describe("runYtdlp", () => {
   const dir = mkdtempSync(join(tmpdir(), "ytdlp-test-"));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -308,6 +390,23 @@ describe("runYtdlp", () => {
     expect(await read("null")).toBeUndefined();
   });
 
+  test("lee las miniaturas y los espejos mostsaver_play_urls cuando están presentes", async () => {
+    const bin = script(
+      "mirrors.sh",
+      `printf '%s' '{"id":"10","formats":[{"format_id":"play","url":"https://v19-webapp-prime.tiktok.com/v","vcodec":"h264"}],"mostsaver_play_urls":["https://v16-webapp-prime.tiktok.com/v",42],"thumbnails":[{"id":"cover","url":"https://p16.tiktokcdn.com/c.jpeg","preference":-1},{"id":"bad"}]}'`,
+    );
+    const result = await runYtdlp("https://vt.tiktok.com/ZSGBe71sp/", { bin, timeoutMs: 5000, pluginDir: "/app/plugins" });
+    expect(result).toEqual({
+      ok: true,
+      info: {
+        id: "10",
+        formats: [{ format_id: "play", url: "https://v19-webapp-prime.tiktok.com/v", vcodec: "h264" }],
+        playUrls: ["https://v16-webapp-prime.tiktok.com/v"],
+        thumbnails: [{ id: "cover", url: "https://p16.tiktokcdn.com/c.jpeg", preference: -1 }],
+      },
+    });
+  });
+
   test("si yt-dlp imprime null, devuelve su mensaje de error", async () => {
     const bin = script("null.sh", `echo "ERROR: No suitable extractor found for URL x" >&2; echo null`);
     expect(await runYtdlp("https://www.tiktok.com/@u/photo/1", { bin, timeoutMs: 5000, pluginDir: "/app/plugins" })).toEqual({
@@ -333,6 +432,7 @@ describe("runYtdlp", () => {
     expect(args).toContain("-f h264_540p -o - -- https://www.tiktok.com/@u/video/7");
     expect(args).toContain("--use-extractors TikTok,vm.tiktok");
     expect(args).toContain("--progress --newline --progress-delta 3600");
+    expect(args).toContain("--buffer-size 64K --no-resize-buffer");
     expect(args).toContain(`download:${SIZE_PREFIX}%(progress.status)s:%(progress.total_bytes)s`);
     expect(args).not.toContain("impersonate");
   });
