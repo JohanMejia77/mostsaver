@@ -1,18 +1,31 @@
-# Builds MostSaver's own two images (the web and the yt-dlp service) and
-# publishes them on GitHub's registry, so a server too small to build them only
-# pulls and runs them (infra/README.md, "Imágenes construidas en GitHub").
-# Runs on every push to main, and by hand from the Actions tab.
+# Builds MostSaver's own two images (the web and the yt-dlp service), publishes
+# them on GitHub's registry, and deploys them to the VPS over SSH so a push to
+# main is all it takes to update production (infra/README.md, "Imágenes
+# construidas en GitHub"). Only images whose inputs changed are rebuilt.
 name: Images
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      build_web:
+        description: Rebuild the web image
+        type: boolean
+        default: true
+      build_ytdlp:
+        description: Rebuild the yt-dlp image
+        type: boolean
+        default: true
+      deploy:
+        description: Deploy to the VPS after building
+        type: boolean
+        default: true
 
-# A newer push cancels the build still running for an older one.
+# Never cancel an active deploy mid-flight; queue a newer push behind it.
 concurrency:
   group: images-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # Read the code, publish the packages; nothing else.
 permissions:
@@ -20,8 +33,71 @@ permissions:
   packages: write
 
 jobs:
-  ytdlp:
+  changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.detect.outputs.web }}
+      ytdlp: ${{ steps.detect.outputs.ytdlp }}
+      deploy: ${{ steps.detect.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          INPUT_WEB: ${{ inputs.build_web }}
+          INPUT_YTDLP: ${{ inputs.build_ytdlp }}
+          INPUT_DEPLOY: ${{ inputs.deploy }}
+        run: |
+          set -euo pipefail
+          web=false
+          ytdlp=false
+          infra=false
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            web="$INPUT_WEB"
+            ytdlp="$INPUT_YTDLP"
+            deploy="$INPUT_DEPLOY"
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            web=true
+            ytdlp=true
+            deploy=true
+          else
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              case "$file" in
+                services/ytdlp/src/*.test.ts) ;;
+                services/ytdlp/*) ytdlp=true ;;
+                src/*.test.ts|src/*.test.tsx) ;;
+                src/*|public/*|Dockerfile|.dockerignore|package.json|bun.lock|next.config.ts|next-env.d.ts|tsconfig.json|postcss.config.*|components.json|scripts/upload-source-maps.ts)
+                  web=true
+                  ;;
+                infra/compose.yaml|infra/compose.ghcr.yaml|infra/Caddyfile|infra/deploy.sh)
+                  infra=true
+                  ;;
+              esac
+            done < <(git diff --name-only "$BEFORE" "$AFTER")
+            if [ "$web" = "true" ] || [ "$ytdlp" = "true" ] || [ "$infra" = "true" ]; then
+              deploy=true
+            else
+              deploy=false
+            fi
+          fi
+
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "ytdlp=$ytdlp" >> "$GITHUB_OUTPUT"
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          echo "Detected changes -> web=$web ytdlp=$ytdlp infra=$infra deploy=$deploy"
+
+  ytdlp:
+    needs: changes
+    if: needs.changes.outputs.ytdlp == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       # Actions pinned by commit, like the base images by digest: a tag can move.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,11 +129,13 @@ jobs:
           cache-to: type=gha,scope=ytdlp,mode=max
 
   web:
+    needs: changes
     # The pages carry the site's address, so the web is built only once the
     # repository variable SITE_URL exists (Settings → Secrets and variables →
     # Actions → Variables).
-    if: vars.SITE_URL != ''
+    if: needs.changes.outputs.web == 'true' && vars.SITE_URL != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: owner
@@ -94,3 +172,36 @@ jobs:
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           cache-from: type=gha,scope=web
           cache-to: type=gha,scope=web,mode=max
+
+  deploy:
+    needs: [changes, ytdlp, web]
+    if: >-
+      always() &&
+      vars.DEPLOY_HOST != '' &&
+      needs.changes.result == 'success' &&
+      needs.changes.outputs.deploy == 'true' &&
+      (needs.ytdlp.result == 'success' || needs.ytdlp.result == 'skipped') &&
+      (needs.web.result == 'success' || needs.web.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Deploy on VPS
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ vars.DEPLOY_HOST }}
+          SSH_USER: ${{ vars.DEPLOY_USER }}
+          SSH_HOST_KEY: ${{ vars.DEPLOY_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$SSH_HOST_KEY" > "$HOME/.ssh/known_hosts"
+          ssh -i "$HOME/.ssh/deploy_key" \
+              -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+              -o ConnectTimeout=15 \
+              -o ServerAliveInterval=15 \
+              -o ServerAliveCountMax=20 \
+              "${SSH_USER}@${SSH_HOST}"

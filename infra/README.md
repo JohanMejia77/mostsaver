@@ -133,20 +133,36 @@ Una sola vez:
 
    Así cada `docker compose` usa las imágenes de GitHub y nunca construye.
 
-Para actualizar, sube el cambio a `main`, espera a que termine el flujo
-*Images* (`gh run watch`) y, en el servidor:
+Para actualizar automáticamente con cada push a `main`, el flujo *Images*
+construye solo las imágenes cuyos archivos cambiaron (o ambas al lanzarlo a
+mano) y, si están configuradas las variables de despliegue, se conecta al
+servidor por SSH con una clave dedicada para ejecutar `infra/deploy.sh`:
+
+1. En el servidor, crea el lanzador `/home/telkens/.local/bin/deploy-mostsaver`
+   (con `flock` para no solapar despliegues, `git pull --ff-only origin main` y
+   `exec …/infra/deploy.sh "$BEFORE"`), genera una clave SSH exclusiva para
+   GitHub Actions y añádela a `~/.ssh/authorized_keys` restringida a ese único
+   comando (`restrict,command="/home/telkens/.local/bin/deploy-mostsaver"`).
+2. En GitHub, guarda la clave privada como secreto `DEPLOY_SSH_KEY` y las
+   variables `DEPLOY_HOST`, `DEPLOY_USER` y `DEPLOY_HOST_KEY` (la clave pública
+   del host en `/etc/ssh/ssh_host_ed25519_key.pub`, con el prefijo del host).
+
+A partir de ahí, un `git push` a `main` reconstruye lo que cambió, descarga las
+imágenes nuevas en el servidor, recrea solo los contenedores actualizados,
+espera a que pasen su healthcheck, reinicia `proxy` si cambió `infra/Caddyfile`
+y limpia las imágenes anteriores.
+
+Para actualizar a mano desde el servidor (o sin despliegue automático):
 
 ```bash
-git pull
-cd infra && docker compose pull && docker compose up -d
+git pull && ./infra/deploy.sh
 ```
 
 Donde esta guía dice `docker compose up -d --build …` (al actualizar yt-dlp o
-FFmpeg, o al configurar Sentry), con estas imágenes es lo mismo: sube el cambio
-y actualiza así. Un `docker compose up -d` también trae la imagen `latest` si
-hay una más nueva. Cada imagen lleva además la etiqueta de su commit completo:
-para volver a una anterior, pon ese commit en `WEB_TAG` o `YTDLP_TAG` en `.env`
-y ejecuta `docker compose up -d`.
+FFmpeg, o al configurar Sentry), con este flujo basta con subir el cambio a
+`main` (o lanzar *Images* a mano desde *Actions*). Cada imagen lleva además la
+etiqueta de su commit completo: para volver a una anterior, pon ese commit en
+`WEB_TAG` o `YTDLP_TAG` en `.env` y ejecuta `docker compose up -d`.
 
 ## Apagar una herramienta sin redesplegar
 
