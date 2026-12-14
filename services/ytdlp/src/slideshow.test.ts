@@ -145,7 +145,7 @@ describe("slideshowGraph y slideshowArgs", () => {
         "-crf",
         "24",
         "-x264-params",
-        "aq-mode=2:trellis=1",
+        "aq-mode=2",
         "-color_range",
         "tv",
         "-colorspace",

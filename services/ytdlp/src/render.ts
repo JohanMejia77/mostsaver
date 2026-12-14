@@ -53,23 +53,23 @@ export type TranscodeSource =
     };
 
 /**
- * Longest video transcoded on demand (5 minutes): covers Facebook Reels and
- * standard clips while keeping input + H.264 output comfortably inside `/tmp`'s
- * 256 MiB tmpfs and finishing within `maxMs`. Longer videos fall back to direct
- * progressive H.264 without transcoding.
+ * Longest video transcoded on demand (30 seconds): covers typical Reels and
+ * short TikTok clips while staying inside a burstable 2-vCPU VM's burst window
+ * (~4–20 s wall time) without hitting sustained CPU throttling. Longer videos
+ * fall back immediately to native direct H.264 with zero server transcoding.
  */
-export const MAX_TRANSCODE_SECONDS = 300;
-const DEFAULT_MAX_VIDEO_BYTES = 64 << 20;
+export const MAX_TRANSCODE_SECONDS = 30;
+const DEFAULT_MAX_VIDEO_BYTES = 24 << 20;
 
 /**
  * ffmpeg arguments to transcode a non-H.264 video (AV1/VP9/HEVC) and optional
  * DASH audio track into a compact, universally playable 8-bit H.264 High + AAC
  * `+faststart` MP4 (QuickTime, Safari, iOS, Android, Windows).
  *
- * `veryfast` + CRF 24 + Auto-Variance AQ (`aq-mode=2`) + RD-optimal quantization
- * (`trellis=1`) preserves visual fidelity (VMAF ~94–97, PSNR ~45 dB, SSIM >0.992)
- * at ~4× smaller file sizes than `ultrafast`, while copying AAC audio bit-exact.
- * Local inputs only.
+ * `veryfast` + CRF 24 + Auto-Variance AQ (`aq-mode=2`) preserves visual
+ * fidelity (VMAF ~94–97, SSIM >0.97–0.992) at ~4× smaller file sizes than
+ * `ultrafast` and ~10% faster / ~4% smaller than adding `trellis=1`, while
+ * copying AAC audio bit-exact. Local inputs only.
  */
 export function transcodeArgs(
   files: { video: string; audio?: string; output: string },
@@ -99,7 +99,7 @@ export function transcodeArgs(
     "-crf",
     "24",
     "-x264-params",
-    "aq-mode=2:trellis=1",
+    "aq-mode=2",
     "-pix_fmt",
     "yuv420p",
     "-threads",

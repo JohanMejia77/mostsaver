@@ -350,7 +350,7 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
     expect(dash).toContain("1:a:0");
     expect(dash).toContain("veryfast");
     expect(dash).toContain("24");
-    expect(dash).toContain("aq-mode=2:trellis=1");
+    expect(dash).toContain("aq-mode=2");
     expect(dash).toContain("copy");
     expect(dash).not.toContain("-vf");
     expect(dash).toContain("yuv420p");

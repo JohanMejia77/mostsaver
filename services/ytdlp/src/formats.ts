@@ -210,24 +210,31 @@ const NON_H264_TAG = /(?:^|[._-])(?:av1|av01|vp9|vp09|hevc|h265)(?:$|[._-])/i;
 const H264_TAG = /(?:^|[._-])(?:h264|avc\d?|sve_(?:sd|hd)|dash_baseline)(?:$|[._-])/i;
 
 /**
- * Facebook leaves width/tbr/vcodec out of progressive `hd`/`sd` JSON entries,
- * but encodes width and codec in the URL's `efg` tag (`…C3.<width>.<tag>`) and
- * bitrate in `?bitrate=<bps>`.
+ * Meta (Facebook and Instagram) encodes codec tags, widths, bitrates, and
+ * durations (`duration_s`) inside the base64 `efg` query parameter of CDN URLs,
+ * even when yt-dlp omits them from top-level JSON (as on Instagram Reels).
  */
-function progressiveHints(url: string): { width: number; tbr: number; tag?: string } {
+function progressiveHints(url: string): { width: number; tbr: number; tag?: string; duration?: number } {
   let width = 0;
   let tbr = 0;
   let tag: string | undefined;
+  let duration: number | undefined;
   try {
     const parsed = new URL(url);
     const efg = parsed.searchParams.get("efg");
     if (efg) {
       const json = Buffer.from(efg.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
-      const rawTag = (JSON.parse(json) as { vencode_tag?: unknown }).vencode_tag;
-      if (typeof rawTag === "string") {
-        tag = rawTag;
-        const match = /\.C\d+\.(\d+)\./.exec(rawTag);
+      const data = JSON.parse(json) as { vencode_tag?: unknown; duration_s?: unknown; bitrate?: unknown };
+      if (typeof data.vencode_tag === "string") {
+        tag = data.vencode_tag;
+        const match = /\.C\d+\.(\d+)\./.exec(data.vencode_tag);
         if (match) width = Number(match[1]) || 0;
+      }
+      if (typeof data.duration_s === "number" && Number.isFinite(data.duration_s) && data.duration_s > 0) {
+        duration = data.duration_s;
+      }
+      if (typeof data.bitrate === "number" && Number.isFinite(data.bitrate) && data.bitrate > 0) {
+        tbr = data.bitrate / 1000;
       }
     }
     const bitrate = Number(parsed.searchParams.get("bitrate"));
@@ -235,7 +242,17 @@ function progressiveHints(url: string): { width: number; tbr: number; tag?: stri
   } catch {
     // Missing or changed hint params: fall back to defaults.
   }
-  return { width, tbr, tag };
+  return { width, tbr, tag, duration };
+}
+
+/** Reads `duration_s` from Meta CDN `efg` params when yt-dlp omits top-level `duration` (e.g. Instagram Reels). */
+export function metaDuration(formats: readonly YtdlpFormat[]): number | undefined {
+  for (const format of formats) {
+    if (!format.url) continue;
+    const { duration } = progressiveHints(format.url);
+    if (duration !== undefined) return duration;
+  }
+  return undefined;
 }
 
 /**

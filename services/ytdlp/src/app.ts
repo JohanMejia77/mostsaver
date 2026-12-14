@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
-import { isAac, isH264, mirrorUrlsFor, pickFormat, pickMetaFormat, pickThumbnail } from "./formats";
+import { isAac, isH264, metaDuration, mirrorUrlsFor, pickFormat, pickMetaFormat, pickThumbnail } from "./formats";
 import { networkOf } from "./hosts";
 import { type PhotoPost, photoPostFrom } from "./posts";
 import { MAX_TRANSCODE_SECONDS, type RenderJob, type createRenderer } from "./render";
@@ -400,7 +400,8 @@ export function createApp(deps: AppDeps) {
       }
 
       if (network === "facebook" || network === "instagram") {
-        const allowTranscode = Boolean(deps.renders) && !((result.info.duration ?? 0) > MAX_TRANSCODE_SECONDS);
+        const duration = result.info.duration ?? metaDuration(result.info.formats);
+        const allowTranscode = Boolean(deps.renders) && !((duration ?? 0) > MAX_TRANSCODE_SECONDS);
         const picked = pickMetaFormat(result.info.formats, { network, allowTranscode });
         if (!picked) {
           log("ytdlp: resolve found no usable format");
@@ -439,7 +440,7 @@ export function createApp(deps: AppDeps) {
                 ...headersOpt,
                 ...(copyAudio ? { copyAudio: true } : {}),
                 ...(evenDimensions ? { evenDimensions: true } : {}),
-                ...(result.info.duration ? { duration: result.info.duration } : {}),
+                ...(duration ? { duration } : {}),
                 filename,
                 ext: "mp4",
               })

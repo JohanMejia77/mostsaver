@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
 import { errorCodeFor, failureClass } from "./errors";
 import { FACEBOOK_MEDIA_UA, expandFacebookUrl, needsFacebookRedirect, normalizeFacebookUrl } from "./facebook";
-import { type YtdlpFormat, pickFacebookFormat, pickInstagramFormat, pickThumbnail } from "./formats";
+import { type YtdlpFormat, metaDuration, pickFacebookFormat, pickInstagramFormat, pickThumbnail } from "./formats";
 import { FACEBOOK_HOSTS, isFacebookCdnUrl, isFacebookUrl, networkOf } from "./hosts";
 import { MUX_FFMPEG_ARGS, createByteBudget, muxFileArgs, muxStreams } from "./mux";
 import { relayFile, relayVideo } from "./relay";
@@ -363,6 +363,13 @@ describe("pickFacebookFormat", () => {
     expect(pickThumbnail([{ url: `${IG_CDN}cover.jpg` }], "instagram")).toEqual({ url: `${IG_CDN}cover.jpg`, ext: "jpg" });
     expect(pickThumbnail([{ url: FB_IMG }], "instagram")).toEqual({ url: FB_IMG, ext: "jpg" });
     expect(pickThumbnail([{ url: "https://p16.tiktokcdn.com/a.jpg" }], "instagram")).toBeNull();
+
+    // metaDuration reads duration_s from Instagram efg query param when yt-dlp omits top-level duration.
+    const efgWithDur = encodeURIComponent(
+      Buffer.from(JSON.stringify({ vencode_tag: "ig-xpvds.clips.igwww-C3.dash_r2evevp9", duration_s: 179 })).toString("base64"),
+    );
+    expect(metaDuration([{ format_id: "vp9", url: `${IG_CDN}1080.mp4?efg=${efgWithDur}` }])).toBe(179);
+    expect(metaDuration([{ format_id: "plain", url: `${IG_CDN}1080.mp4` }])).toBeUndefined();
   });
 });
 

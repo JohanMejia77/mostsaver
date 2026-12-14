@@ -1350,6 +1350,33 @@ describe("TikTok HEVC 1080p e Instagram Reels en POST /", () => {
         ext: "mp4",
       },
     ]);
+
+    // Long Instagram Reel (duration_s > MAX_TRANSCODE_SECONDS in efg) skips transcode immediately -> direct 720p H.264.
+    const efgLong = encodeURIComponent(
+      Buffer.from(JSON.stringify({ vencode_tag: "ig-xpvds.clips.igwww-C3.dash_r2evevp9", duration_s: MAX_TRANSCODE_SECONDS + 10 })).toString("base64"),
+    );
+    const igLong = setup({
+      renders: fakeRenders().renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "Dfpi5ubhRsN",
+          headers: { Referer: "https://www.instagram.com/" },
+          formats: [
+            { format_id: "aud", url: `${IG_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 68 },
+            { format_id: "1", url: `${IG_CDN}720.mp4?efg=${efg720}`, ext: "mp4", width: 720, height: 1280 },
+            { format_id: "vp9", url: `${IG_CDN}1080.mp4?efg=${efgLong}`, ext: "mp4", width: 1080, height: 1920, vcodec: "vp09.00.40.08", acodec: "none", tbr: 1700 },
+          ],
+        },
+      }),
+    });
+    const resLong = (await (await igLong.app.fetch(post({ url: IG_LINK }))).json()) as {
+      url: string;
+      prepare?: boolean;
+    };
+    expect(resLong.prepare).toBeUndefined();
+    await (await igLong.app.fetch(new Request(resLong.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(igLong.fetched).toMatchObject([{ kind: "fb_video", cdn: "instagram", url: `${IG_CDN}720.mp4?efg=${efg720}` }]);
   });
 });
 

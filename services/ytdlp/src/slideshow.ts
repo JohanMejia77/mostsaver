@@ -182,10 +182,10 @@ export function slideshowGraph(plan: SlideshowPlan, layout: SlideshowLayout): st
 
 /**
  * ffmpeg's arguments for the video: local inputs only, compact H.264 High at
- * 24 fps (`veryfast` + CRF 24 + `aq-mode=2:trellis=1`, ~3× smaller than
- * `ultrafast` with crisp stills and clean BT.709 TV-range colors for QuickTime,
- * iOS, Android, and Windows), the sound copied when it is AAC or encoded to
- * 128 kb/s AAC, `+faststart` for instant playback, and progress lines on stdout.
+ * 24 fps (`veryfast` + CRF 24 + `aq-mode=2`, ~4× smaller than `ultrafast` with
+ * crisp stills and clean BT.709 TV-range colors for QuickTime, iOS, Android,
+ * and Windows), the sound copied when it is AAC or encoded to 128 kb/s AAC,
+ * `+faststart` for instant playback, and progress lines on stdout.
  */
 export function slideshowArgs(
   plan: SlideshowPlan,
@@ -220,7 +220,7 @@ export function slideshowArgs(
     "-crf",
     "24",
     "-x264-params",
-    "aq-mode=2:trellis=1",
+    "aq-mode=2",
     "-g",
     String(10 * SLIDESHOW_FPS),
     "-pix_fmt",

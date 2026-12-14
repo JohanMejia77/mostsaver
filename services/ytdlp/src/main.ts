@@ -131,7 +131,7 @@ const app = createApp({
           maxKept: 12,
           maxPhotoBytes: 32 << 20,
           maxAudioBytes: 64 << 20,
-          maxVideoBytes: 64 << 20,
+          maxVideoBytes: 24 << 20,
           threads: 2,
         })
       : undefined,
