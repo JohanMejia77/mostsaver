@@ -628,10 +628,11 @@ host del VPS:
 ```bash
 sudo install -m 644 infra/sysctl-mostsaver.conf /etc/sysctl.d/99-mostsaver.conf
 sudo sysctl --system
-sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc
+sudo tc qdisc del dev "$(ip -o route show default | awk '{print $5; exit}')" root 2>/dev/null || true
+sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc net.ipv4.ip_forward
 ```
 
-Debe responder `bbr` y `fq`.
+Debe responder `bbr`, `fq` y `1` (el archivo mantiene `net.ipv4.ip_forward = 1` para que `sysctl --system` no desactive el reenvío de Docker en imágenes de GCE).
 
 ## Poner un CDN delante (recomendado, no obligatorio)
 
