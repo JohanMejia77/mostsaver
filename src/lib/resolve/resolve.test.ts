@@ -309,4 +309,80 @@ describe("resolveRequest", () => {
     expect(r.http).toBe(http);
     expect(r.result).toEqual({ status: "error", code });
   });
+
+  describe("Reels de Instagram en yt-dlp con respaldo automático en Cobalt", () => {
+    function splitEngines(ytdlpResult: ResolveResult, cobaltResult: ResolveResult) {
+      const calls: { engine: EngineId; url: string; tool: ToolId }[] = [];
+      const make = (engine: EngineId, result: ResolveResult): MediaEngine => ({
+        async resolve({ url, tool }) {
+          calls.push({ engine, url: url.href, tool: tool.id });
+          return result;
+        },
+      });
+      const engines: Record<EngineId, MediaEngine> = {
+        ytdlp: make("ytdlp", ytdlpResult),
+        cobalt: make("cobalt", cobaltResult),
+        browser: make("browser", { status: "error", code: "login_required" }),
+      };
+      return { engines, calls };
+    }
+
+    test("un Reel en instagram-reel usa yt-dlp y no toca Cobalt cuando va bien", async () => {
+      const { engines, calls } = splitEngines(video, { status: "error", code: "engine_down" });
+      const r = await resolveRequest(
+        { url: "https://www.instagram.com/instagram/reel/Dfp2916y8mk/", tool: "instagram-reel" },
+        { engines, disabledTools: new Set() },
+      );
+      expect(r.http).toBe(200);
+      expect(r.result).toEqual(video);
+      expect(calls).toEqual([
+        { engine: "ytdlp", url: "https://www.instagram.com/instagram/reel/Dfp2916y8mk/", tool: "instagram-reel" },
+      ]);
+    });
+
+    test("un enlace /reel/ pegado en instagram-photo pasa por yt-dlp (instagram-reel) y sugiere Reels", async () => {
+      const { engines, calls } = splitEngines(video, { status: "error", code: "engine_down" });
+      const r = await resolveRequest(
+        { url: "https://www.instagram.com/instagram/reel/Dfpi5ubhRsN/", tool: "instagram-photo" },
+        { engines, disabledTools: new Set() },
+      );
+      expect(r.http).toBe(200);
+      expect(r.result).toEqual({ ...video, suggestedTool: "instagram-reel" });
+      expect(calls).toEqual([
+        { engine: "ytdlp", url: "https://www.instagram.com/instagram/reel/Dfpi5ubhRsN/", tool: "instagram-reel" },
+      ]);
+    });
+
+    test("un carrusel de fotos (/p/) pegado en instagram-reel cae a Cobalt y sugiere Fotos de Instagram", async () => {
+      const { engines, calls } = splitEngines({ status: "error", code: "private_or_gone" }, photos);
+      const r = await resolveRequest(
+        { url: "https://www.instagram.com/natgeo/p/DfqHbNEjC1H/", tool: "instagram-reel" },
+        { engines, disabledTools: new Set() },
+      );
+      expect(r.http).toBe(200);
+      expect(r.result).toEqual({ ...photos, suggestedTool: "instagram-photo" });
+      expect(calls.map((c) => c.engine)).toEqual(["ytdlp", "cobalt"]);
+    });
+
+    test("si yt-dlp falla en un Reel, Cobalt actúa de respaldo; si ambos fallan conserva el error más informativo", async () => {
+      const recovered = splitEngines({ status: "error", code: "engine_down" }, video);
+      const ok = await resolveRequest(
+        { url: "https://www.instagram.com/reel/Cabc/", tool: "instagram-reel" },
+        { engines: recovered.engines, disabledTools: new Set() },
+      );
+      expect(ok.http).toBe(200);
+      expect(ok.result).toEqual(video);
+
+      const bothDown = splitEngines(
+        { status: "error", code: "private_or_gone" },
+        { status: "error", code: "engine_down" },
+      );
+      const failed = await resolveRequest(
+        { url: "https://www.instagram.com/reel/Priv/", tool: "instagram-reel" },
+        { engines: bothDown.engines, disabledTools: new Set() },
+      );
+      expect(failed.http).toBe(422);
+      expect(failed.result).toEqual({ status: "error", code: "private_or_gone" });
+    });
+  });
 });

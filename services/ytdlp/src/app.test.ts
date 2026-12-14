@@ -1187,6 +1187,172 @@ describe("POST / con videos de Facebook", () => {
   });
 });
 
+describe("TikTok HEVC 1080p e Instagram Reels en POST /", () => {
+  test("TikTok HEVC 1080p con renderer → prepare: true y transcodifica desde el relevo de video", async () => {
+    const { renders, transcoded, delivered, settleAll } = fakeRenders(0.5);
+    const { app, fetched } = setup({
+      renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "7702947070604332319",
+          duration: 15,
+          formats: [
+            { format_id: "h264_720p", url: "https://v16-webapp-prime.tiktok.com/720.mp4", ext: "mp4", vcodec: "h264", acodec: "aac", width: 720, height: 1280 },
+            { format_id: "bytevc1_1080p-0", url: "https://v19-webapp-prime.tiktok.com/1080.mp4", ext: "mp4", vcodec: "hevc", acodec: "aac", width: 1080, height: 1920, cookies: 'ttwid="abc"' },
+          ],
+        },
+      }),
+    });
+    const data = (await (await app.fetch(post({ url: VIDEO }))).json()) as {
+      status: string;
+      url: string;
+      filename: string;
+      prepare?: boolean;
+    };
+    expect(data.status).toBe("tunnel");
+    expect(data.filename).toBe("tiktok-7702947070604332319.mp4");
+    expect(data.prepare).toBe(true);
+
+    const localUrl = data.url.replace("https://media.example.com/", "http://ytdlp:9100/");
+    const file = videoFile("TIKTOKH264");
+    const progressRes = await app.fetch(new Request(`${localUrl}&prepare=1`));
+    setTimeout(() => settleAll({ ok: true, ...file }), 20);
+    expect((await lines(progressRes)).at(-1)).toEqual({ ready: true, size: file.size });
+    const src = transcoded[0].source;
+    expect(src.kind).toBe("download");
+    if (src.kind === "download") {
+      expect(src.copyAudio).toBe(true);
+      expect(src.evenDimensions).toBe(true);
+      expect(src.duration).toBe(15);
+      await new Response(src.download().stdout).text();
+      expect(fetched).toMatchObject([
+        {
+          kind: "video",
+          formatId: "bytevc1_1080p-0",
+          urls: ["https://v19-webapp-prime.tiktok.com/1080.mp4"],
+          cookie: "ttwid=abc",
+        },
+      ]);
+    }
+    const dlRes = await app.fetch(new Request(localUrl));
+    expect(dlRes.status).toBe(200);
+    expect(await dlRes.text()).toBe("TIKTOKH264");
+    expect(delivered).toEqual([new URL(localUrl).searchParams.get("id") ?? ""]);
+  });
+
+  test("TikTok HEVC de más de MAX_TRANSCODE_SECONDS cae a H.264 directo sin prepare", async () => {
+    const { app, fetched } = setup({
+      renders: fakeRenders().renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "7702947070604332319",
+          duration: MAX_TRANSCODE_SECONDS + 1,
+          formats: [
+            { format_id: "h264_720p", url: "https://v16-webapp-prime.tiktok.com/720.mp4", ext: "mp4", vcodec: "h264", acodec: "aac", width: 720, height: 1280 },
+            { format_id: "bytevc1_1080p-0", url: "https://v19-webapp-prime.tiktok.com/1080.mp4", ext: "mp4", vcodec: "hevc", acodec: "aac", width: 1080, height: 1920 },
+          ],
+        },
+      }),
+    });
+    const data = (await (await app.fetch(post({ url: VIDEO }))).json()) as { url: string; prepare?: boolean };
+    expect(data.prepare).toBeUndefined();
+    await (await app.fetch(new Request(data.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(fetched).toMatchObject([{ kind: "video", formatId: "h264_720p" }]);
+  });
+
+  test("Instagram Reel 1080p VP9 → prepare: true + thumb + headers; Reel 720p H.264 → directo sin prepare", async () => {
+    const IG_LINK = "https://www.instagram.com/instagram/reel/Dfpi5ubhRsN/";
+    const IG_CDN = "https://scontent-iad3-1.cdninstagram.com/o1/v/t2/f2/";
+    const IG_THUMB = "https://scontent-iad3-1.cdninstagram.com/v/t51.2885-15/cover.jpg";
+    const efg720 = encodeURIComponent(
+      Buffer.from(JSON.stringify({ vencode_tag: "xpv_progressive.INSTAGRAM.CLIPS.C3.720.dash_baseline_1_v1" })).toString("base64"),
+    );
+
+    const { renders, transcoded, settleAll } = fakeRenders(0.5);
+    const ig1080 = setup({
+      renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "Dfpi5ubhRsN",
+          headers: { Referer: "https://www.instagram.com/" },
+          thumbnails: [{ id: "0", url: IG_THUMB }],
+          formats: [
+            { format_id: "aud", url: `${IG_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 68 },
+            { format_id: "1", url: `${IG_CDN}720.mp4?efg=${efg720}`, ext: "mp4", width: 720, height: 1280 },
+            { format_id: "vp9", url: `${IG_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "vp09.00.41.08", acodec: "none", tbr: 3200 },
+          ],
+        },
+      }),
+    });
+    const res1080 = (await (await ig1080.app.fetch(post({ url: IG_LINK }))).json()) as {
+      status: string;
+      url: string;
+      filename: string;
+      prepare?: boolean;
+      thumb?: string;
+    };
+    expect(res1080).toMatchObject({ status: "tunnel", filename: "instagram-Dfpi5ubhRsN.mp4", prepare: true });
+    expect(res1080.thumb).toBeTruthy();
+    const local1080 = res1080.url.replace("https://media.example.com/", "http://ytdlp:9100/");
+    const pRes = await ig1080.app.fetch(new Request(`${local1080}&prepare=1`));
+    setTimeout(() => settleAll({ ok: true, ...videoFile("IG1080") }), 20);
+    await lines(pRes);
+    expect(transcoded[0].source).toEqual({
+      videoUrl: `${IG_CDN}1080.mp4`,
+      audioUrl: `${IG_CDN}a.m4a`,
+      cdn: "instagram",
+      headers: { Referer: "https://www.instagram.com/" },
+      copyAudio: true,
+      evenDimensions: true,
+    });
+    await (await ig1080.app.fetch(new Request(res1080.thumb!.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(ig1080.fetched).toEqual([
+      {
+        kind: "photo",
+        cdn: "instagram",
+        headers: { Referer: "https://www.instagram.com/" },
+        url: IG_THUMB,
+        filename: "instagram-Dfpi5ubhRsN-thumb.jpg",
+        ext: "jpg",
+      },
+    ]);
+
+    // 720p H.264 Reel: delivered directly without prepare.
+    const ig720 = setup({
+      renders: fakeRenders().renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "Dfp2916y8mk",
+          headers: { Referer: "https://www.instagram.com/" },
+          formats: [{ format_id: "1", url: `${IG_CDN}720.mp4?efg=${efg720}`, ext: "mp4", width: 720, height: 1280 }],
+        },
+      }),
+    });
+    const res720 = (await (await ig720.app.fetch(post({ url: "https://www.instagram.com/instagram/reel/Dfp2916y8mk/" }))).json()) as {
+      url: string;
+      filename: string;
+      prepare?: boolean;
+    };
+    expect(res720.filename).toBe("instagram-Dfp2916y8mk.mp4");
+    expect(res720.prepare).toBeUndefined();
+    await (await ig720.app.fetch(new Request(res720.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(ig720.fetched).toEqual([
+      {
+        kind: "fb_video",
+        url: `${IG_CDN}720.mp4?efg=${efg720}`,
+        cdn: "instagram",
+        headers: { Referer: "https://www.instagram.com/" },
+        filename: "instagram-Dfp2916y8mk.mp4",
+        ext: "mp4",
+      },
+    ]);
+  });
+});
+
 describe("otras rutas", () => {
   test("/health responde y lo demás es 404", async () => {
     const { app } = setup();

@@ -114,7 +114,9 @@ export async function resolveRequest(
   }
 
   // Pick the tool whose engine handles this link: a story or a profile goes to
-  // its own tool, and another link pasted in one of those to the tool it fits.
+  // its own tool, another link pasted in one of those goes to the tool it fits,
+  // and a link whose kind uses a different engine (e.g. an Instagram Reel
+  // pasted in instagram-photo) routes to that kind's engine.
   let engineTool: Tool = tool;
   let suggestedTool: ToolId | undefined;
   if (ownToolKind(classification.kind) && tool.kind !== classification.kind) {
@@ -124,12 +126,37 @@ export async function resolveRequest(
     suggestedTool = ownTool.id;
   } else if (ownToolKind(tool.kind) && classification.kind !== tool.kind) {
     engineTool = pickToolForUrl(classification) ?? tool;
+  } else if (
+    classification.kind !== "unknown" &&
+    classification.kind !== tool.kind &&
+    !ownToolKind(tool.kind)
+  ) {
+    const kindTool = kindToolFor(tool, classification.kind, deps);
+    if (kindTool && kindTool.engine !== tool.engine) {
+      engineTool = kindTool;
+    }
   }
 
-  const result = await deps.engines[engineTool.engine].resolve({
+  let result = await deps.engines[engineTool.engine].resolve({
     url: classification.url,
     tool: engineTool,
   });
+  // Instagram photo carousels (/p/…) have no video formats in yt-dlp, and
+  // Instagram occasionally rejects anonymous extractor requests: fall back
+  // seamlessly to Cobalt before surfacing an error.
+  if (
+    result.status === "error" &&
+    classification.network === "instagram" &&
+    engineTool.engine === "ytdlp"
+  ) {
+    const fallback = await deps.engines.cobalt.resolve({
+      url: classification.url,
+      tool: engineTool,
+    });
+    if (fallback.status !== "error" || result.code === "engine_down") {
+      result = fallback;
+    }
+  }
   // A story or a profile pasted in another tool still points to its own tool
   // when it fails there (on Instagram and Facebook it asks for the MostSaver
   // button).

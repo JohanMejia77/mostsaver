@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
 import { errorCodeFor, failureClass } from "./errors";
 import { FACEBOOK_MEDIA_UA, expandFacebookUrl, needsFacebookRedirect, normalizeFacebookUrl } from "./facebook";
-import { type YtdlpFormat, pickFacebookFormat, pickThumbnail } from "./formats";
+import { type YtdlpFormat, pickFacebookFormat, pickInstagramFormat, pickThumbnail } from "./formats";
 import { FACEBOOK_HOSTS, isFacebookCdnUrl, isFacebookUrl, networkOf } from "./hosts";
 import { MUX_FFMPEG_ARGS, createByteBudget, muxFileArgs, muxStreams } from "./mux";
 import { relayFile, relayVideo } from "./relay";
@@ -60,7 +60,8 @@ describe("isFacebookUrl y isFacebookCdnUrl", () => {
       expect(isFacebookUrl(url), url).toBe(false);
     }
     expect(networkOf("https://www.tiktok.com/@u/video/1")).toBe("tiktok");
-    expect(networkOf("https://instagram.com/reel/1/")).toBeNull();
+    expect(networkOf("https://instagram.com/reel/1/")).toBe("instagram");
+    expect(networkOf("https://x.com/u/status/1")).toBeNull();
   });
 
   test("solo subdominios de fbcdn.net por https", () => {
@@ -329,6 +330,39 @@ describe("pickFacebookFormat", () => {
   test("pickThumbnail con facebook acepta solo *.fbcdn.net", () => {
     expect(pickThumbnail([{ url: FB_IMG }], "facebook")).toEqual({ url: FB_IMG, ext: "jpg" });
     expect(pickThumbnail([{ url: "https://p16.tiktokcdn.com/a.jpg" }], "facebook")).toBeNull();
+  });
+
+  test("pickInstagramFormat: 720p H.264 directo (dash_baseline) y 1080p VP9 → transcode con audio AAC", () => {
+    const IG_CDN = "https://scontent-iad3-1.cdninstagram.com/o1/v/t2/f2/";
+    const igEfg = (path: string, tag: string) =>
+      `${IG_CDN}${path}?efg=${encodeURIComponent(Buffer.from(JSON.stringify({ vencode_tag: tag })).toString("base64"))}`;
+
+    // 720p progressive H.264 (dash_baseline_1_v1) beats equal-res 720p VP9 DASH -> no wasted transcode.
+    const direct720 = pickInstagramFormat([
+      { format_id: "aud", url: `${IG_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 64 },
+      { format_id: "1", url: igEfg("p720.mp4", "xpv_progressive.INSTAGRAM.CLIPS.C3.720.dash_baseline_1_v1"), ext: "mp4", width: 720, height: 1280 },
+      { format_id: "vp9_720", url: `${IG_CDN}vp9.mp4`, ext: "mp4", width: 720, height: 1280, vcodec: "vp09.00.31.08", acodec: "none", tbr: 900 },
+    ]);
+    expect(direct720?.kind).toBe("progressive");
+    if (direct720?.kind === "progressive") expect(direct720.video.format_id).toBe("1");
+
+    // 1080p VP9 DASH beats 720p progressive -> transcode; with allowTranscode: false falls back to 720p progressive.
+    const reel1080: YtdlpFormat[] = [
+      { format_id: "aud", url: `${IG_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 68 },
+      { format_id: "1", url: igEfg("p720.mp4", "xpv_progressive.INSTAGRAM.CLIPS.C3.720.dash_baseline_1_v1"), ext: "mp4", width: 720, height: 1280 },
+      { format_id: "vp9_1080", url: `${IG_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "vp09.00.41.08", acodec: "none", tbr: 4220 },
+    ];
+    const picked = pickInstagramFormat(reel1080);
+    expect(picked?.kind).toBe("transcode");
+    if (picked?.kind === "transcode") {
+      expect(picked.video.format_id).toBe("vp9_1080");
+      expect(picked.audio?.format_id).toBe("aud");
+    }
+    expect(pickInstagramFormat(reel1080, { allowTranscode: false })?.kind).toBe("progressive");
+
+    expect(pickThumbnail([{ url: `${IG_CDN}cover.jpg` }], "instagram")).toEqual({ url: `${IG_CDN}cover.jpg`, ext: "jpg" });
+    expect(pickThumbnail([{ url: FB_IMG }], "instagram")).toEqual({ url: FB_IMG, ext: "jpg" });
+    expect(pickThumbnail([{ url: "https://p16.tiktokcdn.com/a.jpg" }], "instagram")).toBeNull();
   });
 });
 

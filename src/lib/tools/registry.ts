@@ -146,10 +146,14 @@ export const TOOLS: Tool[] = [
     slug: { es: "descargar-fotos", en: "photo-downloader" },
   },
   {
+    // yt-dlp: Cobalt downgrades 1080p Instagram Reels to 720p progressive and
+    // omits cover thumbnails; services/ytdlp extracts full 1080p DASH streams
+    // (transcoding VP9/AV1 to compact H.264 + copied AAC) with Cobalt fallback
+    // in resolve-request.ts for photo posts or transient extractor errors.
     id: "instagram-reel",
     network: "instagram",
     kind: "video",
-    engine: "cobalt",
+    engine: "ytdlp",
     status: "live",
     slug: { es: "descargar-reels", en: "reels-downloader" },
   },

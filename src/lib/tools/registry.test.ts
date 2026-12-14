@@ -21,13 +21,13 @@ describe("registry", () => {
     expect(liveTools()).toHaveLength(10);
   });
 
-  test("TikTok y videos de Facebook usan el servicio yt-dlp; Instagram y X siguen en Cobalt", () => {
+  test("TikTok, videos de Facebook y Reels de Instagram usan el servicio yt-dlp; fotos de Instagram y X siguen en Cobalt", () => {
     expect(getTool("tiktok-video").engine).toBe("ytdlp");
     expect(getTool("tiktok-photo").engine).toBe("ytdlp");
     expect(getTool("tiktok-story").engine).toBe("ytdlp");
     expect(getTool("facebook-video").engine).toBe("ytdlp");
     expect(getTool("instagram-photo").engine).toBe("cobalt");
-    expect(getTool("instagram-reel").engine).toBe("cobalt");
+    expect(getTool("instagram-reel").engine).toBe("ytdlp");
     expect(getTool("x-video").engine).toBe("cobalt");
   });
 

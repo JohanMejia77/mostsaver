@@ -1,8 +1,9 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FFMPEG_ARGS, downloadWithFallback, isMp3, relayFile, relayVideo } from "./relay";
+import { createByteBudget } from "./mux";
+import { FFMPEG_ARGS, downloadWithFallback, isMp3, mp3FileArgs, relayFile, relayVideo } from "./relay";
 import type { Download } from "./ytdlp";
 
 const PHOTO = "https://p16-common-sign.tiktokcdn.com/tos/a~tplv-photomode-image.jpeg?x-signature=1";
@@ -228,6 +229,70 @@ describe("relayFile: sonido", () => {
     expect(out.slice(4)).toEqual(M4A);
     expect(await download.exited).toBe(0);
     expect(readFileSync(args, "utf8").trim()).toBe(FFMPEG_ARGS.join(" "));
+    expect(FFMPEG_ARGS).toEqual(expect.arrayContaining(["-c:a", "libmp3lame", "-q:a", "4"]));
+    expect(FFMPEG_ARGS).not.toContain("192k");
+  });
+
+  test("en modo buffer temporal calcula el tamaño exacto del MP3, limpia el archivo y recurre a pipe si no cabe", async () => {
+    const audioTmp = mkdtempSync(join(dir, "audio-buf-"));
+    const argsFile = join(dir, "mp3-file-args.txt");
+    const hybrid = script(
+      "hybrid-mp3",
+      `printf '%s' "$*" > "${argsFile}"\nfor last; do :; done\nif [ "$last" = "pipe:1" ]; then { printf 'PIPE:'; cat; }; else { printf 'FILE:'; cat; } > "$last"; fi`,
+    );
+    const { doFetch } = fakeFetch(file(M4A, "audio/x-m4a"));
+    const budget = createByteBudget(1024 * 1024);
+    const ok = relayFile(SOUND, {
+      kind: "audio",
+      maxBytes: 1 << 20,
+      maxMs: 5000,
+      fetch: doFetch,
+      ffmpeg: hybrid,
+      tmpDir: audioTmp,
+      maxBufferedBytes: 1024,
+      budget,
+    });
+    const out = await bytesOf(ok.stdout);
+    expect(new TextDecoder().decode(out.slice(0, 5))).toBe("FILE:");
+    expect(out.slice(5)).toEqual(M4A);
+    expect(await ok.size).toBe(out.byteLength);
+    expect(await ok.exited).toBe(0);
+    expect(readdirSync(audioTmp)).toEqual([]);
+    expect(budget.used()).toBe(0);
+    const recorded = readFileSync(argsFile, "utf8");
+    expect(recorded).toBe(mp3FileArgs(recorded.split(" ").at(-1)!).join(" "));
+
+    // Over maxBufferedBytes -> falls back cleanly to live pipe (size undefined).
+    const overCap = relayFile(SOUND, {
+      kind: "audio",
+      maxBytes: 1 << 20,
+      maxMs: 5000,
+      fetch: doFetch,
+      ffmpeg: hybrid,
+      tmpDir: audioTmp,
+      maxBufferedBytes: 4,
+      budget,
+    });
+    const piped = await bytesOf(overCap.stdout);
+    expect(new TextDecoder().decode(piped.slice(0, 5))).toBe("PIPE:");
+    expect(await overCap.size).toBeUndefined();
+    expect(await overCap.exited).toBe(0);
+
+    // Exhausted budget -> falls back cleanly to live pipe.
+    const tight = createByteBudget(10);
+    const overBudget = relayFile(SOUND, {
+      kind: "audio",
+      maxBytes: 1 << 20,
+      maxMs: 5000,
+      fetch: doFetch,
+      ffmpeg: hybrid,
+      tmpDir: audioTmp,
+      maxBufferedBytes: 1024,
+      budget: tight,
+    });
+    expect(new TextDecoder().decode((await bytesOf(overBudget.stdout)).slice(0, 5))).toBe("PIPE:");
+    expect(await overBudget.size).toBeUndefined();
+    expect(tight.used()).toBe(0);
   });
 
   test("si ffmpeg falla, la descarga falla", async () => {
@@ -267,6 +332,70 @@ describe("relayFile: sonido", () => {
     expect(await download.exited).toBe(0);
     expect(out.byteLength).toBeGreaterThan(1000);
     expect(isMp3(out)).toBe(true);
+
+    // Buffered mode produces the exact Content-Length for converted MP3s and removes the temp file.
+    const audioTmp = mkdtempSync(join(dir, "audio-real-"));
+    const budget = createByteBudget(4 << 20);
+    const buffered = relayFile(SOUND, {
+      kind: "audio",
+      maxBytes: 1 << 20,
+      maxMs: 5000,
+      fetch: doFetch,
+      ffmpeg: "ffmpeg",
+      tmpDir: audioTmp,
+      maxBufferedBytes: 1 << 20,
+      budget,
+    });
+    const bufferedOut = await bytesOf(buffered.stdout);
+    expect(await buffered.exited).toBe(0);
+    expect(await buffered.size).toBe(bufferedOut.byteLength);
+    expect(isMp3(bufferedOut)).toBe(true);
+    expect(readdirSync(audioTmp)).toEqual([]);
+    expect(budget.used()).toBe(0);
+  });
+
+  test("relayFile y relayVideo con cdn instagram aceptan *.cdninstagram.com y reenvían cabeceras", async () => {
+    const igImg = "https://scontent-iad3-1.cdninstagram.com/v/t51.2885-15/thumb.jpg";
+    const igVid = "https://scontent-iad3-1.cdninstagram.com/o1/v/t2/f2/m86/reel.mp4";
+    const seenHeaders: Headers[] = [];
+    const doFetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      seenHeaders.push(new Headers(init?.headers));
+      return new Response(JPEG, { headers: { "content-type": "image/jpeg", "content-length": String(JPEG.byteLength) } });
+    }) as typeof fetch;
+
+    const thumb = relayFile(igImg, {
+      kind: "photo",
+      cdn: "instagram",
+      headers: { Referer: "https://www.instagram.com/", Cookie: "secret=1" },
+      maxBytes: 1024,
+      maxMs: 2000,
+      fetch: doFetch,
+    });
+    expect(await bytesOf(thumb.stdout)).toEqual(JPEG);
+    expect(await thumb.exited).toBe(0);
+    expect(seenHeaders[0]?.get("referer")).toBe("https://www.instagram.com/");
+    expect(seenHeaders[0]?.get("cookie")).toBeNull();
+
+    const vid = relayVideo({
+      urls: [igVid],
+      cdn: "instagram",
+      headers: { Referer: "https://www.instagram.com/" },
+      maxBytes: 1024,
+      maxMs: 2000,
+      fetch: doFetch,
+    });
+    expect(await bytesOf(vid.stdout)).toEqual(JPEG);
+    expect(await vid.exited).toBe(0);
+
+    const blocked = relayVideo({
+      urls: ["https://v16.tiktokcdn.com/v.mp4"],
+      cdn: "instagram",
+      maxBytes: 1024,
+      maxMs: 2000,
+      fetch: doFetch,
+    });
+    expect((await bytesOf(blocked.stdout)).byteLength).toBe(0);
+    expect(await blocked.stderr).toBe("relay: off cdn");
   });
 });
 

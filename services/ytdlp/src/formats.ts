@@ -1,4 +1,10 @@
-import { type SupportedNetwork, isFacebookCdnUrl, isTikTokCdnUrl, isTikTokVideoUrl } from "./hosts";
+import {
+  type SupportedNetwork,
+  isFacebookCdnUrl,
+  isInstagramCdnUrl,
+  isTikTokCdnUrl,
+  isTikTokVideoUrl,
+} from "./hosts";
 
 /** The fields of a yt-dlp format this service reads. */
 export interface YtdlpFormat {
@@ -35,7 +41,7 @@ function isWatermarked(format: YtdlpFormat): boolean {
   return format.format_id === "download" || /watermark/i.test(format.format_note ?? "");
 }
 
-function isH264(format: YtdlpFormat): boolean {
+export function isH264(format: YtdlpFormat): boolean {
   return /^(h264|avc)/i.test(format.vcodec ?? "");
 }
 
@@ -58,17 +64,25 @@ function hasPlainId(format: YtdlpFormat): boolean {
 }
 
 /**
- * The best format without a watermark: H.264 first (it plays everywhere),
- * then the tallest, then the highest bitrate. Null when none qualifies.
+ * The best TikTok format without a watermark.
+ *
+ * When `allowTranscode` is true (default), resolution comes first so a 1080p
+ * HEVC (`bytevc1`) stream is never downgraded to 720p/540p H.264 — at equal
+ * resolution H.264 still wins to avoid unnecessary transcoding. When
+ * `allowTranscode` is false (videos over the transcode cap or renderer off),
+ * H.264 comes first for direct universal playback. Null when none qualifies.
  */
-export function pickFormat(formats: YtdlpFormat[]): YtdlpFormat | null {
+export function pickFormat(
+  formats: YtdlpFormat[],
+  options: { allowTranscode?: boolean } = {},
+): YtdlpFormat | null {
+  const allowTranscode = options.allowTranscode ?? true;
   const clean = formats.filter((f) => f.url && hasVideo(f) && !isWatermarked(f) && hasPlainId(f));
   if (clean.length === 0) return null;
-  const rank = (f: YtdlpFormat): [number, number, number] => [
-    isH264(f) ? 1 : 0,
-    f.height ?? 0,
-    f.tbr ?? 0,
-  ];
+  const rank = (f: YtdlpFormat): [number, number, number] =>
+    allowTranscode
+      ? [f.height ?? 0, isH264(f) ? 1 : 0, f.tbr ?? 0]
+      : [isH264(f) ? 1 : 0, f.height ?? 0, f.tbr ?? 0];
   return clean.reduce((best, f) => {
     const [a, b] = [rank(f), rank(best)];
     for (let i = 0; i < a.length; i++) {
@@ -146,7 +160,12 @@ export function pickThumbnail(
   network: SupportedNetwork = "tiktok",
 ): { url: string; ext: string } | null {
   if (!thumbnails || thumbnails.length === 0) return null;
-  const isAllowed = network === "facebook" ? isFacebookCdnUrl : isTikTokCdnUrl;
+  const isAllowed =
+    network === "facebook"
+      ? isFacebookCdnUrl
+      : network === "instagram"
+        ? isInstagramCdnUrl
+        : isTikTokCdnUrl;
   const usable = thumbnails.filter((t) => typeof t.url === "string" && isAllowed(t.url));
   if (usable.length === 0) return null;
   const score = (t: YtdlpThumbnail): [number, number] => [
@@ -175,8 +194,9 @@ export type FacebookMedia =
   | { kind: "video_only"; video: YtdlpFormat }
   | { kind: "transcode"; video: YtdlpFormat; audio?: YtdlpFormat };
 
-function isDirectMedia(format: YtdlpFormat): boolean {
-  if (!format.url || !isFacebookCdnUrl(format.url)) return false;
+function isDirectMedia(format: YtdlpFormat, network: "facebook" | "instagram"): boolean {
+  const isAllowed = network === "instagram" ? isInstagramCdnUrl : isFacebookCdnUrl;
+  if (!format.url || !isAllowed(format.url)) return false;
   if (format.protocol && /m3u8|dash_manifest|f4m|ism/i.test(format.protocol)) return false;
   try {
     if (/\.(?:m3u8|mpd)$/i.test(new URL(format.url).pathname)) return false;
@@ -187,7 +207,7 @@ function isDirectMedia(format: YtdlpFormat): boolean {
 }
 
 const NON_H264_TAG = /(?:^|[._-])(?:av1|av01|vp9|vp09|hevc|h265)(?:$|[._-])/i;
-const H264_TAG = /(?:^|[._-])(?:h264|avc\d?|sve_(?:sd|hd))(?:$|[._-])/i;
+const H264_TAG = /(?:^|[._-])(?:h264|avc\d?|sve_(?:sd|hd)|dash_baseline)(?:$|[._-])/i;
 
 /**
  * Facebook leaves width/tbr/vcodec out of progressive `hd`/`sd` JSON entries,
@@ -245,27 +265,28 @@ function bestBy<T>(items: readonly T[], rank: (item: T) => readonly number[]): T
 }
 
 /**
- * Picks the best Facebook stream for universal playback (QuickTime/Safari/iOS
- * and every other player).
+ * Picks the best Meta (Facebook or Instagram) stream for universal playback
+ * (QuickTime/Safari/iOS and every other player).
  *
  * When `allowTranscode` is true (default), resolution comes first: if the
  * highest-resolution stream is already H.264 (or an untagged progressive file),
- * it is delivered directly (`progressive`, `mux`, or `video_only`); if Facebook
+ * it is delivered directly (`progressive`, `mux`, or `video_only`); if Meta
  * only serves the highest resolution in AV1/VP9/HEVC (common for 1080p Reels),
- * it returns `transcode` so the renderer converts it to H.264 + AAC on demand
- * without losing resolution. At equal resolution, H.264 always beats AV1/VP9 so
- * no CPU is wasted transcoding.
+ * it returns `transcode` so the renderer converts it to compact H.264 + AAC on
+ * demand without losing resolution. At equal resolution, H.264 always beats
+ * AV1/VP9 so no CPU is wasted transcoding.
  *
  * When `allowTranscode` is false (e.g. videos longer than the transcode cap or
  * renderer disabled), H.264 comes first so long videos still download directly
  * in a playable codec.
  */
-export function pickFacebookFormat(
+export function pickMetaFormat(
   formats: readonly YtdlpFormat[],
-  options: { allowTranscode?: boolean } = {},
+  options: { network?: "facebook" | "instagram"; allowTranscode?: boolean } = {},
 ): FacebookMedia | null {
+  const network = options.network ?? "facebook";
   const allowTranscode = options.allowTranscode ?? true;
-  const direct = formats.filter(isDirectMedia);
+  const direct = formats.filter((f) => isDirectMedia(f, network));
   if (direct.length === 0) return null;
 
   const dashVideos = direct.filter((f) => hasVideo(f) && f.acodec === "none");
@@ -375,4 +396,20 @@ export function pickFacebookFormat(
   if (bestProgressive) return deliverProgressive(bestProgressive, progressiveHints(bestProgressive.url).tag);
   if (bestDashVideo) return deliverVideoOnly(bestDashVideo);
   return null;
+}
+
+/** Picks the best Facebook video stream (`pickMetaFormat` locked to `*.fbcdn.net`). */
+export function pickFacebookFormat(
+  formats: readonly YtdlpFormat[],
+  options: { allowTranscode?: boolean } = {},
+): FacebookMedia | null {
+  return pickMetaFormat(formats, { ...options, network: "facebook" });
+}
+
+/** Picks the best Instagram reel/video stream (`pickMetaFormat` locked to `*.cdninstagram.com` / `*.fbcdn.net`). */
+export function pickInstagramFormat(
+  formats: readonly YtdlpFormat[],
+  options: { allowTranscode?: boolean } = {},
+): FacebookMedia | null {
+  return pickMetaFormat(formats, { ...options, network: "instagram" });
 }

@@ -1,11 +1,23 @@
+import { rmSync } from "node:fs";
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
 import { FACEBOOK_MEDIA_UA } from "./facebook";
-import { type SupportedNetwork, isFacebookCdnUrl, isTikTokCdnUrl, isTikTokCookieHost, isTikTokVideoUrl } from "./hosts";
+import {
+  type SupportedNetwork,
+  isFacebookCdnUrl,
+  isInstagramCdnUrl,
+  isTikTokCdnUrl,
+  isTikTokCookieHost,
+  isTikTokVideoUrl,
+} from "./hosts";
+import type { ByteBudget } from "./mux";
 import type { Download } from "./ytdlp";
 
 /**
  * ffmpeg turns a post's sound into MP3: input only from its stdin (no
- * network or file protocols), the first audio stream, MP3 at 192 kb/s
- * (TikTok's sounds are AAC at about 128 kb/s), written to stdout.
+ * network or file protocols), the first audio stream, LAME VBR `-q:a 4`
+ * (audibly transparent for TikTok's 64–128 kb/s AAC while 35–60% smaller and
+ * faster than 192k CBR), written to stdout.
  */
 export const FFMPEG_ARGS = [
   "-hide_banner",
@@ -20,24 +32,56 @@ export const FFMPEG_ARGS = [
   "0:a:0",
   "-c:a",
   "libmp3lame",
-  "-b:a",
-  "192k",
+  "-q:a",
+  "4",
   "-f",
   "mp3",
   "pipe:1",
 ] as const;
+
+/** Same LAME VBR `-q:a 4` conversion written to a tmpfs file so exact `Content-Length` is known upfront. */
+export function mp3FileArgs(outputPath: string): string[] {
+  return [
+    "-hide_banner",
+    "-nostats",
+    "-loglevel",
+    "error",
+    "-protocol_whitelist",
+    "pipe",
+    "-i",
+    "pipe:0",
+    "-map",
+    "0:a:0",
+    "-c:a",
+    "libmp3lame",
+    "-q:a",
+    "4",
+    "-f",
+    "mp3",
+    "-y",
+    outputPath,
+  ];
+}
 
 export interface RelayOptions {
   /** A photo is relayed as it is; a sound always leaves as MP3. */
   kind: "photo" | "audio";
   /** Which network's CDN hosts are allowed for this relay (TikTok by default). */
   cdn?: SupportedNetwork;
+  /** Optional sanitized HTTP headers (e.g. Instagram's Referer/User-Agent). */
+  headers?: Record<string, string>;
   /** The largest file relayed, in bytes; a larger one breaks the download. */
   maxBytes: number;
   /** How long the whole relay may take. */
   maxMs: number;
   /** ffmpeg's path, for sounds that are not MP3 already. */
   ffmpeg?: string;
+  /** Tmpfs directory for buffering converted MP3s up to `maxBufferedBytes` so exact `Content-Length` is sent. */
+  tmpDir?: string;
+  /** Largest source audio size (bytes) eligible for buffered MP3 conversion. */
+  maxBufferedBytes?: number;
+  /** Shared byte cap across concurrent tmpfs buffers. */
+  budget?: ByteBudget;
   fetch?: typeof fetch;
 }
 
@@ -53,18 +97,38 @@ export function isImage(type: string, head: Uint8Array): boolean {
 }
 
 /**
- * Opens a file on TikTok's or Facebook's file servers, following at most two
- * redirects and only while they stay there. A string is the failure, for the
- * logs.
+ * Opens a file on TikTok's, Facebook's or Instagram's file servers, following
+ * at most two redirects and only while they stay there. A string is the
+ * failure, for the logs.
  */
 export async function openCdnFile(
   url: string,
   signal: AbortSignal,
   doFetch: typeof fetch,
   cdn: SupportedNetwork = "tiktok",
+  extraHeaders?: Record<string, string>,
 ): Promise<Response | string> {
-  const isAllowed = cdn === "facebook" ? isFacebookCdnUrl : isTikTokCdnUrl;
-  const headers = cdn === "facebook" ? { "User-Agent": FACEBOOK_MEDIA_UA, "Accept-Encoding": "identity" } : undefined;
+  const isAllowed =
+    cdn === "facebook"
+      ? isFacebookCdnUrl
+      : cdn === "instagram"
+        ? isInstagramCdnUrl
+        : isTikTokCdnUrl;
+  let headers: Record<string, string> | undefined;
+  if (cdn === "facebook" || cdn === "instagram" || (extraHeaders && Object.keys(extraHeaders).length > 0)) {
+    headers = {};
+    if (extraHeaders) {
+      for (const [key, value] of Object.entries(extraHeaders)) {
+        if (typeof value !== "string" || SKIPPED_VIDEO_HEADERS.has(key.toLowerCase())) continue;
+        if (/[\r\n]/.test(key) || /[\r\n]/.test(value)) continue;
+        headers[key] = value;
+      }
+    }
+    headers["Accept-Encoding"] = "identity";
+    if (cdn === "facebook" && !Object.keys(headers).some((k) => k.toLowerCase() === "user-agent")) {
+      headers["User-Agent"] = FACEBOOK_MEDIA_UA;
+    }
+  }
   let next = url;
   for (let hop = 0; hop < 3; hop += 1) {
     if (!isAllowed(next)) return "relay: off cdn";
@@ -169,6 +233,9 @@ export function relayFile(url: string, options: RelayOptions): Download {
   const controller = new AbortController();
   let reason = "";
   let converter: ReturnType<typeof Bun.spawn> | undefined;
+  let output: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let outPath: string | undefined;
+  let releaseBudget: (() => void) | null = null;
   let settled = false;
   let settle!: (code: number) => void;
   const exited = new Promise<number>((resolve) => {
@@ -185,13 +252,32 @@ export function relayFile(url: string, options: RelayOptions): Download {
     resolveSize = resolve;
   });
 
+  const cleanupTemp = () => {
+    if (outPath) {
+      const path = outPath;
+      outPath = undefined;
+      try {
+        rmSync(path, { force: true });
+      } catch {
+        // tmpfs file already gone
+      }
+    }
+    if (releaseBudget) {
+      const release = releaseBudget;
+      releaseBudget = null;
+      release();
+    }
+  };
+
   const fail = (why: string) => {
     if (settled) return;
     settled = true;
     reason = why;
     clearTimeout(timer);
     controller.abort();
+    output?.cancel().catch(() => {});
     converter?.kill("SIGKILL");
+    cleanupTemp();
     settleSize(undefined);
     settle(1);
   };
@@ -199,13 +285,14 @@ export function relayFile(url: string, options: RelayOptions): Download {
     if (settled) return;
     settled = true;
     clearTimeout(timer);
+    cleanupTemp();
     settleSize(undefined);
     settle(0);
   };
   const timer = setTimeout(() => fail("relay: timed out"), options.maxMs);
 
   async function start(): Promise<ReadableStream<Uint8Array> | null> {
-    const response = await openCdnFile(url, controller.signal, doFetch, options.cdn);
+    const response = await openCdnFile(url, controller.signal, doFetch, options.cdn, options.headers);
     if (typeof response === "string") {
       fail(response);
       return null;
@@ -236,17 +323,65 @@ export function relayFile(url: string, options: RelayOptions): Download {
       settleSize(expected);
       return source;
     }
-    // Converting to MP3 on the fly: final size is not known ahead of time.
-    settleSize(undefined);
     if (!options.ffmpeg) {
       fail("relay: no converter");
       return null;
     }
+    const maxBuffered = options.maxBufferedBytes ?? 0;
+    // LAME VBR -q:a 4 can be larger than low-bitrate AAC input; reserve 2× input + 256 KB headroom.
+    const reserveBytes = declared !== undefined ? Math.ceil(declared * 2) + 256 * 1024 : undefined;
+    if (
+      options.tmpDir &&
+      declared !== undefined &&
+      reserveBytes !== undefined &&
+      maxBuffered > 0 &&
+      declared <= maxBuffered
+    ) {
+      releaseBudget = options.budget ? options.budget.tryReserve(reserveBytes) : () => {};
+    }
+    if (releaseBudget && options.tmpDir) {
+      const path = join(options.tmpDir, `audio-${crypto.randomUUID()}.mp3`);
+      outPath = path;
+      converter = Bun.spawn([options.ffmpeg, ...mp3FileArgs(path)], {
+        stdin: source,
+        stdout: "ignore",
+        stderr: "ignore",
+      });
+      const code = await converter.exited;
+      converter = undefined;
+      if (settled) {
+        try {
+          rmSync(path, { force: true });
+        } catch {
+          // already removed
+        }
+        cleanupTemp();
+        return null;
+      }
+      if (code !== 0) {
+        fail("relay: converter failed");
+        return null;
+      }
+      let fileSize: number;
+      try {
+        fileSize = (await stat(path)).size;
+      } catch {
+        fail("relay: converter failed");
+        return null;
+      }
+      if (settled || fileSize <= 0) {
+        if (!settled) fail("relay: empty file");
+        return null;
+      }
+      settleSize(fileSize);
+      return Bun.file(path).stream() as ReadableStream<Uint8Array>;
+    }
+    // Converting to MP3 on the fly: final size is not known ahead of time.
+    settleSize(undefined);
     converter = Bun.spawn([options.ffmpeg, ...FFMPEG_ARGS], { stdin: source, stdout: "pipe", stderr: "ignore" });
     return converter.stdout as ReadableStream<Uint8Array>;
   }
 
-  let output: ReadableStreamDefaultReader<Uint8Array> | undefined;
   const stdout = new ReadableStream<Uint8Array>({
     async pull(out) {
       try {
@@ -359,7 +494,12 @@ async function openVideoMirror(
   doFetch: typeof fetch,
 ): Promise<{ ok: true; mirror: OpenedMirror } | { ok: false; reason: string }> {
   const cdn = options.cdn ?? "tiktok";
-  const isAllowed = cdn === "facebook" ? isFacebookCdnUrl : isTikTokVideoUrl;
+  const isAllowed =
+    cdn === "facebook"
+      ? isFacebookCdnUrl
+      : cdn === "instagram"
+        ? isInstagramCdnUrl
+        : isTikTokVideoUrl;
   let next = url;
   for (let hop = 0; hop < 3; hop += 1) {
     if (!isAllowed(next)) return { ok: false, reason: "relay: off cdn" };
@@ -471,7 +611,13 @@ export function relayVideo(options: VideoRelayOptions): Download {
   const timer = setTimeout(() => fail("relay: timed out"), options.maxMs);
 
   async function raceMirrors(): Promise<OpenedMirror | null> {
-    const isAllowed = (options.cdn ?? "tiktok") === "facebook" ? isFacebookCdnUrl : isTikTokVideoUrl;
+    const cdn = options.cdn ?? "tiktok";
+    const isAllowed =
+      cdn === "facebook"
+        ? isFacebookCdnUrl
+        : cdn === "instagram"
+          ? isInstagramCdnUrl
+          : isTikTokVideoUrl;
     const candidates = [...new Set(options.urls)].filter((url) => isAllowed(url));
     if (candidates.length === 0) {
       fail("relay: off cdn");

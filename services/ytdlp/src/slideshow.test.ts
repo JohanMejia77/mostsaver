@@ -109,7 +109,9 @@ describe("slideshowGraph y slideshowArgs", () => {
 
   test("cada foto se compone una vez; quietas y deslizamientos se encadenan en orden", () => {
     const graph = slideshowGraph(planSlideshow(28, 3), layout);
-    expect(graph).toContain("[0:v]scale=w=1080:h=1440:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1440,setsar=1");
+    expect(graph).toContain(
+      "[0:v]scale=w=1080:h=1440:force_original_aspect_ratio=increase:flags=lanczos:out_range=tv:out_color_matrix=bt709,crop=1080:1440,setsar=1",
+    );
     // the other shape: whole, over a blurred copy of itself, never over black
     expect(graph).toContain("[1:v]split=2[b1][f1];[b1]scale=w=1080:h=1440:force_original_aspect_ratio=increase");
     expect(graph).toContain("gblur=sigma=40");
@@ -130,7 +132,28 @@ describe("slideshowGraph y slideshowArgs", () => {
       const at = copy.indexOf(path);
       expect(copy.slice(at - 3, at)).toEqual(["-protocol_whitelist", "file", "-i"]);
     }
-    expect(copy).toEqual(expect.arrayContaining(["-map", "2:a:0", "-c:a", "copy", "-c:v", "libx264", "-g", "240"]));
+    expect(copy).toEqual(
+      expect.arrayContaining([
+        "-map",
+        "2:a:0",
+        "-c:a",
+        "copy",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "24",
+        "-x264-params",
+        "aq-mode=2:trellis=1",
+        "-color_range",
+        "tv",
+        "-colorspace",
+        "bt709",
+        "-g",
+        "240",
+      ]),
+    );
     // The rate is set inside the graph: an output -r shifts the frames by one.
     expect(copy).not.toContain("-r");
     expect(copy.slice(copy.indexOf("-frames:v"), copy.indexOf("-frames:v") + 2)).toEqual(["-frames:v", "672"]);
@@ -138,7 +161,7 @@ describe("slideshowGraph y slideshowArgs", () => {
     expect(copy.slice(-6)).toEqual(["-movflags", "+faststart", "-f", "mp4", "-y", "/tmp/a/video.mp4"]);
 
     const encode = slideshowArgs(plan, two, { ...files, audio: { path: "/tmp/a/sound", aac: false } }, { threads: 1 });
-    expect(encode).toEqual(expect.arrayContaining(["-c:a", "aac", "-b:a", "192k"]));
+    expect(encode).toEqual(expect.arrayContaining(["-c:a", "aac", "-b:a", "128k"]));
     const silent = slideshowArgs(planSlideshow(6, 2), two, files, { threads: 1 });
     expect(silent.join(" ")).not.toMatch(/-c:a|a:0/);
   });
@@ -188,7 +211,7 @@ describe("planPasses, joinList y joinArgs", () => {
     expect(copy).toEqual(expect.arrayContaining(["-map", "0:v", "-map", "1:a:0", "-c:v", "copy", "-c:a", "copy"]));
     expect(copy.slice(-6)).toEqual(["-movflags", "+faststart", "-f", "mp4", "-y", "/tmp/a/video.mp4"]);
     const encode = joinArgs({ list: "/tmp/a/l", audio: { path: "/tmp/a/sound", aac: false }, output: "/tmp/a/v.mp4" });
-    expect(encode).toEqual(expect.arrayContaining(["-c:a", "aac", "-b:a", "192k"]));
+    expect(encode).toEqual(expect.arrayContaining(["-c:a", "aac", "-b:a", "128k"]));
     expect(joinArgs({ list: "/tmp/a/l", output: "/tmp/a/v.mp4" }).join(" ")).not.toMatch(/-c:a|a:0/);
   });
 });
@@ -236,11 +259,20 @@ describe.skipIf(!Bun.which("ffmpeg"))("con ffmpeg real", () => {
     const probe = JSON.parse(
       Bun.spawnSync([
         "ffprobe", "-v", "error", "-count_frames", "-show_entries",
-        "stream=codec_name,width,height,r_frame_rate,nb_read_frames:format=duration", "-of", "json", video,
+        "stream=codec_name,pix_fmt,color_range,color_space,width,height,r_frame_rate,nb_read_frames:format=duration", "-of", "json", video,
       ]).stdout.toString(),
     ) as { streams: Record<string, string | number>[]; format: { duration: string } };
     const [v, a] = probe.streams;
-    expect(v).toMatchObject({ codec_name: "h264", width: 1080, height: 1440, r_frame_rate: "24/1", nb_read_frames: "96" });
+    expect(v).toMatchObject({
+      codec_name: "h264",
+      pix_fmt: "yuv420p",
+      color_range: "tv",
+      color_space: "bt709",
+      width: 1080,
+      height: 1440,
+      r_frame_rate: "24/1",
+      nb_read_frames: "96",
+    });
     expect(a).toMatchObject({ codec_name: "aac" });
     expect(Math.abs(Number(probe.format.duration) - 4)).toBeLessThan(0.1);
 

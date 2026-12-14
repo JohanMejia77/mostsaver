@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
-import { isAac, mirrorUrlsFor, pickFacebookFormat, pickFormat, pickThumbnail } from "./formats";
+import { isAac, isH264, mirrorUrlsFor, pickFormat, pickMetaFormat, pickThumbnail } from "./formats";
 import { networkOf } from "./hosts";
 import { type PhotoPost, photoPostFrom } from "./posts";
 import { MAX_TRANSCODE_SECONDS, type RenderJob, type createRenderer } from "./render";
@@ -277,7 +277,7 @@ export function createApp(deps: AppDeps) {
   async function videoFile(
     request: Request,
     id: string,
-    entry: Extract<TunnelEntry, { kind: "slideshow" | "fb_transcode" }>,
+    entry: Extract<TunnelEntry, { kind: "slideshow" | "fb_transcode" | "tiktok_transcode" }>,
     job: RenderJob,
     leave: () => void,
     server?: IdleTimeouts,
@@ -399,9 +399,9 @@ export function createApp(deps: AppDeps) {
         return error(400, errorCodeFor(result.stderr));
       }
 
-      if (network === "facebook") {
+      if (network === "facebook" || network === "instagram") {
         const allowTranscode = Boolean(deps.renders) && !((result.info.duration ?? 0) > MAX_TRANSCODE_SECONDS);
-        const picked = pickFacebookFormat(result.info.formats, { allowTranscode });
+        const picked = pickMetaFormat(result.info.formats, { network, allowTranscode });
         if (!picked) {
           log("ytdlp: resolve found no usable format");
           return error(400, "error.api.fetch.empty");
@@ -411,7 +411,10 @@ export function createApp(deps: AppDeps) {
           picked.kind === "mux" || picked.kind === "transcode"
             ? "mp4"
             : (picked.video.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
-        const filename = `facebook-${safeId}.${ext}`;
+        const filename = `${network}-${safeId}.${ext}`;
+        const cdnOpt = network === "instagram" ? { cdn: "instagram" as const } : {};
+        const rawHeaders = network === "instagram" ? (picked.video.http_headers ?? result.info.headers) : undefined;
+        const headersOpt = rawHeaders && Object.keys(rawHeaders).length > 0 ? { headers: rawHeaders } : {};
         const copyAudio =
           picked.kind === "transcode"
             ? picked.audio
@@ -432,6 +435,8 @@ export function createApp(deps: AppDeps) {
                 kind: "fb_transcode",
                 videoUrl: picked.video.url,
                 ...(picked.audio ? { audioUrl: picked.audio.url } : {}),
+                ...cdnOpt,
+                ...headersOpt,
                 ...(copyAudio ? { copyAudio: true } : {}),
                 ...(evenDimensions ? { evenDimensions: true } : {}),
                 ...(result.info.duration ? { duration: result.info.duration } : {}),
@@ -443,22 +448,28 @@ export function createApp(deps: AppDeps) {
                   kind: "fb_mux",
                   videoUrl: picked.video.url,
                   audioUrl: picked.audio.url,
+                  ...cdnOpt,
+                  ...headersOpt,
                   filename,
                   ext,
                 })
               : tunnelUrl({
                   kind: "fb_video",
                   url: picked.video.url,
+                  ...cdnOpt,
+                  ...headersOpt,
                   filename,
                   ext,
                 });
-        const cover = pickThumbnail(result.info.thumbnails, "facebook");
+        const cover = pickThumbnail(result.info.thumbnails, network);
+        const thumbHeaders = network === "instagram" && result.info.headers ? { headers: result.info.headers } : {};
         const thumb = cover
           ? tunnelUrl({
               kind: "photo",
-              cdn: "facebook",
+              cdn: network,
+              ...thumbHeaders,
               url: cover.url,
-              filename: `facebook-${safeId}-thumb.${cover.ext}`,
+              filename: `${network}-${safeId}-thumb.${cover.ext}`,
               ext: cover.ext,
             })
           : undefined;
@@ -482,34 +493,61 @@ export function createApp(deps: AppDeps) {
       }
       if (photos) return photoAnswer(photos.post, storyOf(result.info));
 
-      const format = pickFormat(result.info.formats);
+      const allowTranscode = Boolean(deps.renders) && !((result.info.duration ?? 0) > MAX_TRANSCODE_SECONDS);
+      const format = pickFormat(result.info.formats, { allowTranscode });
       if (!format) {
         log("ytdlp: resolve found no usable format");
         return error(400, "error.api.fetch.empty");
       }
 
-      const ext = (format.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
+      const needsTranscode = allowTranscode && !isH264(format);
+      const ext = needsTranscode ? "mp4" : (format.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
       const safeId = result.info.id.replace(/[^\w-]/g, "");
       const filename = `tiktok-${safeId}.${ext}`;
       const urls = mirrorUrlsFor(format, result.info.formats, result.info.playUrls);
       const cookie = cookieHeader(format.cookies);
       const headers = format.http_headers && Object.keys(format.http_headers).length > 0 ? format.http_headers : undefined;
-      const url = tunnelUrl({
-        kind: "video",
-        source: link,
-        formatId: format.format_id,
-        ...(urls.length > 0 ? { urls } : {}),
-        ...(urls.length > 0 && headers ? { headers } : {}),
-        ...(urls.length > 0 && cookie ? { cookie } : {}),
-        filename,
-        ext,
-      });
+      const copyAudio = needsTranscode && isAac(format);
+      const evenDimensions =
+        needsTranscode &&
+        Boolean(format.width && format.height && format.width % 2 === 0 && format.height % 2 === 0);
+      const url = needsTranscode
+        ? tunnelUrl({
+            kind: "tiktok_transcode",
+            source: link,
+            formatId: format.format_id,
+            ...(urls.length > 0 ? { urls } : {}),
+            ...(urls.length > 0 && headers ? { headers } : {}),
+            ...(urls.length > 0 && cookie ? { cookie } : {}),
+            ...(copyAudio ? { copyAudio: true } : {}),
+            ...(evenDimensions ? { evenDimensions: true } : {}),
+            ...(result.info.duration ? { duration: result.info.duration } : {}),
+            filename,
+            ext: "mp4",
+          })
+        : tunnelUrl({
+            kind: "video",
+            source: link,
+            formatId: format.format_id,
+            ...(urls.length > 0 ? { urls } : {}),
+            ...(urls.length > 0 && headers ? { headers } : {}),
+            ...(urls.length > 0 && cookie ? { cookie } : {}),
+            filename,
+            ext,
+          });
       const cover = pickThumbnail(result.info.thumbnails);
       const thumb = cover
         ? tunnelUrl({ kind: "photo", url: cover.url, filename: `tiktok-${safeId}-thumb.${cover.ext}`, ext: cover.ext })
         : undefined;
       return Response.json(
-        { status: "tunnel", url, filename, ...(thumb ? { thumb } : {}), ...storyOf(result.info) },
+        {
+          status: "tunnel",
+          url,
+          filename,
+          ...(needsTranscode ? { prepare: true } : {}),
+          ...(thumb ? { thumb } : {}),
+          ...storyOf(result.info),
+        },
         { headers: NO_STORE },
       );
     } finally {
@@ -521,20 +559,40 @@ export function createApp(deps: AppDeps) {
     const entry = id ? deps.store.get(id) : undefined;
     if (!id || !entry) return plain(404, "Not found");
 
-    if (entry.kind === "slideshow" || entry.kind === "fb_transcode") {
+    if (entry.kind === "slideshow" || entry.kind === "fb_transcode" || entry.kind === "tiktok_transcode") {
       if (!deps.renders) return plain(404, "Not found");
       const leave = enter(id);
       if (!leave) return tooMany();
       const job =
         entry.kind === "slideshow"
           ? deps.renders.start(id, { photos: entry.photos, audio: entry.audio })
-          : deps.renders.startTranscode(id, {
-              videoUrl: entry.videoUrl,
-              audioUrl: entry.audioUrl,
-              copyAudio: entry.copyAudio,
-              evenDimensions: entry.evenDimensions,
-              duration: entry.duration,
-            });
+          : entry.kind === "tiktok_transcode"
+            ? deps.renders.startTranscode(id, {
+                kind: "download",
+                download: () =>
+                  deps.download({
+                    kind: "video",
+                    source: entry.source,
+                    formatId: entry.formatId,
+                    urls: entry.urls,
+                    headers: entry.headers,
+                    cookie: entry.cookie,
+                    filename: entry.filename,
+                    ext: entry.ext,
+                  }),
+                copyAudio: entry.copyAudio,
+                evenDimensions: entry.evenDimensions,
+                duration: entry.duration,
+              })
+            : deps.renders.startTranscode(id, {
+                videoUrl: entry.videoUrl,
+                audioUrl: entry.audioUrl,
+                ...(entry.cdn ? { cdn: entry.cdn } : {}),
+                ...(entry.headers ? { headers: entry.headers } : {}),
+                copyAudio: entry.copyAudio,
+                evenDimensions: entry.evenDimensions,
+                duration: entry.duration,
+              });
       return prepare ? videoProgress(job, leave) : videoFile(request, id, entry, job, leave, server);
     }
 

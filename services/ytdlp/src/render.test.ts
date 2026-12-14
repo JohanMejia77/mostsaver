@@ -461,4 +461,74 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
       expect(instance.size()).toBe(0);
     },
   );
+
+  test.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))(
+    "startTranscode admite fuente download (TikTok HEVC) y cdn instagram con cabeceras",
+    async () => {
+      const media = mkdtempSync(join(dir, "dl-transcode-"));
+      const srcPath = join(media, "src.mp4");
+      const made = Bun.spawnSync([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-f", "lavfi", "-i", "color=c=green:s=640x360:d=1:r=24",
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-f", "mp4", srcPath,
+      ]);
+      expect(made.exitCode).toBe(0);
+      const videoBytes = new Uint8Array(readFileSync(srcPath));
+
+      const tmp = work();
+      const { instance } = renderer({ tmpDir: tmp, maxVideoBytes: 16 << 20 });
+      const outcome = await instance.startTranscode("tt-hevc", {
+        kind: "download",
+        download: () => ({
+          stdout: new Response(videoBytes).body as ReadableStream<Uint8Array>,
+          kill() {},
+          exited: Promise.resolve(0),
+        }),
+        copyAudio: true,
+        evenDimensions: true,
+        duration: 1,
+      }).done;
+      expect(outcome.ok).toBe(true);
+      if (outcome.ok) {
+        expect(outcome.size).toBeGreaterThan(1000);
+        expect(readdirSync(dirname(outcome.path))).toEqual(["video.mp4"]);
+        instance.delivered("tt-hevc");
+        expect(readdirSync(tmp)).toEqual([]);
+      }
+
+      // Download failure cleans up and returns render: video failed.
+      const failed = await instance.startTranscode("tt-fail", {
+        kind: "download",
+        download: () => ({
+          stdout: new Response(new Uint8Array([1, 2, 3])).body as ReadableStream<Uint8Array>,
+          kill() {},
+          exited: Promise.resolve(1),
+        }),
+        duration: 1,
+      }).done;
+      expect(failed).toEqual({ ok: false, reason: "render: video failed" });
+
+      // Instagram CDN with Referer header.
+      const igVid = "https://scontent-iad3-1.cdninstagram.com/o1/v/t2/f2/reel.mp4";
+      const seenReferers: (string | null)[] = [];
+      const igFetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        seenReferers.push(new Headers(init?.headers).get("referer"));
+        return new Response(videoBytes, { headers: { "content-type": "video/mp4" } });
+      }) as typeof fetch;
+      const { instance: igInst } = renderer({ tmpDir: tmp, fetch: igFetch, maxVideoBytes: 16 << 20 });
+      const igOut = await igInst.startTranscode("ig1", {
+        cdn: "instagram",
+        videoUrl: igVid,
+        headers: { Referer: "https://www.instagram.com/" },
+        copyAudio: true,
+        evenDimensions: true,
+        duration: 1,
+      }).done;
+      expect(igOut.ok).toBe(true);
+      expect(seenReferers).toEqual(["https://www.instagram.com/"]);
+      if (igOut.ok) igInst.delivered("ig1");
+      expect(readdirSync(tmp)).toEqual([]);
+    },
+  );
 });

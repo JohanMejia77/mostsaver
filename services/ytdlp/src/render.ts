@@ -15,6 +15,7 @@ import {
   videoSeconds,
 } from "./slideshow";
 import type { createSlots } from "./slots";
+import type { Download } from "./ytdlp";
 
 /** What a photo post's video is made of: its photos and its sound, on TikTok's file servers. */
 export interface SlideshowSource {
@@ -22,16 +23,34 @@ export interface SlideshowSource {
   audio?: string;
 }
 
-/** A Facebook non-H.264 video (AV1/VP9/HEVC), optionally with a separate DASH audio track, to transcode to H.264 + AAC. */
-export interface TranscodeSource {
-  videoUrl: string;
-  audioUrl?: string;
-  /** Copy the audio stream bit-exact (`-c:a copy`) when it is already AAC. */
-  copyAudio?: boolean;
-  /** Omit the even-dimension crop filter when width and height are already even. */
-  evenDimensions?: boolean;
-  duration?: number;
-}
+/**
+ * A non-H.264 video (AV1/VP9/HEVC) to transcode on demand to compact H.264 + AAC:
+ * either fetched directly from Facebook/Instagram's CDN (with optional DASH audio),
+ * or streamed from a `Download` (e.g. TikTok CDN mirror relay with yt-dlp fallback).
+ */
+export type TranscodeSource =
+  | {
+      kind?: "cdn";
+      cdn?: "facebook" | "instagram";
+      videoUrl: string;
+      audioUrl?: string;
+      headers?: Record<string, string>;
+      /** Copy the audio stream bit-exact (`-c:a copy`) when it is already AAC. */
+      copyAudio?: boolean;
+      /** Omit the even-dimension crop filter when width and height are already even. */
+      evenDimensions?: boolean;
+      duration?: number;
+    }
+  | {
+      kind: "download";
+      /** Produces the source video stream (e.g. TikTok mirror relay with yt-dlp fallback). */
+      download: () => Download;
+      /** Copy the audio stream bit-exact (`-c:a copy`) when it is already AAC. */
+      copyAudio?: boolean;
+      /** Omit the even-dimension crop filter when width and height are already even. */
+      evenDimensions?: boolean;
+      duration?: number;
+    };
 
 /**
  * Longest video transcoded on demand (5 minutes): covers Facebook Reels and
@@ -185,8 +204,9 @@ async function fetchTo(
   signal: AbortSignal,
   doFetch: typeof fetch,
   cdn: SupportedNetwork = "tiktok",
+  headers?: Record<string, string>,
 ): Promise<void> {
-  const response = await openCdnFile(url, signal, doFetch, cdn);
+  const response = await openCdnFile(url, signal, doFetch, cdn, headers);
   if (typeof response === "string") throw new Failure(`render: ${kind} ${response.replace("relay: ", "")}`);
   const type = response.headers.get("content-type") ?? "";
   const declared = declaredLengthOf(response);
@@ -224,6 +244,47 @@ async function fetchTo(
   }
   if (size === 0) throw new Failure(`render: ${kind} empty`);
   if (declared !== undefined && size !== declared) throw new Failure(`render: ${kind} truncated`);
+}
+
+/** Writes a streamed `Download` (e.g. TikTok mirror relay + yt-dlp fallback) to `path`, enforcing size and exit status. */
+async function fetchDownloadTo(
+  dl: Download,
+  path: string,
+  max: number,
+  signal: AbortSignal,
+): Promise<void> {
+  const stop = () => dl.kill();
+  if (signal.aborted) {
+    stop();
+    throw new Failure("render: timed out");
+  }
+  signal.addEventListener("abort", stop, { once: true });
+  const writer = Bun.file(path).writer();
+  const reader = dl.stdout.getReader();
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value: chunk } = await reader.read();
+      if (done) break;
+      if (size === 0 && looksLikeHtml(chunk)) {
+        throw new Failure("render: not video");
+      }
+      size += chunk.byteLength;
+      if (size > max) throw new Failure("render: video too large");
+      writer.write(chunk);
+    }
+    const code = await dl.exited;
+    if (signal.aborted) throw new Failure("render: timed out");
+    if (code !== 0) throw new Failure("render: video failed");
+  } catch (error) {
+    dl.kill();
+    reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    signal.removeEventListener("abort", stop);
+    await writer.end();
+  }
+  if (size === 0) throw new Failure("render: video empty");
 }
 
 /**
@@ -489,29 +550,48 @@ export function createRenderer(options: RendererOptions) {
       job.dir = await mkdtemp(join(options.tmpDir, "transcode-"));
       const dir = job.dir;
       const videoPath = join(dir, "source.mp4");
-      const audioPath = source.audioUrl ? join(dir, "audio.m4a") : undefined;
-      const tasks = [
-        () => fetchTo(source.videoUrl, videoPath, "video", maxVideoBytes, controller.signal, doFetch, "facebook"),
-        ...(source.audioUrl && audioPath
-          ? [() => fetchTo(source.audioUrl as string, audioPath, "audio", options.maxAudioBytes, controller.signal, doFetch, "facebook")]
-          : []),
-      ];
-      let fetched = 0;
-      let failure: unknown;
-      await Promise.all(
-        tasks.map(async (task) => {
-          try {
-            await task();
-          } catch (error) {
-            failure ??= error;
-            controller.abort();
-            return;
-          }
-          fetched += 1;
-          job.progress = 0.1 * (fetched / tasks.length);
-        }),
-      );
-      if (failure !== undefined) throw failure;
+      let audioPath: string | undefined;
+      if (source.kind === "download") {
+        await fetchDownloadTo(source.download(), videoPath, maxVideoBytes, controller.signal);
+        job.progress = 0.1;
+      } else {
+        const cdn = source.cdn ?? "facebook";
+        audioPath = source.audioUrl ? join(dir, "audio.m4a") : undefined;
+        const tasks = [
+          () => fetchTo(source.videoUrl, videoPath, "video", maxVideoBytes, controller.signal, doFetch, cdn, source.headers),
+          ...(source.audioUrl && audioPath
+            ? [
+                () =>
+                  fetchTo(
+                    source.audioUrl as string,
+                    audioPath as string,
+                    "audio",
+                    options.maxAudioBytes,
+                    controller.signal,
+                    doFetch,
+                    cdn,
+                    source.headers,
+                  ),
+              ]
+            : []),
+        ];
+        let fetched = 0;
+        let failure: unknown;
+        await Promise.all(
+          tasks.map(async (task) => {
+            try {
+              await task();
+            } catch (error) {
+              failure ??= error;
+              controller.abort();
+              return;
+            }
+            fetched += 1;
+            job.progress = 0.1 * (fetched / tasks.length);
+          }),
+        );
+        if (failure !== undefined) throw failure;
+      }
 
       // Skip ffprobe (~385 ms) when yt-dlp already reported the video's duration.
       const seconds =

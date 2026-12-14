@@ -98,10 +98,14 @@ export function createByteBudget(limitBytes: number): ByteBudget {
 }
 
 export interface MuxOptions {
-  /** Video-only DASH stream on Facebook's CDN (`*.fbcdn.net`). */
+  /** Video-only DASH stream on Meta's CDN (`*.fbcdn.net` / `*.cdninstagram.com`). */
   videoUrl: string;
-  /** Audio-only DASH stream on Facebook's CDN (`*.fbcdn.net`). */
+  /** Audio-only DASH stream on Meta's CDN (`*.fbcdn.net` / `*.cdninstagram.com`). */
   audioUrl: string;
+  /** Which Meta network's CDN hosts are allowed (Facebook by default). */
+  cdn?: "facebook" | "instagram";
+  /** Optional sanitized HTTP headers (e.g. Instagram's Referer/User-Agent). */
+  headers?: Record<string, string>;
   /** Path to the ffmpeg binary. */
   ffmpeg: string;
   /** Combined maximum bytes read across video and audio; larger streams fail. */
@@ -166,10 +170,12 @@ async function openTrack(
   maxBytes: number,
   signal: AbortSignal,
   doFetch: typeof fetch,
+  cdn: "facebook" | "instagram" = "facebook",
+  headers?: Record<string, string>,
 ): Promise<{ ok: true; track: OpenedTrack } | { ok: false; reason: string }> {
   let response: Response | string;
   try {
-    response = await openCdnFile(url, signal, doFetch, "facebook");
+    response = await openCdnFile(url, signal, doFetch, cdn, headers);
   } catch {
     return { ok: false, reason: signal.aborted ? "mux: timed out" : "mux: source failed" };
   }
@@ -334,9 +340,10 @@ export function muxStreams(options: MuxOptions): Download {
           }
         };
 
+        const cdn = options.cdn ?? "facebook";
         const [videoOutcome, audioOutcome] = await Promise.all([
-          openTrack(options.videoUrl, options.maxBytes, controller.signal, doFetch),
-          openTrack(options.audioUrl, options.maxBytes, controller.signal, doFetch),
+          openTrack(options.videoUrl, options.maxBytes, controller.signal, doFetch, cdn, options.headers),
+          openTrack(options.audioUrl, options.maxBytes, controller.signal, doFetch, cdn, options.headers),
         ]);
 
         if (settled) {

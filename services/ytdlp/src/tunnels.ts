@@ -18,25 +18,45 @@ export type TunnelEntry =
       ext: string;
     }
   | {
-      /** A Facebook progressive (or silent DASH) video on `*.fbcdn.net`, relayed directly. */
+      /** A TikTok non-H.264 video (e.g. 1080p HEVC/bytevc1), transcoded to compact H.264 + AAC on demand. */
+      kind: "tiktok_transcode";
+      source: string;
+      formatId: string;
+      urls?: string[];
+      headers?: Record<string, string>;
+      cookie?: string;
+      copyAudio?: boolean;
+      evenDimensions?: boolean;
+      duration?: number;
+      filename: string;
+      ext: "mp4";
+    }
+  | {
+      /** A Facebook or Instagram progressive (or silent DASH) video on Meta's CDN, relayed directly. */
       kind: "fb_video";
       url: string;
+      cdn?: "facebook" | "instagram";
+      headers?: Record<string, string>;
       filename: string;
       ext: string;
     }
   | {
-      /** A Facebook DASH video + audio pair on `*.fbcdn.net`, remuxed on the fly with ffmpeg. */
+      /** A Facebook or Instagram DASH video + audio pair on Meta's CDN, remuxed on the fly with ffmpeg. */
       kind: "fb_mux";
       videoUrl: string;
       audioUrl: string;
+      cdn?: "facebook" | "instagram";
+      headers?: Record<string, string>;
       filename: string;
       ext: string;
     }
   | {
-      /** A Facebook non-H.264 video (AV1/VP9/HEVC) on `*.fbcdn.net`, transcoded to H.264 + AAC on demand. */
+      /** A Facebook or Instagram non-H.264 video (AV1/VP9/HEVC) on Meta's CDN, transcoded to H.264 + AAC on demand. */
       kind: "fb_transcode";
       videoUrl: string;
       audioUrl?: string;
+      cdn?: "facebook" | "instagram";
+      headers?: Record<string, string>;
       /** True when audio is already AAC (`mp4a.*`) and can be copied bit-exact without re-encoding. */
       copyAudio?: boolean;
       /** True when width and height are already known to be even (skips the crop filter). */
@@ -46,12 +66,13 @@ export type TunnelEntry =
       ext: "mp4";
     }
   | {
-      /** A photo (TikTok photo post, or TikTok/Facebook video thumbnail) or sound (TikTok MP3). */
+      /** A photo (TikTok photo post, or TikTok/Facebook/Instagram video thumbnail) or sound (TikTok MP3). */
       kind: "photo" | "audio";
       /** The file on the network's CDN. */
       url: string;
       /** Which network's CDN hosts are allowed (TikTok by default). */
       cdn?: SupportedNetwork;
+      headers?: Record<string, string>;
       filename: string;
       ext: string;
     }

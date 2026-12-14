@@ -72,7 +72,8 @@ const app = createApp({
     if (entry.kind === "fb_video") {
       return relayVideo({
         urls: [entry.url],
-        cdn: "facebook",
+        cdn: entry.cdn ?? "facebook",
+        headers: entry.headers,
         maxBytes: 1024 * 1024 * 1024,
         maxMs: 15 * 60_000,
       });
@@ -81,6 +82,8 @@ const app = createApp({
       return muxStreams({
         videoUrl: entry.videoUrl,
         audioUrl: entry.audioUrl,
+        cdn: entry.cdn ?? "facebook",
+        headers: entry.headers,
         ffmpeg,
         maxBytes: 1024 * 1024 * 1024,
         maxMs: 15 * 60_000,
@@ -91,9 +94,25 @@ const app = createApp({
     }
     // Photos weigh well under 1 MB and sounds a few MB: the caps only stop what is not a post's file.
     if (entry.kind === "photo") {
-      return relayFile(entry.url, { kind: "photo", cdn: entry.cdn, maxBytes: 32 << 20, maxMs: 2 * 60_000 });
+      return relayFile(entry.url, {
+        kind: "photo",
+        cdn: entry.cdn,
+        headers: entry.headers,
+        maxBytes: 32 << 20,
+        maxMs: 2 * 60_000,
+      });
     }
-    if (entry.kind === "audio") return relayFile(entry.url, { kind: "audio", ffmpeg, maxBytes: 64 << 20, maxMs: 5 * 60_000 });
+    if (entry.kind === "audio") {
+      return relayFile(entry.url, {
+        kind: "audio",
+        ffmpeg,
+        maxBytes: 64 << 20,
+        maxMs: 5 * 60_000,
+        tmpDir,
+        maxBufferedBytes: 16 << 20,
+        budget: muxBudget,
+      });
+    }
     throw new Error("rendered videos go through the renderer");
   },
   renders:

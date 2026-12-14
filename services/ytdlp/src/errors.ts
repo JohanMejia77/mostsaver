@@ -6,6 +6,8 @@ export function errorCodeFor(stderr: string): string {
   if (/HTTP Error 5\d\d/i.test(stderr)) return "error.api.fetch.fail";
   // Facebook returns its React "content unavailable" page without video JSON for deleted/private links.
   if (/\[facebook(?::[^\]]*)?\][^\n]*Cannot parse data/i.test(stderr)) return "error.api.fetch.empty";
+  // Instagram photo-only /p/ posts have no video stream (the web falls back to Cobalt for them).
+  if (/\[instagram(?::[^\]]*)?\][^\n]*No video formats found/i.test(stderr)) return "error.api.fetch.empty";
   // …and posts shown only to signed-in viewers (age-restricted ones too). yt-dlp words
   // TikTok's status 10204 as an IP block, yet TikTok gives it for a post that does not exist
   // (checked 2026-11-22) and for a story past its 24 hours (2026-11-24), and words a private

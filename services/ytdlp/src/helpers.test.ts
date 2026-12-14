@@ -6,10 +6,19 @@ import { NETWORKS } from "../../../src/lib/tools/registry";
 import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
 import { type YtdlpFormat, mirrorUrlsFor, pickFormat, pickThumbnail } from "./formats";
-import { TIKTOK_HOSTS, isTikTokCdnUrl, isTikTokCookieHost, isTikTokUrl, isTikTokVideoUrl } from "./hosts";
+import {
+  INSTAGRAM_HOSTS,
+  TIKTOK_HOSTS,
+  isInstagramCdnUrl,
+  isInstagramUrl,
+  isTikTokCdnUrl,
+  isTikTokCookieHost,
+  isTikTokUrl,
+  isTikTokVideoUrl,
+} from "./hosts";
 import { createSlots } from "./slots";
 import { createTunnelStore } from "./tunnels";
-import { PHOTO_EXTRACTOR, POST_EXTRACTOR, SIZE_PREFIX, runYtdlp, startDownload } from "./ytdlp";
+import { INSTAGRAM_EXTRACTORS, PHOTO_EXTRACTOR, POST_EXTRACTOR, SIZE_PREFIX, runYtdlp, startDownload } from "./ytdlp";
 
 describe("isTikTokUrl", () => {
   test("acepta solo TikTok por https", () => {
@@ -31,13 +40,22 @@ describe("isTikTokUrl", () => {
   test("los dominios coinciden con el registro de la web", () => {
     const tiktok = NETWORKS.find((n) => n.id === "tiktok");
     expect([...TIKTOK_HOSTS].sort()).toEqual([...(tiktok?.hosts ?? [])].sort());
+    const instagram = NETWORKS.find((n) => n.id === "instagram");
+    expect([...INSTAGRAM_HOSTS].sort()).toEqual([...(instagram?.hosts ?? [])].sort());
+    expect(isInstagramUrl("https://www.instagram.com/reel/Dfp2916y8mk/")).toBe(true);
+    expect(isInstagramUrl("https://instagram.com/p/Cabc/")).toBe(true);
+    expect(isInstagramUrl("http://www.instagram.com/reel/1/")).toBe(false);
+    expect(isInstagramCdnUrl("https://scontent-iad3-1.cdninstagram.com/v/a.mp4")).toBe(true);
+    expect(isInstagramCdnUrl("https://video.fna.fbcdn.net/v/a.mp4")).toBe(true);
+    expect(isInstagramCdnUrl("https://cdninstagram.com/a.mp4")).toBe(false);
+    expect(isInstagramCdnUrl("https://evil.example/a.mp4")).toBe(false);
   });
 });
 
 describe("pickFormat", () => {
   const f = (over: Partial<YtdlpFormat>): YtdlpFormat => ({ format_id: "x", url: "https://v/x", ...over });
 
-  test("sin marca de agua, prefiere H.264 y la mayor altura", () => {
+  test("sin marca de agua: prioriza resolución máxima (H.264 desempata); sin transcode prefiere H.264", () => {
     const formats = [
       f({ format_id: "audio", vcodec: "none" }),
       f({ format_id: "download", vcodec: "h264", format_note: "watermarked" }),
@@ -47,7 +65,15 @@ describe("pickFormat", () => {
       f({ format_id: "h264_540_hi", vcodec: "h264", height: 1024, tbr: 900 }),
       f({ format_id: "h264_360", vcodec: "avc1.4d", height: 640 }),
     ];
-    expect(pickFormat(formats)?.format_id).toBe("h264_540_hi");
+    expect(pickFormat(formats)?.format_id).toBe("h265_1080");
+    expect(pickFormat(formats, { allowTranscode: false })?.format_id).toBe("h264_540_hi");
+    // Equal resolution: H.264 wins to avoid unnecessary transcoding.
+    expect(
+      pickFormat([
+        f({ format_id: "h265_1080", vcodec: "h265", height: 1080, tbr: 2000 }),
+        f({ format_id: "h264_1080", vcodec: "h264", height: 1080, tbr: 1500 }),
+      ])?.format_id,
+    ).toBe("h264_1080");
   });
 
   test("sin H.264 usa el mejor formato sin marca de agua", () => {
@@ -212,6 +238,7 @@ describe("errorCodeFor", () => {
       "ERROR: [MostSaverTikTok] 1: You do not have permission to view this post. Log into an account that has access. Use --cookies-from-browser or --cookies for the authentication",
       "error.api.content.video.unavailable",
     ],
+    ["ERROR: [Instagram] DfqHbNEjC1H: No video formats found!", "error.api.fetch.empty"],
     ["ERROR: something else broke", "error.api.fetch.fail"],
     ["ERROR: Unable to download webpage: HTTP Error 503: Service Unavailable", "error.api.fetch.fail"],
     ["", "error.api.fetch.fail"],
@@ -483,6 +510,31 @@ describe("runYtdlp", () => {
     const download = startDownload("https://www.tiktok.com/@u/video/7", "h264_540p", { bin, maxMs: 200 });
     await download.exited;
     expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  test("para Instagram usa solo --use-extractors instagram y lee http_headers", async () => {
+    const argsFile = join(dir, "ig-args.txt");
+    const bin = script(
+      "ig-ok.sh",
+      `printf '%s' "$*" > "${argsFile}"\nprintf '%s' '{"id":"Dfp2916y8mk","http_headers":{"Referer":"https://www.instagram.com/","User-Agent":"UA"},"formats":[{"format_id":"1","url":"https://scontent.cdninstagram.com/v.mp4"}]}'`,
+    );
+    const result = await runYtdlp("https://www.instagram.com/instagram/reel/Dfp2916y8mk/", {
+      bin,
+      timeoutMs: 5000,
+      pluginDir: "/app/plugins",
+    });
+    expect(result).toEqual({
+      ok: true,
+      info: {
+        id: "Dfp2916y8mk",
+        headers: { Referer: "https://www.instagram.com/", "User-Agent": "UA" },
+        formats: [{ format_id: "1", url: "https://scontent.cdninstagram.com/v.mp4" }],
+      },
+    });
+    const passed = await Bun.file(argsFile).text();
+    expect(passed).toContain(`--use-extractors ${INSTAGRAM_EXTRACTORS}`);
+    expect(passed).not.toContain("--plugin-dirs");
+    expect(passed).not.toContain("impersonate");
   });
 
   test("mata el proceso que se cuelga", async () => {

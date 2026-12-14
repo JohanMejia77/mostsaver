@@ -12,6 +12,8 @@ export const POST_EXTRACTOR = "MostSaverTikTok";
 export const PHOTO_EXTRACTOR = "MostSaverTikTokPhoto";
 /** Built-in yt-dlp extractors for Facebook videos and reels (never `generic`). */
 export const FACEBOOK_EXTRACTORS = "facebook,facebook:reel";
+/** Built-in yt-dlp extractor for Instagram reels and video posts (never `generic`). */
+export const INSTAGRAM_EXTRACTORS = "instagram";
 
 /**
  * Metadata only, TikTok's extractors only (this service's plugin in place of
@@ -51,6 +53,24 @@ export function facebookResolveArgs(): string[] {
     "--no-plugin-dirs",
     "--use-extractors",
     FACEBOOK_EXTRACTORS,
+    "--dump-single-json",
+    "--no-download",
+  ];
+}
+
+/**
+ * Metadata only for public Instagram reels and videos: only yt-dlp's built-in
+ * Instagram extractor (never `generic`, never `--impersonate`).
+ */
+export function instagramResolveArgs(): string[] {
+  return [
+    "--ignore-config",
+    "--no-playlist",
+    "--no-cache-dir",
+    "--no-warnings",
+    "--no-plugin-dirs",
+    "--use-extractors",
+    INSTAGRAM_EXTRACTORS,
     "--dump-single-json",
     "--no-download",
   ];
@@ -183,6 +203,8 @@ export interface YtdlpInfo {
   photos?: YtdlpPhoto[];
   /** Seconds: a video's length, or a photo post's sound. */
   duration?: number;
+  /** Top-level HTTP headers yt-dlp extracted for CDN requests (e.g. Instagram's Referer). */
+  headers?: Record<string, string>;
   /** Whether the post is a story, as the plugin says; absent when it does not say. */
   story?: boolean;
 }
@@ -226,12 +248,22 @@ function stringsOf(value: unknown): string[] | undefined {
   return list.length > 0 ? list : undefined;
 }
 
+function headersOf(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof v === "string" && !/[\r\n]/.test(k) && !/[\r\n]/.test(v)) out[k] = v;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 type RawYtdlpJson = {
   id?: unknown;
   formats?: unknown;
   entries?: unknown;
   thumbnail?: unknown;
   thumbnails?: unknown;
+  http_headers?: unknown;
   mostsaver_play_urls?: unknown;
   mostsaver_photos?: unknown;
   mostsaver_story?: unknown;
@@ -243,10 +275,10 @@ export async function runYtdlp(
   url: string,
   options: { bin: string; timeoutMs: number; pluginDir: string; fetch?: typeof fetch },
 ): Promise<YtdlpResult> {
-  const facebook = networkOf(url) === "facebook";
+  const network = networkOf(url);
   let targetUrl = url;
   let remainingMs = options.timeoutMs;
-  if (facebook) {
+  if (network === "facebook") {
     const started = Date.now();
     const expanded = await expandFacebookUrl(url, { timeoutMs: options.timeoutMs, fetch: options.fetch });
     if (!expanded.ok) return expanded;
@@ -255,7 +287,12 @@ export async function runYtdlp(
     if (remainingMs <= 0) return { ok: false, stderr: "ERROR: yt-dlp timed out" };
   }
 
-  const args = facebook ? facebookResolveArgs() : resolveArgs(options.pluginDir);
+  const args =
+    network === "facebook"
+      ? facebookResolveArgs()
+      : network === "instagram"
+        ? instagramResolveArgs()
+        : resolveArgs(options.pluginDir);
   const proc = Bun.spawn([options.bin, ...args, "--", targetUrl], {
     stdout: "pipe",
     stderr: "pipe",
@@ -289,6 +326,7 @@ export async function runYtdlp(
     const photos = photosOf(info?.mostsaver_photos);
     const thumbnails = thumbnailsOf(info?.thumbnails, info?.thumbnail);
     const playUrls = stringsOf(info?.mostsaver_play_urls);
+    const headers = headersOf(info?.http_headers);
     // yt-dlp can print "null" and exit 0 when no extractor takes the link; its reason is on stderr
     if (!info || (!Array.isArray(info.formats) && !photos)) return { ok: false, stderr: stderr || "ERROR: no formats" };
     return {
@@ -299,6 +337,7 @@ export async function runYtdlp(
         ...(thumbnails ? { thumbnails } : {}),
         ...(playUrls ? { playUrls } : {}),
         ...(photos ? { photos } : {}),
+        ...(headers ? { headers } : {}),
         ...(typeof info.duration === "number" && info.duration > 0 ? { duration: info.duration } : {}),
         ...(typeof info.mostsaver_story === "boolean" ? { story: info.mostsaver_story } : {}),
       },
