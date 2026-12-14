@@ -45,6 +45,19 @@ export function isH264(format: YtdlpFormat): boolean {
   return /^(h264|avc)/i.test(format.vcodec ?? "");
 }
 
+export function isHevc(format: YtdlpFormat): boolean {
+  return /^(hevc|h265|hvc1|bytevc1)/i.test(format.vcodec ?? "");
+}
+
+/**
+ * Codecs TikTok serves in standard MP4 that play natively without transcoding:
+ * H.264 (`avc1`) and Apple/Android-native HEVC (`hvc1` / `bytevc1`, verified
+ * `AVFoundation isPlayable: true`). Only codecs like AV1/VP9 need transcoding.
+ */
+export function isDirectTikTokCodec(format: YtdlpFormat): boolean {
+  return isH264(format) || isHevc(format);
+}
+
 export function isAac(format: YtdlpFormat): boolean {
   return /^(aac|mp4a)/i.test(format.acodec ?? "");
 }
@@ -64,13 +77,14 @@ function hasPlainId(format: YtdlpFormat): boolean {
 }
 
 /**
- * The best TikTok format without a watermark.
+ * The best TikTok format without a watermark, always preserving original
+ * maximum resolution.
  *
- * When `allowTranscode` is true (default), resolution comes first so a 1080p
- * HEVC (`bytevc1`) stream is never downgraded to 720p/540p H.264 — at equal
- * resolution H.264 still wins to avoid unnecessary transcoding. When
- * `allowTranscode` is false (videos over the transcode cap or renderer off),
- * H.264 comes first for direct universal playback. Null when none qualifies.
+ * Resolution always comes first so a 1080p HEVC (`bytevc1` / `hvc1`, natively
+ * playable on Apple/Android/modern browsers at ~2× smaller size than H.264) is
+ * never downgraded to 720p or 540p H.264 regardless of duration. At equal
+ * resolution H.264 still wins over HEVC. When `allowTranscode` is false,
+ * directly playable codecs (H.264 and HEVC) come ahead of AV1/VP9.
  */
 export function pickFormat(
   formats: YtdlpFormat[],
@@ -79,10 +93,13 @@ export function pickFormat(
   const allowTranscode = options.allowTranscode ?? true;
   const clean = formats.filter((f) => f.url && hasVideo(f) && !isWatermarked(f) && hasPlainId(f));
   if (clean.length === 0) return null;
-  const rank = (f: YtdlpFormat): [number, number, number] =>
+  const maxSide = (f: YtdlpFormat) => Math.max(f.width ?? 0, f.height ?? 0);
+  const pixels = (f: YtdlpFormat) => (f.width && f.height ? f.width * f.height : 0);
+  const codecTie = (f: YtdlpFormat) => (isH264(f) ? 2 : isHevc(f) ? 1 : 0);
+  const rank = (f: YtdlpFormat): [number, number, number, number] =>
     allowTranscode
-      ? [f.height ?? 0, isH264(f) ? 1 : 0, f.tbr ?? 0]
-      : [isH264(f) ? 1 : 0, f.height ?? 0, f.tbr ?? 0];
+      ? [maxSide(f), pixels(f), codecTie(f), f.tbr ?? 0]
+      : [isDirectTikTokCodec(f) ? 1 : 0, maxSide(f), codecTie(f), f.tbr ?? 0];
   return clean.reduce((best, f) => {
     const [a, b] = [rank(f), rank(best)];
     for (let i = 0; i < a.length; i++) {

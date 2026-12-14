@@ -156,6 +156,24 @@ export async function resolveRequest(
     if (fallback.status !== "error" || result.code === "engine_down") {
       result = fallback;
     }
+  } else if (
+    classification.network === "instagram" &&
+    engineTool.engine === "cobalt" &&
+    result.status === "single" &&
+    result.file.type === "video"
+  ) {
+    // An Instagram /p/ video post pasted into instagram-photo: upgrade from
+    // Cobalt's 720p progressive copy to full 1080p via yt-dlp when available.
+    const reelTool = kindToolFor(tool, "video", deps);
+    if (reelTool && reelTool.engine === "ytdlp") {
+      const upgraded = await deps.engines.ytdlp.resolve({
+        url: classification.url,
+        tool: reelTool,
+      });
+      if (upgraded.status !== "error") {
+        result = upgraded;
+      }
+    }
   }
   // A story or a profile pasted in another tool still points to its own tool
   // when it fails there (on Instagram and Facebook it asks for the MostSaver

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
-import { isAac, isH264, metaDuration, mirrorUrlsFor, pickFormat, pickMetaFormat, pickThumbnail } from "./formats";
+import { isAac, isDirectTikTokCodec, metaDuration, mirrorUrlsFor, pickFormat, pickMetaFormat, pickThumbnail } from "./formats";
 import { networkOf } from "./hosts";
 import { type PhotoPost, photoPostFrom } from "./posts";
 import { MAX_TRANSCODE_SECONDS, type RenderJob, type createRenderer } from "./render";
@@ -501,7 +501,7 @@ export function createApp(deps: AppDeps) {
         return error(400, "error.api.fetch.empty");
       }
 
-      const needsTranscode = allowTranscode && !isH264(format);
+      const needsTranscode = allowTranscode && !isDirectTikTokCodec(format);
       const ext = needsTranscode ? "mp4" : (format.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
       const safeId = result.info.id.replace(/[^\w-]/g, "");
       const filename = `tiktok-${safeId}.${ext}`;

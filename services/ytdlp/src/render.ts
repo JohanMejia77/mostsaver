@@ -53,30 +53,35 @@ export type TranscodeSource =
     };
 
 /**
- * Longest video transcoded on demand (30 seconds): covers typical Reels and
- * short TikTok clips while staying inside a burstable 2-vCPU VM's burst window
- * (~4–20 s wall time) without hitting sustained CPU throttling. Longer videos
- * fall back immediately to native direct H.264 with zero server transcoding.
+ * Longest non-H.264 video (AV1/VP9) transcoded on demand (5 minutes): preserves
+ * full original 1080p resolution across Reels and standard videos while staying
+ * within `/tmp`'s 256 MiB tmpfs.
  */
-export const MAX_TRANSCODE_SECONDS = 30;
-const DEFAULT_MAX_VIDEO_BYTES = 24 << 20;
+export const MAX_TRANSCODE_SECONDS = 300;
+/** Short clips (≤ 20 s) use `veryfast` CRF 24 for minimum size; longer clips switch to `superfast` CRF 25 (1.7× faster, compact, SSIM > 0.970). */
+export const FAST_TRANSCODE_SECONDS = 20;
+const DEFAULT_MAX_VIDEO_BYTES = 64 << 20;
 
 /**
- * ffmpeg arguments to transcode a non-H.264 video (AV1/VP9/HEVC) and optional
- * DASH audio track into a compact, universally playable 8-bit H.264 High + AAC
+ * ffmpeg arguments to transcode a non-H.264 video (AV1/VP9) and optional DASH
+ * audio track into a compact, universally playable 8-bit H.264 High + AAC
  * `+faststart` MP4 (QuickTime, Safari, iOS, Android, Windows).
  *
- * `veryfast` + CRF 24 + Auto-Variance AQ (`aq-mode=2`) preserves visual
- * fidelity (VMAF ~94–97, SSIM >0.97–0.992) at ~4× smaller file sizes than
- * `ultrafast` and ~10% faster / ~4% smaller than adding `trellis=1`, while
- * copying AAC audio bit-exact. Local inputs only.
+ * Duration-adaptive preset:
+ * - ≤ 20 s: `veryfast` + CRF 24 + `aq-mode=2` (smallest possible file, VMAF ~94–97)
+ * - > 20 s: `superfast` + CRF 25 + `aq-mode=2` (~1.7× faster, ~2.6× smaller than
+ *   `ultrafast`, preserving SSIM > 0.970 so longer 1080p videos stay full res)
+ * Copies AAC audio bit-exact. Local inputs only.
  */
 export function transcodeArgs(
   files: { video: string; audio?: string; output: string },
-  options: { threads: number; copyAudio?: boolean; evenDimensions?: boolean },
+  options: { threads: number; copyAudio?: boolean; evenDimensions?: boolean; duration?: number },
 ): string[] {
   const input = (path: string) => ["-protocol_whitelist", "file", "-i", path];
   const audioArgs = options.copyAudio ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "128k"];
+  const fastMode = options.duration !== undefined && options.duration > FAST_TRANSCODE_SECONDS;
+  const preset = fastMode ? "superfast" : "veryfast";
+  const crf = fastMode ? "25" : "24";
   return [
     "-hide_banner",
     "-nostdin",
@@ -95,9 +100,9 @@ export function transcodeArgs(
     "-c:v",
     "libx264",
     "-preset",
-    "veryfast",
+    preset,
     "-crf",
-    "24",
+    crf,
     "-x264-params",
     "aq-mode=2",
     "-pix_fmt",
@@ -606,6 +611,7 @@ export function createRenderer(options: RendererOptions) {
           threads: options.threads,
           copyAudio: source.copyAudio,
           evenDimensions: source.evenDimensions,
+          duration: seconds,
         },
       );
       await runFfmpeg(args, controller, () => timedOut, (line) => {

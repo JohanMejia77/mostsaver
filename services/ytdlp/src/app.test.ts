@@ -1187,8 +1187,43 @@ describe("POST / con videos de Facebook", () => {
   });
 });
 
-describe("TikTok HEVC 1080p e Instagram Reels en POST /", () => {
-  test("TikTok HEVC 1080p con renderer → prepare: true y transcodifica desde el relevo de video", async () => {
+describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
+  test("TikTok HEVC 1080p (hvc1) se entrega directo en 1080p original a cualquier duración sin degradar a 540p ni transcodificar", async () => {
+    const { app, fetched } = setup({
+      renders: fakeRenders().renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "7699103600579972373",
+          duration: 115,
+          formats: [
+            { format_id: "h264_540p_422205-0", url: "https://v16-webapp-prime.tiktok.com/540.mp4", ext: "mp4", vcodec: "h264", acodec: "aac", width: 576, height: 1024 },
+            { format_id: "bytevc1_1080p_887949-0", url: "https://v19-webapp-prime.tiktok.com/1080.mp4", ext: "mp4", vcodec: "h265", acodec: "aac", width: 1080, height: 1920, cookies: 'ttwid="abc"' },
+          ],
+        },
+      }),
+    });
+    const data = (await (await app.fetch(post({ url: VIDEO }))).json()) as {
+      status: string;
+      url: string;
+      filename: string;
+      prepare?: boolean;
+    };
+    expect(data.status).toBe("tunnel");
+    expect(data.filename).toBe("tiktok-7699103600579972373.mp4");
+    expect(data.prepare).toBeUndefined();
+    await (await app.fetch(new Request(data.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(fetched).toMatchObject([
+      {
+        kind: "video",
+        formatId: "bytevc1_1080p_887949-0",
+        urls: ["https://v19-webapp-prime.tiktok.com/1080.mp4"],
+        cookie: "ttwid=abc",
+      },
+    ]);
+  });
+
+  test("TikTok con códec incompatible (AV1 1080p) usa prepare: true y transcodifica desde el relevo de video", async () => {
     const { renders, transcoded, delivered, settleAll } = fakeRenders(0.5);
     const { app, fetched } = setup({
       renders,
@@ -1199,7 +1234,7 @@ describe("TikTok HEVC 1080p e Instagram Reels en POST /", () => {
           duration: 15,
           formats: [
             { format_id: "h264_720p", url: "https://v16-webapp-prime.tiktok.com/720.mp4", ext: "mp4", vcodec: "h264", acodec: "aac", width: 720, height: 1280 },
-            { format_id: "bytevc1_1080p-0", url: "https://v19-webapp-prime.tiktok.com/1080.mp4", ext: "mp4", vcodec: "hevc", acodec: "aac", width: 1080, height: 1920, cookies: 'ttwid="abc"' },
+            { format_id: "av1_1080p-0", url: "https://v19-webapp-prime.tiktok.com/1080.mp4", ext: "mp4", vcodec: "av01.0.08M.08", acodec: "aac", width: 1080, height: 1920, cookies: 'ttwid="abc"' },
           ],
         },
       }),
@@ -1229,7 +1264,7 @@ describe("TikTok HEVC 1080p e Instagram Reels en POST /", () => {
       expect(fetched).toMatchObject([
         {
           kind: "video",
-          formatId: "bytevc1_1080p-0",
+          formatId: "av1_1080p-0",
           urls: ["https://v19-webapp-prime.tiktok.com/1080.mp4"],
           cookie: "ttwid=abc",
         },
@@ -1241,7 +1276,7 @@ describe("TikTok HEVC 1080p e Instagram Reels en POST /", () => {
     expect(delivered).toEqual([new URL(localUrl).searchParams.get("id") ?? ""]);
   });
 
-  test("TikTok HEVC de más de MAX_TRANSCODE_SECONDS cae a H.264 directo sin prepare", async () => {
+  test("TikTok AV1 de más de MAX_TRANSCODE_SECONDS cae al formato directo de mayor resolución sin prepare", async () => {
     const { app, fetched } = setup({
       renders: fakeRenders().renders,
       resolve: async () => ({
@@ -1251,7 +1286,7 @@ describe("TikTok HEVC 1080p e Instagram Reels en POST /", () => {
           duration: MAX_TRANSCODE_SECONDS + 1,
           formats: [
             { format_id: "h264_720p", url: "https://v16-webapp-prime.tiktok.com/720.mp4", ext: "mp4", vcodec: "h264", acodec: "aac", width: 720, height: 1280 },
-            { format_id: "bytevc1_1080p-0", url: "https://v19-webapp-prime.tiktok.com/1080.mp4", ext: "mp4", vcodec: "hevc", acodec: "aac", width: 1080, height: 1920 },
+            { format_id: "av1_1080p-0", url: "https://v19-webapp-prime.tiktok.com/1080.mp4", ext: "mp4", vcodec: "av01.0.08M.08", acodec: "aac", width: 1080, height: 1920 },
           ],
         },
       }),

@@ -384,5 +384,28 @@ describe("resolveRequest", () => {
       expect(failed.http).toBe(422);
       expect(failed.result).toEqual({ status: "error", code: "private_or_gone" });
     });
+
+    test("un video /p/ pegado en instagram-photo se mejora a 1080p mediante yt-dlp (y conserva Cobalt si yt-dlp falla)", async () => {
+      const video1080: ResolveResult = {
+        status: "single",
+        file: { url: "https://m/1080", filename: "instagram-1080.mp4", type: "video", thumb: "https://m/t.jpg" },
+      };
+      const up = splitEngines(video1080, video);
+      const ok = await resolveRequest(
+        { url: "https://www.instagram.com/p/VidPost/", tool: "instagram-photo" },
+        { engines: up.engines, disabledTools: new Set() },
+      );
+      expect(ok.http).toBe(200);
+      expect(ok.result).toEqual({ ...video1080, suggestedTool: "instagram-reel" });
+      expect(up.calls.map((c) => c.engine)).toEqual(["cobalt", "ytdlp"]);
+
+      const keepCobalt = splitEngines({ status: "error", code: "private_or_gone" }, video);
+      const fallback = await resolveRequest(
+        { url: "https://www.instagram.com/p/VidPost/", tool: "instagram-photo" },
+        { engines: keepCobalt.engines, disabledTools: new Set() },
+      );
+      expect(fallback.http).toBe(200);
+      expect(fallback.result).toEqual({ ...video, suggestedTool: "instagram-reel" });
+    });
   });
 });

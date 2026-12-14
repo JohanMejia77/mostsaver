@@ -359,11 +359,13 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
 
     const single = transcodeArgs(
       { video: "/tmp/in.mp4", output: "/tmp/out.mp4" },
-      { threads: 2, copyAudio: false, evenDimensions: false },
+      { threads: 2, copyAudio: false, evenDimensions: false, duration: 45 },
     );
     expect(single).toContain("0:a:0?");
     expect(single).not.toContain("1:a:0");
     expect(single).toContain("-vf");
+    expect(single).toContain("superfast");
+    expect(single).toContain("25");
     expect(single).toContain("128k");
   });
 

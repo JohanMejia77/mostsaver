@@ -55,19 +55,21 @@ describe("isTikTokUrl", () => {
 describe("pickFormat", () => {
   const f = (over: Partial<YtdlpFormat>): YtdlpFormat => ({ format_id: "x", url: "https://v/x", ...over });
 
-  test("sin marca de agua: prioriza resolución máxima (H.264 desempata); sin transcode prefiere H.264", () => {
+  test("sin marca de agua: prioriza siempre la resolución máxima (H.264 desempata); sin transcode prioriza H.264/HEVC directos sobre AV1", () => {
     const formats = [
       f({ format_id: "audio", vcodec: "none" }),
       f({ format_id: "download", vcodec: "h264", format_note: "watermarked" }),
       f({ format_id: "wm", vcodec: "h264", height: 1080, format_note: "Watermark" }),
+      f({ format_id: "av01_1440", vcodec: "av01.0.08M.08", height: 1440 }),
       f({ format_id: "h265_1080", vcodec: "h265", height: 1080 }),
       f({ format_id: "h264_540", vcodec: "h264", height: 1024, tbr: 400 }),
       f({ format_id: "h264_540_hi", vcodec: "h264", height: 1024, tbr: 900 }),
       f({ format_id: "h264_360", vcodec: "avc1.4d", height: 640 }),
     ];
-    expect(pickFormat(formats)?.format_id).toBe("h265_1080");
-    expect(pickFormat(formats, { allowTranscode: false })?.format_id).toBe("h264_540_hi");
-    // Equal resolution: H.264 wins to avoid unnecessary transcoding.
+    expect(pickFormat(formats)?.format_id).toBe("av01_1440");
+    // Without transcode, directly playable 1080p HEVC (hvc1) is never downgraded to 540p H.264.
+    expect(pickFormat(formats, { allowTranscode: false })?.format_id).toBe("h265_1080");
+    // Equal resolution: H.264 wins over HEVC.
     expect(
       pickFormat([
         f({ format_id: "h265_1080", vcodec: "h265", height: 1080, tbr: 2000 }),
