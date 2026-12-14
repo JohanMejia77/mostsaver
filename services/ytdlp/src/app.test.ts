@@ -849,6 +849,8 @@ function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
   const started: { key: string; source: SlideshowSource }[] = [];
   const transcoded: { key: string; source: TranscodeSource }[] = [];
   const delivered: string[] = [];
+  const watched: string[] = [];
+  const unwatched: string[] = [];
   const jobs = new Map<string, RenderJob & { settle: (outcome: RenderOutcome) => void }>();
   const getOrCreate = (key: string) => {
     let job = jobs.get(key);
@@ -870,6 +872,15 @@ function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
       transcoded.push({ key, source });
       return getOrCreate(key);
     },
+    watch(key: string) {
+      watched.push(key);
+      let left = false;
+      return () => {
+        if (left) return;
+        left = true;
+        unwatched.push(key);
+      };
+    },
     delivered(key: string) {
       delivered.push(key);
     },
@@ -878,7 +889,7 @@ function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
   const settleAll = (outcome: RenderOutcome) => {
     for (const job of jobs.values()) job.settle(outcome);
   };
-  return { renders, started, transcoded, delivered, settleAll };
+  return { renders, started, transcoded, delivered, watched, unwatched, settleAll };
 }
 
 function videoFile(content: string): { path: string; size: number } {
@@ -1029,6 +1040,29 @@ describe("el video de una publicación de fotos", () => {
     expect((await app.fetch(new Request(`${url}&prepare=1`))).status).toBe(429);
     await first.body?.cancel();
     expect((await app.fetch(new Request(`${url}&prepare=1`))).status).toBe(200);
+  });
+
+  test("si el visitante corta prepare o una descarga en espera, avisa al renderer y libera el hueco al instante", async () => {
+    const { renders, watched, unwatched } = fakeRenders();
+    const { app } = setup({ renders });
+    const url = await slideshowOf(app);
+    const id = new URL(url).searchParams.get("id") ?? "";
+
+    const abortPrep = new AbortController();
+    const prep = await app.fetch(new Request(`${url}&prepare=1`, { signal: abortPrep.signal }));
+    expect(prep.status).toBe(200);
+    expect(watched).toEqual([id]);
+    abortPrep.abort();
+    expect(unwatched).toEqual([id]);
+
+    const abortWait = new AbortController();
+    const waiting = app.fetch(new Request(url, { signal: abortWait.signal }));
+    await Bun.sleep(10);
+    abortWait.abort();
+    const waitRes = await waiting;
+    expect(waitRes.status).toBe(499);
+    expect(watched).toEqual([id, id]);
+    expect(unwatched).toEqual([id, id]);
   });
 });
 

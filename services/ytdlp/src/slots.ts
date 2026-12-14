@@ -21,8 +21,12 @@ export function createSlots(max: number, options: { maxWaiting?: number } = {}) 
   }
 
   return {
-    acquire(timeoutMs: number): Promise<(() => void) | null> {
+    acquire(timeoutMs: number, signal?: AbortSignal): Promise<(() => void) | null> {
       return new Promise((resolve) => {
+        if (signal?.aborted) {
+          resolve(null);
+          return;
+        }
         if (active < max) {
           grant(resolve);
           return;
@@ -31,15 +35,23 @@ export function createSlots(max: number, options: { maxWaiting?: number } = {}) 
           resolve(null);
           return;
         }
-        const turn = () => {
+        const cleanup = () => {
           clearTimeout(timer);
+          signal?.removeEventListener("abort", onAbort);
+        };
+        const turn = () => {
+          cleanup();
           grant(resolve);
         };
-        const timer = setTimeout(() => {
+        const cancel = () => {
+          cleanup();
           const index = waiting.indexOf(turn);
           if (index !== -1) waiting.splice(index, 1);
           resolve(null);
-        }, timeoutMs);
+        };
+        const onAbort = () => cancel();
+        const timer = setTimeout(cancel, timeoutMs);
+        signal?.addEventListener("abort", onAbort, { once: true });
         waiting.push(turn);
       });
     },

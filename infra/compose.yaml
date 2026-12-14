@@ -20,7 +20,6 @@ services:
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
-      - "${HTTPS_PORT:-443}:443/udp"
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN}
       MEDIA_DOMAIN: ${MEDIA_DOMAIN}
@@ -156,8 +155,10 @@ services:
     environment:
       YTDLP_API_KEY: ${YTDLP_API_KEY}
       PUBLIC_URL: ${MEDIA_URL}
-      # Photo posts' videos made at once (each keeps a CPU busy); 0 turns them off.
-      SLIDESHOW_RENDERS: ${SLIDESHOW_RENDERS:-2}
+      # Renders and transcodes made at once (each keeps a CPU busy); 1 avoids
+      # swap/CPU thrashing on 1 GB VPSs, 2+ suits larger hosts, 0 turns them off.
+      SLIDESHOW_RENDERS: ${SLIDESHOW_RENDERS:-1}
+      RENDER_THREADS: ${RENDER_THREADS:-2}
       # Its failures go to Sentry with the web's (README.md, "Errores").
       SENTRY_DSN: ${SENTRY_DSN:-}
     # bash's /dev/tcp: lighter than starting Bun for every check.

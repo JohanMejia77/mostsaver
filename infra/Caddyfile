@@ -1,30 +1,67 @@
+# Kernel TCP (HTTP/1.1 + HTTP/2) only: disables HTTP/3 (QUIC over UDP), which
+# suffers under Linux's default 208 KiB UDP buffers in Docker, burns extra CPU
+# on small VPSs, and bypasses kernel TCP BBR congestion control.
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
 # The site: every page and /api/resolve.
 {$SITE_DOMAIN} {
 	encode zstd gzip
 	# HTTPS only from the first visit on, for the media subdomain too.
 	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	# Clear any previously cached h3 Alt-Svc entry so browsers stay on TCP/BBR.
+	header Alt-Svc "clear"
 	# The API takes a link, never more: refuse bigger bodies before the web reads them.
 	request_body /api/* {
 		max_size 16KB
 	}
-	reverse_proxy web:3000
+	reverse_proxy web:3000 {
+		transport http {
+			read_buffer 64kb
+			write_buffer 64kb
+		}
+	}
 }
 
 # Downloads: only Cobalt's tunnels are public. Its processing endpoint (POST /)
 # stays on the internal network, where only the web can call it.
 {$MEDIA_DOMAIN} {
+	header Alt-Svc "clear"
 	@tunnel path /tunnel /tunnel/*
 	handle @tunnel {
-		reverse_proxy cobalt:9000
+		reverse_proxy cobalt:9000 {
+			transport http {
+				read_buffer 64kb
+				write_buffer 64kb
+			}
+		}
 	}
-	# TikTok and Facebook downloads from the yt-dlp service: its tunnel only, streamed as it arrives.
+	# Render progress streams (?prepare=1) emit one NDJSON line every 500 ms: flush immediately.
+	@ytdlp_prepare {
+		method GET
+		path /ytdlp/tunnel
+		query prepare=*
+	}
+	handle @ytdlp_prepare {
+		reverse_proxy ytdlp:9100 {
+			flush_interval -1
+		}
+	}
+	# TikTok, Facebook and Instagram binary downloads from the yt-dlp service:
+	# 64 KiB upstream buffers without forcing per-4KiB flushes.
 	@ytdlp {
 		method GET
 		path /ytdlp/tunnel
 	}
 	handle @ytdlp {
 		reverse_proxy ytdlp:9100 {
-			flush_interval -1
+			transport http {
+				read_buffer 64kb
+				write_buffer 64kb
+			}
 		}
 	}
 	handle {

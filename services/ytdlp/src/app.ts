@@ -235,15 +235,34 @@ export function createApp(deps: AppDeps) {
    * ({"progress":0.42}), ending in {"ready":true,"size":…} or
    * {"error":"busy"|"failed"}. The lines also keep the connection alive.
    */
-  function videoProgress(job: RenderJob, leave: () => void): Response {
+  function videoProgress(request: Request, job: RenderJob, leave: () => void): Response {
+    if (request.signal.aborted) {
+      leave();
+      return plain(499, "Client closed request");
+    }
     const encoder = new TextEncoder();
     let timer: ReturnType<typeof setInterval> | undefined;
     let closed = false;
+    let onAbort: (() => void) | undefined;
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
+        const stop = () => {
+          if (closed) return;
+          closed = true;
+          clearInterval(timer);
+          if (onAbort) request.signal.removeEventListener("abort", onAbort);
+          leave();
+          try {
+            controller.close();
+          } catch {
+            // already closed
+          }
+        };
         const send = (line: Record<string, unknown>) => {
           if (!closed) controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
         };
+        onAbort = stop;
+        request.signal.addEventListener("abort", stop, { once: true });
         const progress = () => send({ progress: Math.round(job.progress * 100) / 100 });
         progress();
         timer = setInterval(progress, PROGRESS_EVERY_MS);
@@ -251,14 +270,14 @@ export function createApp(deps: AppDeps) {
           clearInterval(timer);
           if (closed) return;
           send(outcome.ok ? { ready: true, size: outcome.size } : { error: outcome.reason === "render: busy" ? "busy" : "failed" });
-          closed = true;
-          leave();
-          controller.close();
+          stop();
         });
       },
       cancel() {
+        if (closed) return;
         closed = true;
         clearInterval(timer);
+        if (onAbort) request.signal.removeEventListener("abort", onAbort);
         leave();
       },
     });
@@ -282,10 +301,20 @@ export function createApp(deps: AppDeps) {
     leave: () => void,
     server?: IdleTimeouts,
   ): Promise<Response> {
+    if (request.signal.aborted) {
+      leave();
+      return plain(499, "Client closed request");
+    }
     // A render can outlast the server's idle timeout: this request keeps its connection meanwhile.
     server?.timeout(request, Math.ceil(renderWaitMs / 1000) + 30);
-    const outcome = await within(job.done, renderWaitMs);
-    if (request.signal.aborted) {
+    let onWaitAbort: (() => void) | undefined;
+    const aborted = new Promise<"aborted">((resolve) => {
+      onWaitAbort = () => resolve("aborted");
+      request.signal.addEventListener("abort", onWaitAbort, { once: true });
+    });
+    const outcome = await within(Promise.race([job.done, aborted]), renderWaitMs);
+    if (onWaitAbort) request.signal.removeEventListener("abort", onWaitAbort);
+    if (outcome === "aborted" || request.signal.aborted) {
       leave();
       return plain(499, "Client closed request");
     }
@@ -310,9 +339,15 @@ export function createApp(deps: AppDeps) {
     const finish = () => {
       if (over) return;
       over = true;
+      request.signal.removeEventListener("abort", finish);
       leave();
       reader.cancel().catch(() => {});
     };
+    if (request.signal.aborted) {
+      finish();
+      return plain(499, "Client closed request");
+    }
+    request.signal.addEventListener("abort", finish, { once: true });
     const body = new ReadableStream<Uint8Array>({
       async pull(controller) {
         try {
@@ -594,7 +629,12 @@ export function createApp(deps: AppDeps) {
                 evenDimensions: entry.evenDimensions,
                 duration: entry.duration,
               });
-      return prepare ? videoProgress(job, leave) : videoFile(request, id, entry, job, leave, server);
+      const unwatch = deps.renders.watch?.(id) ?? (() => {});
+      const release = () => {
+        leave();
+        unwatch();
+      };
+      return prepare ? videoProgress(request, job, release) : videoFile(request, id, entry, job, release, server);
     }
 
     const leave = enter(id);

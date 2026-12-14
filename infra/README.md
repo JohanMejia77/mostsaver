@@ -606,14 +606,32 @@ Qué la mantiene baja (antes → ahora):
 - Caddy fija su `GOMEMLIMIT` al 90 % de su tope por su cuenta.
 - Los healthchecks usan `bash` en lugar de arrancar Node.js o Bun cada 30 s.
 
-`SLIDESHOW_RENDERS` (2 por defecto) limita cuántos videos de fotos se hacen a
-la vez, y con ello lo que más memoria pide en `ytdlp`: unos 100 MB cada uno.
+`SLIDESHOW_RENDERS` (`1` por defecto; sube a `2` en VPS con 2 GB+ y 2+ vCPU)
+limita cuántos videos/transcodes se hacen a la vez, y con ello lo que más
+memoria pide en `ytdlp`: unos 100 MB cada uno.
 
 Para ver el consumo, `docker stats` (su columna de memoria incluye archivos que
 el kernel guarda en caché para el contenedor y que devuelve cuando falta
 memoria). Si un contenedor se reinicia por falta de memoria,
 `docker inspect --format '{{.State.OOMKilled}}' infra-ytdlp-1` (o el que sea)
 lo confirma: sube entonces su `mem_limit`.
+
+## Velocidad de descarga (TCP BBR)
+
+Las descargas salen en una sola conexión HTTP/2 desde Caddy (`protocols h1 h2`,
+sin HTTP/3 por UDP para evitar buffers pequeños en Docker y mayor carga de CPU).
+En enlaces internacionales con latencia alta (100–250 ms) o pérdida de paquetes,
+el control de congestión por defecto de Linux (`cubic`) frena mucho una conexión
+individual. Activa **TCP BBR** y amplía los buffers de socket una sola vez en el
+host del VPS:
+
+```bash
+sudo install -m 644 infra/sysctl-mostsaver.conf /etc/sysctl.d/99-mostsaver.conf
+sudo sysctl --system
+sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc
+```
+
+Debe responder `bbr` y `fq`.
 
 ## Poner un CDN delante (recomendado, no obligatorio)
 
@@ -623,11 +641,13 @@ otros continentes. Si lo pones:
 - Activa en el CDN la caché de los archivos estáticos (`/_next/static/*`) y deja
   sin caché `/api/*` y el dominio de descargas.
 - Indica a Caddy que confíe en las IP del CDN, o el límite de peticiones contará
-  a todos los visitantes como uno solo. En `Caddyfile`, añade al principio:
+  a todos los visitantes como uno solo. En `Caddyfile`, añade `trusted_proxies`
+  dentro del bloque `servers`:
 
   ```
   {
   	servers {
+  		protocols h1 h2
   		trusted_proxies static <rangos de IP del CDN>
   	}
   }

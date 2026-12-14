@@ -534,3 +534,103 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
     },
   );
 });
+
+describe("cancelación de renders abandonados y límite de bytes en /tmp", () => {
+  const FB_VID = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/1080.mp4";
+
+  test("cuando se desconecta el último cliente, aborta ffmpeg tras abandonMs sin registrar error y limpia /tmp", async () => {
+    const tmp = work();
+    const ffmpeg = join(dir, "ffmpeg-sleep-abandon");
+    const marker = join(dir, "ffmpeg-started.txt");
+    writeFileSync(ffmpeg, `#!/bin/sh\necho started > '${marker}'\nexec sleep 30\n`);
+    chmodSync(ffmpeg, 0o755);
+
+    const { doFetch } = server({
+      [FB_VID]: { bytes: new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70]), type: "video/mp4" },
+    });
+    const { instance, logs } = renderer({ tmpDir: tmp, fetch: doFetch, ffmpeg, abandonMs: 40 });
+    const job = instance.startTranscode("ab1", { videoUrl: FB_VID, duration: 10 });
+    const unwatch = instance.watch("ab1");
+
+    // Wait until fake ffmpeg actually launched, then detach the only watcher.
+    for (let waited = 0; !existsSync(marker) && waited < 2000; waited += 10) await Bun.sleep(10);
+    expect(existsSync(marker)).toBe(true);
+
+    unwatch();
+    const outcome = await job.done;
+    expect(outcome).toEqual({ ok: false, reason: "render: abandoned" });
+    expect(logs).toEqual([]);
+    expect(instance.size()).toBe(0);
+    expect(readdirSync(tmp)).toEqual([]);
+  });
+
+  test("si otro cliente se reconecta antes de abandonMs (prewarm → clic), el render sigue hasta terminar", async () => {
+    const tmp = work();
+    const ffmpeg = join(dir, "ffmpeg-handoff");
+    writeFileSync(
+      ffmpeg,
+      `#!/bin/sh\nout=""\nfor a in "$@"; do out="$a"; done\nsleep 0.12\nprintf 'MP4OK' > "$out"\n`,
+    );
+    chmodSync(ffmpeg, 0o755);
+
+    const { doFetch } = server({
+      [FB_VID]: { bytes: new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70]), type: "video/mp4" },
+    });
+    const { instance, logs } = renderer({ tmpDir: tmp, fetch: doFetch, ffmpeg, abandonMs: 80 });
+    const job = instance.startTranscode("handoff", { videoUrl: FB_VID, duration: 5 });
+    const first = instance.watch("handoff");
+    first();
+    await Bun.sleep(20);
+    const second = instance.watch("handoff");
+    const outcome = await job.done;
+    second();
+    expect(outcome.ok).toBe(true);
+    expect(logs).toEqual([]);
+    instance.delivered("handoff");
+    expect(readdirSync(tmp)).toEqual([]);
+  });
+
+  test("un render abandonado mientras espera turno sale de la cola sin robar el hueco al siguiente", async () => {
+    const slots = createSlots(1);
+    const held = await slots.acquire(10);
+    const { doFetch, requests } = server({ [FB_VID]: "hang" });
+    const { instance, logs } = renderer({ tmpDir: work(), fetch: doFetch, slots, slotWaitMs: 5000, abandonMs: 30 });
+
+    const job = instance.startTranscode("queued", { videoUrl: FB_VID, duration: 5 });
+    const unwatch = instance.watch("queued");
+    unwatch();
+    expect(await job.done).toEqual({ ok: false, reason: "render: abandoned" });
+    expect(logs).toEqual([]);
+    expect(requests).toHaveLength(0);
+
+    held?.();
+    const nextSlot = await slots.acquire(100);
+    expect(typeof nextSlot).toBe("function");
+    nextSlot?.();
+  });
+
+  test("maxKeptBytes desaloja videos terminados antiguos al superar el presupuesto en tmpfs, conservando el nuevo", async () => {
+    const tmp = work();
+    const ffmpeg = join(dir, "ffmpeg-bytes");
+    writeFileSync(
+      ffmpeg,
+      `#!/bin/sh\nout=""\nfor a in "$@"; do out="$a"; done\nhead -c 1024 /dev/zero > "$out"\n`,
+    );
+    chmodSync(ffmpeg, 0o755);
+
+    const { doFetch } = server({
+      [FB_VID]: { bytes: new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70]), type: "video/mp4" },
+    });
+    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, ffmpeg, maxKept: 10, maxKeptBytes: 1500 });
+    const first = await instance.startTranscode("b1", { videoUrl: FB_VID, duration: 5 }).done;
+    const second = await instance.startTranscode("b2", { videoUrl: FB_VID, duration: 5 }).done;
+    expect(first.ok && second.ok).toBe(true);
+    if (!first.ok || !second.ok) return;
+    // 1024 + 1024 = 2048 > 1500: b1 evicted, b2 kept.
+    expect(existsSync(first.path)).toBe(false);
+    expect(existsSync(second.path)).toBe(true);
+    expect(instance.size()).toBe(1);
+    instance.delivered("b2");
+    expect(readdirSync(tmp)).toEqual([]);
+  });
+});

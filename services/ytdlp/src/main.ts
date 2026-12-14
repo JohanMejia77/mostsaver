@@ -23,13 +23,17 @@ const pluginDir = process.env.YTDLP_PLUGIN_DIR ?? fileURLToPath(new URL("../plug
 const ffmpeg = process.env.FFMPEG_BIN ?? "ffmpeg";
 const ffprobe = process.env.FFPROBE_BIN ?? "ffprobe";
 const port = Number(process.env.PORT ?? 9100);
-// Photo posts' videos made at once: each keeps a CPU busy. 0 turns the videos off.
-const renders = Math.max(0, Math.floor(Number(process.env.SLIDESHOW_RENDERS ?? 2)) || 0);
+// Renders and transcodes made at once: each keeps a CPU busy. Default 1 avoids
+// swap/CPU thrashing on 1 GB VPSs; 0 turns them off.
+const rawRenders = process.env.SLIDESHOW_RENDERS?.trim();
+const renders = rawRenders ? Math.max(0, Math.floor(Number(rawRenders)) || 0) : 1;
+const rawThreads = process.env.RENDER_THREADS?.trim();
+const renderThreads = rawThreads ? Math.max(1, Math.min(8, Math.floor(Number(rawThreads)) || 2)) : 2;
 // A tmpfs in the container: slideshow renders and buffered Facebook DASH muxes never touch disk.
 const tmpDir = process.env.TMPDIR ?? tmpdir();
-// At most 128 MiB of `/tmp` (256 MiB tmpfs) held across concurrent Facebook DASH muxes;
-// videos up to 96 MiB remux to `+faststart` for exact Content-Length, larger/overflow stream live.
-const muxBudget = createByteBudget(128 << 20);
+// At most 64 MiB of `/tmp` held across concurrent Facebook DASH muxes and MP3 buffers;
+// videos up to 48 MiB remux to `+faststart` for exact Content-Length, larger/overflow stream live.
+const muxBudget = createByteBudget(64 << 20);
 
 // Failure lines also go to Sentry when SENTRY_DSN is set (report.ts).
 const report = createFailureReporter({ dsn: process.env.SENTRY_DSN, release: process.env.SENTRY_RELEASE || undefined });
@@ -88,7 +92,7 @@ const app = createApp({
         maxBytes: 1024 * 1024 * 1024,
         maxMs: 15 * 60_000,
         tmpDir,
-        maxBufferedBytes: 96 << 20,
+        maxBufferedBytes: 48 << 20,
         budget: muxBudget,
       });
     }
@@ -127,12 +131,14 @@ const app = createApp({
           slots: createSlots(renders, { maxWaiting: 8 }),
           slotWaitMs: 2 * 60_000,
           maxMs: 10 * 60_000,
-          keepMs: 10 * 60_000,
-          maxKept: 12,
+          keepMs: 3 * 60_000,
+          maxKept: 3,
+          maxKeptBytes: 48 << 20,
+          abandonMs: 10_000,
           maxPhotoBytes: 32 << 20,
           maxAudioBytes: 64 << 20,
           maxVideoBytes: 64 << 20,
-          threads: 2,
+          threads: renderThreads,
         })
       : undefined,
 });

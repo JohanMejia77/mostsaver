@@ -223,6 +223,20 @@ describe("createSlots", () => {
     expect(Date.now() - started).toBeLessThan(100);
     expect(await Promise.all(queued)).toEqual([null, null, null, null]);
   });
+
+  test("abortar la señal saca la petición de la cola sin consumir el hueco al liberarse", async () => {
+    const slots = createSlots(1);
+    const held = await slots.acquire(10);
+    const abort = new AbortController();
+    const cancelled = slots.acquire(5000, abort.signal);
+    const next = slots.acquire(1000);
+    abort.abort();
+    expect(await cancelled).toBeNull();
+    held?.();
+    const granted = await next;
+    expect(typeof granted).toBe("function");
+    granted?.();
+  });
 });
 
 describe("errorCodeFor", () => {

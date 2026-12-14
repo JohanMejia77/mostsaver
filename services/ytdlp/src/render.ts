@@ -60,6 +60,8 @@ export type TranscodeSource =
 export const MAX_TRANSCODE_SECONDS = 300;
 /** Short clips (≤ 20 s) use `veryfast` CRF 24 for minimum size; longer clips switch to `superfast` CRF 25 (1.7× faster, compact, SSIM > 0.970). */
 export const FAST_TRANSCODE_SECONDS = 20;
+/** Grace period after the last client disconnects before aborting an in-progress render. */
+export const DEFAULT_ABANDON_MS = 10_000;
 const DEFAULT_MAX_VIDEO_BYTES = 64 << 20;
 
 /**
@@ -146,6 +148,10 @@ export interface RendererOptions {
   keepMs: number;
   /** Finished videos kept at once; past it the oldest goes. */
   maxKept: number;
+  /** Optional combined byte cap across kept finished videos in tmpfs; evicts older videos first. */
+  maxKeptBytes?: number;
+  /** Grace period (ms) before killing an in-progress render after all clients disconnect (0 disables). */
+  abandonMs?: number;
   maxPhotoBytes: number;
   maxAudioBytes: number;
   /** Largest downloaded video track for on-demand transcoding (64 MiB by default). */
@@ -178,8 +184,16 @@ const PROBE_MS = 15_000;
 type Job = {
   progress: number;
   done: Promise<RenderOutcome>;
+  /** Aborts downloads, probes and ffmpeg on timeout or client abandonment. */
+  controller: AbortController;
+  abandoned: boolean;
+  /** Active HTTP listeners (`?prepare=1` or waiting downloads) attached to this job. */
+  watchers: number;
+  abandonTimer?: ReturnType<typeof setTimeout>;
   /** The job's folder, once it exists. */
   dir?: string;
+  /** Finished video size in bytes, once ready. */
+  size?: number;
   finished: boolean;
   expiry?: ReturnType<typeof setTimeout>;
 };
@@ -292,6 +306,26 @@ async function fetchDownloadTo(
   if (size === 0) throw new Failure("render: video empty");
 }
 
+async function runProbe(ffprobe: string, args: string[], signal?: AbortSignal): Promise<string | null> {
+  if (signal?.aborted) return null;
+  const proc = Bun.spawn([ffprobe, ...args], {
+    stdin: "ignore",
+    stdout: "pipe",
+    stderr: "ignore",
+    timeout: PROBE_MS,
+    killSignal: "SIGKILL",
+  });
+  const stop = () => proc.kill("SIGKILL");
+  signal?.addEventListener("abort", stop, { once: true });
+  try {
+    const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
+    if (signal?.aborted || code !== 0) return null;
+    return text;
+  } finally {
+    signal?.removeEventListener("abort", stop);
+  }
+}
+
 /**
  * The sound's length in seconds and whether it is AAC, read by ffprobe; null
  * when it cannot be read. The length is what decoding gives (every frame's
@@ -300,14 +334,20 @@ async function fetchDownloadTo(
  * sound read 2.04 s, one frame too many), while decoding drops them in both.
  * A 10-minute MP3 decodes in under half a second.
  */
-async function probeSound(ffprobe: string, path: string): Promise<{ seconds: number; aac: boolean } | null> {
-  const proc = Bun.spawn(
-    [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-select_streams", "a:0",
-      "-show_entries", "stream=codec_name,sample_rate:frame=nb_samples", "-of", "json", path],
-    { stdin: "ignore", stdout: "pipe", stderr: "ignore", timeout: PROBE_MS, killSignal: "SIGKILL" },
+async function probeSound(
+  ffprobe: string,
+  path: string,
+  signal?: AbortSignal,
+): Promise<{ seconds: number; aac: boolean } | null> {
+  const text = await runProbe(
+    ffprobe,
+    [
+      "-v", "error", "-protocol_whitelist", "file", "-select_streams", "a:0",
+      "-show_entries", "stream=codec_name,sample_rate:frame=nb_samples", "-of", "json", path,
+    ],
+    signal,
   );
-  const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  if (code !== 0) return null;
+  if (text === null) return null;
   try {
     const data = JSON.parse(text) as {
       streams?: { codec_name?: string; sample_rate?: string }[];
@@ -339,14 +379,16 @@ async function inTurns<T>(tasks: (() => Promise<T>)[], limit: number): Promise<T
 }
 
 /** A photo's size in pixels, read by ffprobe; null when it is not a picture ffmpeg can read. */
-async function probePhoto(ffprobe: string, path: string): Promise<PhotoSize | null> {
-  const proc = Bun.spawn(
-    [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-select_streams", "v:0",
-      "-show_entries", "stream=width,height", "-of", "json", path],
-    { stdin: "ignore", stdout: "pipe", stderr: "ignore", timeout: PROBE_MS, killSignal: "SIGKILL" },
+async function probePhoto(ffprobe: string, path: string, signal?: AbortSignal): Promise<PhotoSize | null> {
+  const text = await runProbe(
+    ffprobe,
+    [
+      "-v", "error", "-protocol_whitelist", "file", "-select_streams", "v:0",
+      "-show_entries", "stream=width,height", "-of", "json", path,
+    ],
+    signal,
   );
-  const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  if (code !== 0) return null;
+  if (text === null) return null;
   try {
     const stream = (JSON.parse(text) as { streams?: { width?: number; height?: number }[] }).streams?.[0];
     return stream?.width && stream.height ? { width: stream.width, height: stream.height } : null;
@@ -356,13 +398,13 @@ async function probePhoto(ffprobe: string, path: string): Promise<PhotoSize | nu
 }
 
 /** A video container's duration in seconds, read by ffprobe; null when it cannot be read. */
-async function probeDuration(ffprobe: string, path: string): Promise<number | null> {
-  const proc = Bun.spawn(
-    [ffprobe, "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration", "-of", "json", path],
-    { stdin: "ignore", stdout: "pipe", stderr: "ignore", timeout: PROBE_MS, killSignal: "SIGKILL" },
+async function probeDuration(ffprobe: string, path: string, signal?: AbortSignal): Promise<number | null> {
+  const text = await runProbe(
+    ffprobe,
+    ["-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration", "-of", "json", path],
+    signal,
   );
-  const [text, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  if (code !== 0) return null;
+  if (text === null) return null;
   try {
     const seconds = Number((JSON.parse(text) as { format?: { duration?: unknown } }).format?.duration);
     return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
@@ -382,25 +424,41 @@ export function createRenderer(options: RendererOptions) {
   const doFetch = options.fetch ?? fetch;
   const log = options.log ?? ((line: string) => console.error(line));
   const maxVideoBytes = options.maxVideoBytes ?? DEFAULT_MAX_VIDEO_BYTES;
+  const abandonMs = options.abandonMs ?? DEFAULT_ABANDON_MS;
   const jobs = new Map<string, Job>();
+
+  function removeDir(dir?: string) {
+    // At once, not later: a deleted video must be gone when this returns (a few files in memory).
+    if (!dir) return;
+    try {
+      rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // nothing left to do: the folder is in a tmpfs that a restart empties
+    }
+  }
 
   function discard(key: string) {
     const job = jobs.get(key);
     if (!job) return;
     jobs.delete(key);
     clearTimeout(job.expiry);
-    // At once, not later: a deleted video must be gone when this returns (a few files in memory).
-    try {
-      if (job.dir) rmSync(job.dir, { recursive: true, force: true });
-    } catch {
-      // nothing left to do: the folder is in a tmpfs that a restart empties
-    }
+    clearTimeout(job.abandonTimer);
+    removeDir(job.dir);
   }
 
-  /** Keeps at most `maxKept` finished videos: the oldest finished one goes first. */
+  /** Keeps at most `maxKept` finished videos (and within `maxKeptBytes` when set): the oldest goes first. */
   function evict() {
     const finished = [...jobs].filter(([, job]) => job.finished);
-    for (const [key] of finished.slice(0, Math.max(0, finished.length - options.maxKept))) discard(key);
+    let count = finished.length;
+    let bytes = finished.reduce((sum, [, job]) => sum + (job.size ?? 0), 0);
+    for (const [key, job] of finished) {
+      const overCount = count > options.maxKept;
+      const overBytes = options.maxKeptBytes !== undefined && count > 1 && bytes > options.maxKeptBytes;
+      if (!overCount && !overBytes) break;
+      discard(key);
+      count -= 1;
+      bytes -= job.size ?? 0;
+    }
   }
 
   /** Runs ffmpeg (below the site with `nice`) until `controller` aborts; each `-progress` line goes to `onLine`. */
@@ -408,9 +466,12 @@ export function createRenderer(options: RendererOptions) {
     args: string[],
     controller: AbortController,
     isTimedOut: () => boolean,
+    isAbandoned: () => boolean,
     onLine: (line: string) => void = () => {},
   ) {
-    if (controller.signal.aborted) throw new Failure("render: timed out");
+    if (controller.signal.aborted) {
+      throw new Failure(isTimedOut() ? "render: timed out" : isAbandoned() ? "render: abandoned" : "render: failed");
+    }
     const command = options.nice ? [options.nice, "-n", "10", options.ffmpeg, ...args] : [options.ffmpeg, ...args];
     const proc = Bun.spawn(command, { stdin: "ignore", stdout: "pipe", stderr: "ignore" });
     const stop = () => proc.kill("SIGKILL");
@@ -431,19 +492,21 @@ export function createRenderer(options: RendererOptions) {
     const code = await proc.exited;
     controller.signal.removeEventListener("abort", stop);
     if (isTimedOut()) throw new Failure("render: timed out");
+    if (isAbandoned()) throw new Failure("render: abandoned");
     if (code !== 0) throw new Failure("render: ffmpeg failed");
   }
 
   async function render(job: Job, source: SlideshowSource): Promise<RenderOutcome> {
-    const release = await options.slots.acquire(options.slotWaitMs);
-    if (!release) return { ok: false, reason: "render: busy" };
-    const controller = new AbortController();
+    const controller = job.controller;
+    const release = await options.slots.acquire(options.slotWaitMs, controller.signal);
+    if (!release) return { ok: false, reason: job.abandoned ? "render: abandoned" : "render: busy" };
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
       controller.abort();
     }, options.maxMs);
     try {
+      if (job.abandoned) throw new Failure("render: abandoned");
       job.dir = await mkdtemp(join(options.tmpDir, "slideshow-"));
       const dir = job.dir;
       const photos = source.photos.map((photo, n) => join(dir, `photo-${n + 1}.${photo.ext.replace(/[^a-z0-9]/gi, "") || "jpg"}`));
@@ -475,12 +538,14 @@ export function createRenderer(options: RendererOptions) {
       if (failure !== undefined) throw failure;
 
       const [sound, sizes] = await Promise.all([
-        audio ? probeSound(options.ffprobe, audio) : Promise.resolve(null),
+        audio ? probeSound(options.ffprobe, audio, controller.signal) : Promise.resolve(null),
         inTurns(
-          photos.map((photo) => () => probePhoto(options.ffprobe, photo)),
+          photos.map((photo) => () => probePhoto(options.ffprobe, photo, controller.signal)),
           audio ? PARALLEL_PROBES - 1 : PARALLEL_PROBES,
         ),
       ]);
+      if (timedOut) throw new Failure("render: timed out");
+      if (job.abandoned) throw new Failure("render: abandoned");
       if (audio && !sound) throw new Failure("render: audio unreadable");
       if (sizes.some((size) => size === null)) throw new Failure("render: photo unreadable");
       const seconds = videoSeconds(sound?.seconds, photos.length);
@@ -493,7 +558,7 @@ export function createRenderer(options: RendererOptions) {
       const soundFile = audio && sound ? { path: audio, aac: sound.aac } : undefined;
 
       const ffmpeg = (args: string[], onFrame: (frame: number) => void = () => {}) =>
-        runFfmpeg(args, controller, () => timedOut, (line) => {
+        runFfmpeg(args, controller, () => timedOut, () => job.abandoned, (line) => {
           const frame = /^frame=(\d+)/.exec(line);
           if (frame) onFrame(Number(frame[1]));
         });
@@ -531,7 +596,13 @@ export function createRenderer(options: RendererOptions) {
       job.progress = 1;
       return { ok: true, path: output, size };
     } catch (error) {
-      const reason = timedOut ? "render: timed out" : error instanceof Failure ? error.message : "render: failed";
+      const reason = timedOut
+        ? "render: timed out"
+        : job.abandoned
+          ? "render: abandoned"
+          : error instanceof Failure
+            ? error.message
+            : "render: failed";
       return { ok: false, reason };
     } finally {
       clearTimeout(timer);
@@ -543,15 +614,16 @@ export function createRenderer(options: RendererOptions) {
     if (source.duration && source.duration > MAX_TRANSCODE_SECONDS) {
       return { ok: false, reason: "render: too long" };
     }
-    const release = await options.slots.acquire(options.slotWaitMs);
-    if (!release) return { ok: false, reason: "render: busy" };
-    const controller = new AbortController();
+    const controller = job.controller;
+    const release = await options.slots.acquire(options.slotWaitMs, controller.signal);
+    if (!release) return { ok: false, reason: job.abandoned ? "render: abandoned" : "render: busy" };
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
       controller.abort();
     }, options.maxMs);
     try {
+      if (job.abandoned) throw new Failure("render: abandoned");
       job.dir = await mkdtemp(join(options.tmpDir, "transcode-"));
       const dir = job.dir;
       const videoPath = join(dir, "source.mp4");
@@ -600,7 +672,11 @@ export function createRenderer(options: RendererOptions) {
 
       // Skip ffprobe (~385 ms) when yt-dlp already reported the video's duration.
       const seconds =
-        source.duration && source.duration > 0 ? source.duration : await probeDuration(options.ffprobe, videoPath);
+        source.duration && source.duration > 0
+          ? source.duration
+          : await probeDuration(options.ffprobe, videoPath, controller.signal);
+      if (timedOut) throw new Failure("render: timed out");
+      if (job.abandoned) throw new Failure("render: abandoned");
       if (seconds === null) throw new Failure("render: video unreadable");
       if (seconds > MAX_TRANSCODE_SECONDS) throw new Failure("render: too long");
 
@@ -614,7 +690,7 @@ export function createRenderer(options: RendererOptions) {
           duration: seconds,
         },
       );
-      await runFfmpeg(args, controller, () => timedOut, (line) => {
+      await runFfmpeg(args, controller, () => timedOut, () => job.abandoned, (line) => {
         const outTimeUs = /^out_time_us=(\d+)/.exec(line);
         if (outTimeUs) {
           const outSeconds = Number(outTimeUs[1]) / 1_000_000;
@@ -628,7 +704,13 @@ export function createRenderer(options: RendererOptions) {
       job.progress = 1;
       return { ok: true, path: output, size };
     } catch (error) {
-      const reason = timedOut ? "render: timed out" : error instanceof Failure ? error.message : "render: failed";
+      const reason = timedOut
+        ? "render: timed out"
+        : job.abandoned
+          ? "render: abandoned"
+          : error instanceof Failure
+            ? error.message
+            : "render: failed";
       return { ok: false, reason };
     } finally {
       clearTimeout(timer);
@@ -638,21 +720,37 @@ export function createRenderer(options: RendererOptions) {
 
   function launch(key: string, work: (job: Job) => Promise<RenderOutcome>): RenderJob {
     const existing = jobs.get(key);
-    if (existing) return existing;
-    const job: Job = { progress: 0, finished: false, done: Promise.resolve({ ok: false, reason: "render: failed" }) };
+    if (existing && !existing.abandoned) return existing;
+    const job: Job = {
+      progress: 0,
+      finished: false,
+      abandoned: false,
+      watchers: 0,
+      controller: new AbortController(),
+      done: Promise.resolve({ ok: false, reason: "render: failed" }),
+    };
     jobs.set(key, job);
     job.done = work(job).then((outcome) => {
+      clearTimeout(job.abandonTimer);
+      job.abandonTimer = undefined;
       if (!outcome.ok) {
-        // A failed render is forgotten at once: asking again starts afresh.
-        log(`ytdlp: video failed: ${outcome.reason}`);
-        discard(key);
+        // An abandoned job (visitor left) is not an error; real failures are logged and cleared for retry.
+        if (outcome.reason !== "render: abandoned") log(`ytdlp: video failed: ${outcome.reason}`);
+        if (jobs.get(key) === job) {
+          discard(key);
+        } else {
+          clearTimeout(job.expiry);
+          removeDir(job.dir);
+        }
         return outcome;
       }
-      if (jobs.get(key) !== job) {
-        rm(outcome.path, { force: true }).catch(() => {});
-        return outcome;
+      if (jobs.get(key) !== job || job.abandoned) {
+        clearTimeout(job.expiry);
+        removeDir(job.dir);
+        return { ok: false, reason: "render: abandoned" };
       }
       job.finished = true;
+      job.size = outcome.size;
       job.expiry = setTimeout(() => discard(key), options.keepMs);
       evict();
       return outcome;
@@ -668,6 +766,32 @@ export function createRenderer(options: RendererOptions) {
     /** The Facebook H.264 transcode for `key`, started on the first call; later calls share it until it is discarded. */
     startTranscode(key: string, source: TranscodeSource): RenderJob {
       return launch(key, (job) => transcode(job, source));
+    },
+    /**
+     * Tracks an active client request for `key`. When all watchers leave an
+     * in-progress render and none reconnect within `abandonMs`, the render is
+     * aborted so abandoned FFmpeg jobs never burn CPU or RAM in the background.
+     */
+    watch(key: string): () => void {
+      const job = jobs.get(key);
+      if (!job || job.abandoned) return () => {};
+      job.watchers += 1;
+      clearTimeout(job.abandonTimer);
+      job.abandonTimer = undefined;
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        job.watchers = Math.max(0, job.watchers - 1);
+        if (job.finished || job.abandoned || job.watchers > 0 || abandonMs <= 0) return;
+        job.abandonTimer = setTimeout(() => {
+          job.abandonTimer = undefined;
+          if (job.finished || job.abandoned || job.watchers > 0) return;
+          job.abandoned = true;
+          if (jobs.get(key) === job) jobs.delete(key);
+          job.controller.abort();
+        }, abandonMs);
+      };
     },
     /** The video went out whole: its files go at once. */
     delivered(key: string): void {

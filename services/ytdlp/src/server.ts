@@ -21,6 +21,10 @@ const noop = () => {};
 
 function waitForDrain(res: http.ServerResponse): Promise<boolean> {
   return new Promise((resolve) => {
+    if (res.destroyed || res.writableEnded) {
+      resolve(false);
+      return;
+    }
     const done = (ok: boolean) => {
       res.off("drain", onDrain);
       res.off("close", onClose);
@@ -236,6 +240,7 @@ export function serveApp(options: ServeOptions): Promise<RunningServer> {
           ? Number(rawLength)
           : undefined;
 
+      req.socket?.setNoDelay?.(true);
       res.writeHead(response.status, outHeaders);
       res.flushHeaders?.();
       touch();
