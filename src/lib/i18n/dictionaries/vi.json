@@ -14,7 +14,9 @@
     "notFoundBack": "Quay lại tất cả công cụ",
     "menuOpen": "Mở menu",
     "menuClose": "Đóng menu",
-    "navLabel": "Mạng xã hội"
+    "navLabel": "Mạng xã hội",
+    "themeToDark": "Chuyển sang chế độ tối",
+    "themeToLight": "Chuyển sang chế độ sáng"
   },
   "close": {
     "title": "Dán liên kết. Giữ lại tệp.",

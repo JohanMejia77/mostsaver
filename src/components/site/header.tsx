@@ -3,6 +3,7 @@ import type { NavNetwork } from "@/lib/site/nav";
 import type { Locale, NetworkId } from "@/lib/tools/types";
 import { LanguageMenu } from "./language-menu";
 import { MobileMenu } from "./mobile-menu";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader({
   locale,
@@ -36,7 +37,8 @@ export function SiteHeader({
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <ThemeToggle labels={{ toDark: dict.common.themeToDark, toLight: dict.common.themeToLight }} />
           <LanguageMenu
             id="lang-menu-top"
             locale={locale}

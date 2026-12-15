@@ -14,7 +14,9 @@
     "notFoundBack": "모든 도구로 돌아가기",
     "menuOpen": "메뉴 열기",
     "menuClose": "메뉴 닫기",
-    "navLabel": "SNS"
+    "navLabel": "SNS",
+    "themeToDark": "다크 모드로 전환",
+    "themeToLight": "라이트 모드로 전환"
   },
   "close": {
     "title": "링크를 붙여넣고, 파일을 간직하세요.",

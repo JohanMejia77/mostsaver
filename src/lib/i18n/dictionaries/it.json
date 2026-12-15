@@ -14,7 +14,9 @@
     "notFoundBack": "Torna a tutti gli strumenti",
     "menuOpen": "Apri il menu",
     "menuClose": "Chiudi il menu",
-    "navLabel": "Social"
+    "navLabel": "Social",
+    "themeToDark": "Passa alla modalità scura",
+    "themeToLight": "Passa alla modalità chiara"
   },
   "close": {
     "title": "Incolla il link. Tieni il file.",

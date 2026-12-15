@@ -14,7 +14,9 @@
     "notFoundBack": "すべてのツールへ戻る",
     "menuOpen": "メニューを開く",
     "menuClose": "メニューを閉じる",
-    "navLabel": "SNS"
+    "navLabel": "SNS",
+    "themeToDark": "ダークモードに切り替え",
+    "themeToLight": "ライトモードに切り替え"
   },
   "close": {
     "title": "リンクを貼る。ファイルを残す。",

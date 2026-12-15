@@ -136,3 +136,37 @@ test("el modo oscuro sigue automáticamente a prefers-color-scheme", async ({ pa
   expect(lightXAccent).toBe("rgb(47, 51, 54)");
   expect(darkXAccent).not.toBe(lightXAccent);
 });
+
+test("el botón de tema cambia el modo, persiste al recargar y vuelve al sistema", async ({ page }) => {
+  // Start with OS light: button offers switching to dark mode.
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/es");
+  const toDark = page.getByRole("button", { name: "Cambiar a modo oscuro" });
+  await expect(toDark).toBeVisible();
+  await toDark.click();
+
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
+  expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBe("dark");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(18, 16, 31)");
+  const toLight = page.getByRole("button", { name: "Cambiar a modo claro" });
+  await expect(toLight).toBeVisible();
+
+  // Persists across reload with no flash back to light.
+  await page.reload();
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(18, 16, 31)");
+
+  // Switching back to the OS preference clears storage and restores "light dark".
+  await toLight.click();
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "light dark");
+  expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBeNull();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(252, 248, 255)");
+
+  // With OS dark, clicking pins light mode and overrides prefers-color-scheme.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(toLight).toBeVisible();
+  await toLight.click();
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "light");
+  expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBe("light");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(252, 248, 255)");
+});

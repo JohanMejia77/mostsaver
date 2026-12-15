@@ -14,7 +14,9 @@
     "notFoundBack": "חזרה לכל הכלים",
     "menuOpen": "פתיחת התפריט",
     "menuClose": "סגירת התפריט",
-    "navLabel": "רשתות"
+    "navLabel": "רשתות",
+    "themeToDark": "מעבר למצב כהה",
+    "themeToLight": "מעבר למצב בהיר"
   },
   "close": {
     "title": "מדביקים את הקישור. שומרים את הקובץ.",

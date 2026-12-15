@@ -14,7 +14,9 @@
     "notFoundBack": "Wróć do wszystkich narzędzi",
     "menuOpen": "Otwórz menu",
     "menuClose": "Zamknij menu",
-    "navLabel": "Serwisy"
+    "navLabel": "Serwisy",
+    "themeToDark": "Przełącz na tryb ciemny",
+    "themeToLight": "Przełącz na tryb jasny"
   },
   "close": {
     "title": "Wklej link. Zachowaj plik.",

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { ThemeSync } from "@/components/site/theme-toggle";
+import { THEME_INIT_SCRIPT } from "@/lib/theme/color-scheme";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -19,10 +21,12 @@ export default function GlobalNotFound() {
     <html lang="en" className={jakarta.variable}>
       <head>
         <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <meta name="theme-color" content="#fcf8ff" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#12101f" media="(prefers-color-scheme: dark)" />
       </head>
       <body>
+        <ThemeSync />
         <main className="section">
           <div className="wrap grid max-w-3xl gap-6">
             <h1 className="t-display">Page not found</h1>

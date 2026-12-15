@@ -14,7 +14,9 @@
     "notFoundBack": "Tüm araçlara dön",
     "menuOpen": "Menüyü aç",
     "menuClose": "Menüyü kapat",
-    "navLabel": "Ağlar"
+    "navLabel": "Ağlar",
+    "themeToDark": "Koyu moda geç",
+    "themeToLight": "Açık moda geç"
   },
   "close": {
     "title": "Bağlantıyı yapıştır. Dosyayı sakla.",

@@ -14,7 +14,9 @@
     "notFoundBack": "回到所有工具",
     "menuOpen": "開啟選單",
     "menuClose": "關閉選單",
-    "navLabel": "社群平台"
+    "navLabel": "社群平台",
+    "themeToDark": "切換至深色模式",
+    "themeToLight": "切換至淺色模式"
   },
   "close": {
     "title": "貼上連結，留下檔案。",

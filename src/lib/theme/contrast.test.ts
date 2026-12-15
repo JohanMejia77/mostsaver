@@ -84,7 +84,7 @@ describe("modo oscuro", () => {
 
   test("globals.css usa la misma paleta de noche", () => {
     const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8").toLowerCase();
-    const night = css.slice(css.indexOf("@media (prefers-color-scheme: dark)"));
+    const night = css.slice(css.indexOf("@variant dark"));
     expect(css).toContain(`--accent-lift: ${Math.round(DARK_ACCENT_LIFT * 100)}%;`);
     for (const color of [NIGHT_INK, NIGHT_INK_SOFT, NIGHT_MUTED, NIGHT_ERROR, ...NIGHT_SURFACES]) {
       expect(night, color).toContain(color.toLowerCase());

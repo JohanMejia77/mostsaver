@@ -14,7 +14,9 @@
     "notFoundBack": "Zurück zu allen Tools",
     "menuOpen": "Menü öffnen",
     "menuClose": "Menü schließen",
-    "navLabel": "Netzwerke"
+    "navLabel": "Netzwerke",
+    "themeToDark": "In den dunklen Modus wechseln",
+    "themeToLight": "In den hellen Modus wechseln"
   },
   "close": {
     "title": "Link einfügen. Datei behalten.",

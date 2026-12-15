@@ -14,7 +14,9 @@
     "notFoundBack": "Retour à tous les outils",
     "menuOpen": "Ouvrir le menu",
     "menuClose": "Fermer le menu",
-    "navLabel": "Réseaux"
+    "navLabel": "Réseaux",
+    "themeToDark": "Passer en mode sombre",
+    "themeToLight": "Passer en mode clair"
   },
   "close": {
     "title": "Collez le lien. Gardez le fichier.",

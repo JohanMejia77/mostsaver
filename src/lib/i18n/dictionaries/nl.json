@@ -14,7 +14,9 @@
     "notFoundBack": "Terug naar alle tools",
     "menuOpen": "Menu openen",
     "menuClose": "Menu sluiten",
-    "navLabel": "Netwerken"
+    "navLabel": "Netwerken",
+    "themeToDark": "Overschakelen naar donkere modus",
+    "themeToLight": "Overschakelen naar lichte modus"
   },
   "close": {
     "title": "Plak de link. Houd het bestand.",

@@ -14,7 +14,9 @@
     "notFoundBack": "Tillbaka till alla verktyg",
     "menuOpen": "Öppna menyn",
     "menuClose": "Stäng menyn",
-    "navLabel": "Nätverk"
+    "navLabel": "Nätverk",
+    "themeToDark": "Byt till mörkt läge",
+    "themeToLight": "Byt till ljust läge"
   },
   "close": {
     "title": "Klistra in länken. Behåll filen.",

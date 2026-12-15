@@ -14,7 +14,9 @@
     "notFoundBack": "返回全部工具",
     "menuOpen": "打开菜单",
     "menuClose": "关闭菜单",
-    "navLabel": "社交平台"
+    "navLabel": "社交平台",
+    "themeToDark": "切换到深色模式",
+    "themeToLight": "切换到浅色模式"
   },
   "close": {
     "title": "粘贴链接，留下文件。",

@@ -14,7 +14,9 @@
     "notFoundBack": "Voltar para todas as ferramentas",
     "menuOpen": "Abrir menu",
     "menuClose": "Fechar menu",
-    "navLabel": "Redes"
+    "navLabel": "Redes",
+    "themeToDark": "Mudar para modo escuro",
+    "themeToLight": "Mudar para modo claro"
   },
   "close": {
     "title": "Cole o link. Fique com o arquivo.",

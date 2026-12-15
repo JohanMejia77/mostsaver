@@ -14,7 +14,9 @@
     "notFoundBack": "กลับไปที่เครื่องมือทั้งหมด",
     "menuOpen": "เปิดเมนู",
     "menuClose": "ปิดเมนู",
-    "navLabel": "โซเชียล"
+    "navLabel": "โซเชียล",
+    "themeToDark": "สลับเป็นโหมดมืด",
+    "themeToLight": "สลับเป็นโหมดสว่าง"
   },
   "close": {
     "title": "วางลิงก์ เก็บไฟล์ไว้",

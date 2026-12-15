@@ -14,7 +14,9 @@
     "notFoundBack": "Kembali ke semua alat",
     "menuOpen": "Buka menu",
     "menuClose": "Tutup menu",
-    "navLabel": "Rangkaian"
+    "navLabel": "Rangkaian",
+    "themeToDark": "Tukar ke mod gelap",
+    "themeToLight": "Tukar ke mod cerah"
   },
   "close": {
     "title": "Tampal pautan. Simpan fail.",

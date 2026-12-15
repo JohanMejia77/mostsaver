@@ -14,7 +14,9 @@
     "notFoundBack": "Vissza az összes eszközhöz",
     "menuOpen": "Menü megnyitása",
     "menuClose": "Menü bezárása",
-    "navLabel": "Hálózatok"
+    "navLabel": "Hálózatok",
+    "themeToDark": "Váltás sötét módra",
+    "themeToLight": "Váltás világos módra"
   },
   "close": {
     "title": "Illeszd be a linket. Tartsd meg a fájlt.",

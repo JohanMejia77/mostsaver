@@ -14,7 +14,9 @@
     "notFoundBack": "Înapoi la toate instrumentele",
     "menuOpen": "Deschide meniul",
     "menuClose": "Închide meniul",
-    "navLabel": "Rețele"
+    "navLabel": "Rețele",
+    "themeToDark": "Comută la modul întunecat",
+    "themeToLight": "Comută la modul luminos"
   },
   "close": {
     "title": "Lipește linkul. Păstrează fișierul.",

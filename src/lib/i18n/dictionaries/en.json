@@ -14,7 +14,9 @@
     "notFoundBack": "Back to all tools",
     "menuOpen": "Open menu",
     "menuClose": "Close menu",
-    "navLabel": "Networks"
+    "navLabel": "Networks",
+    "themeToDark": "Switch to dark mode",
+    "themeToLight": "Switch to light mode"
   },
   "close": {
     "title": "Paste the link. Keep the file.",

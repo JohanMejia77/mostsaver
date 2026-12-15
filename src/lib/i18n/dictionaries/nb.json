@@ -14,7 +14,9 @@
     "notFoundBack": "Tilbake til alle verktøyene",
     "menuOpen": "Åpne menyen",
     "menuClose": "Lukk menyen",
-    "navLabel": "Nettverk"
+    "navLabel": "Nettverk",
+    "themeToDark": "Bytt til mørk modus",
+    "themeToLight": "Bytt til lys modus"
   },
   "close": {
     "title": "Lim inn lenken. Behold filen.",

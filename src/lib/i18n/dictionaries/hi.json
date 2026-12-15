@@ -14,7 +14,9 @@
     "notFoundBack": "सभी टूल पर वापस जाएँ",
     "menuOpen": "मेन्यू खोलें",
     "menuClose": "मेन्यू बंद करें",
-    "navLabel": "नेटवर्क"
+    "navLabel": "नेटवर्क",
+    "themeToDark": "डार्क मोड में बदलें",
+    "themeToLight": "लाइट मोड में बदलें"
   },
   "close": {
     "title": "लिंक पेस्ट करें। फ़ाइल रखें।",

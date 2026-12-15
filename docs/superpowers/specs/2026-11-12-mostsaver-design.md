@@ -37,8 +37,9 @@ inglés.
   herramientas se cuentan con Umami en el propio servidor, sin script de
   terceros ni cookies (`infra/README.md`, "Estadísticas").
 - ~~Modo oscuro (`DESIGN.md` solo define el claro). **(mi decisión)**~~
-  Cambiado por el dueño el 2026-12-15: modo oscuro automático, que sigue
-  `prefers-color-scheme` sin selector (`DESIGN.md`, "Night Scheme").
+  Cambiado por el dueño el 2026-12-15: modo oscuro automático con selector en la
+  cabecera (`prefers-color-scheme` por defecto y desvío en `<meta name="color-scheme">`
+  y `localStorage`; `DESIGN.md`, "Night Scheme").
 - ~~Unir fotos y audio de TikTok en un MP4. Se entregan por separado.~~
   Cambiado por el dueño el 2026-11-20: el video es la descarga por defecto
   (`2026-11-20-tiktok-video-de-fotos-design.md`).

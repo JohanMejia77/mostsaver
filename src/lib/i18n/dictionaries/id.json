@@ -14,7 +14,9 @@
     "notFoundBack": "Kembali ke semua alat",
     "menuOpen": "Buka menu",
     "menuClose": "Tutup menu",
-    "navLabel": "Jaringan"
+    "navLabel": "Jaringan",
+    "themeToDark": "Beralih ke mode gelap",
+    "themeToLight": "Beralih ke mode terang"
   },
   "close": {
     "title": "Tempel tautannya. Simpan filenya.",

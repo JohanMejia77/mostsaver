@@ -14,7 +14,9 @@
     "notFoundBack": "بازگشت به همه ابزارها",
     "menuOpen": "باز کردن منو",
     "menuClose": "بستن منو",
-    "navLabel": "شبکه‌ها"
+    "navLabel": "شبکه‌ها",
+    "themeToDark": "تغییر به حالت تیره",
+    "themeToLight": "تغییر به حالت روشن"
   },
   "close": {
     "title": "لینک را بچسبانید. فایل را نگه دارید.",

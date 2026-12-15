@@ -14,7 +14,9 @@
     "notFoundBack": "Zpět na všechny nástroje",
     "menuOpen": "Otevřít menu",
     "menuClose": "Zavřít menu",
-    "navLabel": "Sítě"
+    "navLabel": "Sítě",
+    "themeToDark": "Přepnout do tmavého režimu",
+    "themeToLight": "Přepnout do světlého režimu"
   },
   "close": {
     "title": "Vložte odkaz. Nechte si soubor.",

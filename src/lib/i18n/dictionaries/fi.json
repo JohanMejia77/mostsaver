@@ -14,7 +14,9 @@
     "notFoundBack": "Takaisin kaikkiin työkaluihin",
     "menuOpen": "Avaa valikko",
     "menuClose": "Sulje valikko",
-    "navLabel": "Palvelut"
+    "navLabel": "Palvelut",
+    "themeToDark": "Vaihda tummaan tilaan",
+    "themeToLight": "Vaihda vaaleaan tilaan"
   },
   "close": {
     "title": "Liitä linkki. Pidä tiedosto.",
