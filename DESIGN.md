@@ -167,6 +167,14 @@ The color architecture is inspired by twilight mist, warm dawn horizons, and dee
 - **Negative / Heavy**: `#FF6584` (Soft Crimson Magenta).
 - **Lucid / Insight**: `#6EE7B7` (Luminescent Aquamarine).
 
+### Night Scheme (automatic dark mode)
+The site follows the visitor's system setting (`prefers-color-scheme`) with no switch. At night the twilight canvas deepens to indigo; glass, pills, shapes and the Aurora accent stay the same. Tokens live in `src/app/globals.css` (the `prefers-color-scheme: dark` block) and are checked for AA by `src/lib/theme/contrast.test.ts`.
+- **Surfaces**: `#12101F` (canvas), `#181528` (low), `#211E33` (container), `#2A2740` (high), `#332F4B` (highest), cards `#1C1A2E`.
+- **Ink**: `#ECE8FF` (on-surface), `#CBC6DC` (on-surface-variant), `#A9A4C2` (muted), error `#FFB4AB`. Inverse surface `#E6E0FF` on `#2A2740`.
+- **Twilight Mist Canvas, night**: `#16132A` to `#0F0D1C`, with the same radial glows at 60% of their day strength.
+- **Glass**: `rgba(30, 27, 48, 0.55)` and `rgba(36, 33, 56, 0.78)` with hairline `rgba(255, 255, 255, 0.08–0.12)` borders and black ambient shadows instead of violet ones.
+- **Accent on the ground**: gradient words, icons and focus rings mix 45% white into each Aurora stop (75% for X's black theme) so they keep AA; accent buttons keep the full-strength gradient and gain a hairline `rgba(255, 255, 255, 0.22)` inner edge.
+
 ## Typography
 
 Typography relies on **Plus Jakarta Sans** for all tiers to convey an open, welcoming, and contemporary humanistic warmth.

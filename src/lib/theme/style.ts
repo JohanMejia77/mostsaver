@@ -17,6 +17,7 @@ export function themeStyle(theme: NetworkTheme, network?: NetworkId): CSSPropert
     "--accent-to": theme.to,
     "--accent-ink": theme.ink,
   };
+  if (theme.lift !== undefined) vars["--accent-lift"] = `${Math.round(theme.lift * 100)}%`;
   if (network) {
     const glow = NETWORK_GLOWS[network];
     vars["--glow-a"] = glow.a;

@@ -9,7 +9,9 @@
   MostSaver design system: DESIGN.md ("Ethereal Reverie": twilight canvas, frosted
   glass, pill shapes, Plus Jakarta Sans with light headlines) laid out with the
   design-taste-frontend rules (one section per screen, equal edges, the kit's
-  motion layer in /assets/motion). Light only: DESIGN.md defines no dark theme.
+  motion layer in /assets/motion). Light and dark follow the visitor's system
+  (prefers-color-scheme), with no switch: every colour is a token on :root, and
+  the dark block below redefines them (DESIGN.md, "Night scheme").
 */
 
 @theme inline {
@@ -80,10 +82,38 @@
   --accent-via: #8e4bb5;
   --accent-to: #5341cd;
   --accent-ink: #ffffff;
-  /* Decorative glows behind the hero (never under text) */
+  /* Decorative glows behind the hero (never under text). --glow-k scales how
+     much of them shows: the night canvas takes less. */
   --glow-a: #ffb8b8;
   --glow-b: #a29bfe;
   --glow-c: #ffeaa7;
+  --glow-k: 1;
+  /* The twilight canvas: the hero's from top to bottom, the result's frame */
+  --canvas-from: #f8f7ff;
+  --canvas-to: #ebe8fc;
+  --ground-from: #fdfbff;
+  /* At night the accent drawn on the ground (gradient words, icons, focus)
+     takes this much white so it keeps AA; a network may set its own
+     (NetworkTheme.lift). Buttons keep the accent itself. */
+  --accent-lift: 45%;
+  --accent-edge: transparent;
+
+  /* Glass tiers, glass pills and fields (DESIGN.md) */
+  --glass-1-bg: rgb(255 255 255 / 0.55);
+  --glass-1-edge: rgb(255 255 255 / 0.7);
+  --glass-1-shadow: rgb(108 92 231 / 0.08);
+  --glass-2-bg: rgb(255 255 255 / 0.78);
+  --glass-2-edge: rgb(255 255 255 / 0.85);
+  --glass-2-shadow: rgb(74 58 128 / 0.12);
+  --btn-glass-bg: rgb(255 255 255 / 0.62);
+  --btn-glass-edge: rgb(255 255 255 / 0.9);
+  --btn-glass-hover: rgb(255 255 255 / 0.86);
+  --field-bg: rgb(255 255 255 / 0.7);
+  --field-edge: rgb(27 24 49 / 0.16);
+  /* The soft shadow under a raised card, the menu's, and the menu's scrim */
+  --raised-shadow: rgb(74 58 128 / 0.35);
+  --menu-shadow: rgb(74 58 128 / 0.45);
+  --scrim: rgb(30 20 60 / 0.35);
 
   /* shadcn tokens */
   --background: var(--surface);
@@ -129,9 +159,9 @@
   --font-text: var(--font-sans);
   --t-lead: 1.125rem;
   --ground-bg:
-    radial-gradient(60% 70% at 85% 10%, color-mix(in oklab, var(--glow-b) 45%, transparent), transparent 70%),
-    radial-gradient(55% 60% at 10% 95%, color-mix(in oklab, var(--glow-a) 40%, transparent), transparent 70%),
-    linear-gradient(160deg, #fdfbff, var(--surface-high));
+    radial-gradient(60% 70% at 85% 10%, color-mix(in oklab, var(--glow-b) calc(45% * var(--glow-k)), transparent), transparent 70%),
+    radial-gradient(55% 60% at 10% 95%, color-mix(in oklab, var(--glow-a) calc(40% * var(--glow-k)), transparent), transparent 70%),
+    linear-gradient(160deg, var(--ground-from), var(--surface-high));
 
   /* Layout: one wrap, equal edges, sections one or two screens tall */
   --nav: 64px;
@@ -141,6 +171,67 @@
   --padb: 48px;
   --hero-top: 96px;
   --hero-bottom: 24px;
+
+  /* Scrollbars, form controls and the first paint follow the scheme in use */
+  color-scheme: light dark;
+  accent-color: var(--primary);
+}
+
+/* The night scheme: DESIGN.md's twilight after dark, deep indigo with the same
+   glass, pills and Aurora accent. Every pair keeps AA (src/lib/theme/brand.ts,
+   checked by contrast.test.ts). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #12101f;
+    --surface-low: #181528;
+    --surface-container: #211e33;
+    --surface-high: #2a2740;
+    --surface-highest: #332f4b;
+    --on-surface: #ece8ff;
+    --on-surface-variant: #cbc6dc;
+    --muted-ink: #a9a4c2;
+    --outline: #8f8aa3;
+    --outline-variant: #48445a;
+    --inverse-surface: #e6e0ff;
+    --inverse-on-surface: #2a2740;
+    --error: #ffb4ab;
+
+    --glow-k: 0.6;
+    --canvas-from: #16132a;
+    --canvas-to: #0f0d1c;
+    --ground-from: #1a1730;
+    /* a dark accent (X's) still shows its edge on the night ground */
+    --accent-edge: rgb(255 255 255 / 0.22);
+
+    --glass-1-bg: rgb(30 27 48 / 0.55);
+    --glass-1-edge: rgb(255 255 255 / 0.08);
+    --glass-1-shadow: rgb(0 0 0 / 0.28);
+    --glass-2-bg: rgb(36 33 56 / 0.78);
+    --glass-2-edge: rgb(255 255 255 / 0.12);
+    --glass-2-shadow: rgb(0 0 0 / 0.36);
+    --btn-glass-bg: rgb(255 255 255 / 0.08);
+    --btn-glass-edge: rgb(255 255 255 / 0.16);
+    --btn-glass-hover: rgb(255 255 255 / 0.14);
+    --field-bg: rgb(255 255 255 / 0.06);
+    --field-edge: rgb(236 232 255 / 0.38);
+    --raised-shadow: rgb(0 0 0 / 0.6);
+    --menu-shadow: rgb(0 0 0 / 0.7);
+    --scrim: rgb(5 4 12 / 0.6);
+
+    --card: #1c1a2e;
+    --popover: #1c1a2e;
+    --primary: #c6bfff;
+    --primary-foreground: #2a1a8f;
+    --accent: var(--primary);
+    --ring: var(--primary);
+    --action: var(--primary);
+    --border: rgb(236 232 255 / 0.12);
+    --input: rgb(236 232 255 / 0.18);
+
+    --line: rgb(236 232 255 / 0.12);
+    --line-strong: rgb(236 232 255 / 0.24);
+    --c-hi: rgb(255 255 255 / 0.06);
+  }
 }
 
 @media (min-width: 640px) {
@@ -218,6 +309,11 @@
   :focus-visible {
     outline: 2px solid var(--accent-to);
     outline-offset: 2px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :focus-visible {
+      outline-color: color-mix(in srgb, var(--accent-to), white var(--accent-lift));
+    }
   }
   /* Korean puts spaces between words, so headings and other short display
      text break only there, never between two syllables of a word. A word
@@ -444,10 +540,10 @@ main > .hero--grow:last-child {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(50% 45% at 90% 15%, color-mix(in oklab, var(--glow-b) 38%, transparent), transparent 72%),
-    radial-gradient(45% 40% at 5% 85%, color-mix(in oklab, var(--glow-a) 32%, transparent), transparent 72%),
-    radial-gradient(35% 30% at 55% 100%, color-mix(in oklab, var(--glow-c) 30%, transparent), transparent 70%),
-    linear-gradient(180deg, #f8f7ff, #ebe8fc);
+    radial-gradient(50% 45% at 90% 15%, color-mix(in oklab, var(--glow-b) calc(38% * var(--glow-k)), transparent), transparent 72%),
+    radial-gradient(45% 40% at 5% 85%, color-mix(in oklab, var(--glow-a) calc(32% * var(--glow-k)), transparent), transparent 72%),
+    radial-gradient(35% 30% at 55% 100%, color-mix(in oklab, var(--glow-c) calc(30% * var(--glow-k)), transparent), transparent 70%),
+    linear-gradient(180deg, var(--canvas-from), var(--canvas-to));
 }
 
 /* ---------------------------------------------------------------- type */
@@ -483,29 +579,47 @@ main > .hero--grow:last-child {
   letter-spacing: 0.02em;
   color: var(--muted-ink);
 }
-/* DESIGN.md: emphasis by a gradient fill, never by weight */
+/* DESIGN.md: emphasis by a gradient fill, never by weight. At night each stop
+   is lifted toward white (--accent-lift), mixed in sRGB so the contrast test
+   (mixHex) measures exactly what is drawn. */
 .t-gradient {
-  background: linear-gradient(100deg, var(--accent-from), var(--accent-via, var(--accent-from)) 55%, var(--accent-to));
+  background-image: linear-gradient(100deg, var(--accent-from), var(--accent-via, var(--accent-from)) 55%, var(--accent-to));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  .t-gradient {
+    background-image: linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--accent-from), white var(--accent-lift)),
+      color-mix(in srgb, var(--accent-via, var(--accent-from)), white var(--accent-lift)) 55%,
+      color-mix(in srgb, var(--accent-to), white var(--accent-lift))
+    );
+  }
+}
+@media (forced-colors: active) {
+  .t-gradient {
+    background-image: none;
+    color: CanvasText;
+  }
 }
 
 /* ---------------------------------------------------------------- surfaces */
 
 .glass-1 {
-  background: rgb(255 255 255 / 0.55);
+  background: var(--glass-1-bg);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
-  border: 1px solid rgb(255 255 255 / 0.7);
-  box-shadow: 0 8px 32px 0 rgb(108 92 231 / 0.08);
+  border: 1px solid var(--glass-1-edge);
+  box-shadow: 0 8px 32px 0 var(--glass-1-shadow);
 }
 .glass-2 {
-  background: rgb(255 255 255 / 0.78);
+  background: var(--glass-2-bg);
   -webkit-backdrop-filter: blur(32px);
   backdrop-filter: blur(32px);
-  border: 1px solid rgb(255 255 255 / 0.85);
-  box-shadow: 0 12px 40px 0 rgb(74 58 128 / 0.12);
+  border: 1px solid var(--glass-2-edge);
+  box-shadow: 0 12px 40px 0 var(--glass-2-shadow);
 }
 
 /* ---------------------------------------------------------------- controls */
@@ -515,36 +629,49 @@ main > .hero--grow:last-child {
 .btn-accent {
   background-image: linear-gradient(135deg, var(--accent-from), var(--accent-via, var(--accent-from)) 55%, var(--accent-to));
   color: var(--accent-ink);
-  box-shadow: 0 8px 24px color-mix(in oklab, var(--accent-to) 30%, transparent);
+  box-shadow:
+    inset 0 0 0 1px var(--accent-edge),
+    0 8px 24px color-mix(in oklab, var(--accent-to) 30%, transparent);
 }
 .btn-glass {
-  background: rgb(255 255 255 / 0.62);
+  background: var(--btn-glass-bg);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  border: 1px solid rgb(255 255 255 / 0.9);
+  border: 1px solid var(--btn-glass-edge);
   color: var(--inverse-surface);
 }
 /* On hover the accent brightens and its glow deepens; a glass pill frosts over. */
 @media (hover: hover) and (pointer: fine) {
   .btn-accent:hover {
     filter: brightness(1.06) saturate(1.05);
-    box-shadow: 0 12px 28px color-mix(in oklab, var(--accent-to) 38%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--accent-edge),
+      0 12px 28px color-mix(in oklab, var(--accent-to) 38%, transparent);
   }
   .btn-glass:hover {
-    background-color: rgb(255 255 255 / 0.86);
+    background-color: var(--btn-glass-hover);
   }
 }
 
 .field-glass {
-  background: rgb(255 255 255 / 0.7);
-  border: 1px solid rgb(27 24 49 / 0.16);
+  background: var(--field-bg);
+  border: 1px solid var(--field-edge);
   color: var(--on-surface);
 }
 .field-glass:focus-visible,
-.field-glass:focus {
+.field-glass:focus,
+.field-glass:focus-within {
   outline: none;
   border-color: color-mix(in oklab, var(--accent-to) 80%, white);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-to) 25%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .field-glass:focus-visible,
+  .field-glass:focus,
+  .field-glass:focus-within {
+    border-color: color-mix(in srgb, var(--accent-to), white var(--accent-lift));
+    box-shadow: 0 0 0 3px color-mix(in srgb, color-mix(in srgb, var(--accent-to), white var(--accent-lift)) 30%, transparent);
+  }
 }
 
 /* links in running text: the kit's `.link` draws the underline */
@@ -780,6 +907,26 @@ html:not([data-motion="off"]) .btn {
   }
 }
 
+/* The accent drawn on the ground (an icon, a tick): the accent itself by day,
+   lifted toward white at night like .t-gradient. */
+@utility text-accent-fg {
+  color: var(--accent-to);
+  @media (prefers-color-scheme: dark) {
+    color: color-mix(in srgb, var(--accent-to), white var(--accent-lift));
+  }
+}
+@utility outline-accent-fg {
+  outline-color: var(--accent-to);
+  @media (prefers-color-scheme: dark) {
+    outline-color: color-mix(in srgb, var(--accent-to), white var(--accent-lift));
+  }
+}
+/* A card raised off the ground: its fill and soft shadow in either scheme */
+@utility raised {
+  background-color: var(--card);
+  box-shadow: 0 24px 60px -28px var(--raised-shadow);
+}
+
 /* The language menu: a native popover in the top layer, centred like a sheet,
    with every language in two or three columns. No motion. */
 .lang-menu {
@@ -793,10 +940,10 @@ html:not([data-motion="off"]) .btn {
   background: var(--surface);
   color: var(--on-surface);
   padding: 1.25rem;
-  box-shadow: 0 32px 80px -32px rgb(74 58 128 / 0.45);
+  box-shadow: 0 32px 80px -32px var(--menu-shadow);
 }
 .lang-menu::backdrop {
-  background: rgb(30 20 60 / 0.35);
+  background: var(--scrim);
 }
 
 /* Scripts whose letters join or sit on a shared line (Arabic, Persian,

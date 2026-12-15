@@ -17,6 +17,11 @@ export const metadata: Metadata = {
 export default function GlobalNotFound() {
   return (
     <html lang="en" className={jakarta.variable}>
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#fcf8ff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#12101f" media="(prefers-color-scheme: dark)" />
+      </head>
       <body>
         <main className="section">
           <div className="wrap grid max-w-3xl gap-6">

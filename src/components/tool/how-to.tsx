@@ -16,7 +16,7 @@ const SAMPLE_LINK: Record<NetworkId, string> = {
 function Window({ children, padding = "p-5" }: { children: React.ReactNode; padding?: string }) {
   return (
     <figure className="mo-pc__visual mo-pc__visual--lit" aria-hidden="true">
-      <div className={`w-full max-w-[380px] rounded-3xl bg-white shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] ${padding}`}>
+      <div className={`w-full max-w-[380px] raised rounded-3xl ${padding}`}>
         {children}
       </div>
     </figure>
@@ -80,8 +80,8 @@ function BookmarksBar({ labels, pressed = false }: { labels: Dictionary["storyBu
         MostSaver
       </span>
       <span className="flex min-w-0 flex-1 gap-2 overflow-hidden">
-        <span className="h-2 w-10 shrink-0 rounded-full bg-white" />
-        <span className="h-2 w-8 shrink-0 rounded-full bg-white" />
+        <span className="h-2 w-10 shrink-0 rounded-full bg-card" />
+        <span className="h-2 w-8 shrink-0 rounded-full bg-card" />
       </span>
     </div>
   );
@@ -121,7 +121,7 @@ function PressButtonStep({ tool, labels }: { tool: ButtonTool; labels: Dictionar
         <BookmarksBar labels={labels} pressed />
         <div className="mt-4 flex items-center gap-4">
           <span className="size-16 shrink-0 rounded-full p-[3px]" style={{ background: ACCENT_GRADIENT }}>
-            <span className="block size-full rounded-full border-2 border-white bg-surface-container" />
+            <span className="block size-full rounded-full border-2 border-card bg-surface-container" />
           </span>
           <span className="grid flex-1 gap-2">
             <span className="h-2.5 w-1/2 rounded-full bg-surface-container" />
@@ -162,7 +162,7 @@ function SaveStep({ kind, labels }: { kind: ToolKind; labels: Dictionary["downlo
       {/* the file and its button share a row while the name fits; on a narrow window the button
           drops to a line of its own instead of covering the name */}
       <div className="flex flex-wrap items-center gap-3">
-        <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-[var(--accent-to)]">
+        <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-accent-fg">
           {photo ? <ImageGlyph /> : <PlayGlyph />}
         </span>
         <span className="min-w-min flex-1">

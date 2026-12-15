@@ -23,8 +23,14 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
 };
 
+// The browser bar and first paint follow the visitor's light or dark setting
+// (globals.css holds both palettes).
 export const viewport: Viewport = {
-  themeColor: "#fcf8ff",
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcf8ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#12101f" },
+  ],
   width: "device-width",
   initialScale: 1,
 };

@@ -141,7 +141,7 @@ export function SingleResult({
 
       <div className="flex flex-wrap items-center gap-4">
         {showPicture ? null : (
-          <span className="fade-in inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-[var(--accent-to)]">
+          <span className="fade-in inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-accent-fg">
             <Glyph size={24} />
           </span>
         )}
@@ -379,7 +379,7 @@ export function PickerResult({
                     className="peer sr-only"
                     aria-label={name}
                   />
-                  <span className="inline-flex size-6 items-center justify-center rounded-full border border-white/90 bg-black/25 text-white transition-colors duration-150 peer-checked:border-transparent peer-checked:bg-white peer-checked:text-[var(--accent-to)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent-to)]">
+                  <span className="inline-flex size-6 items-center justify-center rounded-full border border-white/90 bg-black/25 text-white transition-colors duration-150 peer-checked:border-transparent peer-checked:bg-white peer-checked:text-[var(--accent-to)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-fg">
                     {isSelected ? <CheckGlyph size={14} className="tick" /> : null}
                   </span>
                 </span>
@@ -425,7 +425,7 @@ function ItemPicture({ item, name, labels }: { item: PickerItem; name: string; l
         // eslint-disable-next-line @next/next/no-img-element -- remote tunnel URLs, unknown sizes
         <img src={preview} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="size-full object-cover" />
       ) : (
-        <span className="flex size-full items-center justify-center text-[var(--accent-to)]">
+        <span className="flex size-full items-center justify-center text-accent-fg">
           <PlayGlyph size={28} />
           <span className="sr-only">{name}</span>
         </span>

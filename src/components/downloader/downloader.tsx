@@ -512,7 +512,7 @@ export function Downloader({
             <label htmlFor={inputId} className="text-sm font-medium text-ink-soft">
               {labels.inputLabel}
             </label>
-            <div className="field-glass flex h-14 items-center rounded-full ps-5 pe-1.5 focus-within:border-[color-mix(in_oklab,var(--accent-to)_80%,white)] focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent-to)_25%,transparent)]">
+            <div className="field-glass flex h-14 items-center rounded-full ps-5 pe-1.5">
               <input
                 ref={inputRef}
                 id={inputId}
@@ -596,7 +596,7 @@ export function Downloader({
                 {labels.startOver}
               </button>
             </div>
-            <div className="rounded-3xl bg-white p-4 shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] sm:p-5">
+            <div className="raised rounded-3xl p-4 sm:p-5">
               {state.phase === "single" ? (
                 // keyed by the file: a refreshed tunnel starts a fresh preview
                 <SingleResult

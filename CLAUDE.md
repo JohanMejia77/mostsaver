@@ -42,7 +42,12 @@ perfil de Instagram (desde el 2026-12-02), en 30 idiomas, móvil primero.
   de origen y eventos con valores fijos; nunca enlaces, lo que lee el botón
   ni cookies. Un dato nuevo entra antes en la política de privacidad, en los
   30 idiomas (`infra/README.md`, "Estadísticas").
-- Animación solo con CSS y respetando `prefers-reduced-motion`. Sin modo oscuro.
+- Animación solo con CSS y respetando `prefers-reduced-motion`.
+- Modo oscuro automático, sin selector: sigue `prefers-color-scheme`. Todo
+  color va en un token de `:root` en `globals.css` y el bloque oscuro lo
+  redefine (nada de `bg-white` ni hex sueltos en componentes; usar `bg-card`,
+  `raised`, `text-accent-fg`). Un color nuevo de noche entra en
+  `src/lib/theme/brand.ts` y lo comprueba `contrast.test.ts`.
 - Contraste AA, objetivos táctiles de 44 px o más, y campo y botón principal
   visibles sin desplazarse en 375 × 667.
 - Los textos no prometen contenido privado ni calidades que no se entregan, y

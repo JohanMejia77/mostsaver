@@ -73,7 +73,7 @@ function Video({
       controls
       preload="none"
       aria-label={label}
-      className={`h-auto w-full rounded-[2rem] bg-surface-high shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] ${className}`}
+      className={`h-auto w-full rounded-[2rem] bg-surface-high shadow-[0_24px_60px_-28px_var(--raised-shadow)] ${className}`}
     />
   );
 }

@@ -146,7 +146,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/[section]/
                 <ul className="grid gap-2.5">
                   {content.supports.map((item) => (
                     <li key={item} className="flex gap-3 text-[15px] leading-6 text-ink-soft">
-                      <CheckGlyph size={18} className="mt-[3px] shrink-0 text-[var(--accent-to)]" />
+                      <CheckGlyph size={18} className="mt-[3px] shrink-0 text-accent-fg" />
                       {item}
                     </li>
                   ))}

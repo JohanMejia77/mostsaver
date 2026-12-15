@@ -97,3 +97,42 @@ test("el cambio de idioma lleva a la misma herramienta en inglés", async ({ pag
   await expect(page).toHaveURL(/\/en\/instagram\/reels-downloader$/);
   await expect(page.locator("h1")).toContainText("Download Instagram reels");
 });
+
+test("el modo oscuro sigue automáticamente a prefers-color-scheme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/es");
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "light dark");
+  await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]')).toHaveAttribute(
+    "content",
+    "#fcf8ff",
+  );
+  await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute(
+    "content",
+    "#12101f",
+  );
+
+  const lightHome = await page.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundColor,
+    ink: getComputedStyle(document.body).color,
+    gradient: getComputedStyle(document.querySelector(".t-gradient")!).backgroundImage,
+  }));
+  expect(lightHome.bg).toBe("rgb(252, 248, 255)");
+  expect(lightHome.ink).toBe("rgb(27, 24, 49)");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  const darkHome = await page.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundColor,
+    ink: getComputedStyle(document.body).color,
+    gradient: getComputedStyle(document.querySelector(".t-gradient")!).backgroundImage,
+  }));
+  expect(darkHome.bg).toBe("rgb(18, 16, 31)");
+  expect(darkHome.ink).toBe("rgb(236, 232, 255)");
+  expect(darkHome.gradient).not.toBe(lightHome.gradient);
+
+  await page.goto("/es/x/descargar-videos");
+  const darkXAccent = await page.locator(".text-accent-fg").first().evaluate((el) => getComputedStyle(el).color);
+  await page.emulateMedia({ colorScheme: "light" });
+  const lightXAccent = await page.locator(".text-accent-fg").first().evaluate((el) => getComputedStyle(el).color);
+  expect(lightXAccent).toBe("rgb(47, 51, 54)");
+  expect(darkXAccent).not.toBe(lightXAccent);
+});

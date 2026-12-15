@@ -48,6 +48,12 @@ export interface NetworkTheme {
   to: string;
   /** Text color that sits on top of every stop of the gradient. */
   ink: string;
+  /**
+   * In the dark scheme, the share of white (0 to 1) mixed into each stop when
+   * the accent is drawn on the ground (gradient words, icons, focus ring), so
+   * it keeps AA there. Defaults to `DARK_ACCENT_LIFT` (0.45).
+   */
+  lift?: number;
 }
 
 export interface Network {

@@ -38,7 +38,7 @@ export function MobileMenu({
         ref={dialog}
         id="site-menu"
         aria-label={labels.nav}
-        className="m-0 h-svh max-h-none w-full max-w-none bg-surface p-0 text-ink backdrop:bg-inverse/40"
+        className="m-0 h-svh max-h-none w-full max-w-none bg-surface p-0 text-ink backdrop:bg-[var(--scrim)]"
         onClose={() => setOpen(false)}
         onClick={() => dialog.current?.close()}
       >

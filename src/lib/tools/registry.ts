@@ -67,7 +67,8 @@ export const NETWORKS: Network[] = [
       "www.twitter.com",
       "mobile.twitter.com",
     ],
-    theme: { from: "#000000", to: "#2F3336", ink: "#FFFFFF" },
+    // black and charcoal need far more white than the others to read at night
+    theme: { from: "#000000", to: "#2F3336", ink: "#FFFFFF", lift: 0.75 },
   },
 ];
 

@@ -1,7 +1,19 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { NETWORKS } from "@/lib/tools/registry";
 import type { NetworkTheme } from "@/lib/tools/types";
-import { BRAND_THEME, PAGE_INK, PAGE_MUTED, PAGE_SURFACES } from "./brand";
+import {
+  BRAND_THEME,
+  DARK_ACCENT_LIFT,
+  NIGHT_ERROR,
+  NIGHT_INK,
+  NIGHT_INK_SOFT,
+  NIGHT_MUTED,
+  NIGHT_SURFACES,
+  PAGE_INK,
+  PAGE_MUTED,
+  PAGE_SURFACES,
+} from "./brand";
 import { contrastRatio, mixHex } from "./contrast";
 
 function stopsOf(theme: NetworkTheme): string[] {
@@ -44,6 +56,38 @@ describe("temas", () => {
     for (const surface of PAGE_SURFACES) {
       expect(contrastRatio(PAGE_INK, surface)).toBeGreaterThanOrEqual(7);
       expect(contrastRatio(PAGE_MUTED, surface), `muted sobre ${surface}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe("modo oscuro", () => {
+  const THEMES = [...NETWORKS.map((n) => [n.id, n.theme] as const), ["brand", BRAND_THEME] as const];
+
+  test("el texto cumple AA sobre todas las superficies de noche", () => {
+    for (const surface of NIGHT_SURFACES) {
+      expect(contrastRatio(NIGHT_INK, surface), `ink sobre ${surface}`).toBeGreaterThanOrEqual(7);
+      for (const ink of [NIGHT_INK_SOFT, NIGHT_MUTED, NIGHT_ERROR]) {
+        expect(contrastRatio(ink, surface), `${ink} sobre ${surface}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  test.each(THEMES)("el acento de %s sobre el fondo de noche cumple AA en todo el degradado", (_id, theme) => {
+    const lift = theme.lift ?? DARK_ACCENT_LIFT;
+    for (const stop of stopsOf(theme)) {
+      const lifted = mixHex(stop, "#ffffff", lift);
+      for (const surface of NIGHT_SURFACES) {
+        expect(contrastRatio(lifted, surface), `${lifted} sobre ${surface}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  test("globals.css usa la misma paleta de noche", () => {
+    const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8").toLowerCase();
+    const night = css.slice(css.indexOf("@media (prefers-color-scheme: dark)"));
+    expect(css).toContain(`--accent-lift: ${Math.round(DARK_ACCENT_LIFT * 100)}%;`);
+    for (const color of [NIGHT_INK, NIGHT_INK_SOFT, NIGHT_MUTED, NIGHT_ERROR, ...NIGHT_SURFACES]) {
+      expect(night, color).toContain(color.toLowerCase());
     }
   });
 });

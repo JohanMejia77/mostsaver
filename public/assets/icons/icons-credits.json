@@ -34,7 +34,8 @@
     "licence": "CC0-1.0",
     "url": "https://github.com/gilbarbara/logos",
     "trademark": true,
-    "markUrl": "https://www.tiktok.com/"
+    "markUrl": "https://www.tiktok.com/",
+    "colour": "the black note body switches to white under prefers-color-scheme: dark, so do not re-fetch over it"
   },
   {
     "file": "x.svg",
@@ -46,6 +47,6 @@
     "licence": "CC0-1.0",
     "url": "https://github.com/simple-icons/simple-icons",
     "trademark": true,
-    "colour": "one-colour fallback in the brand hex"
+    "colour": "one-colour mark (#000000 by day, #ffffff under prefers-color-scheme: dark), so do not re-fetch over it"
   }
 ]

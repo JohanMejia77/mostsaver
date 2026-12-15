@@ -98,7 +98,7 @@ export function StoryButtonPanel({
           </h2>
           <p className="max-w-[52ch] text-[15px] leading-6 text-ink-soft">{own.body}</p>
         </div>
-        <ol className="grid gap-5 rounded-3xl bg-white p-4 shadow-[0_24px_60px_-28px_rgb(74_58_128/0.35)] sm:p-5">
+        <ol className="grid gap-5 raised rounded-3xl p-4 sm:p-5">
           {own.steps.map((step, index) => (
             <li key={step} className="flex gap-3">
               <span
