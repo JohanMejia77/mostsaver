@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { LEGAL_PAGES, getTool, legalPath, networkPath, toolPath } from "@/lib/tools/registry";
 import { MAX_HITS, createTracker, referrerHost, type TrackerEnv } from "./client";
+import { createCountryLookup, createLazyCountryLookup } from "./country";
 import { type Hit, isPagePath, parseHit } from "./hit";
 import { createSender, umamiBody } from "./umami";
 
@@ -99,6 +100,83 @@ describe("umamiBody", () => {
     const { payload } = umamiBody(hit, { userAgent: "Mozilla/5.0" }, site);
     expect(payload).toMatchObject({ url: TIKTOK, name: "download", data: { tool: "tiktok-video", file: "video" } });
     expect("ip" in payload).toBe(false);
+    expect("country" in (payload.data as Record<string, unknown>)).toBe(false);
+  });
+
+  test("los eventos de herramientas añaden el país al dato sin añadirlo a las vistas de página", () => {
+    const withCountry = { ...visitor, country: "CO" };
+    const resolve: Hit = { path: TIKTOK, event: { name: "resolve", data: { tool: "tiktok-video", result: "ok" } } };
+    const download: Hit = { path: TIKTOK, event: { name: "download", data: { tool: "tiktok-video", file: "video" } } };
+    const button: Hit = { path: TIKTOK, event: { name: "button", data: { tool: "instagram-story", result: "ok" } } };
+    expect(umamiBody(resolve, withCountry, site).payload.data).toEqual({
+      tool: "tiktok-video",
+      result: "ok",
+      country: "CO",
+    });
+    expect(umamiBody(download, withCountry, site).payload.data).toEqual({
+      tool: "tiktok-video",
+      file: "video",
+      country: "CO",
+    });
+    expect(umamiBody(button, withCountry, site).payload.data).toEqual({
+      tool: "instagram-story",
+      result: "ok",
+      country: "CO",
+    });
+    // Does not mutate the original hit's data object.
+    expect("country" in resolve.event!.data).toBe(false);
+    // Page views never receive a data object.
+    const view = umamiBody({ path: TIKTOK }, withCountry, site).payload;
+    expect("data" in view).toBe(false);
+    expect("country" in view).toBe(false);
+  });
+});
+
+describe("country lookup (GeoLite2-Country)", () => {
+  const lookup = createCountryLookup();
+
+  test("resuelve el código ISO de país para IPv4, IPv6 e IPv4 mapeado en IPv6", () => {
+    expect(lookup("8.8.8.8")).toBe("US");
+    expect(lookup("2001:4860:4860::8888")).toBe("US");
+    expect(lookup("::ffff:8.8.8.8")).toBe("US");
+    expect(lookup("190.144.0.1")).toBe("CO");
+    expect(lookup("83.44.0.1")).toBe("ES");
+    expect(lookup("189.203.0.1")).toBe("MX");
+    // Anycast IP without `country` falls back to `registered_country`.
+    expect(lookup("1.1.1.1")).toBe("AU");
+  });
+
+  test("IPs locales, privadas, reservadas o inválidas devuelven undefined", () => {
+    for (const ip of [
+      "127.0.0.1",
+      "::1",
+      "10.0.0.1",
+      "192.168.1.1",
+      "203.0.113.7",
+      "fe80::1%eth0",
+      "8.8.8.8garbage",
+      "unknown",
+      "",
+    ]) {
+      expect(lookup(ip), ip).toBeUndefined();
+    }
+  });
+
+  test("la carga diferida avisa una sola vez si falta la base y nunca lanza", () => {
+    let failures = 0;
+    const missing = createLazyCountryLookup({
+      dbPath: "/nonexistent/GeoLite2-Country.mmdb.gz",
+      onFailure: () => {
+        failures += 1;
+      },
+    });
+    // Invalid IP does not even attempt to open the file.
+    expect(missing("unknown")).toBeUndefined();
+    expect(failures).toBe(0);
+    // First valid IP attempts open, reports once; later calls degrade silently.
+    expect(missing("8.8.8.8")).toBeUndefined();
+    expect(missing("190.144.0.1")).toBeUndefined();
+    expect(failures).toBe(1);
   });
 });
 
@@ -151,6 +229,43 @@ describe("createSender", () => {
     });
     await slow.send({ path: TIKTOK }, visitor);
     expect(failures).toEqual(["unreachable", "timeout"]);
+  });
+
+  test("resuelve el país solo en eventos de herramientas y lo adjunta a payload.data", async () => {
+    const payloads: Record<string, unknown>[] = [];
+    const lookedUp: string[] = [];
+    const realLookup = createCountryLookup();
+    const sender = createSender({
+      endpoint: "http://umami:3000/api/send",
+      site,
+      lookupCountry: (ip) => {
+        lookedUp.push(ip);
+        return realLookup(ip);
+      },
+      fetch: (async (_url: string, init: RequestInit) => {
+        payloads.push(JSON.parse(String(init.body)).payload);
+        return new Response("{}", { status: 200 });
+      }) as unknown as typeof fetch,
+    });
+
+    const colombia = { ip: "190.144.0.1", userAgent: "Mozilla/5.0" };
+    // Page view does not invoke lookupCountry.
+    await sender.send({ path: TIKTOK }, colombia);
+    expect(lookedUp).toEqual([]);
+    expect("data" in payloads[0]).toBe(false);
+
+    // Tool events resolve country and attach it to data.
+    await sender.send({ path: TIKTOK, event: { name: "resolve", data: { tool: "tiktok-video", result: "ok" } } }, colombia);
+    await sender.send({ path: TIKTOK, event: { name: "download", data: { tool: "tiktok-video", file: "video" } } }, colombia);
+    await sender.send(
+      { path: TIKTOK, event: { name: "button", data: { tool: "instagram-story", result: "ok" } } },
+      { ip: "127.0.0.1", userAgent: "Mozilla/5.0" },
+    );
+    expect(lookedUp).toEqual(["190.144.0.1", "190.144.0.1", "127.0.0.1"]);
+    expect(payloads[1].data).toEqual({ tool: "tiktok-video", result: "ok", country: "CO" });
+    expect(payloads[2].data).toEqual({ tool: "tiktok-video", file: "video", country: "CO" });
+    // Local IP omits country cleanly.
+    expect(payloads[3].data).toEqual({ tool: "instagram-story", result: "ok" });
   });
 });
 

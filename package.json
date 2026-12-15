@@ -14,7 +14,9 @@
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "geolite2-country": "^1.0.110",
     "lucide-react": "^1.72.0",
+    "mmdb-lib": "^3.0.5",
     "next": "16.4.6",
     "radix-ui": "^1.8.1",
     "react": "19.3.0",

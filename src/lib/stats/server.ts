@@ -1,11 +1,13 @@
 import { serverReporter } from "@/lib/monitoring/server";
 import { siteUrl } from "@/lib/seo/site";
+import { createLazyCountryLookup } from "./country";
 import { type StatsSender, createSender } from "./umami";
 
 const WEBSITE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 let sender: StatsSender | null | undefined;
 let warned = false;
+let warnedGeo = false;
 
 /** Umami missed a hit: logged once, and sent to the error reports (which keep it to one every 10 minutes). */
 function reportFailure(reason: string): void {
@@ -17,6 +19,19 @@ function reportFailure(reason: string): void {
     level: "warning",
     fingerprint: ["stats", reason],
     tags: { service: "umami", reason },
+  });
+}
+
+/** The local GeoLite2-Country database could not open: logged and reported once; events continue without country. */
+function reportGeoFailure(): void {
+  if (!warnedGeo) {
+    warnedGeo = true;
+    console.error("stats: could not open GeoLite2-Country database; tool events will omit country");
+  }
+  void serverReporter()?.captureMessage("stats: GeoLite2-Country database could not open", {
+    level: "warning",
+    fingerprint: ["stats", "geo_db"],
+    tags: { service: "umami", reason: "geo_db" },
   });
 }
 
@@ -43,6 +58,7 @@ export function statsSender(): StatsSender | null {
   sender = createSender({
     endpoint,
     site: { website, hostname: new URL(siteUrl()).hostname },
+    lookupCountry: createLazyCountryLookup({ onFailure: reportGeoFailure }),
     onFailure: reportFailure,
   });
   return sender;

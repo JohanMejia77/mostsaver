@@ -18,8 +18,9 @@ const MAX_USER_AGENT = 512;
  * Usage statistics from the site's pages: a page view or the use of a tool,
  * checked field by field (src/lib/stats/hit.ts) and passed to Umami on the
  * internal network, with the visitor's address and browser, which Umami uses
- * on arrival and does not keep. Nothing is counted without UMAMI_URL and
- * UMAMI_WEBSITE_ID.
+ * on arrival and does not keep. For tool events, the sender also attaches the
+ * visitor's country code from the local GeoLite2-Country database. Nothing is
+ * counted without UMAMI_URL and UMAMI_WEBSITE_ID.
  */
 export async function POST(request: Request) {
   // Only the site's own pages: another site cannot count for them.

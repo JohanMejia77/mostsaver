@@ -9,6 +9,11 @@ const uploadsSourceMaps = Boolean(process.env.SENTRY_AUTH_TOKEN);
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Bundle the gzipped GeoLite2-Country database into the standalone output
+  // for /api/stats: read lazily at run time to tag tool events with country.
+  outputFileTracingIncludes: {
+    "/api/stats": ["node_modules/geolite2-country/GeoLite2-Country.mmdb.gz"],
+  },
   productionBrowserSourceMaps: uploadsSourceMaps,
   // The site has no next/image. Without this, anyone could make the server load
   // sharp and libvips (memory it never gives back) through /_next/image, for

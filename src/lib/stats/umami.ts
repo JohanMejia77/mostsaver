@@ -1,11 +1,15 @@
+import type { CountryLookup } from "./country";
 import type { Hit } from "./hit";
 
 /**
- * Who sent a hit, as the site's server sees it. Umami uses both on arrival and
- * keeps neither: the address gives the approximate place (country, region,
- * city) and, with the browser, a visitor code that changes every month.
+ * Who sent a hit, as the site's server sees it. Umami uses the address and
+ * browser on arrival and keeps neither: the address gives the approximate
+ * place (country, region, city) and, with the browser, a visitor code that
+ * changes every month. When resolved locally, `country` (ISO 3166-1 alpha-2)
+ * is also attached as a property on tool events so Umami's Events view breaks
+ * down tool usage by country.
  */
-export type Visitor = { ip?: string; userAgent: string };
+export type Visitor = { ip?: string; userAgent: string; country?: string };
 
 /** The Umami website the hits count for, and the site's host name. */
 export type UmamiSite = { website: string; hostname: string };
@@ -27,7 +31,12 @@ export function umamiBody(hit: Hit, visitor: Visitor, site: UmamiSite) {
       ...(hit.referrer ? { referrer: `https://${hit.referrer}/` } : {}),
       ...(hit.language ? { language: hit.language } : {}),
       ...(hit.screen ? { screen: hit.screen } : {}),
-      ...(hit.event ? { name: hit.event.name, data: hit.event.data } : {}),
+      ...(hit.event
+        ? {
+            name: hit.event.name,
+            data: visitor.country ? { ...hit.event.data, country: visitor.country } : hit.event.data,
+          }
+        : {}),
       ...(visitor.ip ? { ip: visitor.ip } : {}),
       userAgent: visitor.userAgent,
     },
@@ -44,16 +53,20 @@ export function createSender(options: {
   site: UmamiSite;
   fetch?: typeof fetch;
   timeoutMs?: number;
+  lookupCountry?: CountryLookup;
   onFailure?: (reason: string) => void;
 }): StatsSender {
   const doFetch = options.fetch ?? fetch;
   return {
     async send(hit, visitor) {
+      const country =
+        visitor.country ?? (hit.event && visitor.ip ? options.lookupCountry?.(visitor.ip) : undefined);
+      const resolved = country ? { ...visitor, country } : visitor;
       try {
         const response = await doFetch(options.endpoint, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "User-Agent": visitor.userAgent },
-          body: JSON.stringify(umamiBody(hit, visitor, options.site)),
+          headers: { "Content-Type": "application/json", "User-Agent": resolved.userAgent },
+          body: JSON.stringify(umamiBody(hit, resolved, options.site)),
           signal: AbortSignal.timeout(options.timeoutMs ?? 5_000),
         });
         await response.body?.cancel();

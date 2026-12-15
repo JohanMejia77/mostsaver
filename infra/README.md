@@ -492,17 +492,25 @@ Qué se cuenta:
   de pantalla. Umami añade el navegador, el sistema, el tipo de dispositivo y
   el país, la región y la ciudad, que saca de la IP con su propia base de
   datos (GeoLite2) sin salir del servidor.
-- **`resolve`**: un enlace pegado que se resolvió, con la herramienta y el
-  resultado (`ok` o el código de error, como `private_or_gone`).
-- **`download`**: una descarga, con la herramienta y el tipo de archivo
-  (`video`, `photo`, `gif`, `audio`, `slideshow` o `selection`).
-- **`button`**: la vuelta del botón MostSaver, con la herramienta y el
-  resultado (`ok` o el error, como `signed_out`).
+- **`resolve`**: un enlace pegado que se resolvió, con la herramienta, el
+  resultado (`ok` o el código de error, como `private_or_gone`) y el país del
+  visitante (`country`, código ISO de dos letras).
+- **`download`**: una descarga, con la herramienta, el tipo de archivo
+  (`video`, `photo`, `gif`, `audio`, `slideshow` o `selection`) y el país
+  (`country`).
+- **`button`**: la vuelta del botón MostSaver, con la herramienta, el
+  resultado (`ok` o el error, como `signed_out`) y el país (`country`).
+
+El país de los eventos de herramientas lo saca `web` de la IP en local con su
+propia base GeoLite2-Country (~3,3 MB en memoria, cargada al primer evento y
+sin salir del servidor); si la IP es local o no tiene país conocido, la
+propiedad se omite.
 
 Qué nunca se cuenta, como dice la política de privacidad: los enlaces, lo que
-lee el botón y las cookies (no hay ninguna). La IP la usa Umami al llegar, para
-el país y para distinguir visitantes, y no la guarda: guarda un código hecho
-con la IP, el navegador y `UMAMI_APP_SECRET`, que cambia cada mes. Los
+lee el botón y las cookies (no hay ninguna). La IP la usan `web` y Umami al
+llegar, para el país y para distinguir visitantes, y ninguno la guarda: Umami
+conserva solo un código hecho con la IP, el navegador y `UMAMI_APP_SECRET`, que
+cambia cada mes. Los
 navegadores manejados por un programa (`navigator.webdriver`) no envían nada,
 y Umami descarta los bots que reconoce por su navegador. Cada página envía
 como mucho 50 avisos, y cada IP, 60 por minuto. La política de privacidad
