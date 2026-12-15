@@ -214,3 +214,10 @@ test("el degradado de los botones se anima suavemente y respeta prefers-reduced-
   expect(reduced.beforeContent).toBe("none");
   expect(reduced.beforeAnim).toBe("none");
 });
+
+test("el pie de página muestra el crédito de desarrollo localizado", async ({ page }) => {
+  await page.goto("/es");
+  await expect(page.locator("footer")).toContainText("Desarrollado por Johan Mejia desde Colombia 🇨🇴");
+  await page.goto("/en");
+  await expect(page.locator("footer")).toContainText("Developed by Johan Mejia in Colombia 🇨🇴");
+});

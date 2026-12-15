@@ -745,6 +745,8 @@
     "terms": "Koşullar",
     "privacy": "Gizlilik",
     "copyright": "© {year} MostSaver",
+    "credit": "{location}'dan {author} tarafından geliştirildi",
+    "location": "Kolombiya",
     "trademarks": "Ürün adları ve logoları sahiplerinin ticari markalarıdır.",
     "disclaimer": "MostSaver; TikTok, Instagram, Facebook veya X ile bağlantılı değildir. İçeriğini indirdiğin kişilerin haklarına ve gizliliğine saygı göster."
   }

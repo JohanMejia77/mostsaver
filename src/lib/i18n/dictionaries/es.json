@@ -745,6 +745,8 @@
     "terms": "Términos",
     "privacy": "Privacidad",
     "copyright": "© {year} MostSaver",
+    "credit": "Desarrollado por {author} desde {location}",
+    "location": "Colombia",
     "trademarks": "Los nombres y logotipos de productos son marcas de sus dueños.",
     "disclaimer": "MostSaver no está afiliado con TikTok, Instagram, Facebook ni X. Respeta los derechos y la privacidad de quienes publican lo que descargas."
   }

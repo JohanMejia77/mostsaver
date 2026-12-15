@@ -8,6 +8,35 @@ import { LanguageMenu } from "./language-menu";
 import { NetworkIcon } from "./network-icon";
 
 const YEAR = process.env.BUILD_YEAR ?? "2026";
+const AUTHOR = "Johan Mejia";
+
+/**
+ * Renders the localised developer credit while isolating the proper nouns for
+ * RTL scripts and giving them subtle typographic emphasis.
+ */
+function DeveloperCredit({ template, location }: { template: string; location: string }) {
+  return (
+    <>
+      {template.split(/(\{(?:author|location)\})/g).map((part, index) => {
+        if (part === "{author}") {
+          return (
+            <bdi key={index} className="font-medium text-ink-soft">
+              {AUTHOR}
+            </bdi>
+          );
+        }
+        if (part === "{location}") {
+          return (
+            <bdi key={index} className="font-medium text-ink-soft">
+              {location}
+            </bdi>
+          );
+        }
+        return part;
+      })}
+    </>
+  );
+}
 
 /**
  * The page's last section (`footer.closing`): row 1 the close, a statement
@@ -86,8 +115,17 @@ export function SiteFooter({
               />
             </div>
           </div>
-          <div className="grid gap-2 border-t border-[var(--line)] pt-6 text-[13px] leading-5 text-muted-ink lg:grid-cols-12 lg:gap-6">
-            <p className="lg:col-span-5">{formatMessage(dict.footer.copyright, { year: YEAR })}</p>
+          <div className="grid gap-3 border-t border-[var(--line)] pt-6 text-[0.8125rem] leading-[1.55] text-muted-ink lg:grid-cols-12 lg:gap-6">
+            <div className="grid content-start gap-1 lg:col-span-5">
+              <p className="font-medium text-ink-soft">
+                {formatMessage(dict.footer.copyright, { year: YEAR })}
+              </p>
+              <p>
+                <DeveloperCredit template={dict.footer.credit} location={dict.footer.location} />
+                {"\u00A0"}
+                <span aria-hidden="true">🇨🇴</span>
+              </p>
+            </div>
             <p className="lg:col-span-6 lg:col-start-7">
               {dict.footer.disclaimer} {dict.footer.trademarks}
             </p>

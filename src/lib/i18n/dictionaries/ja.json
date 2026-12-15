@@ -745,6 +745,8 @@
     "terms": "利用規約",
     "privacy": "プライバシー",
     "copyright": "© {year} MostSaver",
+    "credit": "{location}にて{author}が開発",
+    "location": "コロンビア",
     "trademarks": "製品名とロゴは各所有者の商標です。",
     "disclaimer": "MostSaverはTikTok、Instagram、Facebook、Xと提携していません。ダウンロードするコンテンツの作者の権利とプライバシーを尊重してください。"
   }

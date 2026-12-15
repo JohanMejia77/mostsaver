@@ -745,6 +745,8 @@
     "terms": "Vilkår",
     "privacy": "Personvern",
     "copyright": "© {year} MostSaver",
+    "credit": "Utviklet av {author} i {location}",
+    "location": "Colombia",
     "trademarks": "Produktnavn og logoer er varemerker som tilhører eierne.",
     "disclaimer": "MostSaver er ikke tilknyttet TikTok, Instagram, Facebook eller X. Respekter rettighetene og personvernet til dem du laster ned innhold fra."
   }

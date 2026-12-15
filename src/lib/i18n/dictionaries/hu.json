@@ -745,6 +745,8 @@
     "terms": "Feltételek",
     "privacy": "Adatvédelem",
     "copyright": "© {year} MostSaver",
+    "credit": "{author} fejlesztése, {location}",
+    "location": "Kolumbia",
     "trademarks": "A termékek nevei és logói a tulajdonosaik védjegyei.",
     "disclaimer": "A MostSaver nem áll kapcsolatban a TikTokkal, az Instagrammal, a Facebookkal vagy az X-szel. Tiszteld azok jogait és magánszféráját, akiknek a tartalmát letöltöd."
   }

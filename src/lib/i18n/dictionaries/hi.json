@@ -745,6 +745,8 @@
     "terms": "शर्तें",
     "privacy": "प्राइवेसी",
     "copyright": "© {year} MostSaver",
+    "credit": "{location} से {author} द्वारा विकसित",
+    "location": "कोलंबिया",
     "trademarks": "प्रोडक्ट के नाम और लोगो उनके मालिकों के ट्रेडमार्क हैं।",
     "disclaimer": "MostSaver का TikTok, Instagram, Facebook या X से कोई संबंध नहीं है। जिनका कंटेंट आप डाउनलोड करते हैं, उनके अधिकारों और निजता का सम्मान करें।"
   }

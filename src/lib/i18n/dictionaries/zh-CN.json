@@ -745,6 +745,8 @@
     "terms": "条款",
     "privacy": "隐私",
     "copyright": "© {year} MostSaver",
+    "credit": "由 {author} 于{location}开发",
+    "location": "哥伦比亚",
     "trademarks": "产品名称和标志是其各自所有者的商标。",
     "disclaimer": "MostSaver 与 TikTok、Instagram、Facebook 或 X 无关联。请尊重你所下载内容的作者的权利和隐私。"
   }

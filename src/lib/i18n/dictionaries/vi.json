@@ -745,6 +745,8 @@
     "terms": "Điều khoản",
     "privacy": "Quyền riêng tư",
     "copyright": "© {year} MostSaver",
+    "credit": "Phát triển bởi {author} tại {location}",
+    "location": "Colombia",
     "trademarks": "Tên sản phẩm và logo là nhãn hiệu của chủ sở hữu.",
     "disclaimer": "MostSaver không liên kết với TikTok, Instagram, Facebook hay X. Hãy tôn trọng quyền và quyền riêng tư của những người có nội dung bạn tải về."
   }

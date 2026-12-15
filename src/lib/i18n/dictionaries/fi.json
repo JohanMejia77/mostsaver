@@ -745,6 +745,8 @@
     "terms": "Käyttöehdot",
     "privacy": "Tietosuoja",
     "copyright": "© {year} MostSaver",
+    "credit": "Kehittänyt {author}, {location}",
+    "location": "Kolumbia",
     "trademarks": "Tuotenimet ja logot ovat omistajiensa tavaramerkkejä.",
     "disclaimer": "MostSaver ei ole sidoksissa TikTokiin, Instagramiin, Facebookiin tai X:ään. Kunnioita niiden ihmisten oikeuksia ja yksityisyyttä, joiden sisältöä lataat."
   }

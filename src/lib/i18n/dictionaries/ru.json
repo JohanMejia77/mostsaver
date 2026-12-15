@@ -745,6 +745,8 @@
     "terms": "Условия",
     "privacy": "Конфиденциальность",
     "copyright": "© {year} MostSaver",
+    "credit": "Разработал {author} в {location}",
+    "location": "Колумбии",
     "trademarks": "Названия и логотипы продуктов — товарные знаки их владельцев.",
     "disclaimer": "MostSaver не связан с TikTok, Instagram, Facebook или X. Уважайте права и частную жизнь людей, чей контент вы скачиваете."
   }

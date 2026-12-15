@@ -745,6 +745,8 @@
     "terms": "條款",
     "privacy": "隱私權",
     "copyright": "© {year} MostSaver",
+    "credit": "由 {author} 於{location}開發",
+    "location": "哥倫比亞",
     "trademarks": "產品名稱和標誌是其各自所有者的商標。",
     "disclaimer": "MostSaver 和 TikTok、Instagram、Facebook 或 X 沒有關聯。請尊重你下載的內容的作者權利和隱私。"
   }

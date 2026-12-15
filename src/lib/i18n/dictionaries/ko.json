@@ -745,6 +745,8 @@
     "terms": "약관",
     "privacy": "개인정보",
     "copyright": "© {year} MostSaver",
+    "credit": "{location}에서 {author} 개발",
+    "location": "콜롬비아",
     "trademarks": "제품명과 로고는 각 소유자의 상표입니다.",
     "disclaimer": "MostSaver는 TikTok, Instagram, Facebook, X와 제휴하지 않습니다. 다운로드하는 콘텐츠 제작자의 권리와 사생활을 존중하세요."
   }

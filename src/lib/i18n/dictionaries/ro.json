@@ -745,6 +745,8 @@
     "terms": "Termeni",
     "privacy": "Confidențialitate",
     "copyright": "© {year} MostSaver",
+    "credit": "Dezvoltat de {author} în {location}",
+    "location": "Columbia",
     "trademarks": "Numele și siglele produselor sunt mărci ale proprietarilor lor.",
     "disclaimer": "MostSaver nu este afiliat cu TikTok, Instagram, Facebook sau X. Respectă drepturile și intimitatea celor al căror conținut îl descarci."
   }

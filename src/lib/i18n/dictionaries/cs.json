@@ -745,6 +745,8 @@
     "terms": "Podmínky",
     "privacy": "Soukromí",
     "copyright": "© {year} MostSaver",
+    "credit": "Vyvinul {author} v {location}",
+    "location": "Kolumbii",
     "trademarks": "Názvy a loga produktů jsou ochranné známky jejich vlastníků.",
     "disclaimer": "MostSaver není spojen s TikTokem, Instagramem, Facebookem ani X. Respektujte práva a soukromí lidí, jejichž obsah stahujete."
   }

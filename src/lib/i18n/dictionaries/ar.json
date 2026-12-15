@@ -745,6 +745,8 @@
     "terms": "الشروط",
     "privacy": "الخصوصية",
     "copyright": "© {year} MostSaver",
+    "credit": "من تطوير {author} في {location}",
+    "location": "كولومبيا",
     "trademarks": "أسماء المنتجات وشعاراتها علامات تجارية لأصحابها.",
     "disclaimer": "لا ينتمي MostSaver إلى TikTok أو Instagram أو Facebook أو X. احترم حقوق أصحاب المحتوى الذي تنزّله وخصوصيتهم."
   }
