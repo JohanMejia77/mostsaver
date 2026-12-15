@@ -1,8 +1,11 @@
+import { type ChildProcess, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
+import type { Writable } from "node:stream";
 import type { SupportedNetwork } from "./hosts";
-import { isImage, openCdnFile } from "./relay";
+import { type ByteBudget, muxFileArgs, waitForDrain } from "./mux";
+import { isImage, openCdnFile, raceVideoMirrors } from "./relay";
 import {
   MAX_VIDEO_SECONDS,
   type PhotoSize,
@@ -55,15 +58,33 @@ export type TranscodeSource =
     };
 
 /**
+ * A DASH video + audio pair (TikTok, Facebook or Instagram) remuxed on demand
+ * with `ffmpeg -c copy -movflags +faststart` into tmpfs so every download
+ * carries an exact `Content-Length` and smooth preparation progress without
+ * hitting the direct tunnel's 30 s first-byte timeout.
+ */
+export interface MuxSource {
+  videoUrls: readonly string[];
+  audioUrls: readonly string[];
+  cdn?: SupportedNetwork;
+  headers?: Record<string, string>;
+  cookie?: string;
+  /** Optional progressive fallback stream if DASH mirrors fail before byte 1 or exceed `maxMuxBytes`. */
+  fallback?: () => Download;
+}
+
+/**
  * Longest non-H.264 video (AV1/VP9) transcoded on demand (5 minutes): preserves
  * full original 1080p resolution across Reels and standard videos while staying
- * within `/tmp`'s 256 MiB tmpfs.
+ * within `/tmp`'s tmpfs cap.
  */
 export const MAX_TRANSCODE_SECONDS = 300;
 /** Short clips (≤ 20 s) use `veryfast` CRF 24 for minimum size; longer clips switch to `superfast` CRF 25 (1.7× faster, compact, SSIM > 0.970). */
 export const FAST_TRANSCODE_SECONDS = 20;
 /** Grace period after the last client disconnects before aborting an in-progress render. */
 export const DEFAULT_ABANDON_MS = 10_000;
+/** Largest DASH remux buffered in tmpfs (pipe-to-file holds 1× output size only). */
+export const MAX_MUX_BYTES = 160 << 20;
 const DEFAULT_MAX_VIDEO_BYTES = 64 << 20;
 
 /**
@@ -142,6 +163,8 @@ export interface RendererOptions {
   tmpDir: string;
   /** Renders at once: each one keeps a CPU busy. */
   slots: ReturnType<typeof createSlots>;
+  /** Concurrent I/O-bound DASH remuxes (`-c copy`, minimal CPU); defaults to `slots`. */
+  muxSlots?: ReturnType<typeof createSlots>;
   /** How long a render waits for its turn before giving up as busy. */
   slotWaitMs: number;
   /** The most one render may take, from its first download to ffmpeg's end. */
@@ -158,6 +181,10 @@ export interface RendererOptions {
   maxAudioBytes: number;
   /** Largest downloaded video track for on-demand transcoding (64 MiB by default). */
   maxVideoBytes?: number;
+  /** Largest DASH remux written to tmpfs (`MAX_MUX_BYTES` = 160 MiB by default). */
+  maxMuxBytes?: number;
+  /** Optional shared byte cap across concurrent active DASH remuxes in tmpfs. */
+  muxBudget?: ByteBudget;
   /** ffmpeg's encoder threads. */
   threads: number;
   /** Photos ffmpeg reads in one run (PHOTOS_PER_PASS by default); a post with more is made in several. */
@@ -274,6 +301,7 @@ async function fetchDownloadTo(
   kind: "video" | "audio",
   max: number,
   signal: AbortSignal,
+  onProgress?: (bytes: number, total?: number) => void,
 ): Promise<void> {
   const stop = () => dl.kill();
   if (signal.aborted) {
@@ -281,6 +309,13 @@ async function fetchDownloadTo(
     throw new Failure("render: timed out");
   }
   signal.addEventListener("abort", stop, { once: true });
+  let total: number | undefined;
+  dl.size?.then(
+    (bytes) => {
+      if (typeof bytes === "number" && Number.isSafeInteger(bytes) && bytes > 0) total = bytes;
+    },
+    () => {},
+  );
   const writer = Bun.file(path).writer();
   const reader = dl.stdout.getReader();
   let size = 0;
@@ -294,6 +329,7 @@ async function fetchDownloadTo(
       size += chunk.byteLength;
       if (size > max) throw new Failure(`render: ${kind} too large`);
       writer.write(chunk);
+      onProgress?.(size, total);
     }
     const code = await dl.exited;
     if (signal.aborted) throw new Failure("render: timed out");
@@ -742,6 +778,296 @@ export function createRenderer(options: RendererOptions) {
     }
   }
 
+  async function mux(job: Job, source: MuxSource): Promise<RenderOutcome> {
+    const controller = job.controller;
+    const muxSlots = options.muxSlots ?? options.slots;
+    const release = await muxSlots.acquire(options.slotWaitMs, controller.signal);
+    if (!release) return { ok: false, reason: job.abandoned ? "render: abandoned" : "render: busy" };
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, options.maxMs);
+    let releaseBudget: (() => void) | null = null;
+    const freeBudget = () => {
+      if (!releaseBudget) return;
+      const done = releaseBudget;
+      releaseBudget = null;
+      done();
+    };
+    try {
+      if (job.abandoned) throw new Failure("render: abandoned");
+      const maxMuxBytes = options.maxMuxBytes ?? MAX_MUX_BYTES;
+      const cdn = source.cdn ?? "tiktok";
+      const connectMs = cdn === "tiktok" ? Math.min(10_000, options.maxMs) : undefined;
+
+      const ensureDir = async () => {
+        if (!job.dir) job.dir = await mkdtemp(join(options.tmpDir, "mux-"));
+        return job.dir;
+      };
+
+      const runFallback = async (): Promise<RenderOutcome> => {
+        if (!source.fallback) throw new Failure("render: video failed");
+        freeBudget();
+        if (options.muxBudget) {
+          const reserve = Math.min(32 << 20, maxMuxBytes);
+          releaseBudget = options.muxBudget.acquire
+            ? await options.muxBudget.acquire(reserve, options.slotWaitMs, controller.signal)
+            : options.muxBudget.tryReserve(reserve);
+          if (!releaseBudget) {
+            throw new Failure(job.abandoned ? "render: abandoned" : timedOut ? "render: timed out" : "render: busy");
+          }
+        }
+        const dir = await ensureDir();
+        const output = join(dir, "video.mp4");
+        await rm(output, { force: true });
+        await fetchDownloadTo(source.fallback(), output, "video", maxMuxBytes, controller.signal, (bytes, total) => {
+          if (total && total > 0) {
+            job.progress = Math.max(job.progress, Math.min(0.98, 0.02 + 0.96 * (bytes / total)));
+          } else {
+            job.progress = Math.max(job.progress, Math.min(0.9, 0.05 + 0.85 * (1 - Math.exp(-bytes / (10 << 20)))));
+          }
+        });
+        if (timedOut) throw new Failure("render: timed out");
+        if (job.abandoned) throw new Failure("render: abandoned");
+        const { size } = await stat(output);
+        if (!(size > 0)) throw new Failure("render: video empty");
+        job.progress = 1;
+        return { ok: true, path: output, size };
+      };
+
+      const dashAbort = new AbortController();
+      const forwardAbort = () => dashAbort.abort();
+      if (controller.signal.aborted) {
+        dashAbort.abort();
+      } else {
+        controller.signal.addEventListener("abort", forwardAbort, { once: true });
+      }
+      let firstFailReason: string | undefined;
+      const openTrack = (urls: readonly string[]) =>
+        raceVideoMirrors({
+          urls,
+          cdn,
+          headers: source.headers,
+          cookie: source.cookie,
+          maxBytes: maxMuxBytes,
+          connectMs,
+          signal: dashAbort.signal,
+          fetch: doFetch,
+        }).then((outcome) => {
+          if (!outcome.ok && firstFailReason === undefined) {
+            firstFailReason = outcome.reason;
+            dashAbort.abort();
+          }
+          return outcome;
+        });
+
+      const [videoOutcome, audioOutcome] = await Promise.all([
+        openTrack(source.videoUrls),
+        openTrack(source.audioUrls),
+      ]);
+      controller.signal.removeEventListener("abort", forwardAbort);
+
+      if (timedOut) {
+        if (videoOutcome.ok) videoOutcome.mirror.reader.cancel().catch(() => {});
+        if (audioOutcome.ok) audioOutcome.mirror.reader.cancel().catch(() => {});
+        throw new Failure("render: timed out");
+      }
+      if (job.abandoned) {
+        if (videoOutcome.ok) videoOutcome.mirror.reader.cancel().catch(() => {});
+        if (audioOutcome.ok) audioOutcome.mirror.reader.cancel().catch(() => {});
+        throw new Failure("render: abandoned");
+      }
+      if (!videoOutcome.ok || !audioOutcome.ok) {
+        if (videoOutcome.ok) videoOutcome.mirror.reader.cancel().catch(() => {});
+        if (audioOutcome.ok) audioOutcome.mirror.reader.cancel().catch(() => {});
+        if (source.fallback) return await runFallback();
+        const raw =
+          firstFailReason ?? (!videoOutcome.ok ? videoOutcome.reason : (audioOutcome as { ok: false; reason: string }).reason);
+        const mapped = raw === "relay: not video" ? "render: not video" : `render: video ${raw.replace(/^relay:\s*/, "")}`;
+        throw new Failure(mapped);
+      }
+
+      const video = videoOutcome.mirror;
+      const audio = audioOutcome.mirror;
+      const cancelTracks = () => {
+        dashAbort.abort();
+        video.reader.cancel().catch(() => {});
+        audio.reader.cancel().catch(() => {});
+      };
+
+      const estimated =
+        video.declared !== undefined && audio.declared !== undefined ? video.declared + audio.declared : undefined;
+      if (
+        (video.declared !== undefined && video.declared > maxMuxBytes) ||
+        (audio.declared !== undefined && audio.declared > maxMuxBytes) ||
+        (estimated !== undefined && estimated > maxMuxBytes)
+      ) {
+        cancelTracks();
+        if (source.fallback) return await runFallback();
+        throw new Failure("render: video too large");
+      }
+
+      if (options.muxBudget) {
+        const reserveBytes =
+          estimated !== undefined
+            ? Math.min(maxMuxBytes, Math.ceil(estimated * 1.05) + 256 * 1024)
+            : Math.min(32 << 20, maxMuxBytes);
+        releaseBudget = options.muxBudget.acquire
+          ? await options.muxBudget.acquire(reserveBytes, options.slotWaitMs, controller.signal)
+          : options.muxBudget.tryReserve(reserveBytes);
+        if (!releaseBudget) {
+          cancelTracks();
+          throw new Failure(job.abandoned ? "render: abandoned" : timedOut ? "render: timed out" : "render: busy");
+        }
+      }
+
+      const dir = await ensureDir();
+      const output = join(dir, "video.mp4");
+      let proc: ChildProcess;
+      try {
+        const command = options.nice ?? options.ffmpeg;
+        const args = options.nice ? ["-n", "10", options.ffmpeg, ...muxFileArgs(output)] : muxFileArgs(output);
+        proc = spawn(command, args, { stdio: ["pipe", "ignore", "ignore", "pipe"] });
+      } catch {
+        cancelTracks();
+        throw new Failure("render: ffmpeg failed");
+      }
+
+      const stdin = proc.stdin;
+      const audioPipe = proc.stdio[3] as Writable | null;
+      if (!stdin || !audioPipe) {
+        cancelTracks();
+        try {
+          proc.kill("SIGKILL");
+        } catch {
+          // already gone
+        }
+        throw new Failure("render: ffmpeg failed");
+      }
+      stdin.on("error", () => {});
+      audioPipe.on("error", () => {});
+
+      let pumpReason: string | undefined;
+      const stopMux = (why?: string) => {
+        if (why && !pumpReason) pumpReason = why;
+        cancelTracks();
+        try {
+          stdin.destroy();
+          audioPipe.destroy();
+          proc.kill("SIGKILL");
+        } catch {
+          // already gone
+        }
+      };
+      const onAbort = () => stopMux();
+      if (controller.signal.aborted) {
+        onAbort();
+      } else {
+        controller.signal.addEventListener("abort", onAbort, { once: true });
+      }
+
+      let procExited = false;
+      const procClosed = new Promise<number | null>((resolve) => {
+        proc.once("close", (code) => {
+          procExited = true;
+          cancelTracks();
+          resolve(code);
+        });
+        proc.once("error", () => {
+          procExited = true;
+          cancelTracks();
+          resolve(null);
+        });
+      });
+
+      job.progress = Math.max(job.progress, 0.02);
+      let totalBytes = 0;
+      const updateProgress = () => {
+        if (estimated && estimated > 0) {
+          job.progress = Math.max(job.progress, Math.min(0.95, 0.02 + 0.93 * (totalBytes / estimated)));
+        } else {
+          job.progress = Math.max(job.progress, Math.min(0.9, 0.05 + 0.85 * (1 - Math.exp(-totalBytes / (10 << 20)))));
+        }
+      };
+
+      const pump = async (
+        track: { head: Uint8Array; reader: ReadableStreamDefaultReader<Uint8Array>; declared: number | undefined },
+        sink: Writable,
+      ): Promise<boolean> => {
+        let trackBytes = track.head.byteLength;
+        totalBytes += trackBytes;
+        if (totalBytes > maxMuxBytes) {
+          stopMux("render: video too large");
+          return false;
+        }
+        updateProgress();
+        if (sink.destroyed || sink.writableEnded) return false;
+        if (!sink.write(track.head) && !(await waitForDrain(sink))) return false;
+        try {
+          for (;;) {
+            const next = await track.reader.read();
+            if (next.done) {
+              if (track.declared !== undefined && trackBytes !== track.declared) {
+                stopMux("render: video truncated");
+                return false;
+              }
+              if (!sink.destroyed && !sink.writableEnded) sink.end();
+              return true;
+            }
+            trackBytes += next.value.byteLength;
+            totalBytes += next.value.byteLength;
+            if (totalBytes > maxMuxBytes || (track.declared !== undefined && trackBytes > track.declared)) {
+              stopMux("render: video too large");
+              return false;
+            }
+            updateProgress();
+            if (sink.destroyed || sink.writableEnded) return false;
+            if (!sink.write(next.value) && !(await waitForDrain(sink))) return false;
+          }
+        } catch {
+          if (!procExited) stopMux("render: video failed");
+          return false;
+        }
+      };
+
+      const [exitCode, [videoOk, audioOk]] = await Promise.all([
+        procClosed,
+        Promise.all([pump(video, stdin), pump(audio, audioPipe)]),
+      ]);
+      controller.signal.removeEventListener("abort", onAbort);
+
+      if (timedOut) throw new Failure("render: timed out");
+      if (job.abandoned) throw new Failure("render: abandoned");
+      if (pumpReason) {
+        if (pumpReason === "render: video too large" && source.fallback) return await runFallback();
+        throw new Failure(pumpReason);
+      }
+      if (exitCode !== 0 || !videoOk || !audioOk) {
+        if (source.fallback) return await runFallback();
+        throw new Failure("render: ffmpeg failed");
+      }
+
+      const { size } = await stat(output);
+      if (!(size > 0)) throw new Failure("render: ffmpeg failed");
+      job.progress = 1;
+      return { ok: true, path: output, size };
+    } catch (error) {
+      const reason = timedOut
+        ? "render: timed out"
+        : job.abandoned
+          ? "render: abandoned"
+          : error instanceof Failure
+            ? error.message
+            : "render: failed";
+      return { ok: false, reason };
+    } finally {
+      clearTimeout(timer);
+      freeBudget();
+      release();
+    }
+  }
+
   function launch(key: string, work: (job: Job) => Promise<RenderOutcome>): RenderJob {
     const existing = jobs.get(key);
     if (existing && !existing.abandoned) return existing;
@@ -790,6 +1116,10 @@ export function createRenderer(options: RendererOptions) {
     /** The Facebook H.264 transcode for `key`, started on the first call; later calls share it until it is discarded. */
     startTranscode(key: string, source: TranscodeSource): RenderJob {
       return launch(key, (job) => transcode(job, source));
+    },
+    /** The DASH `+faststart` remux for `key`, started on the first call; later calls share it until it is discarded. */
+    startMux(key: string, source: MuxSource): RenderJob {
+      return launch(key, (job) => mux(job, source));
     },
     /**
      * Tracks an active client request for `key`. When all watchers leave an

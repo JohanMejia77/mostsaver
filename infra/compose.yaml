@@ -135,11 +135,11 @@ services:
     # process cap below never fills with zombies.
     init: true
     read_only: true
-    # In memory, never on disk: a photo post's photos, sound and video while
-    # its video is made and downloaded (deleted then, or after 10 minutes).
-    # It counts toward mem_limit.
+    # In memory, never on disk: a photo post's photos/sound/video, transcodes,
+    # and DASH +faststart remuxes while being made and downloaded (deleted
+    # immediately once delivered, or after keepMs). Counts toward mem_limit.
     tmpfs:
-      - /tmp:size=256m
+      - /tmp:size=384m
     # Least privilege: no Linux capabilities, no privilege gain through setuid
     # binaries, and caps on processes and memory for at most 14 processes at
     # once (4 yt-dlp resolves, 8 downloads: yt-dlp for videos, ffmpeg for

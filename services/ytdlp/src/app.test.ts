@@ -10,7 +10,7 @@ import {
   createApp,
 } from "./app";
 import type { YtdlpFormat } from "./formats";
-import { MAX_TRANSCODE_SECONDS, type RenderJob, type RenderOutcome, type SlideshowSource, type TranscodeSource, type createRenderer } from "./render";
+import { MAX_TRANSCODE_SECONDS, type MuxSource, type RenderJob, type RenderOutcome, type SlideshowSource, type TranscodeSource, type createRenderer } from "./render";
 import { serveApp } from "./server";
 import { createSlots } from "./slots";
 import { type TunnelEntry, createTunnelStore } from "./tunnels";
@@ -68,6 +68,8 @@ function setup(
     downloads?: ReturnType<typeof createSlots>;
     relays?: ReturnType<typeof createSlots>;
     renders?: ReturnType<typeof createRenderer>;
+    allowRenders?: boolean;
+    maxMuxBytes?: number;
     renderWaitMs?: number;
     now?: () => number;
     slots?: ReturnType<typeof createSlots>;
@@ -103,6 +105,8 @@ function setup(
       return options.download ? options.download(entry) : bytes("VIDEOBYTES");
     },
     renders: options.renders,
+    allowRenders: options.allowRenders,
+    maxMuxBytes: options.maxMuxBytes,
     renderWaitMs: options.renderWaitMs,
     resolveTimeoutMs: options.resolveTimeoutMs,
     slotWaitMs: options.slotWaitMs,
@@ -848,6 +852,7 @@ afterAll(() => rmSync(videoDir, { recursive: true, force: true }));
 function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
   const started: { key: string; source: SlideshowSource }[] = [];
   const transcoded: { key: string; source: TranscodeSource }[] = [];
+  const muxed: { key: string; source: MuxSource }[] = [];
   const delivered: string[] = [];
   const watched: string[] = [];
   const unwatched: string[] = [];
@@ -872,6 +877,10 @@ function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
       transcoded.push({ key, source });
       return getOrCreate(key);
     },
+    startMux(key: string, source: MuxSource) {
+      muxed.push({ key, source });
+      return getOrCreate(key);
+    },
     watch(key: string) {
       watched.push(key);
       let left = false;
@@ -889,7 +898,7 @@ function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
   const settleAll = (outcome: RenderOutcome) => {
     for (const job of jobs.values()) job.settle(outcome);
   };
-  return { renders, started, transcoded, delivered, watched, unwatched, settleAll };
+  return { renders, started, transcoded, muxed, delivered, watched, unwatched, settleAll };
 }
 
 function videoFile(content: string): { path: string; size: number } {
@@ -1071,38 +1080,73 @@ describe("POST / con videos de Facebook", () => {
   const FB_CDN = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/";
   const FB_THUMB = "https://scontent.feyp1-1.fna.fbcdn.net/v/t15.5256-10/thumb.jpg";
 
-  test("video DASH H.264 1080p → túnel fb_mux con miniatura de Facebook y nombre facebook-<id>.mp4", async () => {
+  test("video DASH H.264 1080p → prepare: true con startMux y Content-Length exacto (y respaldo directo si supera maxMuxBytes)", async () => {
     const efg720 = encodeURIComponent(
       Buffer.from(JSON.stringify({ vencode_tag: "xpv_progressive.FACEBOOK..C3.720.dash_h264-basic-gen2_720p" })).toString("base64"),
     );
+    const fbFormats: YtdlpFormat[] = [
+      { format_id: "aud", url: `${FB_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 54 },
+      { format_id: "hd", url: `${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829`, ext: "mp4" },
+      { format_id: "v1080", url: `${FB_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "avc1.640028", acodec: "none", tbr: 882 },
+    ];
+    const { renders, muxed, delivered, settleAll } = fakeRenders(0.5);
     const { app, resolved, fetched } = setup({
+      renders,
       resolve: async () => ({
         ok: true,
-        info: {
-          id: "1460786532926224",
-          thumbnails: [{ id: "thumbnail", url: FB_THUMB }],
-          formats: [
-            { format_id: "aud", url: `${FB_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 54 },
-            { format_id: "hd", url: `${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829`, ext: "mp4" },
-            { format_id: "v1080", url: `${FB_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "avc1.640028", acodec: "none", tbr: 882 },
-          ],
-        },
+        info: { id: "1460786532926224", duration: 60, thumbnails: [{ id: "thumbnail", url: FB_THUMB }], formats: fbFormats },
       }),
     });
     const response = await app.fetch(post({ url: FB_LINK }));
     expect(response.status).toBe(200);
-    const data = (await response.json()) as { status: string; url: string; filename: string; thumb?: string };
+    const data = (await response.json()) as { status: string; url: string; filename: string; prepare?: boolean; thumb?: string };
     expect(data.status).toBe("tunnel");
     expect(data.filename).toBe("facebook-1460786532926224.mp4");
+    expect(data.prepare).toBe(true);
     expect(data.thumb).toMatch(/^https:\/\/media\.example\.com\/ytdlp\/tunnel\?id=[\w-]{22,}$/);
     expect(resolved).toEqual([FB_LINK]);
 
-    await (await app.fetch(new Request(data.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    const localUrl = data.url.replace("https://media.example.com/", "http://ytdlp:9100/");
+    const file = videoFile("FBMUXEDMP4");
+    const prepRes = await app.fetch(new Request(`${localUrl}&prepare=1`));
+    setTimeout(() => settleAll({ ok: true, ...file }), 20);
+    expect((await lines(prepRes)).at(-1)).toEqual({ ready: true, size: file.size });
+    expect(muxed[0].source).toMatchObject({
+      videoUrls: [`${FB_CDN}1080.mp4`],
+      audioUrls: [`${FB_CDN}a.m4a`],
+      cdn: "facebook",
+    });
+    expect(muxed[0].source.fallback).toBeDefined();
+    await new Response(muxed[0].source.fallback!().stdout).text();
     await (await app.fetch(new Request(data.thumb!.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
     expect(fetched).toEqual([
-      { kind: "fb_mux", videoUrl: `${FB_CDN}1080.mp4`, audioUrl: `${FB_CDN}a.m4a`, filename: "facebook-1460786532926224.mp4", ext: "mp4" },
+      { kind: "fb_video", url: `${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829`, filename: "facebook-1460786532926224.mp4", ext: "mp4" },
       { kind: "photo", cdn: "facebook", url: FB_THUMB, filename: "facebook-1460786532926224-thumb.jpg", ext: "jpg" },
     ]);
+
+    const dlRes = await app.fetch(new Request(localUrl));
+    expect(dlRes.status).toBe(200);
+    expect(dlRes.headers.get("content-length")).toBe(String(file.size));
+    expect(await dlRes.text()).toBe("FBMUXEDMP4");
+    expect(delivered).toEqual([new URL(localUrl).searchParams.get("id") ?? ""]);
+
+    // Oversized Facebook DASH (> maxMuxBytes) redirects straight to Meta progressive CDN (always has Content-Length).
+    const huge = setup({
+      renders: fakeRenders().renders,
+      maxMuxBytes: 1 << 20,
+      resolve: async () => ({
+        ok: true,
+        info: { id: "1460786532926224", duration: 120, formats: fbFormats },
+      }),
+    });
+    const hugeData = (await (await huge.app.fetch(post({ url: FB_LINK }))).json()) as {
+      status: string;
+      url: string;
+      prepare?: boolean;
+    };
+    expect(hugeData.status).toBe("redirect");
+    expect(hugeData.prepare).toBeUndefined();
+    expect(hugeData.url).toBe(`${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829&dl=1`);
   });
 
   test("video solo progresivo → redirect directo al CDN de Meta con dl=1; DASH silencioso → túnel fb_video", async () => {
@@ -1277,7 +1321,7 @@ describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
     ]);
   });
 
-  test("TikTok DASH 1080p HEVC (acodec: none) + bitrateAudioInfo → túnel tiktok_mux con espejos y respaldo progresivo; sin audio DASH usa progresivo con audio", async () => {
+  test("TikTok DASH 1080p HEVC (acodec: none) + bitrateAudioInfo → prepare: true con startMux, espejos, Content-Length exacto y respaldo progresivo", async () => {
     const V16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/1080/media-video-hvc1/";
     const V19 = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/1080/media-video-hvc1/";
     const P16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/540/";
@@ -1313,19 +1357,16 @@ describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
         mostsaver_audio_file_id: "aud-64",
       },
     ];
+    const dashAudios = [
+      { urls: ["https://v16-webapp-prime.tiktok.com/a32/media-audio-und-mp4a/"], acodec: "aac", bitrate: 33091, quality: 4, fileId: "aud-32" },
+      { urls: [A16, A19], acodec: "aac", bitrate: 64906, quality: 6, fileId: "aud-64" },
+    ];
+    const { renders, muxed, delivered, settleAll } = fakeRenders(0.5);
     const withDash = setup({
-      renders: fakeRenders().renders,
+      renders,
       resolve: async () => ({
         ok: true,
-        info: {
-          id: "7691747452965211400",
-          duration: 184,
-          formats: dashFormats,
-          dashAudios: [
-            { urls: ["https://v16-webapp-prime.tiktok.com/a32/media-audio-und-mp4a/"], acodec: "aac", bitrate: 33091, quality: 4, fileId: "aud-32" },
-            { urls: [A16, A19], acodec: "aac", bitrate: 64906, quality: 6, fileId: "aud-64" },
-          ],
-        },
+        info: { id: "7691747452965211400", duration: 184, formats: dashFormats, dashAudios },
       }),
     });
     const res = (await (await withDash.app.fetch(post({ url: VIDEO }))).json()) as {
@@ -1336,22 +1377,61 @@ describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
     };
     expect(res.status).toBe("tunnel");
     expect(res.filename).toBe("tiktok-7691747452965211400.mp4");
-    expect(res.prepare).toBeUndefined();
-    await (await withDash.app.fetch(new Request(res.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
-    expect(withDash.fetched).toEqual([
-      {
-        kind: "tiktok_mux",
-        source: VIDEO,
-        videoUrls: [V16, V19],
-        audioUrls: [A16, A19],
-        headers: { Referer: VIDEO, "User-Agent": "UA" },
-        cookie: "ttwid=abc; tt_chain_token=tok==",
-        fallbackFormatId: "h264_540p_492616-0",
-        fallbackUrls: [P16, P19],
-        filename: "tiktok-7691747452965211400.mp4",
-        ext: "mp4",
-      },
+    expect(res.prepare).toBe(true);
+
+    const localUrl = res.url.replace("https://media.example.com/", "http://ytdlp:9100/");
+    const file = videoFile("TIKTOKDASHMUXED");
+    const prep = await withDash.app.fetch(new Request(`${localUrl}&prepare=1`));
+    setTimeout(() => settleAll({ ok: true, ...file }), 20);
+    expect((await lines(prep)).at(-1)).toEqual({ ready: true, size: file.size });
+    expect(muxed[0].source).toMatchObject({
+      videoUrls: [V16, V19],
+      audioUrls: [A16, A19],
+      cdn: "tiktok",
+      headers: { Referer: VIDEO, "User-Agent": "UA" },
+      cookie: "ttwid=abc; tt_chain_token=tok==",
+    });
+    expect(muxed[0].source.fallback).toBeDefined();
+    await new Response(muxed[0].source.fallback!().stdout).text();
+    expect(withDash.fetched).toMatchObject([
+      { kind: "video", source: VIDEO, formatId: "h264_540p_492616-0", urls: [P16, P19] },
     ]);
+
+    const dlRes = await withDash.app.fetch(new Request(localUrl));
+    expect(dlRes.status).toBe(200);
+    expect(dlRes.headers.get("content-length")).toBe(String(file.size));
+    expect(await dlRes.text()).toBe("TIKTOKDASHMUXED");
+    expect(delivered).toEqual([new URL(localUrl).searchParams.get("id") ?? ""]);
+
+    // Even with allowRenders: false (SLIDESHOW_RENDERS=0), DASH mux still prepares with Content-Length,
+    // while CPU-bound slideshows and transcodes stay off.
+    const noCpu = setup({
+      renders: fakeRenders(1, { ok: true, ...videoFile("MUXONLY") }).renders,
+      allowRenders: false,
+      resolve: async () => ({
+        ok: true,
+        info: { id: "7691747452965211400", duration: 184, formats: dashFormats, dashAudios },
+      }),
+    });
+    const noCpuRes = (await (await noCpu.app.fetch(post({ url: VIDEO }))).json()) as { url: string; prepare?: boolean };
+    expect(noCpuRes.prepare).toBe(true);
+    const noCpuDl = await noCpu.app.fetch(new Request(noCpuRes.url.replace("https://media.example.com/", "http://ytdlp:9100/")));
+    expect(noCpuDl.status).toBe(200);
+    expect(noCpuDl.headers.get("content-length")).toBe("7");
+
+    // Oversized TikTok DASH (> maxMuxBytes) falls back at resolve time to progressive relay (direct Content-Length).
+    const hugeDash = setup({
+      renders: fakeRenders().renders,
+      maxMuxBytes: 1 << 20,
+      resolve: async () => ({
+        ok: true,
+        info: { id: "7691747452965211400", duration: 184, formats: dashFormats, dashAudios },
+      }),
+    });
+    const hugeRes = (await (await hugeDash.app.fetch(post({ url: VIDEO }))).json()) as { url: string; prepare?: boolean };
+    expect(hugeRes.prepare).toBeUndefined();
+    await (await hugeDash.app.fetch(new Request(hugeRes.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(hugeDash.fetched).toMatchObject([{ kind: "video", formatId: "h264_540p_492616-0", urls: [P16, P19] }]);
 
     // Without dashAudios, falls back to 540p progressive with audio instead of silent 1080p video.
     const noDash = setup({

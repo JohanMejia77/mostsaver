@@ -3,6 +3,7 @@ import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
 import { metaDirectDownloadUrl } from "./facebook";
 import {
+  estimatedDashBytes,
   isAac,
   isDirectTikTokCodec,
   isVideoOnly,
@@ -15,7 +16,7 @@ import {
 } from "./formats";
 import { isFacebookCdnUrl, isInstagramCdnUrl, networkOf } from "./hosts";
 import { type PhotoPost, photoPostFrom } from "./posts";
-import { MAX_TRANSCODE_SECONDS, type RenderJob, type createRenderer } from "./render";
+import { MAX_MUX_BYTES, MAX_TRANSCODE_SECONDS, type RenderJob, type createRenderer } from "./render";
 import { MAX_VIDEO_SECONDS } from "./slideshow";
 import type { createSlots } from "./slots";
 import type { TunnelEntry, createTunnelStore } from "./tunnels";
@@ -31,7 +32,7 @@ export const DEFAULT_SLOT_WAIT_MS = 8_000;
 /** How long a download may take to send its first byte before answering 502. */
 export const DEFAULT_FIRST_BYTE_MS = 30_000;
 /** How long a tunnel waits after the first byte for an out-of-band exact size (yt-dlp's stderr line). */
-export const DEFAULT_SIZE_WAIT_MS = 200;
+export const DEFAULT_SIZE_WAIT_MS = 1_000;
 /** Downloads of one tunnel at the same time: a retry or a second tab, never the whole pool. */
 export const MAX_DOWNLOADS_PER_TUNNEL = 2;
 /** How long a video's download waits for the video to be made (a render takes 10 minutes at most). */
@@ -76,8 +77,12 @@ export interface AppDeps {
   relays: ReturnType<typeof createSlots>;
   /** Starts sending a tunnel's file (videos of photo posts go through `renders`). */
   download: (entry: TunnelEntry) => Download;
-  /** Makes photo posts' videos; without it, photo posts come without one. */
+  /** Makes photo posts' videos, transcodes and DASH remuxes. */
   renders?: ReturnType<typeof createRenderer>;
+  /** Enables CPU-heavy slideshows and transcodes (defaults to `Boolean(renders)`). */
+  allowRenders?: boolean;
+  /** Largest DASH remux buffered in tmpfs (`MAX_MUX_BYTES` by default). */
+  maxMuxBytes?: number;
   /** How long a video's download waits for the video to be made. */
   renderWaitMs?: number;
   resolveTimeoutMs?: number;
@@ -170,6 +175,9 @@ export function createApp(deps: AppDeps) {
   const downloadWaitMs = deps.downloadWaitMs ?? 10_000;
   const retryPauseMs = deps.retryPauseMs ?? RETRY_PAUSE_MS;
   const renderWaitMs = deps.renderWaitMs ?? DEFAULT_RENDER_WAIT_MS;
+  const canRender = Boolean(deps.renders) && (deps.allowRenders ?? true);
+  const canPrepareMux = Boolean(deps.renders?.startMux);
+  const maxMuxBytes = deps.maxMuxBytes ?? MAX_MUX_BYTES;
   const log = deps.log ?? ((line: string) => console.error(line));
   const activeDownloads = new Map<string, number>();
 
@@ -227,7 +235,7 @@ export function createApp(deps: AppDeps) {
     }
     // The post as one video: its photos over its whole sound. Not for a lone
     // silent photo (nothing to play) or a sound longer than any TikTok sound.
-    if (deps.renders && (post.audio || post.photos.length > 1) && !((post.audioSeconds ?? 0) > MAX_VIDEO_SECONDS)) {
+    if (canRender && (post.audio || post.photos.length > 1) && !((post.audioSeconds ?? 0) > MAX_VIDEO_SECONDS)) {
       const slideshowFilename = `${base}.mp4`;
       answer.slideshow = tunnelUrl({
         kind: "slideshow",
@@ -307,7 +315,7 @@ export function createApp(deps: AppDeps) {
   async function videoFile(
     request: Request,
     id: string,
-    entry: Extract<TunnelEntry, { kind: "slideshow" | "fb_transcode" | "tiktok_transcode" }>,
+    entry: Extract<TunnelEntry, { kind: "slideshow" | "fb_transcode" | "tiktok_transcode" | "fb_mux" | "tiktok_mux" }>,
     job: RenderJob,
     leave: () => void,
     server?: IdleTimeouts,
@@ -447,11 +455,25 @@ export function createApp(deps: AppDeps) {
 
       if (network === "facebook" || network === "instagram") {
         const duration = result.info.duration ?? metaDuration(result.info.formats);
-        const allowTranscode = Boolean(deps.renders) && !((duration ?? 0) > MAX_TRANSCODE_SECONDS);
-        const picked = pickMetaFormat(result.info.formats, { network, allowTranscode });
+        const allowTranscode = canRender && !((duration ?? 0) > MAX_TRANSCODE_SECONDS);
+        let picked = pickMetaFormat(result.info.formats, { network, allowTranscode });
         if (!picked) {
           log("ytdlp: resolve found no usable format");
           return error(400, "error.api.fetch.empty");
+        }
+        let fallbackUrl: string | undefined;
+        if (picked.kind === "mux") {
+          const progressiveFallback = pickMetaFormat(result.info.formats, {
+            network,
+            allowTranscode: false,
+            allowMux: false,
+          });
+          const est = estimatedDashBytes(picked.video, picked.audio, duration);
+          if (est !== undefined && est > maxMuxBytes && progressiveFallback?.kind === "progressive") {
+            picked = progressiveFallback;
+          } else if (progressiveFallback?.kind === "progressive") {
+            fallbackUrl = progressiveFallback.video.url;
+          }
         }
         const safeId = result.info.id.replace(/[^\w-]/g, "") || "video";
         const ext =
@@ -499,6 +521,7 @@ export function createApp(deps: AppDeps) {
                   kind: "fb_mux",
                   videoUrl: picked.video.url,
                   audioUrl: picked.audio.url,
+                  ...(fallbackUrl ? { fallbackUrl } : {}),
                   ...cdnOpt,
                   ...headersOpt,
                   filename,
@@ -524,12 +547,13 @@ export function createApp(deps: AppDeps) {
               ext: cover.ext,
             })
           : undefined;
+        const needsPrepare = picked.kind === "transcode" || (picked.kind === "mux" && canPrepareMux);
         return Response.json(
           {
             status: directMeta ? "redirect" : "tunnel",
             url,
             filename,
-            ...(picked.kind === "transcode" ? { prepare: true } : {}),
+            ...(needsPrepare ? { prepare: true } : {}),
             ...(thumb ? { thumb } : {}),
           },
           { headers: NO_STORE },
@@ -544,23 +568,39 @@ export function createApp(deps: AppDeps) {
       }
       if (photos) return photoAnswer(photos.post, storyOf(result.info));
 
-      const allowTranscode = Boolean(deps.renders) && !((result.info.duration ?? 0) > MAX_TRANSCODE_SECONDS);
+      const allowTranscode = canRender && !((result.info.duration ?? 0) > MAX_TRANSCODE_SECONDS);
       const hasDashAudio = Boolean(
         pickTikTokDashAudio({ mostsaver_audio_file_id: undefined }, result.info.dashAudios, result.info.formats),
       );
-      const format = pickFormat(result.info.formats, { allowTranscode, hasDashAudio });
-      if (!format) {
+      const initialFormat = pickFormat(result.info.formats, { allowTranscode, hasDashAudio });
+      if (!initialFormat) {
         log("ytdlp: resolve found no usable format");
         return error(400, "error.api.fetch.empty");
       }
 
-      const urls = mirrorUrlsFor(format, result.info.formats, result.info.playUrls);
-      const dashAudio =
+      let format = initialFormat;
+      let urls = mirrorUrlsFor(format, result.info.formats, result.info.playUrls);
+      let dashAudio =
         isVideoOnly(format) && urls.length > 0
           ? pickTikTokDashAudio(format, result.info.dashAudios, result.info.formats)
           : null;
-      const needsTranscode = allowTranscode && !isDirectTikTokCodec(format);
-      const needsMux = !needsTranscode && Boolean(dashAudio);
+      let needsTranscode = allowTranscode && !isDirectTikTokCodec(format);
+      let needsMux = !needsTranscode && Boolean(dashAudio);
+      let fallbackFormat = needsMux
+        ? pickFormat(
+            result.info.formats.filter((f) => !isVideoOnly(f)),
+            { allowTranscode: false },
+          )
+        : null;
+      const dashEst = needsMux && dashAudio ? estimatedDashBytes(format, dashAudio, result.info.duration) : undefined;
+      if (dashEst !== undefined && dashEst > maxMuxBytes && fallbackFormat) {
+        format = fallbackFormat;
+        urls = mirrorUrlsFor(format, result.info.formats, result.info.playUrls);
+        dashAudio = null;
+        needsTranscode = false;
+        needsMux = false;
+        fallbackFormat = null;
+      }
       const ext =
         needsTranscode || needsMux ? "mp4" : (format.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
       const safeId = result.info.id.replace(/[^\w-]/g, "");
@@ -578,12 +618,6 @@ export function createApp(deps: AppDeps) {
       const evenDimensions =
         needsTranscode &&
         Boolean(format.width && format.height && format.width % 2 === 0 && format.height % 2 === 0);
-      const fallbackFormat = needsMux
-        ? pickFormat(
-            result.info.formats.filter((f) => !isVideoOnly(f)),
-            { allowTranscode: false },
-          )
-        : null;
       const fallbackUrls = fallbackFormat
         ? mirrorUrlsFor(fallbackFormat, result.info.formats, result.info.playUrls)
         : [];
@@ -629,12 +663,13 @@ export function createApp(deps: AppDeps) {
       const thumb = cover
         ? tunnelUrl({ kind: "photo", url: cover.url, filename: `tiktok-${safeId}-thumb.${cover.ext}`, ext: cover.ext })
         : undefined;
+      const needsPrepare = needsTranscode || (needsMux && canPrepareMux);
       return Response.json(
         {
           status: "tunnel",
           url,
           filename,
-          ...(needsTranscode ? { prepare: true } : {}),
+          ...(needsPrepare ? { prepare: true } : {}),
           ...(thumb ? { thumb } : {}),
           ...storyOf(result.info),
         },
@@ -649,53 +684,99 @@ export function createApp(deps: AppDeps) {
     const entry = id ? deps.store.get(id) : undefined;
     if (!id || !entry) return plain(404, "Not found");
 
-    if (entry.kind === "slideshow" || entry.kind === "fb_transcode" || entry.kind === "tiktok_transcode") {
-      if (!deps.renders) return plain(404, "Not found");
+    const isRenderEntry =
+      entry.kind === "slideshow" || entry.kind === "fb_transcode" || entry.kind === "tiktok_transcode";
+    const isPreparedMux = (entry.kind === "fb_mux" || entry.kind === "tiktok_mux") && canPrepareMux;
+    if (isRenderEntry || isPreparedMux) {
+      if ((isRenderEntry && !canRender) || !deps.renders) return plain(404, "Not found");
       const leave = enter(id);
       if (!leave) return tooMany();
       const job =
         entry.kind === "slideshow"
           ? deps.renders.start(id, { photos: entry.photos, audio: entry.audio })
-          : entry.kind === "tiktok_transcode"
-            ? deps.renders.startTranscode(id, {
-                kind: "download",
-                download: () =>
-                  deps.download({
-                    kind: "video",
-                    source: entry.source,
-                    formatId: entry.formatId,
-                    urls: entry.urls,
-                    headers: entry.headers,
-                    cookie: entry.cookie,
-                    filename: entry.filename,
-                    ext: entry.ext,
-                  }),
-                ...(entry.audioUrls && entry.audioUrls.length > 0
+          : entry.kind === "tiktok_mux"
+            ? deps.renders.startMux!(id, {
+                videoUrls: entry.videoUrls,
+                audioUrls: entry.audioUrls,
+                cdn: "tiktok",
+                ...(entry.headers ? { headers: entry.headers } : {}),
+                ...(entry.cookie ? { cookie: entry.cookie } : {}),
+                ...(entry.fallbackFormatId
                   ? {
-                      audioDownload: () =>
+                      fallback: () =>
                         deps.download({
-                          kind: "tiktok_dash_audio",
-                          urls: entry.audioUrls!,
+                          kind: "video",
+                          source: entry.source,
+                          formatId: entry.fallbackFormatId!,
+                          urls: entry.fallbackUrls,
                           headers: entry.headers,
                           cookie: entry.cookie,
-                          filename: `${entry.filename}.m4a`,
-                          ext: "m4a",
+                          filename: entry.filename,
+                          ext: "mp4",
                         }),
                     }
                   : {}),
-                copyAudio: entry.copyAudio,
-                evenDimensions: entry.evenDimensions,
-                duration: entry.duration,
               })
-            : deps.renders.startTranscode(id, {
-                videoUrl: entry.videoUrl,
-                audioUrl: entry.audioUrl,
-                ...(entry.cdn ? { cdn: entry.cdn } : {}),
-                ...(entry.headers ? { headers: entry.headers } : {}),
-                copyAudio: entry.copyAudio,
-                evenDimensions: entry.evenDimensions,
-                duration: entry.duration,
-              });
+            : entry.kind === "fb_mux"
+              ? deps.renders.startMux!(id, {
+                  videoUrls: [entry.videoUrl],
+                  audioUrls: [entry.audioUrl],
+                  cdn: entry.cdn ?? "facebook",
+                  ...(entry.headers ? { headers: entry.headers } : {}),
+                  ...(entry.fallbackUrl
+                    ? {
+                        fallback: () =>
+                          deps.download({
+                            kind: "fb_video",
+                            url: entry.fallbackUrl!,
+                            ...(entry.cdn ? { cdn: entry.cdn } : {}),
+                            ...(entry.headers ? { headers: entry.headers } : {}),
+                            filename: entry.filename,
+                            ext: "mp4",
+                          }),
+                      }
+                    : {}),
+                })
+              : entry.kind === "tiktok_transcode"
+                ? deps.renders.startTranscode(id, {
+                    kind: "download",
+                    download: () =>
+                      deps.download({
+                        kind: "video",
+                        source: entry.source,
+                        formatId: entry.formatId,
+                        urls: entry.urls,
+                        headers: entry.headers,
+                        cookie: entry.cookie,
+                        filename: entry.filename,
+                        ext: entry.ext,
+                      }),
+                    ...(entry.audioUrls && entry.audioUrls.length > 0
+                      ? {
+                          audioDownload: () =>
+                            deps.download({
+                              kind: "tiktok_dash_audio",
+                              urls: entry.audioUrls!,
+                              headers: entry.headers,
+                              cookie: entry.cookie,
+                              filename: `${entry.filename}.m4a`,
+                              ext: "m4a",
+                            }),
+                        }
+                      : {}),
+                    copyAudio: entry.copyAudio,
+                    evenDimensions: entry.evenDimensions,
+                    duration: entry.duration,
+                  })
+                : deps.renders.startTranscode(id, {
+                    videoUrl: entry.videoUrl,
+                    audioUrl: entry.audioUrl,
+                    ...(entry.cdn ? { cdn: entry.cdn } : {}),
+                    ...(entry.headers ? { headers: entry.headers } : {}),
+                    copyAudio: entry.copyAudio,
+                    evenDimensions: entry.evenDimensions,
+                    duration: entry.duration,
+                  });
       const unwatch = deps.renders.watch?.(id) ?? (() => {});
       const release = () => {
         leave();

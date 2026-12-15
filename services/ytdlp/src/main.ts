@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { MAX_BODY_BYTES, createApp } from "./app";
 import { createByteBudget, muxStreams } from "./mux";
 import { downloadWithFallback, relayFile, relayVideo } from "./relay";
-import { createRenderer } from "./render";
+import { MAX_MUX_BYTES, createRenderer } from "./render";
 import { createFailureReporter } from "./report";
 import { serveApp } from "./server";
 import { createSlots } from "./slots";
@@ -29,11 +29,12 @@ const rawRenders = process.env.SLIDESHOW_RENDERS?.trim();
 const renders = rawRenders ? Math.max(0, Math.floor(Number(rawRenders)) || 0) : 1;
 const rawThreads = process.env.RENDER_THREADS?.trim();
 const renderThreads = rawThreads ? Math.max(1, Math.min(8, Math.floor(Number(rawThreads)) || 2)) : 2;
-// A tmpfs in the container: slideshow renders and buffered Facebook DASH muxes never touch disk.
+// A tmpfs in the container: slideshow renders, transcodes, DASH remuxes and MP3 buffers never touch disk.
 const tmpDir = process.env.TMPDIR ?? tmpdir();
-// At most 64 MiB of `/tmp` held across concurrent Facebook DASH muxes and MP3 buffers;
-// videos up to 48 MiB remux to `+faststart` for exact Content-Length, larger/overflow stream live.
-const muxBudget = createByteBudget(64 << 20);
+// At most 192 MiB of `/tmp` held across active DASH remuxes (each pipe-to-file holds 1× output size,
+// up to 160 MiB), and a separate 64 MiB budget for MP3 audio conversions and rare chunked photo relays.
+const muxBudget = createByteBudget(192 << 20);
+const audioBudget = createByteBudget(64 << 20);
 
 // Failure lines also go to Sentry when SENTRY_DSN is set (report.ts).
 const report = createFailureReporter({ dsn: process.env.SENTRY_DSN, release: process.env.SENTRY_RELEASE || undefined });
@@ -152,6 +153,9 @@ const app = createApp({
         headers: entry.headers,
         maxBytes: 32 << 20,
         maxMs: 2 * 60_000,
+        tmpDir,
+        maxBufferedBytes: 16 << 20,
+        budget: audioBudget,
       });
     }
     if (entry.kind === "audio") {
@@ -161,34 +165,37 @@ const app = createApp({
         maxBytes: 64 << 20,
         maxMs: 5 * 60_000,
         tmpDir,
-        maxBufferedBytes: 16 << 20,
-        budget: muxBudget,
+        maxBufferedBytes: 32 << 20,
+        budget: audioBudget,
       });
     }
     throw new Error("rendered videos go through the renderer");
   },
-  renders:
-    renders > 0
-      ? createRenderer({
-          ffmpeg,
-          ffprobe,
-          // Below the site and the downloads: a render never slows a page down.
-          nice: Bun.which("nice") ?? undefined,
-          // A tmpfs in the container: photos, sound and video never touch a disk.
-          tmpDir,
-          slots: createSlots(renders, { maxWaiting: 8 }),
-          slotWaitMs: 2 * 60_000,
-          maxMs: 10 * 60_000,
-          keepMs: 3 * 60_000,
-          maxKept: 3,
-          maxKeptBytes: 48 << 20,
-          abandonMs: 10_000,
-          maxPhotoBytes: 32 << 20,
-          maxAudioBytes: 64 << 20,
-          maxVideoBytes: 64 << 20,
-          threads: renderThreads,
-        })
-      : undefined,
+  allowRenders: renders > 0,
+  maxMuxBytes: MAX_MUX_BYTES,
+  renders: createRenderer({
+    ffmpeg,
+    ffprobe,
+    // Below the site and the downloads: a render never slows a page down.
+    nice: Bun.which("nice") ?? undefined,
+    // A tmpfs in the container: photos, sound and video never touch a disk.
+    tmpDir,
+    slots: createSlots(Math.max(1, renders), { maxWaiting: 8 }),
+    // DASH `-c copy` remuxes are I/O-bound (minimal CPU), so they never queue behind a libx264 encode.
+    muxSlots: createSlots(4, { maxWaiting: 16 }),
+    slotWaitMs: 2 * 60_000,
+    maxMs: 10 * 60_000,
+    keepMs: 3 * 60_000,
+    maxKept: 3,
+    maxKeptBytes: 64 << 20,
+    abandonMs: 10_000,
+    maxPhotoBytes: 32 << 20,
+    maxAudioBytes: 64 << 20,
+    maxVideoBytes: 64 << 20,
+    maxMuxBytes: MAX_MUX_BYTES,
+    muxBudget,
+    threads: renderThreads,
+  }),
 });
 
 // idleTimeout covers a stalled download; a flowing stream keeps it alive.

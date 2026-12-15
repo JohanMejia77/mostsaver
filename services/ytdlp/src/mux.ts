@@ -77,22 +77,78 @@ export function muxFileArgs(outputPath: string): string[] {
 export interface ByteBudget {
   /** Reserves `bytes` and returns an idempotent release function, or null if over budget. */
   tryReserve(bytes: number): (() => void) | null;
+  /**
+   * Reserves `bytes`, waiting up to `timeoutMs` (or until `signal` aborts) for
+   * active reservations to free enough space. Returns null immediately when
+   * `bytes` exceeds the budget's total limit or the wait queue is full.
+   */
+  acquire?(bytes: number, timeoutMs: number, signal?: AbortSignal): Promise<(() => void) | null>;
   /** Bytes currently reserved. */
   used(): number;
 }
 
-export function createByteBudget(limitBytes: number): ByteBudget {
+export function createByteBudget(limitBytes: number, options: { maxWaiting?: number } = {}): ByteBudget {
+  const maxWaiting = options.maxWaiting ?? 16;
   let active = 0;
+  type Waiter = { bytes: number; wake: () => void };
+  const waiting: Waiter[] = [];
+
+  const flush = () => {
+    while (waiting.length > 0 && active + waiting[0].bytes <= limitBytes) {
+      waiting.shift()!.wake();
+    }
+  };
+
+  const grant = (bytes: number): (() => void) => {
+    active += bytes;
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      active = Math.max(0, active - bytes);
+      flush();
+    };
+  };
+
   return {
     tryReserve(bytes: number) {
       if (bytes <= 0 || active + bytes > limitBytes) return null;
-      active += bytes;
-      let released = false;
-      return () => {
-        if (released) return;
-        released = true;
-        active = Math.max(0, active - bytes);
-      };
+      return grant(bytes);
+    },
+    acquire(bytes: number, timeoutMs: number, signal?: AbortSignal): Promise<(() => void) | null> {
+      if (bytes <= 0 || bytes > limitBytes || signal?.aborted) {
+        return Promise.resolve(null);
+      }
+      if (waiting.length === 0 && active + bytes <= limitBytes) {
+        return Promise.resolve(grant(bytes));
+      }
+      if (waiting.length >= maxWaiting) {
+        return Promise.resolve(null);
+      }
+      return new Promise((resolve) => {
+        const cleanup = () => {
+          clearTimeout(timer);
+          signal?.removeEventListener("abort", onAbort);
+        };
+        const waiter: Waiter = {
+          bytes,
+          wake: () => {
+            cleanup();
+            resolve(grant(bytes));
+          },
+        };
+        const cancel = () => {
+          cleanup();
+          const index = waiting.indexOf(waiter);
+          if (index !== -1) waiting.splice(index, 1);
+          flush();
+          resolve(null);
+        };
+        const onAbort = () => cancel();
+        const timer = setTimeout(cancel, timeoutMs);
+        signal?.addEventListener("abort", onAbort, { once: true });
+        waiting.push(waiter);
+      });
     },
     used: () => active,
   };
@@ -134,7 +190,7 @@ export interface MuxOptions {
   fetch?: typeof fetch;
 }
 
-function waitForDrain(sink: Writable): Promise<boolean> {
+export function waitForDrain(sink: Writable): Promise<boolean> {
   return new Promise((resolve) => {
     if (sink.destroyed || sink.writableEnded) {
       resolve(false);

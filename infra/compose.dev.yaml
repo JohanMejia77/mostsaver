@@ -27,7 +27,7 @@ services:
     init: true
     read_only: true
     tmpfs:
-      - /tmp:size=256m
+      - /tmp:size=384m
     ports:
       - "127.0.0.1:9100:9100"
     environment:

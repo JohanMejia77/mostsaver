@@ -253,7 +253,7 @@ del sonido se reparte por igual entre las fotos y cada una pasa a la siguiente
 con un desplazamiento horizontal suavizado. Sin sonido, cada foto dura 3 s.
 
 El servicio `ytdlp` lo hace con ffmpeg cuando alguien pulsa "Descargar video":
-descarga las fotos y el sonido a `/tmp` (un tmpfs de 256 MB, en memoria), hace
+descarga las fotos y el sonido a `/tmp` (un tmpfs de 384 MB, en memoria), hace
 el video y lo entrega. Las fotos y el sonido se borran en cuanto el video está
 hecho, y el video en cuanto se descarga entero, o a los 10 minutos si nadie lo
 descarga. Mientras tanto la página muestra el avance (`?prepare=1` en el túnel

@@ -114,25 +114,23 @@ export async function openCdnFile(
       : cdn === "instagram"
         ? isInstagramCdnUrl
         : isTikTokCdnUrl;
-  let headers: Record<string, string> | undefined;
-  if (cdn === "facebook" || cdn === "instagram" || (extraHeaders && Object.keys(extraHeaders).length > 0)) {
-    headers = {};
-    if (extraHeaders) {
-      for (const [key, value] of Object.entries(extraHeaders)) {
-        if (typeof value !== "string" || SKIPPED_VIDEO_HEADERS.has(key.toLowerCase())) continue;
-        if (/[\r\n]/.test(key) || /[\r\n]/.test(value)) continue;
-        headers[key] = value;
-      }
+  const headers: Record<string, string> = {};
+  if (extraHeaders) {
+    for (const [key, value] of Object.entries(extraHeaders)) {
+      if (typeof value !== "string" || SKIPPED_VIDEO_HEADERS.has(key.toLowerCase())) continue;
+      if (/[\r\n]/.test(key) || /[\r\n]/.test(value)) continue;
+      headers[key] = value;
     }
-    headers["Accept-Encoding"] = "identity";
-    if (cdn === "facebook" && !Object.keys(headers).some((k) => k.toLowerCase() === "user-agent")) {
-      headers["User-Agent"] = FACEBOOK_MEDIA_UA;
-    }
+  }
+  // Always request uncompressed bytes so upstream CDNs preserve exact Content-Length.
+  headers["Accept-Encoding"] = "identity";
+  if (cdn === "facebook" && !Object.keys(headers).some((k) => k.toLowerCase() === "user-agent")) {
+    headers["User-Agent"] = FACEBOOK_MEDIA_UA;
   }
   let next = url;
   for (let hop = 0; hop < 3; hop += 1) {
     if (!isAllowed(next)) return "relay: off cdn";
-    const response = await doFetch(next, { redirect: "manual", signal, ...(headers ? { headers } : {}) });
+    const response = await doFetch(next, { redirect: "manual", signal, headers });
     const location = response.headers.get("location");
     if (response.status >= 300 && response.status < 400 && location) {
       response.body?.cancel().catch(() => {});
@@ -318,27 +316,102 @@ export function relayFile(url: string, options: RelayOptions): Download {
     }
     const passthrough = options.kind === "photo" || isMp3(head);
     const expected = passthrough && declared !== undefined && head.byteLength <= declared ? declared : undefined;
-    const source = capped(head, reader, options.maxBytes, fail, expected);
+    const maxBuffered = options.maxBufferedBytes ?? 0;
+    const reserveFromBudget = async (bytes: number): Promise<(() => void) | null> => {
+      if (!options.budget) return () => {};
+      return options.budget.acquire
+        ? await options.budget.acquire(bytes, Math.min(15_000, options.maxMs), controller.signal)
+        : options.budget.tryReserve(bytes);
+    };
     if (passthrough) {
-      settleSize(expected);
-      return source;
+      if (expected !== undefined) {
+        settleSize(expected);
+        return capped(head, reader, options.maxBytes, fail, expected);
+      }
+      // Rare fallback: upstream CDN omitted Content-Length (or sent Content-Encoding)
+      // on a photo or MP3. Buffer to tmpDir when configured so exact Content-Length is sent.
+      if (options.tmpDir && maxBuffered > 0) {
+        const cap = Math.min(options.maxBytes, maxBuffered);
+        const reserve = Math.min(cap, options.kind === "photo" ? 8 << 20 : 16 << 20);
+        releaseBudget = await reserveFromBudget(reserve);
+        if (settled) {
+          reader.cancel().catch(() => {});
+          cleanupTemp();
+          return null;
+        }
+        if (releaseBudget) {
+          const path = join(options.tmpDir, `${options.kind}-${crypto.randomUUID()}.bin`);
+          outPath = path;
+          const writer = Bun.file(path).writer();
+          let buffered = head.byteLength;
+          let errorReason: string | undefined;
+          try {
+            if (buffered > cap) {
+              errorReason = "relay: too large";
+            } else {
+              writer.write(head);
+              for (;;) {
+                const next = await reader.read();
+                if (next.done) break;
+                buffered += next.value.byteLength;
+                if (buffered > cap) {
+                  errorReason = "relay: too large";
+                  break;
+                }
+                writer.write(next.value);
+              }
+            }
+          } catch {
+            errorReason = "relay: source failed";
+          } finally {
+            await writer.end();
+          }
+          if (errorReason) {
+            reader.cancel().catch(() => {});
+            fail(errorReason);
+            return null;
+          }
+          if (settled || buffered <= 0) {
+            if (!settled) fail("relay: empty file");
+            return null;
+          }
+          settleSize(buffered);
+          return Bun.file(path).stream() as ReadableStream<Uint8Array>;
+        }
+      }
+      settleSize(undefined);
+      return capped(head, reader, options.maxBytes, fail, expected);
     }
     if (!options.ffmpeg) {
       fail("relay: no converter");
       return null;
     }
-    const maxBuffered = options.maxBufferedBytes ?? 0;
     // LAME VBR -q:a 4 can be larger than low-bitrate AAC input; reserve 2× input + 256 KB headroom.
-    const reserveBytes = declared !== undefined ? Math.ceil(declared * 2) + 256 * 1024 : undefined;
-    if (
-      options.tmpDir &&
-      declared !== undefined &&
-      reserveBytes !== undefined &&
-      maxBuffered > 0 &&
-      declared <= maxBuffered
-    ) {
-      releaseBudget = options.budget ? options.budget.tryReserve(reserveBytes) : () => {};
+    // When upstream omits Content-Length, still buffer up to `maxBuffered` so Content-Length is exact.
+    const reserveBytes =
+      declared !== undefined
+        ? declared <= maxBuffered
+          ? Math.ceil(declared * 2) + 256 * 1024
+          : undefined
+        : maxBuffered > 0
+          ? Math.min(maxBuffered, 16 << 20)
+          : undefined;
+    if (options.tmpDir && reserveBytes !== undefined && maxBuffered > 0) {
+      releaseBudget = await reserveFromBudget(reserveBytes);
+      if (settled) {
+        reader.cancel().catch(() => {});
+        cleanupTemp();
+        return null;
+      }
     }
+    const inputCap = releaseBudget && declared === undefined ? Math.min(options.maxBytes, maxBuffered) : options.maxBytes;
+    const source = capped(
+      head,
+      reader,
+      inputCap,
+      fail,
+      declared !== undefined && head.byteLength <= declared ? declared : undefined,
+    );
     if (releaseBudget && options.tmpDir) {
       const path = join(options.tmpDir, `audio-${crypto.randomUUID()}.mp3`);
       outPath = path;

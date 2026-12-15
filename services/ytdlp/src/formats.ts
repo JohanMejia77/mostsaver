@@ -17,6 +17,8 @@ export interface YtdlpFormat {
   height?: number;
   tbr?: number;
   abr?: number;
+  filesize?: number;
+  filesize_approx?: number;
   protocol?: string;
   format_note?: string;
   http_headers?: Record<string, string>;
@@ -197,7 +199,7 @@ export function pickTikTokDashAudio(
   video: Pick<YtdlpFormat, "mostsaver_audio_file_id">,
   dashAudios: readonly YtdlpDashAudio[] | undefined,
   formats?: readonly YtdlpFormat[],
-): { urls: string[]; acodec?: string } | null {
+): { urls: string[]; acodec?: string; bitrate?: number } | null {
   type Candidate = { urls: string[]; acodec?: string; bitrate: number; quality: number; fileId?: string };
   const candidates: Candidate[] = [];
 
@@ -223,7 +225,7 @@ export function pickTikTokDashAudio(
       if (existing) {
         existing.urls.push(f.url);
       } else {
-        grouped.set(base, { urls: [f.url], acodec: f.acodec, bitrate: f.abr ?? f.tbr ?? 0 });
+        grouped.set(base, { urls: [f.url], acodec: f.acodec, bitrate: (f.abr ?? f.tbr ?? 0) * 1000 });
       }
     }
     for (const item of grouped.values()) {
@@ -239,7 +241,13 @@ export function pickTikTokDashAudio(
     : [];
   const pool = matched.length > 0 ? matched : candidates;
   const best = bestBy(pool, (c) => [isAacCodec(c.acodec) ? 1 : 0, c.bitrate, c.quality]);
-  return best ? { urls: best.urls, ...(best.acodec ? { acodec: best.acodec } : {}) } : null;
+  return best
+    ? {
+        urls: best.urls,
+        ...(best.acodec ? { acodec: best.acodec } : {}),
+        ...(best.bitrate > 0 ? { bitrate: best.bitrate } : {}),
+      }
+    : null;
 }
 
 const THUMB_RANK: Record<string, number> = {
@@ -402,12 +410,44 @@ function bestBy<T>(items: readonly T[], rank: (item: T) => readonly number[]): T
  * renderer disabled), H.264 comes first so long videos still download directly
  * in a playable codec.
  */
+/**
+ * Conservative byte estimate for a DASH video + audio pair from yt-dlp metadata
+ * (`filesize` / `filesize_approx`, or `duration * combined bitrate`), used to
+ * keep tmpfs remuxes within `/tmp` by falling back to progressive when an
+ * unusually long video would exceed `maxMuxBytes`.
+ */
+export function estimatedDashBytes(
+  video: { filesize?: number; filesize_approx?: number; tbr?: number },
+  audio: { filesize?: number; filesize_approx?: number; abr?: number; tbr?: number; bitrate?: number } | undefined,
+  duration?: number,
+): number | undefined {
+  const exactOf = (f?: { filesize?: number; filesize_approx?: number }) =>
+    typeof f?.filesize === "number" && Number.isFinite(f.filesize) && f.filesize > 0
+      ? f.filesize
+      : typeof f?.filesize_approx === "number" && Number.isFinite(f.filesize_approx) && f.filesize_approx > 0
+        ? f.filesize_approx
+        : undefined;
+  const vExact = exactOf(video);
+  const aExact = audio ? exactOf(audio) : 0;
+  if (vExact !== undefined && aExact !== undefined) return vExact + aExact;
+  if (duration && Number.isFinite(duration) && duration > 0 && video.tbr && video.tbr > 0) {
+    const audioKbps = !audio
+      ? 0
+      : typeof audio.bitrate === "number" && audio.bitrate > 0
+        ? audio.bitrate / 1000
+        : (audio.abr ?? audio.tbr ?? 0);
+    return Math.ceil((duration * (video.tbr + audioKbps) * 1000) / 8);
+  }
+  return undefined;
+}
+
 export function pickMetaFormat(
   formats: readonly YtdlpFormat[],
-  options: { network?: "facebook" | "instagram"; allowTranscode?: boolean } = {},
+  options: { network?: "facebook" | "instagram"; allowTranscode?: boolean; allowMux?: boolean } = {},
 ): FacebookMedia | null {
   const network = options.network ?? "facebook";
   const allowTranscode = options.allowTranscode ?? true;
+  const allowMux = options.allowMux ?? true;
   const direct = formats.filter((f) => isDirectMedia(f, network));
   if (direct.length === 0) return null;
 
@@ -467,6 +507,9 @@ export function pickMetaFormat(
       : { kind: "progressive", video };
 
   if (bestDashVideo && bestDashAudio) {
+    if (!allowMux && bestProgressive && !(allowTranscode && facebookCodecTier(bestDashVideo) === 0)) {
+      return deliverProgressive(bestProgressive, progressiveHints(bestProgressive.url).tag);
+    }
     if (!bestProgressive) return deliverDash(bestDashVideo, bestDashAudio);
 
     const progHints = progressiveHints(bestProgressive.url);

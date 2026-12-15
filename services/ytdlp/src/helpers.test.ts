@@ -5,7 +5,16 @@ import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
 import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
-import { type YtdlpDashAudio, type YtdlpFormat, mirrorUrlsFor, pickFormat, pickThumbnail, pickTikTokDashAudio } from "./formats";
+import {
+  type YtdlpDashAudio,
+  type YtdlpFormat,
+  estimatedDashBytes,
+  mirrorUrlsFor,
+  pickFormat,
+  pickMetaFormat,
+  pickThumbnail,
+  pickTikTokDashAudio,
+} from "./formats";
 import {
   INSTAGRAM_HOSTS,
   TIKTOK_HOSTS,
@@ -146,10 +155,12 @@ describe("pickFormat", () => {
     expect(pickTikTokDashAudio({ mostsaver_audio_file_id: "low" }, audios)).toEqual({
       urls: [A16_LOW],
       acodec: "aac",
+      bitrate: 33091,
     });
     expect(pickTikTokDashAudio({ mostsaver_audio_file_id: "missing" }, audios)).toEqual({
       urls: [A16_HI, A19_HI],
       acodec: "aac",
+      bitrate: 64906,
     });
     // Never mistakes music.playUrl (format_id: "audio") for a DASH audio track.
     expect(
@@ -157,6 +168,27 @@ describe("pickFormat", () => {
         { format_id: "audio", url: "https://v77.tiktokcdn.com/music.mp3", vcodec: "none", acodec: "mp3" },
       ]),
     ).toBeNull();
+  });
+
+  test("estimatedDashBytes calcula bytes desde filesize o duración × bitrate y pickMetaFormat permite desactivar mux", () => {
+    expect(estimatedDashBytes({ filesize: 10_000_000 }, { filesize: 500_000 }, 60)).toBe(10_500_000);
+    expect(estimatedDashBytes({ filesize_approx: 8_000_000 }, { filesize: 400_000 })).toBe(8_400_000);
+    // TikTok DASH audio uses bitrate in bps (64_000 bps = 64 kbps).
+    expect(estimatedDashBytes({ tbr: 1200 }, { bitrate: 64_000 }, 100)).toBe(Math.ceil((100 * 1264 * 1000) / 8));
+    // Meta DASH audio uses abr/tbr in kbps.
+    expect(estimatedDashBytes({ tbr: 1000 }, { abr: 64 }, 10)).toBe(Math.ceil((10 * 1064 * 1000) / 8));
+    expect(estimatedDashBytes({}, undefined, 100)).toBeUndefined();
+
+    const FB = "https://video.fna.fbcdn.net/";
+    const picked = pickMetaFormat(
+      [
+        { format_id: "aud", url: `${FB}a.m4a`, vcodec: "none", acodec: "mp4a.40.5", tbr: 64 },
+        { format_id: "hd", url: `${FB}hd.mp4`, width: 720, height: 1280, vcodec: "avc1", acodec: "mp4a.40.5" },
+        { format_id: "v1080", url: `${FB}1080.mp4`, width: 1080, height: 1920, vcodec: "avc1.640028", acodec: "none" },
+      ],
+      { network: "facebook", allowTranscode: false, allowMux: false },
+    );
+    expect(picked?.kind).toBe("progressive");
   });
 });
 

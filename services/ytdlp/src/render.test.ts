@@ -2,7 +2,9 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { createByteBudget } from "./mux";
 import {
+  MAX_MUX_BYTES,
   MAX_TRANSCODE_SECONDS,
   PARALLEL_PROBES,
   type RendererOptions,
@@ -679,6 +681,208 @@ describe("cancelación de renders abandonados y límite de bytes en /tmp", () =>
     expect(existsSync(second.path)).toBe(true);
     expect(instance.size()).toBe(1);
     instance.delivered("b2");
+    expect(readdirSync(tmp)).toEqual([]);
+  });
+});
+
+describe("createRenderer: remux DASH (startMux)", () => {
+  const TT_V16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/1080/media-video-hvc1/";
+  const TT_V19 = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/1080/media-video-hvc1/";
+  const TT_A16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/a64/media-audio-und-mp4a/";
+  const FB_V = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/1080.mp4";
+  const FB_A = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/a.m4a";
+
+  test.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))(
+    "con ffmpeg real, remuxa TikTok DASH (+faststart) con tamaño exacto, progreso y limpieza; funciona también sin Content-Length en origen",
+    async () => {
+      const media = mkdtempSync(join(dir, "mux-media-"));
+      const make = (args: string[], file: string): Uint8Array<ArrayBuffer> => {
+        const path = join(media, file);
+        const run = Bun.spawnSync(["ffmpeg", "-hide_banner", "-loglevel", "error", ...args, "-y", path]);
+        if (run.exitCode !== 0) throw new Error(run.stderr.toString());
+        return new Uint8Array(readFileSync(path));
+      };
+      const dashVideo = make(
+        ["-f", "lavfi", "-i", "color=c=blue:s=1080x1920:d=2:r=24", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+frag_keyframe+empty_moov", "-f", "mp4"],
+        "v.mp4",
+      );
+      const dashAudio = make(
+        ["-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-c:a", "aac", "-b:a", "64k", "-movflags", "+frag_keyframe+empty_moov", "-f", "mp4"],
+        "a.m4a",
+      );
+
+      // 1. TikTok mirrors with Content-Length + cookies.
+      const seenCookies: Array<string | null> = [];
+      const ttFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        seenCookies.push(new Headers(init?.headers).get("cookie"));
+        if (url === TT_V16) return new Response("Forbidden", { status: 403 });
+        if (url === TT_V19) {
+          return new Response(dashVideo, {
+            headers: { "content-type": "video/mp4", "content-length": String(dashVideo.byteLength) },
+          });
+        }
+        if (url === TT_A16) {
+          return new Response(dashAudio, {
+            headers: { "content-type": "audio/mp4", "content-length": String(dashAudio.byteLength) },
+          });
+        }
+        return new Response("Not found", { status: 404 });
+      }) as typeof fetch;
+
+      const tmp = work();
+      const budget = createByteBudget(MAX_MUX_BYTES);
+      // CPU render slot is busy: muxSlots must still run immediately without waiting.
+      const cpuSlots = createSlots(1);
+      const holdCpu = await cpuSlots.acquire(10);
+      const { instance } = renderer({
+        tmpDir: tmp,
+        fetch: ttFetch,
+        slots: cpuSlots,
+        muxSlots: createSlots(2),
+        muxBudget: budget,
+      });
+      const job = instance.startMux("tt-mux", {
+        videoUrls: [TT_V16, TT_V19],
+        audioUrls: [TT_A16],
+        cdn: "tiktok",
+        cookie: "ttwid=123",
+      });
+      const outcome = await job.done;
+      holdCpu?.();
+      expect(outcome.ok).toBe(true);
+      if (!outcome.ok) return;
+      expect(job.progress).toBe(1);
+      expect(budget.used()).toBe(0);
+      const outBytes = readFileSync(outcome.path);
+      expect(outcome.size).toBe(outBytes.byteLength);
+      expect(seenCookies.every((c) => c === "ttwid=123")).toBe(true);
+      // +faststart puts moov before mdat.
+      const moov = outBytes.indexOf("moov");
+      const mdat = outBytes.indexOf("mdat");
+      expect(moov).toBeGreaterThan(0);
+      expect(moov).toBeLessThan(mdat);
+      const probe = JSON.parse(
+        Bun.spawnSync([
+          "ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height", "-of", "json", outcome.path,
+        ]).stdout.toString(),
+      ) as { streams: { codec_type: string; width?: number; height?: number }[] };
+      expect(probe.streams.find((s) => s.codec_type === "video")).toMatchObject({ width: 1080, height: 1920 });
+      expect(probe.streams.find((s) => s.codec_type === "audio")).toBeTruthy();
+      instance.delivered("tt-mux");
+      expect(readdirSync(tmp)).toEqual([]);
+
+      // 2. Facebook DASH WITHOUT upstream Content-Length still produces exact stat size.
+      const chunkedFetch = (async (input: RequestInfo | URL) => {
+        const bytes = String(input) === FB_V ? dashVideo : dashAudio;
+        return new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              controller.enqueue(bytes);
+              controller.close();
+            },
+          }),
+          { headers: { "content-type": String(input) === FB_V ? "video/mp4" : "audio/mp4" } },
+        );
+      }) as typeof fetch;
+      const { instance: fbInst } = renderer({ tmpDir: tmp, fetch: chunkedFetch, muxSlots: createSlots(2), muxBudget: budget });
+      const fbOutcome = await fbInst.startMux("fb-chunked", { videoUrls: [FB_V], audioUrls: [FB_A], cdn: "facebook" }).done;
+      expect(fbOutcome.ok).toBe(true);
+      if (!fbOutcome.ok) return;
+      expect(fbOutcome.size).toBe(readFileSync(fbOutcome.path).byteLength);
+      expect(budget.used()).toBe(0);
+      fbInst.delivered("fb-chunked");
+      expect(readdirSync(tmp)).toEqual([]);
+    },
+  );
+
+  test("startMux usa el respaldo progresivo si fallan los espejos DASH o superan maxMuxBytes, y cola por muxBudget en vez de fallar", async () => {
+    const tmp = work();
+    const fakeFfmpeg = join(dir, "ffmpeg-mux-slow");
+    writeFileSync(
+      fakeFfmpeg,
+      `#!/bin/sh\nv=$(cat)\na=$(cat <&3)\nfor last; do :; done\nsleep 0.06\nprintf 'MUX:%s+%s' "$v" "$a" > "$last"\n`,
+    );
+    chmodSync(fakeFfmpeg, 0o755);
+
+    // 1. DASH 404 -> transparently falls back to progressive download with exact size.
+    const { instance: fb1 } = renderer({
+      tmpDir: tmp,
+      ffmpeg: fakeFfmpeg,
+      fetch: (async () => new Response("Not found", { status: 404 })) as unknown as typeof fetch,
+    });
+    const fallbackBytes = new TextEncoder().encode("PROGRESSIVEMP4");
+    const recovered = await fb1.startMux("fallback-404", {
+      videoUrls: [TT_V16],
+      audioUrls: [TT_A16],
+      cdn: "tiktok",
+      fallback: () => ({
+        stdout: new Response(fallbackBytes).body as ReadableStream<Uint8Array>,
+        kill() {},
+        exited: Promise.resolve(0),
+        size: Promise.resolve(fallbackBytes.byteLength),
+      }),
+    }).done;
+    expect(recovered.ok).toBe(true);
+    if (recovered.ok) {
+      expect(recovered.size).toBe(fallbackBytes.byteLength);
+      expect(readFileSync(recovered.path, "utf8")).toBe("PROGRESSIVEMP4");
+      fb1.delivered("fallback-404");
+    }
+
+    // 2. DASH > maxMuxBytes -> transparently falls back to progressive download.
+    const bigFetch = (async () =>
+      new Response("VID", { headers: { "content-type": "video/mp4", "content-length": "500" } })) as unknown as typeof fetch;
+    const { instance: fb2 } = renderer({ tmpDir: tmp, ffmpeg: fakeFfmpeg, fetch: bigFetch, maxMuxBytes: 100 });
+    const recoveredSize = await fb2.startMux("fallback-big", {
+      videoUrls: [TT_V16],
+      audioUrls: [TT_A16],
+      cdn: "tiktok",
+      fallback: () => ({
+        stdout: new Response(fallbackBytes).body as ReadableStream<Uint8Array>,
+        kill() {},
+        exited: Promise.resolve(0),
+      }),
+    }).done;
+    expect(recoveredSize.ok).toBe(true);
+    if (recoveredSize.ok) {
+      expect(recoveredSize.size).toBe(fallbackBytes.byteLength);
+      fb2.delivered("fallback-big");
+    }
+
+    // 3. Two concurrent muxes sharing a tight muxBudget (room for 1 at a time) both succeed cleanly via acquire().
+    const okFetch = (async (input: RequestInfo | URL) =>
+      new Response(String(input) === FB_V ? "VID" : "AUD", {
+        headers: { "content-type": "video/mp4", "content-length": "3" },
+      })) as typeof fetch;
+    const tightBudget = createByteBudget(300 * 1024); // fits 1 (~256 KB headroom), queues the 2nd
+    const { instance: queuedInst } = renderer({
+      tmpDir: tmp,
+      ffmpeg: fakeFfmpeg,
+      fetch: okFetch,
+      muxSlots: createSlots(2),
+      muxBudget: tightBudget,
+      slotWaitMs: 2000,
+    });
+    const [r1, r2] = await Promise.all([
+      queuedInst.startMux("q1", { videoUrls: [FB_V], audioUrls: [FB_A], cdn: "facebook" }).done,
+      queuedInst.startMux("q2", { videoUrls: [FB_V], audioUrls: [FB_A], cdn: "facebook" }).done,
+    ]);
+    expect(r1.ok && r2.ok).toBe(true);
+    expect(tightBudget.used()).toBe(0);
+    queuedInst.delivered("q1");
+    queuedInst.delivered("q2");
+
+    // 4. Truncated DASH track fails cleanly and removes temp dir.
+    const truncFetch = (async (input: RequestInfo | URL) =>
+      new Response(String(input) === FB_V ? "SH" : "AUD", {
+        headers: { "content-type": "video/mp4", "content-length": String(input) === FB_V ? "50" : "3" },
+      })) as typeof fetch;
+    const { instance: truncInst } = renderer({ tmpDir: tmp, ffmpeg: fakeFfmpeg, fetch: truncFetch });
+    expect(await truncInst.startMux("trunc", { videoUrls: [FB_V], audioUrls: [FB_A], cdn: "facebook" }).done).toEqual({
+      ok: false,
+      reason: "render: video truncated",
+    });
     expect(readdirSync(tmp)).toEqual([]);
   });
 });

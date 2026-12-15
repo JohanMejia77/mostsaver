@@ -50,16 +50,51 @@ describe("isMp3", () => {
 });
 
 describe("relayFile: fotos", () => {
-  test("la foto pasa tal cual, informa su tamaño y nada se pide antes de leer", async () => {
-    const { doFetch, urls } = fakeFetch(file(JPEG, "image/jpeg"));
+  test("la foto pasa tal cual, informa su tamaño, pide identity y nada se pide antes de leer", async () => {
+    const seenHeaders: Headers[] = [];
+    const doFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seenHeaders.push(new Headers(init?.headers));
+      return file(JPEG, "image/jpeg")();
+    }) as typeof fetch;
     const download = photo(doFetch);
     await Bun.sleep(5);
-    expect(urls).toHaveLength(0);
+    expect(seenHeaders).toHaveLength(0);
     expect(await bytesOf(download.stdout)).toEqual(JPEG);
     expect(await download.size).toBe(JPEG.byteLength);
     expect(await download.exited).toBe(0);
     expect(await download.stderr).toBe("");
-    expect(urls).toEqual([PHOTO]);
+    expect(seenHeaders[0]?.get("accept-encoding")).toBe("identity");
+  });
+
+  test("foto o MP3 sin Content-Length en origen se guarda en tmpDir para enviar tamaño exacto", async () => {
+    const tmp = mkdtempSync(join(dir, "passthrough-buf-"));
+    const budget = createByteBudget(1024 * 1024);
+    const chunkedPhoto = (async () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(JPEG.slice(0, 4));
+            controller.enqueue(JPEG.slice(4));
+            controller.close();
+          },
+        }),
+        { headers: { "content-type": "image/jpeg" } },
+      )) as unknown as typeof fetch;
+    const dl = relayFile(PHOTO, {
+      kind: "photo",
+      maxBytes: 1024,
+      maxMs: 2000,
+      fetch: chunkedPhoto,
+      tmpDir: tmp,
+      maxBufferedBytes: 1024,
+      budget,
+    });
+    const out = await bytesOf(dl.stdout);
+    expect(out).toEqual(JPEG);
+    expect(await dl.size).toBe(JPEG.byteLength);
+    expect(await dl.exited).toBe(0);
+    expect(readdirSync(tmp)).toEqual([]);
+    expect(budget.used()).toBe(0);
   });
 
   test("una foto comprimida en tránsito (Content-Encoding) no declara Content-Length", async () => {
@@ -293,6 +328,51 @@ describe("relayFile: sonido", () => {
     expect(new TextDecoder().decode((await bytesOf(overBudget.stdout)).slice(0, 5))).toBe("PIPE:");
     expect(await overBudget.size).toBeUndefined();
     expect(tight.used()).toBe(0);
+
+    // Missing upstream Content-Length on M4A still buffers in tmpDir and produces exact Content-Length.
+    const chunkedM4a = (async () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(M4A);
+            controller.close();
+          },
+        }),
+        { headers: { "content-type": "audio/x-m4a" } },
+      )) as unknown as typeof fetch;
+    const unknownLen = relayFile(SOUND, {
+      kind: "audio",
+      maxBytes: 1 << 20,
+      maxMs: 5000,
+      fetch: chunkedM4a,
+      ffmpeg: hybrid,
+      tmpDir: audioTmp,
+      maxBufferedBytes: 1024,
+      budget,
+    });
+    const unknownOut = await bytesOf(unknownLen.stdout);
+    expect(new TextDecoder().decode(unknownOut.slice(0, 5))).toBe("FILE:");
+    expect(await unknownLen.size).toBe(unknownOut.byteLength);
+    expect(await unknownLen.exited).toBe(0);
+    expect(readdirSync(audioTmp)).toEqual([]);
+    expect(budget.used()).toBe(0);
+
+    // ByteBudget.acquire queues FIFO, unblocks smaller waiters when a head waiter aborts, and rejects > limit immediately.
+    const qBudget = createByteBudget(100);
+    const hold80 = await qBudget.acquire!(80, 100);
+    expect(hold80).toBeTruthy();
+    expect(await qBudget.acquire!(101, 500)).toBeNull();
+    const ac = new AbortController();
+    const wait50 = qBudget.acquire!(50, 1000, ac.signal);
+    const wait20 = qBudget.acquire!(20, 1000);
+    ac.abort();
+    expect(await wait50).toBeNull();
+    const got20 = await wait20;
+    expect(got20).toBeTruthy();
+    expect(qBudget.used()).toBe(100);
+    got20?.();
+    hold80?.();
+    expect(qBudget.used()).toBe(0);
   });
 
   test("si ffmpeg falla, la descarga falla", async () => {

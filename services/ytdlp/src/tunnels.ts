@@ -65,10 +65,12 @@ export type TunnelEntry =
       ext: string;
     }
   | {
-      /** A Facebook or Instagram DASH video + audio pair on Meta's CDN, remuxed on the fly with ffmpeg. */
+      /** A Facebook or Instagram DASH video + audio pair on Meta's CDN, remuxed with ffmpeg. */
       kind: "fb_mux";
       videoUrl: string;
       audioUrl: string;
+      /** Progressive Meta CDN fallback if DASH mirrors fail before byte 1 or exceed tmpfs cap. */
+      fallbackUrl?: string;
       cdn?: "facebook" | "instagram";
       headers?: Record<string, string>;
       filename: string;

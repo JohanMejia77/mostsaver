@@ -55,8 +55,12 @@ async function firstBytes(url: string): Promise<string> {
   await reader?.cancel();
   const size = chunk?.value?.byteLength ?? 0;
   const type = response.headers.get("content-type") ?? "?";
+  const rawLength = response.headers.get("content-length")?.trim() ?? "";
+  const contentLength = /^[1-9]\d*$/.test(rawLength) ? Number(rawLength) : undefined;
   if (!response.ok || size === 0) throw new Error(`HTTP ${response.status}, ${size} bytes`);
-  return `${response.status} ${type}`;
+  if (!contentLength) throw new Error(`HTTP ${response.status} ${type}, missing Content-Length`);
+  const human = contentLength >= 1e6 ? `${(contentLength / 1e6).toFixed(1)} MB` : `${Math.round(contentLength / 1e3)} KB`;
+  return `${response.status} ${type} (${human})`;
 }
 
 /** Has the media service make a photo post's video, waits until it is ready and says how big and how long it took. */
