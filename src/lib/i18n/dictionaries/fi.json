@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Yksityiset videot tai yksityisten tilien videot",
+        "Ikärajoitetut tai arkaluontoiset videot, jotka TikTok näyttää vain kirjautuneille",
         "Livelähetykset"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Voinko ladata videon yksityiseltä tililtä?",
-          "a": "Et. Vain videoita, jotka kuka tahansa voi avata kirjautumatta. Jos tili on yksityinen tai video poistettu, näet siitä viestin."
+          "a": "Et. Vain videoita, jotka kuka tahansa voi avata kirjautumatta. Jos tili on yksityinen tai video on ikärajoitettu, arkaluontoinen tai poistettu, näet siitä viestin."
         },
         {
           "q": "Minne video menee iPhonessa?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Yksityisten tilien julkaisut",
-        "Ikärajoitetut julkaisut, jotka TikTok näyttää vain kirjautuneille"
+        "Ikärajoitetut tai arkaluontoiset julkaisut, jotka TikTok näyttää vain kirjautuneille"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Tämä ei näytä linkiltä, jota voimme käyttää. Liitä koko linkki sovelluksen Jaa-painikkeesta.",
       "wrong_network": "Linkki on toisesta palvelusta.",
-      "private_or_gone": "Emme päässeet sisältöön. Se voi olla yksityinen, poistettu tai vanhentunut.",
+      "private_or_gone": "Emme päässeet sisältöön. Se voi olla yksityinen, poistettu, vanhentunut tai vaatia kirjautumista (esimerkiksi ikärajoitettu tai arkaluontoinen sisältö).",
       "rate_limited": "Liian monta pyyntöä lyhyessä ajassa. Odota minuutti ja yritä uudelleen.",
       "engine_down": "Latauspalvelu ei vastaa juuri nyt. Yritä uudelleen muutaman minuutin päästä.",
       "tool_disabled": "Tämä työkalu ei ole tilapäisesti käytettävissä. Työskentelemme asian parissa.",

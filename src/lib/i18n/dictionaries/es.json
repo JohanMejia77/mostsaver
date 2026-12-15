@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Videos privados o de cuentas privadas",
+        "Videos con restricción de edad o contenido sensible, que TikTok solo muestra con sesión iniciada",
         "Transmisiones en directo"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "¿Puedo bajar un video de una cuenta privada?",
-          "a": "No. Solo funcionan los videos que cualquiera puede abrir sin iniciar sesión. Si la cuenta es privada o el video se borró, verás un aviso."
+          "a": "No. Solo funcionan los videos que cualquiera puede abrir sin iniciar sesión. Si la cuenta es privada, el video tiene restricción de edad o contenido sensible, o se borró, verás un aviso."
         },
         {
           "q": "¿Dónde se guarda el video en el iPhone?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Publicaciones de cuentas privadas",
-        "Publicaciones con restricción de edad, que TikTok solo muestra con sesión iniciada"
+        "Publicaciones con restricción de edad o contenido sensible, que TikTok solo muestra con sesión iniciada"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Eso no parece un enlace que podamos usar. Pega el enlace completo que da el botón Compartir de la app.",
       "wrong_network": "Ese enlace es de otra red.",
-      "private_or_gone": "No pudimos acceder a ese contenido. Puede ser privado, haberse borrado o haber caducado.",
+      "private_or_gone": "No pudimos acceder a ese contenido. Puede ser privado, haberse borrado, haber caducado o requerir inicio de sesión (por ejemplo, contenido sensible o con restricción de edad).",
       "rate_limited": "Demasiadas peticiones seguidas. Espera un minuto y vuelve a intentarlo.",
       "engine_down": "El servicio de descarga no responde ahora mismo. Inténtalo de nuevo en unos minutos.",
       "tool_disabled": "Esta herramienta no está disponible temporalmente. Estamos en ello.",

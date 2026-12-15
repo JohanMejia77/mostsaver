@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Private Videos oder Videos privater Konten",
+        "Altersbeschränkte oder sensible Videos, die TikTok nur angemeldet zeigt",
         "Livestreams"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Kann ich ein Video von einem privaten Konto laden?",
-          "a": "Nein. Nur Videos, die jeder ohne Anmeldung öffnen kann. Ist das Konto privat oder das Video gelöscht, siehst du einen Hinweis."
+          "a": "Nein. Nur Videos, die jeder ohne Anmeldung öffnen kann. Ist das Konto privat, das Video altersbeschränkt, sensibel oder gelöscht, siehst du einen Hinweis."
         },
         {
           "q": "Wo landet das Video auf dem iPhone?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Beiträge privater Konten",
-        "Altersbeschränkte Beiträge, die TikTok nur angemeldet zeigt"
+        "Altersbeschränkte oder sensible Beiträge, die TikTok nur angemeldet zeigt"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Mit diesem Link können wir nichts anfangen. Füge den vollständigen Link aus dem Teilen-Button der App ein.",
       "wrong_network": "Dieser Link stammt aus einem anderen Netzwerk.",
-      "private_or_gone": "Wir konnten diesen Inhalt nicht erreichen. Er ist vielleicht privat, gelöscht oder abgelaufen.",
+      "private_or_gone": "Wir konnten diesen Inhalt nicht erreichen. Er ist vielleicht privat, gelöscht, abgelaufen oder erfordert eine Anmeldung (etwa bei altersbeschränkten oder sensiblen Inhalten).",
       "rate_limited": "Zu viele Anfragen in kurzer Zeit. Warte eine Minute und versuch es erneut.",
       "engine_down": "Der Download-Dienst antwortet gerade nicht. Versuch es in ein paar Minuten erneut.",
       "tool_disabled": "Dieses Tool ist vorübergehend nicht verfügbar. Wir arbeiten daran.",

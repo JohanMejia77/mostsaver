@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Private videoer eller videoer fra private kontoer",
+        "Aldersbegrensede eller sensitive videoer, som TikTok bare viser innloggede",
         "Direktesendinger"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Kan jeg laste ned en video fra en privat konto?",
-          "a": "Nei. Bare videoer alle kan åpne uten å logge inn. Er kontoen privat eller videoen slettet, får du en melding om det."
+          "a": "Nei. Bare videoer alle kan åpne uten å logge inn. Er kontoen privat, eller er videoen aldersbegrenset, sensitiv eller slettet, får du en melding om det."
         },
         {
           "q": "Hvor havner videoen på en iPhone?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Innlegg fra private kontoer",
-        "Aldersbegrensede innlegg, som TikTok bare viser innloggede"
+        "Aldersbegrensede eller sensitive innlegg, som TikTok bare viser innloggede"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Det ser ikke ut som en lenke vi kan bruke. Lim inn hele lenken fra appens Del-knapp.",
       "wrong_network": "Den lenken er fra et annet nettverk.",
-      "private_or_gone": "Vi nådde ikke innholdet. Det kan være privat, slettet eller utløpt.",
+      "private_or_gone": "Vi nådde ikke innholdet. Det kan være privat, slettet, utløpt eller kreve innlogging (for eksempel aldersbegrenset eller sensitivt innhold).",
       "rate_limited": "For mange forespørsler på kort tid. Vent et minutt og prøv igjen.",
       "engine_down": "Nedlastingstjenesten svarer ikke akkurat nå. Prøv igjen om noen minutter.",
       "tool_disabled": "Dette verktøyet er midlertidig utilgjengelig. Vi jobber med saken.",

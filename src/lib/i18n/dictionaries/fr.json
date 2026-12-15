@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Vidéos privées ou de comptes privés",
+        "Vidéos sensibles ou soumises à une limite d'âge, que TikTok ne montre qu'aux personnes connectées",
         "Diffusions en direct"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Puis-je télécharger la vidéo d'un compte privé ?",
-          "a": "Non. Seulement les vidéos que tout le monde peut ouvrir sans connexion. Si le compte est privé ou la vidéo supprimée, un message vous l'indique."
+          "a": "Non. Seulement les vidéos que tout le monde peut ouvrir sans connexion. Si le compte est privé, ou si la vidéo est sensible, soumise à une limite d'âge ou supprimée, un message vous l'indique."
         },
         {
           "q": "Où va la vidéo sur un iPhone ?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Publications de comptes privés",
-        "Publications soumises à une limite d'âge, que TikTok ne montre qu'aux personnes connectées"
+        "Publications sensibles ou soumises à une limite d'âge, que TikTok ne montre qu'aux personnes connectées"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Ce lien n'est pas utilisable. Collez le lien complet du bouton Partager de l'application.",
       "wrong_network": "Ce lien vient d'un autre réseau.",
-      "private_or_gone": "Impossible d'accéder à ce contenu. Il est peut-être privé, supprimé ou expiré.",
+      "private_or_gone": "Impossible d'accéder à ce contenu. Il est peut-être privé, supprimé, expiré ou réservé aux comptes connectés (par exemple un contenu sensible ou soumis à une limite d'âge).",
       "rate_limited": "Trop de demandes en peu de temps. Attendez une minute et réessayez.",
       "engine_down": "Le service de téléchargement ne répond pas pour le moment. Réessayez dans quelques minutes.",
       "tool_disabled": "Cet outil est temporairement indisponible. Nous y travaillons.",

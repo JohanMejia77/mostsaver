@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Privát videók vagy privát fiókok videói",
+        "Korhatáros vagy érzékeny videók, amelyeket a TikTok csak bejelentkezve mutat",
         "Élő adások"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Letölthetek videót privát fiókból?",
-          "a": "Nem. Csak olyan videót, amelyet bárki megnyithat bejelentkezés nélkül. Ha a fiók privát vagy a videót törölték, erről üzenetet látsz."
+          "a": "Nem. Csak olyan videót, amelyet bárki megnyithat bejelentkezés nélkül. Ha a fiók privát, vagy a videó korhatáros, érzékeny vagy törölt, erről üzenetet látsz."
         },
         {
           "q": "Hová kerül a videó iPhone-on?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Privát fiókok bejegyzései",
-        "Korhatáros bejegyzések, amelyeket a TikTok csak bejelentkezve mutat"
+        "Korhatáros vagy érzékeny bejegyzések, amelyeket a TikTok csak bejelentkezve mutat"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Ez nem tűnik használható linknek. Illeszd be a teljes linket az app Megosztás gombjából.",
       "wrong_network": "Ez a link egy másik hálózatról származik.",
-      "private_or_gone": "Nem értük el ezt a tartalmat. Lehet, hogy privát, törölt vagy lejárt.",
+      "private_or_gone": "Nem értük el ezt a tartalmat. Lehet, hogy privát, törölt, lejárt, vagy bejelentkezést igényel (például korhatáros vagy érzékeny tartalom).",
       "rate_limited": "Túl sok kérés rövid idő alatt. Várj egy percet, és próbáld újra.",
       "engine_down": "A letöltési szolgáltatás most nem válaszol. Próbáld újra pár perc múlva.",
       "tool_disabled": "Ez az eszköz átmenetileg nem érhető el. Dolgozunk rajta.",

@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Soukromá videa nebo videa ze soukromých účtů",
+        "Videa s věkovým omezením nebo citlivým obsahem, která TikTok ukazuje jen přihlášeným",
         "Živé přenosy"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Můžu stáhnout video ze soukromého účtu?",
-          "a": "Ne. Jen videa, která kdokoli otevře bez přihlášení. Pokud je účet soukromý nebo bylo video smazáno, zobrazí se zpráva."
+          "a": "Ne. Jen videa, která kdokoli otevře bez přihlášení. Pokud je účet soukromý, video má věkové omezení či citlivý obsah, nebo bylo smazáno, zobrazí se zpráva."
         },
         {
           "q": "Kam se video uloží na iPhonu?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Příspěvky ze soukromých účtů",
-        "Příspěvky s věkovým omezením, které TikTok ukazuje jen přihlášeným"
+        "Příspěvky s věkovým omezením nebo citlivým obsahem, které TikTok ukazuje jen přihlášeným"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Tohle nevypadá jako použitelný odkaz. Vložte celý odkaz z tlačítka Sdílet v aplikaci.",
       "wrong_network": "Tento odkaz je z jiné sítě.",
-      "private_or_gone": "K tomuto obsahu se nepodařilo dostat. Může být soukromý, smazaný nebo vypršelý.",
+      "private_or_gone": "K tomuto obsahu se nepodařilo dostat. Může být soukromý, smazaný, vypršelý, nebo vyžadovat přihlášení (například u obsahu s věkovým omezením či citlivého obsahu).",
       "rate_limited": "Příliš mnoho požadavků v krátké době. Počkejte minutu a zkuste to znovu.",
       "engine_down": "Služba stahování teď neodpovídá. Zkuste to znovu za pár minut.",
       "tool_disabled": "Tento nástroj je dočasně nedostupný. Pracujeme na tom.",

@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Video peribadi atau daripada akaun peribadi",
+        "Video sensitif atau berhad umur, yang hanya dipaparkan TikTok selepas log masuk",
         "Siaran langsung"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Bolehkah saya muat turun video daripada akaun peribadi?",
-          "a": "Tidak. Hanya video yang boleh dibuka sesiapa tanpa log masuk. Jika akaun itu peribadi atau video telah dipadam, anda akan nampak mesej."
+          "a": "Tidak. Hanya video yang boleh dibuka sesiapa tanpa log masuk. Jika akaun itu peribadi, atau video itu sensitif, berhad umur atau telah dipadam, anda akan nampak mesej."
         },
         {
           "q": "Di mana video disimpan pada iPhone?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Hantaran daripada akaun peribadi",
-        "Hantaran berhad umur, yang hanya dipaparkan TikTok selepas log masuk"
+        "Hantaran sensitif atau berhad umur, yang hanya dipaparkan TikTok selepas log masuk"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Itu tidak kelihatan seperti pautan yang boleh kami gunakan. Tampal pautan penuh dari butang Kongsi dalam aplikasi.",
       "wrong_network": "Pautan itu daripada rangkaian lain.",
-      "private_or_gone": "Kami tidak dapat mencapai kandungan itu. Ia mungkin peribadi, dipadam atau tamat tempoh.",
+      "private_or_gone": "Kami tidak dapat mencapai kandungan itu. Ia mungkin peribadi, dipadam, tamat tempoh atau memerlukan log masuk (seperti kandungan sensitif atau berhad umur).",
       "rate_limited": "Terlalu banyak permintaan dalam masa singkat. Tunggu seminit dan cuba lagi.",
       "engine_down": "Perkhidmatan muat turun tidak bertindak balas sekarang. Cuba lagi dalam beberapa minit.",
       "tool_disabled": "Alat ini tidak tersedia buat sementara. Kami sedang mengusahakannya.",

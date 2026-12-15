@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Private videos or videos from private accounts",
+        "Age-restricted or sensitive videos, which TikTok only shows when you're signed in",
         "Live streams"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Can I download a video from a private account?",
-          "a": "No. Only videos anyone can open without logging in. If the account is private or the video was deleted, you will see a message saying so."
+          "a": "No. Only videos anyone can open without logging in. If the account is private, the video is age-restricted or sensitive, or it was deleted, you will see a message saying so."
         },
         {
           "q": "Where does the video go on an iPhone?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Posts from private accounts",
-        "Age-restricted posts, which TikTok only shows when you're signed in"
+        "Age-restricted or sensitive posts, which TikTok only shows when you're signed in"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "That doesn't look like a link we can use. Paste the full link from the app's Share button.",
       "wrong_network": "That link is from another network.",
-      "private_or_gone": "We couldn't reach that content. It may be private, deleted or expired.",
+      "private_or_gone": "We couldn't reach that content. It may be private, deleted, expired, or require signing in (such as age-restricted or sensitive content).",
       "rate_limited": "Too many requests in a short time. Wait a minute and try again.",
       "engine_down": "The download service isn't responding right now. Try again in a few minutes.",
       "tool_disabled": "This tool is temporarily unavailable. We're working on it.",

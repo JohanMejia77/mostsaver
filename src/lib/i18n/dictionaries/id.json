@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Video privat atau dari akun privat",
+        "Video sensitif atau dengan batas usia, yang hanya ditampilkan TikTok saat masuk",
         "Siaran langsung"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Bisakah mengunduh video dari akun privat?",
-          "a": "Tidak. Hanya video yang bisa dibuka siapa saja tanpa masuk. Jika akunnya privat atau videonya dihapus, akan muncul pesan."
+          "a": "Tidak. Hanya video yang bisa dibuka siapa saja tanpa masuk. Jika akunnya privat, videonya sensitif atau dibatasi usia, atau sudah dihapus, akan muncul pesan."
         },
         {
           "q": "Di iPhone, videonya tersimpan di mana?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Postingan dari akun privat",
-        "Postingan dengan batas usia, yang hanya ditampilkan TikTok saat masuk"
+        "Postingan sensitif atau dengan batas usia, yang hanya ditampilkan TikTok saat masuk"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Itu sepertinya bukan tautan yang bisa kami pakai. Tempel tautan lengkap dari tombol Bagikan di aplikasi.",
       "wrong_network": "Tautan itu dari jaringan lain.",
-      "private_or_gone": "Kami tidak bisa menjangkau konten itu. Mungkin privat, dihapus, atau kedaluwarsa.",
+      "private_or_gone": "Kami tidak bisa menjangkau konten itu. Mungkin privat, dihapus, kedaluwarsa, atau perlu masuk akun (misalnya konten sensitif atau dengan batas usia).",
       "rate_limited": "Terlalu banyak permintaan dalam waktu singkat. Tunggu satu menit lalu coba lagi.",
       "engine_down": "Layanan unduhan sedang tidak merespons. Coba lagi beberapa menit lagi.",
       "tool_disabled": "Alat ini sementara tidak tersedia. Kami sedang mengerjakannya.",

@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Video privati o di account privati",
+        "Video sensibili o con limiti di età, che TikTok mostra solo a chi ha effettuato l'accesso",
         "Dirette"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Posso scaricare il video di un account privato?",
-          "a": "No. Solo i video che chiunque può aprire senza accedere. Se l'account è privato o il video è stato eliminato, vedrai un messaggio che lo dice."
+          "a": "No. Solo i video che chiunque può aprire senza accedere. Se l'account è privato, o se il video è sensibile, ha limiti di età o è stato eliminato, vedrai un messaggio che lo dice."
         },
         {
           "q": "Dove finisce il video su iPhone?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Post di account privati",
-        "Post con limiti di età, che TikTok mostra solo a chi ha effettuato l'accesso"
+        "Post sensibili o con limiti di età, che TikTok mostra solo a chi ha effettuato l'accesso"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Non sembra un link utilizzabile. Incolla il link completo dal pulsante Condividi dell'app.",
       "wrong_network": "Quel link è di un altro social.",
-      "private_or_gone": "Non riusciamo a raggiungere quel contenuto. Potrebbe essere privato, eliminato o scaduto.",
+      "private_or_gone": "Non riusciamo a raggiungere quel contenuto. Potrebbe essere privato, eliminato, scaduto o richiedere l'accesso (ad esempio contenuti sensibili o con limiti di età).",
       "rate_limited": "Troppe richieste in poco tempo. Aspetta un minuto e riprova.",
       "engine_down": "Il servizio di download non risponde in questo momento. Riprova tra qualche minuto.",
       "tool_disabled": "Questo strumento è temporaneamente non disponibile. Ci stiamo lavorando.",

@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Privévideo's of video's van privéaccounts",
+        "Gevoelige video's of video's met leeftijdsgrens, die TikTok alleen ingelogd toont",
         "Livestreams"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Kan ik een video van een privéaccount downloaden?",
-          "a": "Nee. Alleen video's die iedereen zonder in te loggen kan openen. Is het account privé of de video verwijderd, dan zie je een melding."
+          "a": "Nee. Alleen video's die iedereen zonder in te loggen kan openen. Is het account privé, of is de video gevoelig, met leeftijdsgrens of verwijderd, dan zie je een melding."
         },
         {
           "q": "Waar komt de video op een iPhone terecht?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Posts van privéaccounts",
-        "Posts met leeftijdsgrens, die TikTok alleen ingelogd toont"
+        "Gevoelige posts of posts met leeftijdsgrens, die TikTok alleen ingelogd toont"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Dit lijkt geen bruikbare link. Plak de volledige link uit de Delen-knop van de app.",
       "wrong_network": "Die link komt van een ander netwerk.",
-      "private_or_gone": "We konden die content niet bereiken. Misschien is hij privé, verwijderd of verlopen.",
+      "private_or_gone": "We konden die content niet bereiken. Misschien is hij privé, verwijderd, verlopen of alleen zichtbaar na inloggen (zoals gevoelige content of met leeftijdsgrens).",
       "rate_limited": "Te veel verzoeken in korte tijd. Wacht een minuut en probeer het opnieuw.",
       "engine_down": "De downloaddienst reageert nu niet. Probeer het over een paar minuten opnieuw.",
       "tool_disabled": "Deze tool is tijdelijk niet beschikbaar. We werken eraan.",

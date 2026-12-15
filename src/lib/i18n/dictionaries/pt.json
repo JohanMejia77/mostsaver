@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Vídeos privados ou de contas privadas",
+        "Vídeos sensíveis ou com restrição de idade, que o TikTok só mostra com login",
         "Lives"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Posso baixar vídeo de conta privada?",
-          "a": "Não. Só vídeos que qualquer pessoa abre sem login. Se a conta for privada ou o vídeo tiver sido apagado, aparece uma mensagem avisando."
+          "a": "Não. Só vídeos que qualquer pessoa abre sem login. Se a conta for privada, ou se o vídeo for sensível, tiver restrição de idade ou tiver sido apagado, aparece uma mensagem avisando."
         },
         {
           "q": "Para onde vai o vídeo no iPhone?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Posts de contas privadas",
-        "Posts com restrição de idade, que o TikTok só mostra com login"
+        "Posts sensíveis ou com restrição de idade, que o TikTok só mostra com login"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Isso não parece um link que dá para usar. Cole o link completo do botão Compartilhar do app.",
       "wrong_network": "Esse link é de outra rede.",
-      "private_or_gone": "Não conseguimos acessar esse conteúdo. Pode ser privado, apagado ou expirado.",
+      "private_or_gone": "Não conseguimos acessar esse conteúdo. Pode ser privado, apagado, expirado ou exigir login (como conteúdo sensível ou com restrição de idade).",
       "rate_limited": "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.",
       "engine_down": "O serviço de download não está respondendo agora. Tente de novo em alguns minutos.",
       "tool_disabled": "Esta ferramenta está temporariamente indisponível. Estamos trabalhando nisso.",

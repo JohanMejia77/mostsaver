@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Videoclipuri private sau din conturi private",
+        "Videoclipuri sensibile sau cu restricție de vârstă, pe care TikTok le arată doar utilizatorilor conectați",
         "Transmisiuni live"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Pot descărca un videoclip dintr-un cont privat?",
-          "a": "Nu. Doar videoclipuri pe care oricine le poate deschide fără conectare. Dacă contul e privat sau videoclipul a fost șters, vei vedea un mesaj."
+          "a": "Nu. Doar videoclipuri pe care oricine le poate deschide fără conectare. Dacă contul e privat, sau dacă videoclipul e sensibil, are restricție de vârstă ori a fost șters, vei vedea un mesaj."
         },
         {
           "q": "Unde ajunge videoclipul pe iPhone?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Postări din conturi private",
-        "Postări cu restricție de vârstă, pe care TikTok le arată doar utilizatorilor conectați"
+        "Postări sensibile sau cu restricție de vârstă, pe care TikTok le arată doar utilizatorilor conectați"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Nu pare un link pe care îl putem folosi. Lipește linkul complet din butonul Distribuie al aplicației.",
       "wrong_network": "Acest link este de pe altă rețea.",
-      "private_or_gone": "Nu am putut ajunge la acel conținut. Poate fi privat, șters sau expirat.",
+      "private_or_gone": "Nu am putut ajunge la acel conținut. Poate fi privat, șters, expirat sau poate necesita conectare (de exemplu conținut sensibil ori cu restricție de vârstă).",
       "rate_limited": "Prea multe cereri într-un timp scurt. Așteaptă un minut și încearcă din nou.",
       "engine_down": "Serviciul de descărcare nu răspunde acum. Încearcă din nou peste câteva minute.",
       "tool_disabled": "Acest instrument e temporar indisponibil. Lucrăm la el.",

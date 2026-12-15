@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Gizli videolar veya gizli hesapların videoları",
+        "TikTok'un yalnızca giriş yapanlara gösterdiği yaş sınırlı veya hassas videolar",
         "Canlı yayınlar"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Gizli bir hesaptan video indirebilir miyim?",
-          "a": "Hayır. Yalnızca herkesin giriş yapmadan açabildiği videolar. Hesap gizliyse ya da video silindiyse bunu söyleyen bir mesaj görürsün."
+          "a": "Hayır. Yalnızca herkesin giriş yapmadan açabildiği videolar. Hesap gizliyse, video yaş sınırlıysa, hassas içerikliyse ya da silindiyse bunu söyleyen bir mesaj görürsün."
         },
         {
           "q": "iPhone'da video nereye gider?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Gizli hesapların gönderileri",
-        "TikTok'un yalnızca giriş yapanlara gösterdiği yaş sınırlı gönderiler"
+        "TikTok'un yalnızca giriş yapanlara gösterdiği yaş sınırlı veya hassas gönderiler"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Bu kullanabileceğimiz bir bağlantıya benzemiyor. Uygulamanın Paylaş düğmesindeki tam bağlantıyı yapıştır.",
       "wrong_network": "Bu bağlantı başka bir ağa ait.",
-      "private_or_gone": "Bu içeriğe ulaşamadık. Gizli, silinmiş ya da süresi dolmuş olabilir.",
+      "private_or_gone": "Bu içeriğe ulaşamadık. Gizli, silinmiş, süresi dolmuş ya da giriş gerektiriyor olabilir (örneğin yaş sınırlı veya hassas içerik).",
       "rate_limited": "Kısa sürede çok fazla istek. Bir dakika bekleyip tekrar dene.",
       "engine_down": "İndirme hizmeti şu anda yanıt vermiyor. Birkaç dakika sonra tekrar dene.",
       "tool_disabled": "Bu araç geçici olarak kullanılamıyor. Üzerinde çalışıyoruz.",

@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Video riêng tư hoặc từ tài khoản riêng tư",
+        "Video nhạy cảm hoặc giới hạn độ tuổi, TikTok chỉ hiển thị khi đã đăng nhập",
         "Phát trực tiếp"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Tôi có tải được video từ tài khoản riêng tư không?",
-          "a": "Không. Chỉ những video ai cũng mở được mà không cần đăng nhập. Nếu tài khoản riêng tư hoặc video đã bị xóa, bạn sẽ thấy thông báo."
+          "a": "Không. Chỉ những video ai cũng mở được mà không cần đăng nhập. Nếu tài khoản riêng tư, video nhạy cảm, giới hạn độ tuổi hoặc đã bị xóa, bạn sẽ thấy thông báo."
         },
         {
           "q": "Trên iPhone, video được lưu ở đâu?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Bài đăng từ tài khoản riêng tư",
-        "Bài đăng giới hạn độ tuổi, TikTok chỉ hiển thị khi đã đăng nhập"
+        "Bài đăng nhạy cảm hoặc giới hạn độ tuổi, TikTok chỉ hiển thị khi đã đăng nhập"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Đây có vẻ không phải liên kết chúng tôi dùng được. Hãy dán liên kết đầy đủ từ nút Chia sẻ của ứng dụng.",
       "wrong_network": "Liên kết này thuộc mạng khác.",
-      "private_or_gone": "Không truy cập được nội dung này. Có thể nó riêng tư, đã bị xóa hoặc đã hết hạn.",
+      "private_or_gone": "Không truy cập được nội dung này. Có thể nó riêng tư, đã bị xóa, đã hết hạn hoặc yêu cầu đăng nhập (chẳng hạn nội dung nhạy cảm hay giới hạn độ tuổi).",
       "rate_limited": "Quá nhiều yêu cầu trong thời gian ngắn. Đợi một phút rồi thử lại.",
       "engine_down": "Dịch vụ tải xuống hiện không phản hồi. Hãy thử lại sau vài phút.",
       "tool_disabled": "Công cụ này tạm thời không khả dụng. Chúng tôi đang xử lý.",

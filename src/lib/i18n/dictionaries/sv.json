@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Privata videor eller videor från privata konton",
+        "Åldersbegränsade eller känsliga videor, som TikTok bara visar för inloggade",
         "Livesändningar"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Kan jag ladda ner en video från ett privat konto?",
-          "a": "Nej. Bara videor som vem som helst kan öppna utan att logga in. Är kontot privat eller videon borttagen visas ett meddelande om det."
+          "a": "Nej. Bara videor som vem som helst kan öppna utan att logga in. Är kontot privat, eller är videon åldersbegränsad, känslig eller borttagen visas ett meddelande om det."
         },
         {
           "q": "Var hamnar videon på en iPhone?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Inlägg från privata konton",
-        "Åldersbegränsade inlägg, som TikTok bara visar för inloggade"
+        "Åldersbegränsade eller känsliga inlägg, som TikTok bara visar för inloggade"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "Det där ser inte ut som en länk vi kan använda. Klistra in hela länken från appens Dela-knapp.",
       "wrong_network": "Länken kommer från ett annat nätverk.",
-      "private_or_gone": "Vi kom inte åt innehållet. Det kan vara privat, borttaget eller utgånget.",
+      "private_or_gone": "Vi kom inte åt innehållet. Det kan vara privat, borttaget, utgånget eller kräva inloggning (till exempel åldersbegränsat eller känsligt innehåll).",
       "rate_limited": "För många förfrågningar på kort tid. Vänta en minut och försök igen.",
       "engine_down": "Nedladdningstjänsten svarar inte just nu. Försök igen om några minuter.",
       "tool_disabled": "Verktyget är tillfälligt otillgängligt. Vi jobbar på det.",

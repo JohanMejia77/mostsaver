@@ -137,6 +137,7 @@
       ],
       "limits": [
         "Filmy prywatne lub z kont prywatnych",
+        "Filmy wrażliwe lub z ograniczeniem wiekowym, które TikTok pokazuje tylko po zalogowaniu",
         "Transmisje na żywo"
       ],
       "faq": [
@@ -150,7 +151,7 @@
         },
         {
           "q": "Czy mogę pobrać film z prywatnego konta?",
-          "a": "Nie. Tylko filmy, które każdy może otworzyć bez logowania. Jeśli konto jest prywatne albo film usunięto, zobaczysz komunikat."
+          "a": "Nie. Tylko filmy, które każdy może otworzyć bez logowania. Jeśli konto jest prywatne, film ma ograniczenie wiekowe, zawiera treści wrażliwe albo go usunięto, zobaczysz komunikat."
         },
         {
           "q": "Gdzie trafia film na iPhonie?",
@@ -179,7 +180,7 @@
       ],
       "limits": [
         "Posty z kont prywatnych",
-        "Posty z ograniczeniem wiekowym, które TikTok pokazuje tylko po zalogowaniu"
+        "Posty wrażliwe lub z ograniczeniem wiekowym, które TikTok pokazuje tylko po zalogowaniu"
       ],
       "faq": [
         {
@@ -577,7 +578,7 @@
     "errors": {
       "invalid_url": "To nie wygląda na link, którego możemy użyć. Wklej pełny link z przycisku Udostępnij w aplikacji.",
       "wrong_network": "Ten link pochodzi z innego serwisu.",
-      "private_or_gone": "Nie udało się dotrzeć do tej treści. Może być prywatna, usunięta lub wygasła.",
+      "private_or_gone": "Nie udało się dotrzeć do tej treści. Może być prywatna, usunięta, wygasła lub wymagać logowania (np. treści wrażliwe albo z ograniczeniem wiekowym).",
       "rate_limited": "Za dużo żądań w krótkim czasie. Odczekaj minutę i spróbuj ponownie.",
       "engine_down": "Usługa pobierania teraz nie odpowiada. Spróbuj za kilka minut.",
       "tool_disabled": "To narzędzie jest chwilowo niedostępne. Pracujemy nad tym.",
