@@ -170,3 +170,47 @@ test("el botón de tema cambia el modo, persiste al recargar y vuelve al sistema
   expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBe("light");
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(252, 248, 255)");
 });
+
+test("el degradado de los botones se anima suavemente y respeta prefers-reduced-motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/es/instagram/descargar-reels");
+
+  const cta = page.locator("#downloader button[type='submit']");
+  const active = await cta.evaluate((el) => {
+    const before = getComputedStyle(el, "::before");
+    const after = getComputedStyle(el, "::after");
+    return {
+      overflow: getComputedStyle(el).overflow,
+      beforeContent: before.content,
+      beforeBg: before.backgroundImage,
+      beforeAnim: before.animationName,
+      beforeState: before.animationPlayState,
+      afterContent: after.content,
+    };
+  });
+  expect(active.overflow).toBe("clip");
+  expect(active.beforeContent).toBe('""');
+  expect(active.beforeBg).toContain("linear-gradient(");
+  expect(active.beforeAnim).toBe("btn-accent-flow");
+  expect(active.beforeState).toBe("running");
+  expect(active.afterContent).toBe('""');
+
+  // Decorative .btn-accent badges (without .btn) stay static.
+  const decorative = await page.locator("#how .btn-accent").first().evaluate((el) => ({
+    beforeContent: getComputedStyle(el, "::before").content,
+    beforeAnim: getComputedStyle(el, "::before").animationName,
+  }));
+  expect(decorative.beforeContent).toBe("none");
+  expect(decorative.beforeAnim).toBe("none");
+
+  // Under prefers-reduced-motion: reduce, buttons fall back cleanly to the static gradient.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reduced = await cta.evaluate((el) => ({
+    bg: getComputedStyle(el).backgroundImage,
+    beforeContent: getComputedStyle(el, "::before").content,
+    beforeAnim: getComputedStyle(el, "::before").animationName,
+  }));
+  expect(reduced.bg).toContain("linear-gradient(");
+  expect(reduced.beforeContent).toBe("none");
+  expect(reduced.beforeAnim).toBe("none");
+});

@@ -122,6 +122,9 @@
      (NetworkTheme.lift). Buttons keep the accent itself. */
   --accent-lift: 45%;
   --accent-edge: transparent;
+  /* Gradient color interpolation space: opted in when supported so pre-2024
+     browsers keep the sRGB fallback without dropping the gradient. */
+  --in-oklab: ;
 
   /* Glass tiers, glass pills and fields (DESIGN.md) */
   --glass-1-bg: rgb(255 255 255 / 0.55);
@@ -263,6 +266,12 @@
     --line: rgb(236 232 255 / 0.12);
     --line-strong: rgb(236 232 255 / 0.24);
     --c-hi: rgb(255 255 255 / 0.06);
+  }
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
   }
 }
 
@@ -653,13 +662,69 @@ main > .hero--grow:last-child {
 /* ---------------------------------------------------------------- controls */
 
 /* The accent pill. `.btn` gives it the kit's step and press; its hover is
-   DESIGN.md's brightness lift, so the gradient is never flattened. */
+   DESIGN.md's brightness lift, so the gradient is never flattened. Interactive
+   buttons (`.btn.btn-accent`) layer an oversized gradient behind the label and
+   glide it softly on the compositor via `translate` (never background-position,
+   which repaints every frame), while `::after` keeps the dark-mode hairline
+   crisp above the moving layer. Decorative `.btn-accent` badges stay still. */
+@keyframes btn-accent-flow {
+  from {
+    translate: 24% 0;
+  }
+  to {
+    translate: -24% 0;
+  }
+}
 .btn-accent {
-  background-image: linear-gradient(135deg, var(--accent-from), var(--accent-via, var(--accent-from)) 55%, var(--accent-to));
+  background-image: linear-gradient(
+    135deg var(--in-oklab),
+    var(--accent-from),
+    var(--accent-via, var(--accent-from)) 55%,
+    var(--accent-to)
+  );
   color: var(--accent-ink);
   box-shadow:
     inset 0 0 0 1px var(--accent-edge),
     0 8px 24px color-mix(in oklab, var(--accent-to) 30%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .btn.btn-accent {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  html:not([data-motion="off"]) .btn.btn-accent::before {
+    content: "";
+    position: absolute;
+    inset-block: -1px;
+    inset-inline: -52%;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(
+      135deg var(--in-oklab),
+      var(--accent-from) 0%,
+      var(--accent-via, var(--accent-from)) 25%,
+      var(--accent-to) 47%,
+      var(--accent-to) 53%,
+      var(--accent-via, var(--accent-from)) 75%,
+      var(--accent-from) 100%
+    );
+    animation: btn-accent-flow 7s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  html:not([data-motion="off"]) .btn.btn-accent::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--accent-edge);
+    pointer-events: none;
+  }
+}
+@media (forced-colors: active) {
+  .btn.btn-accent::before,
+  .btn.btn-accent::after {
+    display: none;
+  }
 }
 .btn-glass {
   background: var(--btn-glass-bg);
