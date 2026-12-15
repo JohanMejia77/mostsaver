@@ -1,5 +1,5 @@
 import { expandFacebookUrl } from "./facebook";
-import type { YtdlpFormat, YtdlpThumbnail } from "./formats";
+import type { YtdlpDashAudio, YtdlpFormat, YtdlpThumbnail } from "./formats";
 import { networkOf } from "./hosts";
 
 /**
@@ -199,6 +199,8 @@ export interface YtdlpInfo {
   thumbnails?: YtdlpThumbnail[];
   /** Additional CDN mirrors for `play` from `PlayAddrStruct.UrlList` (the plugin). */
   playUrls?: string[];
+  /** Separate TikTok DASH audio tracks from `video.bitrateAudioInfo` (the plugin). */
+  dashAudios?: YtdlpDashAudio[];
   /** Only for photo posts (the plugin), in the post's order. */
   photos?: YtdlpPhoto[];
   /** Seconds: a video's length, or a photo post's sound. */
@@ -248,6 +250,30 @@ function stringsOf(value: unknown): string[] | undefined {
   return list.length > 0 ? list : undefined;
 }
 
+function dashAudiosOf(value: unknown): YtdlpDashAudio[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const list: YtdlpDashAudio[] = [];
+  for (const item of value) {
+    const { urls, acodec, bitrate, quality, file_id } = (item ?? {}) as {
+      urls?: unknown;
+      acodec?: unknown;
+      bitrate?: unknown;
+      quality?: unknown;
+      file_id?: unknown;
+    };
+    const validUrls = Array.isArray(urls) ? urls.filter((u): u is string => typeof u === "string") : [];
+    if (validUrls.length === 0) continue;
+    list.push({
+      urls: validUrls,
+      ...(typeof acodec === "string" && acodec ? { acodec } : {}),
+      ...(typeof bitrate === "number" && Number.isFinite(bitrate) && bitrate > 0 ? { bitrate } : {}),
+      ...(typeof quality === "number" && Number.isFinite(quality) ? { quality } : {}),
+      ...(typeof file_id === "string" && file_id ? { fileId: file_id } : {}),
+    });
+  }
+  return list.length > 0 ? list : undefined;
+}
+
 function headersOf(value: unknown): Record<string, string> | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
   const out: Record<string, string> = {};
@@ -265,6 +291,7 @@ type RawYtdlpJson = {
   thumbnails?: unknown;
   http_headers?: unknown;
   mostsaver_play_urls?: unknown;
+  mostsaver_dash_audios?: unknown;
   mostsaver_photos?: unknown;
   mostsaver_story?: unknown;
   duration?: unknown;
@@ -326,6 +353,7 @@ export async function runYtdlp(
     const photos = photosOf(info?.mostsaver_photos);
     const thumbnails = thumbnailsOf(info?.thumbnails, info?.thumbnail);
     const playUrls = stringsOf(info?.mostsaver_play_urls);
+    const dashAudios = dashAudiosOf(info?.mostsaver_dash_audios);
     const headers = headersOf(info?.http_headers);
     // yt-dlp can print "null" and exit 0 when no extractor takes the link; its reason is on stderr
     if (!info || (!Array.isArray(info.formats) && !photos)) return { ok: false, stderr: stderr || "ERROR: no formats" };
@@ -336,6 +364,7 @@ export async function runYtdlp(
         formats: Array.isArray(info.formats) ? (info.formats as YtdlpFormat[]) : [],
         ...(thumbnails ? { thumbnails } : {}),
         ...(playUrls ? { playUrls } : {}),
+        ...(dashAudios ? { dashAudios } : {}),
         ...(photos ? { photos } : {}),
         ...(headers ? { headers } : {}),
         ...(typeof info.duration === "number" && info.duration > 0 ? { duration: info.duration } : {}),

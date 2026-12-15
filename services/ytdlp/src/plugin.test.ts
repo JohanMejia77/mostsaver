@@ -52,8 +52,9 @@ type Outcome = {
   info?: {
     id: string;
     duration?: number;
-    formats: { format_id: string; url: string; ext: string; vcodec: string }[];
+    formats: { format_id: string; url: string; ext: string; vcodec: string; acodec?: string; mostsaver_audio_file_id?: string }[];
     mostsaver_play_urls?: string[];
+    mostsaver_dash_audios?: { urls: string[]; acodec?: string; bitrate?: number; quality?: number; file_id?: string }[];
     mostsaver_photos?: { urls: string[]; width: number; height: number }[];
     mostsaver_story: boolean;
   };
@@ -183,6 +184,82 @@ describe.skipIf(!available)("plugin de yt-dlp para enlaces /video/ (videos, foto
     expect(info.mostsaver_play_urls).toEqual([PLAY, MIRROR]);
     expect(info.mostsaver_photos).toBeUndefined();
     expect(info.mostsaver_story).toBe(false);
+  });
+
+  test("un video DASH marca las pistas de video sin audio y expone bitrateAudioInfo sin www.tiktok.com", () => {
+    const V16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/v1080/media-video-hvc1/?a=1988";
+    const V19 = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/v1080/media-video-hvc1/?a=1988";
+    const AV1 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/v1080/media-video-av01/?a=1988";
+    const A16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/a64/media-audio-und-mp4a/?a=1988";
+    const A19 = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/a64/media-audio-und-mp4a/?a=1988";
+    const dashPost = videoPost({
+      video: {
+        ...videoPost().video,
+        bitrateInfo: [
+          {
+            Bitrate: 1253035,
+            CodecType: "h265_hvc1",
+            Format: "dash",
+            VideoExtra: JSON.stringify({ format: "dash", audio_file_id: "aud-64" }),
+            PlayAddr: {
+              Width: 1080,
+              Height: 1920,
+              UrlKey: "v1_bytevc1_1080p_1253035",
+              UrlList: [V16, V19, "https://www.tiktok.com/aweme/v1/play/"],
+            },
+          },
+          {
+            Bitrate: 1100000,
+            CodecType: "av01",
+            Format: "dash",
+            VideoExtra: JSON.stringify({ format: "dash", audio_file_id: "aud-64" }),
+            PlayAddr: {
+              Width: 1080,
+              Height: 1920,
+              UrlKey: "v1_av01_1080p_1100000",
+              UrlList: [AV1],
+            },
+          },
+          {
+            Bitrate: 492616,
+            CodecType: "h264",
+            Format: "mp4",
+            PlayAddr: {
+              Width: 576,
+              Height: 1024,
+              UrlKey: "v1_h264_540p_492616",
+              UrlList: [PLAY],
+            },
+          },
+        ],
+        bitrateAudioInfo: [
+          {
+            Bitrate: 64906,
+            AudioQuality: 6,
+            Format: "dash",
+            AudioFormat: "dash",
+            MediaType: "audio",
+            FileId: "aud-64",
+            UrlList: {
+              MainUrl: A16,
+              BackupUrl: A19,
+              FallbackUrl: "https://www.tiktok.com/aweme/v1/play/?file_id=aud-64",
+            },
+          },
+        ],
+      },
+    });
+    const info = extract("MostSaverTikTokIE", { url: VIDEO_URL, post: dashPost, status: 0 }).info!;
+    const hevc = info.formats.find((f) => f.url === V16);
+    const av1 = info.formats.find((f) => f.url === AV1);
+    const prog = info.formats.find((f) => f.url === PLAY);
+    expect(hevc).toMatchObject({ acodec: "none", mostsaver_audio_file_id: "aud-64" });
+    expect(av1).toMatchObject({ acodec: "none", mostsaver_audio_file_id: "aud-64" });
+    expect(prog?.acodec).toBe("aac");
+    expect(prog?.mostsaver_audio_file_id).toBeUndefined();
+    expect(info.mostsaver_dash_audios).toEqual([
+      { urls: [A16, A19], acodec: "aac", bitrate: 64906, quality: 6, file_id: "aud-64" },
+    ]);
   });
 
   test("una historia de video lo dice", () => {

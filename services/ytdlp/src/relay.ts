@@ -480,16 +480,27 @@ function looksLikeHtml(head: Uint8Array): boolean {
   return prefix.startsWith("<!doctype") || prefix.startsWith("<html");
 }
 
-type OpenedMirror = {
+export type OpenedMirror = {
   head: Uint8Array;
   reader: ReadableStreamDefaultReader<Uint8Array>;
   declared: number | undefined;
   abort: AbortController;
 };
 
+export interface MirrorRaceOptions {
+  urls: readonly string[];
+  cdn?: SupportedNetwork;
+  headers?: Record<string, string>;
+  cookie?: string;
+  maxBytes: number;
+  connectMs?: number;
+  signal: AbortSignal;
+  fetch?: typeof fetch;
+}
+
 async function openVideoMirror(
   url: string,
-  options: VideoRelayOptions,
+  options: Pick<MirrorRaceOptions, "cdn" | "headers" | "cookie" | "maxBytes">,
   abort: AbortController,
   doFetch: typeof fetch,
 ): Promise<{ ok: true; mirror: OpenedMirror } | { ok: false; reason: string }> {
@@ -564,6 +575,88 @@ async function openVideoMirror(
 }
 
 /**
+ * Races one or more CDN mirror URLs for a media stream (such as TikTok's v16
+ * Akamai and v19 Fastly mirrors, or a single Meta CDN track) and returns the
+ * first to deliver valid bytes, aborting all losing mirrors immediately.
+ */
+export async function raceVideoMirrors(
+  options: MirrorRaceOptions,
+): Promise<{ ok: true; mirror: OpenedMirror } | { ok: false; reason: string }> {
+  const doFetch = options.fetch ?? fetch;
+  const cdn = options.cdn ?? "tiktok";
+  const isAllowed =
+    cdn === "facebook"
+      ? isFacebookCdnUrl
+      : cdn === "instagram"
+        ? isInstagramCdnUrl
+        : isTikTokVideoUrl;
+  const candidates = [...new Set(options.urls)].filter((url) => isAllowed(url));
+  if (candidates.length === 0) return { ok: false, reason: "relay: off cdn" };
+  const children = candidates.map(() => new AbortController());
+  const abortAll = () => {
+    for (const child of children) child.abort();
+  };
+  if (options.signal.aborted) {
+    abortAll();
+    return { ok: false, reason: "relay: timed out" };
+  }
+  options.signal.addEventListener("abort", abortAll, { once: true });
+  let timedOut = false;
+  const connectTimer =
+    options.connectMs !== undefined && options.connectMs > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          abortAll();
+        }, options.connectMs)
+      : undefined;
+
+  return new Promise((resolve) => {
+    let won = false;
+    let failed = 0;
+    let bestReason = "relay: source failed";
+
+    candidates.forEach((url, index) => {
+      const child = children[index];
+      openVideoMirror(url, options, child, doFetch).then((outcome) => {
+        if (outcome.ok) {
+          if (won) {
+            outcome.mirror.reader.cancel().catch(() => {});
+            child.abort();
+            return;
+          }
+          if (options.signal.aborted) {
+            won = true;
+            clearTimeout(connectTimer);
+            options.signal.removeEventListener("abort", abortAll);
+            outcome.mirror.reader.cancel().catch(() => {});
+            abortAll();
+            resolve({ ok: false, reason: "relay: timed out" });
+            return;
+          }
+          won = true;
+          clearTimeout(connectTimer);
+          children.forEach((other, otherIndex) => {
+            if (otherIndex !== index) other.abort();
+          });
+          resolve({ ok: true, mirror: outcome.mirror });
+          return;
+        }
+        if (won) return;
+        if (!bestReason.startsWith("relay: HTTP ") || outcome.reason.startsWith("relay: HTTP ")) {
+          bestReason = outcome.reason;
+        }
+        failed += 1;
+        if (failed === candidates.length) {
+          clearTimeout(connectTimer);
+          options.signal.removeEventListener("abort", abortAll);
+          resolve({ ok: false, reason: timedOut || options.signal.aborted ? "relay: timed out" : bestReason });
+        }
+      });
+    });
+  });
+}
+
+/**
  * Relays a TikTok video directly from TikTok's CDN mirrors using the URLs,
  * headers and unquoted cookies yt-dlp already extracted — skipping a second
  * yt-dlp process and TikTok webpage round-trip. When multiple mirrors exist
@@ -610,84 +703,28 @@ export function relayVideo(options: VideoRelayOptions): Download {
   };
   const timer = setTimeout(() => fail("relay: timed out"), options.maxMs);
 
-  async function raceMirrors(): Promise<OpenedMirror | null> {
-    const cdn = options.cdn ?? "tiktok";
-    const isAllowed =
-      cdn === "facebook"
-        ? isFacebookCdnUrl
-        : cdn === "instagram"
-          ? isInstagramCdnUrl
-          : isTikTokVideoUrl;
-    const candidates = [...new Set(options.urls)].filter((url) => isAllowed(url));
-    if (candidates.length === 0) {
-      fail("relay: off cdn");
-      return null;
-    }
-    const connectMs = Math.min(options.connectMs ?? 10_000, options.maxMs);
-    const children = candidates.map(() => new AbortController());
-    const abortAll = () => {
-      for (const child of children) child.abort();
-    };
-    if (master.signal.aborted) {
-      abortAll();
-      return null;
-    }
-    master.signal.addEventListener("abort", abortAll, { once: true });
-    let timedOut = false;
-    const connectTimer = setTimeout(() => {
-      timedOut = true;
-      abortAll();
-    }, connectMs);
-
-    return new Promise<OpenedMirror | null>((resolve) => {
-      let won = false;
-      let failed = 0;
-      let bestReason = "relay: source failed";
-
-      candidates.forEach((url, index) => {
-        const child = children[index];
-        openVideoMirror(url, options, child, doFetch).then((outcome) => {
-          if (outcome.ok) {
-            if (won || master.signal.aborted) {
-              outcome.mirror.reader.cancel().catch(() => {});
-              child.abort();
-              return;
-            }
-            won = true;
-            clearTimeout(connectTimer);
-            children.forEach((other, otherIndex) => {
-              if (otherIndex !== index) other.abort();
-            });
-            resolve(outcome.mirror);
-            return;
-          }
-          if (won) return;
-          if (!bestReason.startsWith("relay: HTTP ") || outcome.reason.startsWith("relay: HTTP ")) {
-            bestReason = outcome.reason;
-          }
-          failed += 1;
-          if (failed === candidates.length) {
-            clearTimeout(connectTimer);
-            master.signal.removeEventListener("abort", abortAll);
-            fail(timedOut ? "relay: timed out" : bestReason);
-            resolve(null);
-          }
-        });
-      });
-    });
-  }
-
   let winner: OpenedMirror | undefined;
   let sent = 0;
   const stdout = new ReadableStream<Uint8Array>({
     async pull(out) {
       try {
         if (!winner) {
-          const opened = await raceMirrors();
-          if (!opened) {
+          const outcome = await raceVideoMirrors({
+            urls: options.urls,
+            cdn: options.cdn,
+            headers: options.headers,
+            cookie: options.cookie,
+            maxBytes: options.maxBytes,
+            connectMs: Math.min(options.connectMs ?? 10_000, options.maxMs),
+            signal: master.signal,
+            fetch: doFetch,
+          });
+          if (!outcome.ok) {
+            fail(outcome.reason);
             out.close();
             return;
           }
+          const opened = outcome.mirror;
           winner = opened;
           activeReader = opened.reader;
           sent = opened.head.byteLength;

@@ -18,11 +18,35 @@ export type TunnelEntry =
       ext: string;
     }
   | {
-      /** A TikTok non-H.264 video (e.g. 1080p HEVC/bytevc1), transcoded to compact H.264 + AAC on demand. */
+      /** A TikTok DASH video + audio pair (e.g. 1080p HEVC + AAC), remuxed with ffmpeg. */
+      kind: "tiktok_mux";
+      source: string;
+      videoUrls: string[];
+      audioUrls: string[];
+      headers?: Record<string, string>;
+      cookie?: string;
+      /** Progressive format with audio used as fallback if DASH mirrors fail before byte 1. */
+      fallbackFormatId?: string;
+      fallbackUrls?: string[];
+      filename: string;
+      ext: "mp4";
+    }
+  | {
+      /** Internal: TikTok DASH audio track relayed from CDN mirrors for `tiktok_transcode`. */
+      kind: "tiktok_dash_audio";
+      urls: string[];
+      headers?: Record<string, string>;
+      cookie?: string;
+      filename: string;
+      ext: "m4a";
+    }
+  | {
+      /** A TikTok non-H.264/non-HEVC video (e.g. AV1/VP9), transcoded to compact H.264 + AAC on demand. */
       kind: "tiktok_transcode";
       source: string;
       formatId: string;
       urls?: string[];
+      audioUrls?: string[];
       headers?: Record<string, string>;
       cookie?: string;
       copyAudio?: boolean;

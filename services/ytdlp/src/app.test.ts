@@ -1277,6 +1277,132 @@ describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
     ]);
   });
 
+  test("TikTok DASH 1080p HEVC (acodec: none) + bitrateAudioInfo → túnel tiktok_mux con espejos y respaldo progresivo; sin audio DASH usa progresivo con audio", async () => {
+    const V16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/1080/media-video-hvc1/";
+    const V19 = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/1080/media-video-hvc1/";
+    const P16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/540/";
+    const P19 = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/540/";
+    const A16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/a64/media-audio-und-mp4a/";
+    const A19 = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/a64/media-audio-und-mp4a/";
+    const dashFormats: YtdlpFormat[] = [
+      { format_id: "audio", url: "https://v77.tiktokcdn.com/music.mp3", ext: "mp3", vcodec: "none", acodec: "mp3" },
+      { format_id: "h264_540p_492616-0", url: P16, ext: "mp4", vcodec: "h264", acodec: "aac", width: 576, height: 1024, tbr: 492 },
+      { format_id: "h264_540p_492616-1", url: P19, ext: "mp4", vcodec: "h264", acodec: "aac", width: 576, height: 1024, tbr: 492 },
+      {
+        format_id: "bytevc1_1080p_1253035-0",
+        url: V16,
+        ext: "mp4",
+        vcodec: "h265",
+        acodec: "none",
+        width: 1080,
+        height: 1920,
+        tbr: 1253,
+        mostsaver_audio_file_id: "aud-64",
+        http_headers: { Referer: VIDEO, "User-Agent": "UA" },
+        cookies: 'ttwid=abc; tt_chain_token="tok=="',
+      },
+      {
+        format_id: "bytevc1_1080p_1253035-1",
+        url: V19,
+        ext: "mp4",
+        vcodec: "h265",
+        acodec: "none",
+        width: 1080,
+        height: 1920,
+        tbr: 1253,
+        mostsaver_audio_file_id: "aud-64",
+      },
+    ];
+    const withDash = setup({
+      renders: fakeRenders().renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "7691747452965211400",
+          duration: 184,
+          formats: dashFormats,
+          dashAudios: [
+            { urls: ["https://v16-webapp-prime.tiktok.com/a32/media-audio-und-mp4a/"], acodec: "aac", bitrate: 33091, quality: 4, fileId: "aud-32" },
+            { urls: [A16, A19], acodec: "aac", bitrate: 64906, quality: 6, fileId: "aud-64" },
+          ],
+        },
+      }),
+    });
+    const res = (await (await withDash.app.fetch(post({ url: VIDEO }))).json()) as {
+      status: string;
+      url: string;
+      filename: string;
+      prepare?: boolean;
+    };
+    expect(res.status).toBe("tunnel");
+    expect(res.filename).toBe("tiktok-7691747452965211400.mp4");
+    expect(res.prepare).toBeUndefined();
+    await (await withDash.app.fetch(new Request(res.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(withDash.fetched).toEqual([
+      {
+        kind: "tiktok_mux",
+        source: VIDEO,
+        videoUrls: [V16, V19],
+        audioUrls: [A16, A19],
+        headers: { Referer: VIDEO, "User-Agent": "UA" },
+        cookie: "ttwid=abc; tt_chain_token=tok==",
+        fallbackFormatId: "h264_540p_492616-0",
+        fallbackUrls: [P16, P19],
+        filename: "tiktok-7691747452965211400.mp4",
+        ext: "mp4",
+      },
+    ]);
+
+    // Without dashAudios, falls back to 540p progressive with audio instead of silent 1080p video.
+    const noDash = setup({
+      renders: fakeRenders().renders,
+      resolve: async () => ({
+        ok: true,
+        info: { id: "7691747452965211400", duration: 184, formats: dashFormats },
+      }),
+    });
+    const noDashRes = (await (await noDash.app.fetch(post({ url: VIDEO }))).json()) as { url: string };
+    await (await noDash.app.fetch(new Request(noDashRes.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(noDash.fetched).toMatchObject([{ kind: "video", formatId: "h264_540p_492616-0", urls: [P16, P19] }]);
+  });
+
+  test("TikTok DASH AV1 1080p (acodec: none) + bitrateAudioInfo → tiktok_transcode con audioDownload y copyAudio", async () => {
+    const V16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/1080/media-video-av01/";
+    const A16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/a64/media-audio-und-mp4a/";
+    const { renders, transcoded, settleAll } = fakeRenders(0.5);
+    const { app, fetched } = setup({
+      renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "7691747452965211401",
+          duration: 30,
+          formats: [
+            { format_id: "h264_540p-0", url: "https://v16-webapp-prime.tiktok.com/540.mp4", ext: "mp4", vcodec: "h264", acodec: "aac", width: 576, height: 1024 },
+            { format_id: "av01_1080p-0", url: V16, ext: "mp4", vcodec: "av01.0.08M.08", acodec: "none", width: 1080, height: 1920, cookies: 'ttwid="abc"' },
+          ],
+          dashAudios: [{ urls: [A16], acodec: "aac", bitrate: 64906 }],
+        },
+      }),
+    });
+    const data = (await (await app.fetch(post({ url: VIDEO }))).json()) as { url: string; prepare?: boolean };
+    expect(data.prepare).toBe(true);
+    const localUrl = data.url.replace("https://media.example.com/", "http://ytdlp:9100/");
+    const prep = app.fetch(new Request(`${localUrl}&prepare=1`));
+    setTimeout(() => settleAll({ ok: true, ...videoFile("AV1MUXED") }), 20);
+    await lines(await prep);
+    const src = transcoded[0].source;
+    expect(src.kind).toBe("download");
+    if (src.kind === "download") {
+      expect(src.copyAudio).toBe(true);
+      expect(src.audioDownload).toBeDefined();
+      await new Response(src.audioDownload!().stdout).text();
+      expect(fetched).toMatchObject([
+        { kind: "tiktok_dash_audio", urls: [A16], cookie: "ttwid=abc", ext: "m4a" },
+      ]);
+    }
+  });
+
   test("TikTok con códec incompatible (AV1 1080p) usa prepare: true y transcodifica desde el relevo de video", async () => {
     const { renders, transcoded, delivered, settleAll } = fakeRenders(0.5);
     const { app, fetched } = setup({

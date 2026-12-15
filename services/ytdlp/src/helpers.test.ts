@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
 import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
-import { type YtdlpFormat, mirrorUrlsFor, pickFormat, pickThumbnail } from "./formats";
+import { type YtdlpDashAudio, type YtdlpFormat, mirrorUrlsFor, pickFormat, pickThumbnail, pickTikTokDashAudio } from "./formats";
 import {
   INSTAGRAM_HOSTS,
   TIKTOK_HOSTS,
@@ -105,6 +105,58 @@ describe("pickFormat", () => {
     ];
     expect(pickFormat(formats)?.format_id).toBe("h264_720p_1-0");
     expect(pickFormat(formats.slice(0, 6))).toBeNull();
+  });
+
+  test("video solo-DASH (acodec: none): solo compite si hay audio DASH disponible; sin él, prioriza un formato con audio", () => {
+    const V16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/1080/media-video-hvc1/?a=1988";
+    const P540 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/540/?a=1988";
+    const dashFormats: YtdlpFormat[] = [
+      { format_id: "h264_540p_492616-0", url: P540, vcodec: "h264", acodec: "aac", width: 576, height: 1024, tbr: 492 },
+      { format_id: "bytevc1_1080p_1253035-0", url: V16, vcodec: "h265", acodec: "none", width: 1080, height: 1920, tbr: 1253 },
+    ];
+    // With DASH audio available, 1080p HEVC DASH wins (both with and without transcode).
+    expect(pickFormat(dashFormats, { hasDashAudio: true })?.format_id).toBe("bytevc1_1080p_1253035-0");
+    expect(pickFormat(dashFormats, { allowTranscode: false, hasDashAudio: true })?.format_id).toBe(
+      "bytevc1_1080p_1253035-0",
+    );
+    // Without DASH audio, never deliver a silent 1080p video when 540p with audio exists.
+    expect(pickFormat(dashFormats, { hasDashAudio: false })?.format_id).toBe("h264_540p_492616-0");
+    // Equal resolution & codec: progressive beats split DASH.
+    expect(
+      pickFormat(
+        [
+          { format_id: "bytevc1_1080p_dash-0", url: V16, vcodec: "h265", acodec: "none", width: 1080, height: 1920, tbr: 2000 },
+          { format_id: "bytevc1_1080p_prog-0", url: P540, vcodec: "h265", acodec: "aac", width: 1080, height: 1920, tbr: 1200 },
+        ],
+        { hasDashAudio: true },
+      )?.format_id,
+    ).toBe("bytevc1_1080p_prog-0");
+    // Truly silent video (only video-only formats exist): still picks highest resolution.
+    expect(pickFormat([dashFormats[1]], { hasDashAudio: false })?.format_id).toBe("bytevc1_1080p_1253035-0");
+  });
+
+  test("pickTikTokDashAudio empareja por fileId o mayor tasa AAC, ordena espejos por host y descarta music.playUrl", () => {
+    const A16_LOW = "https://v16-webapp-prime.tiktok.com/video/tos/a32/media-audio-und-mp4a/";
+    const A16_HI = "https://v16-webapp-prime.tiktok.com/video/tos/a64/media-audio-und-mp4a/";
+    const A19_HI = "https://v19-webapp-prime.tiktok.com/video/tos/a64/media-audio-und-mp4a/";
+    const audios: YtdlpDashAudio[] = [
+      { urls: [A16_LOW], acodec: "aac", bitrate: 33091, quality: 4, fileId: "low" },
+      { urls: [A16_HI, "https://evil.example/a.m4a", A19_HI], acodec: "aac", bitrate: 64906, quality: 6, fileId: "hi" },
+    ];
+    expect(pickTikTokDashAudio({ mostsaver_audio_file_id: "low" }, audios)).toEqual({
+      urls: [A16_LOW],
+      acodec: "aac",
+    });
+    expect(pickTikTokDashAudio({ mostsaver_audio_file_id: "missing" }, audios)).toEqual({
+      urls: [A16_HI, A19_HI],
+      acodec: "aac",
+    });
+    // Never mistakes music.playUrl (format_id: "audio") for a DASH audio track.
+    expect(
+      pickTikTokDashAudio({}, undefined, [
+        { format_id: "audio", url: "https://v77.tiktokcdn.com/music.mp3", vcodec: "none", acodec: "mp3" },
+      ]),
+    ).toBeNull();
   });
 });
 
@@ -433,10 +485,10 @@ describe("runYtdlp", () => {
     expect(await read("null")).toBeUndefined();
   });
 
-  test("lee las miniaturas y los espejos mostsaver_play_urls cuando están presentes", async () => {
+  test("lee las miniaturas, los espejos mostsaver_play_urls y las pistas mostsaver_dash_audios cuando están presentes", async () => {
     const bin = script(
       "mirrors.sh",
-      `printf '%s' '{"id":"10","formats":[{"format_id":"play","url":"https://v19-webapp-prime.tiktok.com/v","vcodec":"h264"}],"mostsaver_play_urls":["https://v16-webapp-prime.tiktok.com/v",42],"thumbnails":[{"id":"cover","url":"https://p16.tiktokcdn.com/c.jpeg","preference":-1},{"id":"bad"}]}'`,
+      `printf '%s' '{"id":"10","formats":[{"format_id":"play","url":"https://v19-webapp-prime.tiktok.com/v","vcodec":"h264"}],"mostsaver_play_urls":["https://v16-webapp-prime.tiktok.com/v",42],"mostsaver_dash_audios":[{"urls":["https://v16-webapp-prime.tiktok.com/a",1],"acodec":"aac","bitrate":64906,"quality":6,"file_id":"f1"},{"urls":[]}],"thumbnails":[{"id":"cover","url":"https://p16.tiktokcdn.com/c.jpeg","preference":-1},{"id":"bad"}]}'`,
     );
     const result = await runYtdlp("https://vt.tiktok.com/ZSGBe71sp/", { bin, timeoutMs: 5000, pluginDir: "/app/plugins" });
     expect(result).toEqual({
@@ -445,6 +497,7 @@ describe("runYtdlp", () => {
         id: "10",
         formats: [{ format_id: "play", url: "https://v19-webapp-prime.tiktok.com/v", vcodec: "h264" }],
         playUrls: ["https://v16-webapp-prime.tiktok.com/v"],
+        dashAudios: [{ urls: ["https://v16-webapp-prime.tiktok.com/a"], acodec: "aac", bitrate: 64906, quality: 6, fileId: "f1" }],
         thumbnails: [{ id: "cover", url: "https://p16.tiktokcdn.com/c.jpeg", preference: -1 }],
       },
     });

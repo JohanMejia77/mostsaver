@@ -45,6 +45,8 @@ export type TranscodeSource =
       kind: "download";
       /** Produces the source video stream (e.g. TikTok mirror relay with yt-dlp fallback). */
       download: () => Download;
+      /** Optional separate DASH audio stream (e.g. TikTok DASH audio mirror relay). */
+      audioDownload?: () => Download;
       /** Copy the audio stream bit-exact (`-c:a copy`) when it is already AAC. */
       copyAudio?: boolean;
       /** Omit the even-dimension crop filter when width and height are already even. */
@@ -269,6 +271,7 @@ async function fetchTo(
 async function fetchDownloadTo(
   dl: Download,
   path: string,
+  kind: "video" | "audio",
   max: number,
   signal: AbortSignal,
 ): Promise<void> {
@@ -286,15 +289,15 @@ async function fetchDownloadTo(
       const { done, value: chunk } = await reader.read();
       if (done) break;
       if (size === 0 && looksLikeHtml(chunk)) {
-        throw new Failure("render: not video");
+        throw new Failure(kind === "audio" ? "render: not audio" : "render: not video");
       }
       size += chunk.byteLength;
-      if (size > max) throw new Failure("render: video too large");
+      if (size > max) throw new Failure(`render: ${kind} too large`);
       writer.write(chunk);
     }
     const code = await dl.exited;
     if (signal.aborted) throw new Failure("render: timed out");
-    if (code !== 0) throw new Failure("render: video failed");
+    if (code !== 0) throw new Failure(`render: ${kind} failed`);
   } catch (error) {
     dl.kill();
     reader.cancel().catch(() => {});
@@ -303,7 +306,7 @@ async function fetchDownloadTo(
     signal.removeEventListener("abort", stop);
     await writer.end();
   }
-  if (size === 0) throw new Failure("render: video empty");
+  if (size === 0) throw new Failure(`render: ${kind} empty`);
 }
 
 async function runProbe(ffprobe: string, args: string[], signal?: AbortSignal): Promise<string | null> {
@@ -629,8 +632,29 @@ export function createRenderer(options: RendererOptions) {
       const videoPath = join(dir, "source.mp4");
       let audioPath: string | undefined;
       if (source.kind === "download") {
-        await fetchDownloadTo(source.download(), videoPath, maxVideoBytes, controller.signal);
-        job.progress = 0.1;
+        audioPath = source.audioDownload ? join(dir, "audio.m4a") : undefined;
+        const tasks = [
+          () => fetchDownloadTo(source.download(), videoPath, "video", maxVideoBytes, controller.signal),
+          ...(source.audioDownload && audioPath
+            ? [() => fetchDownloadTo(source.audioDownload!(), audioPath as string, "audio", options.maxAudioBytes, controller.signal)]
+            : []),
+        ];
+        let fetched = 0;
+        let failure: unknown;
+        await Promise.all(
+          tasks.map(async (task) => {
+            try {
+              await task();
+            } catch (error) {
+              failure ??= error;
+              controller.abort();
+              return;
+            }
+            fetched += 1;
+            job.progress = 0.1 * (fetched / tasks.length);
+          }),
+        );
+        if (failure !== undefined) throw failure;
       } else {
         const cdn = source.cdn ?? "facebook";
         audioPath = source.audioUrl ? join(dir, "audio.m4a") : undefined;

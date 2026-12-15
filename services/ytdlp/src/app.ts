@@ -2,7 +2,17 @@ import { timingSafeEqual } from "node:crypto";
 import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
 import { metaDirectDownloadUrl } from "./facebook";
-import { isAac, isDirectTikTokCodec, metaDuration, mirrorUrlsFor, pickFormat, pickMetaFormat, pickThumbnail } from "./formats";
+import {
+  isAac,
+  isDirectTikTokCodec,
+  isVideoOnly,
+  metaDuration,
+  mirrorUrlsFor,
+  pickFormat,
+  pickMetaFormat,
+  pickThumbnail,
+  pickTikTokDashAudio,
+} from "./formats";
 import { isFacebookCdnUrl, isInstagramCdnUrl, networkOf } from "./hosts";
 import { type PhotoPost, photoPostFrom } from "./posts";
 import { MAX_TRANSCODE_SECONDS, type RenderJob, type createRenderer } from "./render";
@@ -535,29 +545,55 @@ export function createApp(deps: AppDeps) {
       if (photos) return photoAnswer(photos.post, storyOf(result.info));
 
       const allowTranscode = Boolean(deps.renders) && !((result.info.duration ?? 0) > MAX_TRANSCODE_SECONDS);
-      const format = pickFormat(result.info.formats, { allowTranscode });
+      const hasDashAudio = Boolean(
+        pickTikTokDashAudio({ mostsaver_audio_file_id: undefined }, result.info.dashAudios, result.info.formats),
+      );
+      const format = pickFormat(result.info.formats, { allowTranscode, hasDashAudio });
       if (!format) {
         log("ytdlp: resolve found no usable format");
         return error(400, "error.api.fetch.empty");
       }
 
+      const urls = mirrorUrlsFor(format, result.info.formats, result.info.playUrls);
+      const dashAudio =
+        isVideoOnly(format) && urls.length > 0
+          ? pickTikTokDashAudio(format, result.info.dashAudios, result.info.formats)
+          : null;
       const needsTranscode = allowTranscode && !isDirectTikTokCodec(format);
-      const ext = needsTranscode ? "mp4" : (format.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
+      const needsMux = !needsTranscode && Boolean(dashAudio);
+      const ext =
+        needsTranscode || needsMux ? "mp4" : (format.ext ?? "mp4").replace(/[^a-z0-9]/gi, "") || "mp4";
       const safeId = result.info.id.replace(/[^\w-]/g, "");
       const filename = `tiktok-${safeId}.${ext}`;
-      const urls = mirrorUrlsFor(format, result.info.formats, result.info.playUrls);
       const cookie = cookieHeader(format.cookies);
-      const headers = format.http_headers && Object.keys(format.http_headers).length > 0 ? format.http_headers : undefined;
-      const copyAudio = needsTranscode && isAac(format);
+      const headers =
+        format.http_headers && Object.keys(format.http_headers).length > 0
+          ? format.http_headers
+          : result.info.headers;
+      const copyAudio = needsTranscode
+        ? dashAudio
+          ? isAac({ format_id: "dash_audio", url: "", acodec: dashAudio.acodec })
+          : isAac(format)
+        : false;
       const evenDimensions =
         needsTranscode &&
         Boolean(format.width && format.height && format.width % 2 === 0 && format.height % 2 === 0);
+      const fallbackFormat = needsMux
+        ? pickFormat(
+            result.info.formats.filter((f) => !isVideoOnly(f)),
+            { allowTranscode: false },
+          )
+        : null;
+      const fallbackUrls = fallbackFormat
+        ? mirrorUrlsFor(fallbackFormat, result.info.formats, result.info.playUrls)
+        : [];
       const url = needsTranscode
         ? tunnelUrl({
             kind: "tiktok_transcode",
             source: link,
             formatId: format.format_id,
             ...(urls.length > 0 ? { urls } : {}),
+            ...(dashAudio ? { audioUrls: dashAudio.urls } : {}),
             ...(urls.length > 0 && headers ? { headers } : {}),
             ...(urls.length > 0 && cookie ? { cookie } : {}),
             ...(copyAudio ? { copyAudio: true } : {}),
@@ -566,16 +602,29 @@ export function createApp(deps: AppDeps) {
             filename,
             ext: "mp4",
           })
-        : tunnelUrl({
-            kind: "video",
-            source: link,
-            formatId: format.format_id,
-            ...(urls.length > 0 ? { urls } : {}),
-            ...(urls.length > 0 && headers ? { headers } : {}),
-            ...(urls.length > 0 && cookie ? { cookie } : {}),
-            filename,
-            ext,
-          });
+        : needsMux && dashAudio
+          ? tunnelUrl({
+              kind: "tiktok_mux",
+              source: link,
+              videoUrls: urls,
+              audioUrls: dashAudio.urls,
+              ...(headers ? { headers } : {}),
+              ...(cookie ? { cookie } : {}),
+              ...(fallbackFormat ? { fallbackFormatId: fallbackFormat.format_id } : {}),
+              ...(fallbackUrls.length > 0 ? { fallbackUrls } : {}),
+              filename,
+              ext: "mp4",
+            })
+          : tunnelUrl({
+              kind: "video",
+              source: link,
+              formatId: format.format_id,
+              ...(urls.length > 0 ? { urls } : {}),
+              ...(urls.length > 0 && headers ? { headers } : {}),
+              ...(urls.length > 0 && cookie ? { cookie } : {}),
+              filename,
+              ext,
+            });
       const cover = pickThumbnail(result.info.thumbnails);
       const thumb = cover
         ? tunnelUrl({ kind: "photo", url: cover.url, filename: `tiktok-${safeId}-thumb.${cover.ext}`, ext: cover.ext })
@@ -621,6 +670,19 @@ export function createApp(deps: AppDeps) {
                     filename: entry.filename,
                     ext: entry.ext,
                   }),
+                ...(entry.audioUrls && entry.audioUrls.length > 0
+                  ? {
+                      audioDownload: () =>
+                        deps.download({
+                          kind: "tiktok_dash_audio",
+                          urls: entry.audioUrls!,
+                          headers: entry.headers,
+                          cookie: entry.cookie,
+                          filename: `${entry.filename}.m4a`,
+                          ext: "m4a",
+                        }),
+                    }
+                  : {}),
                 copyAudio: entry.copyAudio,
                 evenDimensions: entry.evenDimensions,
                 duration: entry.duration,

@@ -758,4 +758,58 @@ describe("muxStreams", () => {
     expect(readdirSync(muxTmp)).toEqual([]);
     expect(budget.used()).toBe(0);
   });
+
+  test("muxStreams con cdn tiktok compite espejos v16/v19, envía cookies solo a .tiktok.com y remuxa video + audio", async () => {
+    const V16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/v/media-video-hvc1/";
+    const V19 = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/v/media-video-hvc1/";
+    const A16 = "https://v16-webapp-prime.tiktok.com/video/tos/alisg/a/media-audio-und-mp4a/";
+    const A19 = "https://v19-webapp-prime.tiktok.com/video/tos/alisg/a/media-audio-und-mp4a/";
+    const A_CDN = "https://v16m-default.tiktokcdn-us.com/audio.m4a";
+    const fakeFfmpeg = script("tt-mux-ffmpeg", `v=$(cat)\na=$(cat <&3)\nprintf 'TT:%s+%s' "$v" "$a"`);
+
+    const seen: { url: string; cookie: string | null; referer: string | null }[] = [];
+    let slowVideoAborted = false;
+    const doFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const h = new Headers(init?.headers);
+      seen.push({ url, cookie: h.get("cookie"), referer: h.get("referer") });
+      if (url === V16) {
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            slowVideoAborted = true;
+            reject(new DOMException("aborted", "AbortError"));
+          });
+        });
+      }
+      if (url === V19) {
+        return new Response("HEVCVIDEO", { headers: { "content-type": "video/mp4", "content-length": "9" } });
+      }
+      if (url === A16) return new Response("Forbidden", { status: 403 });
+      if (url === A19) return new Response(null, { status: 302, headers: { location: A_CDN } });
+      if (url === A_CDN) {
+        return new Response("AACAUDIO", { headers: { "content-type": "audio/mp4", "content-length": "8" } });
+      }
+      return new Response("Not found", { status: 404 });
+    }) as typeof fetch;
+
+    const dl = muxStreams({
+      videoUrls: [V16, V19],
+      audioUrls: [A16, A19],
+      cdn: "tiktok",
+      headers: { Referer: "https://www.tiktok.com/@u/video/1" },
+      cookie: "tt_chain_token=secret==",
+      ffmpeg: fakeFfmpeg,
+      maxBytes: 1024,
+      maxMs: 5000,
+      fetch: doFetch,
+    });
+    expect(new TextDecoder().decode(await bytesOf(dl.stdout))).toBe("TT:HEVCVIDEO+AACAUDIO");
+    expect(await dl.exited).toBe(0);
+    expect(slowVideoAborted).toBe(true);
+    expect(seen.find((s) => s.url === V19)?.cookie).toBe("tt_chain_token=secret==");
+    expect(seen.find((s) => s.url === A19)?.cookie).toBe("tt_chain_token=secret==");
+    // Redirect off .tiktok.com to tiktokcdn-us.com must NOT receive TikTok cookies.
+    expect(seen.find((s) => s.url === A_CDN)?.cookie).toBeNull();
+    expect(seen.find((s) => s.url === V19)?.referer).toBe("https://www.tiktok.com/@u/video/1");
+  });
 });

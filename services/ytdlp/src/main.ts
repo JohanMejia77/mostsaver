@@ -73,6 +73,54 @@ const app = createApp({
       }
       return fallback();
     }
+    if (entry.kind === "tiktok_mux") {
+      const primary = () =>
+        muxStreams({
+          videoUrls: entry.videoUrls,
+          audioUrls: entry.audioUrls,
+          cdn: "tiktok",
+          headers: entry.headers,
+          cookie: entry.cookie,
+          ffmpeg,
+          maxBytes: 1024 * 1024 * 1024,
+          maxMs: 15 * 60_000,
+          tmpDir,
+          // TikTok throttles single-stream CDN downloads to ~1–2 MB/s, so only small DASH videos
+          // buffer into tmpfs for +faststart/Content-Length; larger ones stream live within firstByteMs.
+          maxBufferedBytes: 10 << 20,
+          budget: muxBudget,
+        });
+      if (entry.fallbackFormatId) {
+        const ytdlpFallback = () => startDownload(entry.source, entry.fallbackFormatId!, { bin, maxMs: 15 * 60_000 });
+        const fallback =
+          entry.fallbackUrls && entry.fallbackUrls.length > 0
+            ? () =>
+                downloadWithFallback(
+                  () =>
+                    relayVideo({
+                      urls: entry.fallbackUrls!,
+                      headers: entry.headers,
+                      cookie: entry.cookie,
+                      maxBytes: 1024 * 1024 * 1024,
+                      maxMs: 15 * 60_000,
+                    }),
+                  ytdlpFallback,
+                )
+            : ytdlpFallback;
+        return downloadWithFallback(primary, fallback);
+      }
+      return primary();
+    }
+    if (entry.kind === "tiktok_dash_audio") {
+      return relayVideo({
+        urls: entry.urls,
+        cdn: "tiktok",
+        headers: entry.headers,
+        cookie: entry.cookie,
+        maxBytes: 64 << 20,
+        maxMs: 5 * 60_000,
+      });
+    }
     if (entry.kind === "fb_video") {
       return relayVideo({
         urls: [entry.url],

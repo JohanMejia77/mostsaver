@@ -21,6 +21,17 @@ export interface YtdlpFormat {
   format_note?: string;
   http_headers?: Record<string, string>;
   cookies?: string;
+  /** Paired DASH audio `FileId` from TikTok's `VideoExtra.audio_file_id` (the plugin). */
+  mostsaver_audio_file_id?: string;
+}
+
+/** A separate TikTok DASH audio track from `video.bitrateAudioInfo` (the plugin). */
+export interface YtdlpDashAudio {
+  urls: string[];
+  acodec?: string;
+  bitrate?: number;
+  quality?: number;
+  fileId?: string;
 }
 
 export interface YtdlpThumbnail {
@@ -58,8 +69,16 @@ export function isDirectTikTokCodec(format: YtdlpFormat): boolean {
   return isH264(format) || isHevc(format);
 }
 
+export function isVideoOnly(format: YtdlpFormat): boolean {
+  return format.acodec === "none";
+}
+
+function isAacCodec(codec?: string): boolean {
+  return /^(aac|mp4a)/i.test(codec ?? "");
+}
+
 export function isAac(format: YtdlpFormat): boolean {
-  return /^(aac|mp4a)/i.test(format.acodec ?? "");
+  return isAacCodec(format.acodec);
 }
 
 const PLAIN_ID = /^[\w.-]{1,80}$/;
@@ -78,28 +97,36 @@ function hasPlainId(format: YtdlpFormat): boolean {
 
 /**
  * The best TikTok format without a watermark, always preserving original
- * maximum resolution.
+ * maximum resolution with audio.
  *
- * Resolution always comes first so a 1080p HEVC (`bytevc1` / `hvc1`, natively
+ * Formats that will deliver audio (progressive formats, or DASH video-only
+ * formats on TikTok's video CDN when a separate DASH audio track is available
+ * to pair with them) always come ahead of silent video-only formats. Next,
+ * resolution comes first so a 1080p HEVC (`bytevc1` / `hvc1`, natively
  * playable on Apple/Android/modern browsers at ~2× smaller size than H.264) is
  * never downgraded to 720p or 540p H.264 regardless of duration. At equal
- * resolution H.264 still wins over HEVC. When `allowTranscode` is false,
- * directly playable codecs (H.264 and HEVC) come ahead of AV1/VP9.
+ * resolution H.264 still wins over HEVC, and progressive beats split DASH.
+ * When `allowTranscode` is false, directly playable codecs (H.264 and HEVC)
+ * come ahead of AV1/VP9.
  */
 export function pickFormat(
   formats: YtdlpFormat[],
-  options: { allowTranscode?: boolean } = {},
+  options: { allowTranscode?: boolean; hasDashAudio?: boolean } = {},
 ): YtdlpFormat | null {
   const allowTranscode = options.allowTranscode ?? true;
+  const hasDashAudio = options.hasDashAudio ?? false;
   const clean = formats.filter((f) => f.url && hasVideo(f) && !isWatermarked(f) && hasPlainId(f));
   if (clean.length === 0) return null;
+  const hasUsableAudio = (f: YtdlpFormat) =>
+    !isVideoOnly(f) || (hasDashAudio && isTikTokVideoUrl(f.url)) ? 1 : 0;
   const maxSide = (f: YtdlpFormat) => Math.max(f.width ?? 0, f.height ?? 0);
   const pixels = (f: YtdlpFormat) => (f.width && f.height ? f.width * f.height : 0);
   const codecTie = (f: YtdlpFormat) => (isH264(f) ? 2 : isHevc(f) ? 1 : 0);
-  const rank = (f: YtdlpFormat): [number, number, number, number] =>
+  const progressiveTie = (f: YtdlpFormat) => (isVideoOnly(f) ? 0 : 1);
+  const rank = (f: YtdlpFormat): number[] =>
     allowTranscode
-      ? [maxSide(f), pixels(f), codecTie(f), f.tbr ?? 0]
-      : [isDirectTikTokCodec(f) ? 1 : 0, maxSide(f), codecTie(f), f.tbr ?? 0];
+      ? [hasUsableAudio(f), maxSide(f), pixels(f), codecTie(f), progressiveTie(f), f.tbr ?? 0]
+      : [hasUsableAudio(f), isDirectTikTokCodec(f) ? 1 : 0, maxSide(f), pixels(f), codecTie(f), progressiveTie(f), f.tbr ?? 0];
   return clean.reduce((best, f) => {
     const [a, b] = [rank(f), rank(best)];
     for (let i = 0; i < a.length; i++) {
@@ -111,6 +138,25 @@ export function pickFormat(
 
 function baseFormatId(formatId: string): string {
   return formatId.replace(/-\d+$/, "");
+}
+
+function orderTikTokMirrors(urls: readonly string[]): string[] {
+  const distinctHosts: string[] = [];
+  const sameHosts: string[] = [];
+  const seenUrl = new Set<string>();
+  const seenHost = new Set<string>();
+  for (const url of urls) {
+    if (seenUrl.has(url) || !isTikTokVideoUrl(url)) continue;
+    seenUrl.add(url);
+    const host = new URL(url).hostname.toLowerCase();
+    if (!seenHost.has(host)) {
+      seenHost.add(host);
+      distinctHosts.push(url);
+    } else {
+      sameHosts.push(url);
+    }
+  }
+  return [...distinctHosts, ...sameHosts].slice(0, 3);
 }
 
 /**
@@ -129,6 +175,7 @@ export function mirrorUrlsFor(
     if (!f.url || !hasVideo(f) || isWatermarked(f)) continue;
     if (baseFormatId(f.format_id) !== base) continue;
     if ((f.vcodec ?? "") !== (picked.vcodec ?? "")) continue;
+    if ((f.acodec ?? "") !== (picked.acodec ?? "")) continue;
     if ((f.height ?? 0) !== (picked.height ?? 0)) continue;
     if ((f.tbr ?? 0) !== (picked.tbr ?? 0)) continue;
     candidates.push(f.url);
@@ -136,22 +183,63 @@ export function mirrorUrlsFor(
   if (base === "play" && playUrls) {
     candidates.push(...playUrls);
   }
-  const distinctHosts: string[] = [];
-  const sameHosts: string[] = [];
-  const seenUrl = new Set<string>();
-  const seenHost = new Set<string>();
-  for (const url of candidates) {
-    if (seenUrl.has(url) || !isTikTokVideoUrl(url)) continue;
-    seenUrl.add(url);
-    const host = new URL(url).hostname.toLowerCase();
-    if (!seenHost.has(host)) {
-      seenHost.add(host);
-      distinctHosts.push(url);
-    } else {
-      sameHosts.push(url);
+  return orderTikTokMirrors(candidates);
+}
+
+/**
+ * Picks the matching TikTok DASH audio track (with distinct-host mirrors like
+ * v16 Akamai and v19 Fastly) for a video-only DASH format. Prefers the track
+ * whose `fileId` matches `video.mostsaver_audio_file_id`, otherwise the
+ * highest-bitrate AAC DASH audio track. Ignores `music.playUrl` (`format_id: "audio"`),
+ * which may be background music rather than the video's mixed audio track.
+ */
+export function pickTikTokDashAudio(
+  video: Pick<YtdlpFormat, "mostsaver_audio_file_id">,
+  dashAudios: readonly YtdlpDashAudio[] | undefined,
+  formats?: readonly YtdlpFormat[],
+): { urls: string[]; acodec?: string } | null {
+  type Candidate = { urls: string[]; acodec?: string; bitrate: number; quality: number; fileId?: string };
+  const candidates: Candidate[] = [];
+
+  for (const audio of dashAudios ?? []) {
+    const urls = orderTikTokMirrors(audio.urls);
+    if (urls.length === 0) continue;
+    candidates.push({
+      urls,
+      acodec: audio.acodec,
+      bitrate: audio.bitrate ?? 0,
+      quality: audio.quality ?? 0,
+      fileId: audio.fileId,
+    });
+  }
+
+  if (candidates.length === 0 && formats) {
+    const grouped = new Map<string, { urls: string[]; acodec?: string; bitrate: number }>();
+    for (const f of formats) {
+      if (!f.url || f.vcodec !== "none" || !hasAudio(f) || f.format_id === "audio") continue;
+      if (!isTikTokVideoUrl(f.url)) continue;
+      const base = baseFormatId(f.format_id);
+      const existing = grouped.get(base);
+      if (existing) {
+        existing.urls.push(f.url);
+      } else {
+        grouped.set(base, { urls: [f.url], acodec: f.acodec, bitrate: f.abr ?? f.tbr ?? 0 });
+      }
+    }
+    for (const item of grouped.values()) {
+      const urls = orderTikTokMirrors(item.urls);
+      if (urls.length > 0) candidates.push({ urls, acodec: item.acodec, bitrate: item.bitrate, quality: 0 });
     }
   }
-  return [...distinctHosts, ...sameHosts].slice(0, 3);
+
+  if (candidates.length === 0) return null;
+
+  const matched = video.mostsaver_audio_file_id
+    ? candidates.filter((c) => c.fileId === video.mostsaver_audio_file_id)
+    : [];
+  const pool = matched.length > 0 ? matched : candidates;
+  const best = bestBy(pool, (c) => [isAacCodec(c.acodec) ? 1 : 0, c.bitrate, c.quality]);
+  return best ? { urls: best.urls, ...(best.acodec ? { acodec: best.acodec } : {}) } : null;
 }
 
 const THUMB_RANK: Record<string, number> = {

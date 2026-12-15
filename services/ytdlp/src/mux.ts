@@ -3,7 +3,8 @@ import { rmSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { Writable } from "node:stream";
-import { openCdnFile } from "./relay";
+import type { SupportedNetwork } from "./hosts";
+import { type OpenedMirror, raceVideoMirrors } from "./relay";
 import type { Download } from "./ytdlp";
 
 /**
@@ -98,14 +99,22 @@ export function createByteBudget(limitBytes: number): ByteBudget {
 }
 
 export interface MuxOptions {
-  /** Video-only DASH stream on Meta's CDN (`*.fbcdn.net` / `*.cdninstagram.com`). */
-  videoUrl: string;
-  /** Audio-only DASH stream on Meta's CDN (`*.fbcdn.net` / `*.cdninstagram.com`). */
-  audioUrl: string;
-  /** Which Meta network's CDN hosts are allowed (Facebook by default). */
-  cdn?: "facebook" | "instagram";
-  /** Optional sanitized HTTP headers (e.g. Instagram's Referer/User-Agent). */
+  /** Video-only DASH stream URL (single-URL convenience for Meta CDN). */
+  videoUrl?: string;
+  /** Candidate video-only DASH mirror URLs (raced in parallel, e.g. TikTok v16/v19). */
+  videoUrls?: readonly string[];
+  /** Audio-only DASH stream URL (single-URL convenience for Meta CDN). */
+  audioUrl?: string;
+  /** Candidate audio-only DASH mirror URLs (raced in parallel, e.g. TikTok v16/v19). */
+  audioUrls?: readonly string[];
+  /** Which network's CDN hosts are allowed (Facebook by default). */
+  cdn?: SupportedNetwork;
+  /** Optional sanitized HTTP headers (e.g. Instagram/TikTok Referer and User-Agent). */
   headers?: Record<string, string>;
+  /** Unquoted Cookie request header; sent only to `.tiktok.com` hosts when `cdn === "tiktok"`. */
+  cookie?: string;
+  /** Maximum wait in milliseconds for mirrors to deliver their first bytes. */
+  connectMs?: number;
   /** Path to the ffmpeg binary. */
   ffmpeg: string;
   /** Combined maximum bytes read across video and audio; larger streams fail. */
@@ -123,20 +132,6 @@ export interface MuxOptions {
   /** Shared concurrent byte cap across all active buffered muxes. */
   budget?: ByteBudget;
   fetch?: typeof fetch;
-}
-
-function declaredLengthOf(response: Response): number | undefined {
-  const encoding = response.headers.get("content-encoding")?.trim().toLowerCase();
-  if (encoding && encoding !== "identity") return undefined;
-  const raw = response.headers.get("content-length")?.trim();
-  if (!raw || !/^[1-9]\d*$/.test(raw)) return undefined;
-  const value = Number(raw);
-  return Number.isSafeInteger(value) ? value : undefined;
-}
-
-function looksLikeHtml(head: Uint8Array): boolean {
-  const prefix = new TextDecoder().decode(head.subarray(0, 32)).trimStart().toLowerCase();
-  return prefix.startsWith("<!doctype") || prefix.startsWith("<html");
 }
 
 function waitForDrain(sink: Writable): Promise<boolean> {
@@ -159,61 +154,34 @@ function waitForDrain(sink: Writable): Promise<boolean> {
   });
 }
 
-type OpenedTrack = {
-  head: Uint8Array;
-  reader: ReadableStreamDefaultReader<Uint8Array>;
-  declared: number | undefined;
-};
+type OpenedTrack = Pick<OpenedMirror, "head" | "reader" | "declared">;
 
 async function openTrack(
-  url: string,
+  urls: readonly string[],
   maxBytes: number,
   signal: AbortSignal,
   doFetch: typeof fetch,
-  cdn: "facebook" | "instagram" = "facebook",
+  cdn: SupportedNetwork = "facebook",
   headers?: Record<string, string>,
+  cookie?: string,
+  connectMs?: number,
 ): Promise<{ ok: true; track: OpenedTrack } | { ok: false; reason: string }> {
-  let response: Response | string;
-  try {
-    response = await openCdnFile(url, signal, doFetch, cdn, headers);
-  } catch {
-    return { ok: false, reason: signal.aborted ? "mux: timed out" : "mux: source failed" };
+  const outcome = await raceVideoMirrors({
+    urls,
+    cdn,
+    headers,
+    cookie,
+    maxBytes,
+    connectMs,
+    signal,
+    fetch: doFetch,
+  });
+  if (!outcome.ok) {
+    const mapped =
+      outcome.reason === "relay: not video" ? "mux: not media" : outcome.reason.replace(/^relay:/, "mux:");
+    return { ok: false, reason: mapped };
   }
-  if (typeof response === "string") {
-    return { ok: false, reason: response.replace(/^relay:/, "mux:") };
-  }
-  const declared = declaredLengthOf(response);
-  if (declared !== undefined && declared > maxBytes) {
-    response.body?.cancel().catch(() => {});
-    return { ok: false, reason: "mux: too large" };
-  }
-  const type = response.headers.get("content-type") ?? "";
-  if (/^text\//i.test(type)) {
-    response.body?.cancel().catch(() => {});
-    return { ok: false, reason: "mux: not media" };
-  }
-  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
-  let first: Awaited<ReturnType<typeof reader.read>>;
-  try {
-    first = await reader.read();
-  } catch {
-    reader.cancel().catch(() => {});
-    return { ok: false, reason: signal.aborted ? "mux: timed out" : "mux: source failed" };
-  }
-  if (first.done || !first.value?.byteLength) {
-    reader.cancel().catch(() => {});
-    return { ok: false, reason: "mux: empty file" };
-  }
-  const head = first.value;
-  if (head.byteLength > maxBytes || (declared !== undefined && head.byteLength > declared)) {
-    reader.cancel().catch(() => {});
-    return { ok: false, reason: "mux: too large" };
-  }
-  if (looksLikeHtml(head)) {
-    reader.cancel().catch(() => {});
-    return { ok: false, reason: "mux: not media" };
-  }
-  return { ok: true, track: { head, reader, declared } };
+  return { ok: true, track: outcome.mirror };
 }
 
 /**
@@ -341,10 +309,22 @@ export function muxStreams(options: MuxOptions): Download {
         };
 
         const cdn = options.cdn ?? "facebook";
-        const [videoOutcome, audioOutcome] = await Promise.all([
-          openTrack(options.videoUrl, options.maxBytes, controller.signal, doFetch, cdn, options.headers),
-          openTrack(options.audioUrl, options.maxBytes, controller.signal, doFetch, cdn, options.headers),
-        ]);
+        const videoUrls = options.videoUrls?.length ? options.videoUrls : options.videoUrl ? [options.videoUrl] : [];
+        const audioUrls = options.audioUrls?.length ? options.audioUrls : options.audioUrl ? [options.audioUrl] : [];
+        const connectMs =
+          options.connectMs ?? (cdn === "tiktok" ? Math.min(10_000, options.maxMs) : undefined);
+        let firstFailReason: string | undefined;
+        const open = (urls: readonly string[]) =>
+          openTrack(urls, options.maxBytes, controller.signal, doFetch, cdn, options.headers, options.cookie, connectMs).then(
+            (outcome) => {
+              if (!outcome.ok && firstFailReason === undefined) {
+                firstFailReason = outcome.reason;
+                controller.abort();
+              }
+              return outcome;
+            },
+          );
+        const [videoOutcome, audioOutcome] = await Promise.all([open(videoUrls), open(audioUrls)]);
 
         if (settled) {
           if (videoOutcome.ok) videoOutcome.track.reader.cancel().catch(() => {});
@@ -356,7 +336,7 @@ export function muxStreams(options: MuxOptions): Download {
         if (!videoOutcome.ok || !audioOutcome.ok) {
           if (videoOutcome.ok) videoOutcome.track.reader.cancel().catch(() => {});
           if (audioOutcome.ok) audioOutcome.track.reader.cancel().catch(() => {});
-          fail(!videoOutcome.ok ? videoOutcome.reason : (audioOutcome as { ok: false; reason: string }).reason);
+          fail(firstFailReason ?? (!videoOutcome.ok ? videoOutcome.reason : (audioOutcome as { ok: false; reason: string }).reason));
           return;
         }
 

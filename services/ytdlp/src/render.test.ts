@@ -499,6 +499,54 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
         expect(readdirSync(tmp)).toEqual([]);
       }
 
+      // Separate download + audioDownload (TikTok DASH AV1 + AAC).
+      const dashVidPath = join(media, "dash-only-v.mp4");
+      const dashAudPath = join(media, "dash-only-a.m4a");
+      expect(
+        Bun.spawnSync([
+          "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+          "-f", "lavfi", "-i", "color=c=red:s=640x360:d=1:r=24",
+          "-c:v", "libx264", "-pix_fmt", "yuv420p", "-f", "mp4", dashVidPath,
+        ]).exitCode,
+      ).toBe(0);
+      expect(
+        Bun.spawnSync([
+          "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+          "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+          "-c:a", "aac", "-b:a", "64k", "-f", "mp4", dashAudPath,
+        ]).exitCode,
+      ).toBe(0);
+      const dashVidBytes = new Uint8Array(readFileSync(dashVidPath));
+      const dashAudBytes = new Uint8Array(readFileSync(dashAudPath));
+      const dashOut = await instance.startTranscode("tt-dash-av1", {
+        kind: "download",
+        download: () => ({
+          stdout: new Response(dashVidBytes).body as ReadableStream<Uint8Array>,
+          kill() {},
+          exited: Promise.resolve(0),
+        }),
+        audioDownload: () => ({
+          stdout: new Response(dashAudBytes).body as ReadableStream<Uint8Array>,
+          kill() {},
+          exited: Promise.resolve(0),
+        }),
+        copyAudio: true,
+        evenDimensions: true,
+        duration: 1,
+      }).done;
+      expect(dashOut.ok).toBe(true);
+      if (dashOut.ok) {
+        const probe = JSON.parse(
+          Bun.spawnSync([
+            "ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name", "-of", "json", dashOut.path,
+          ]).stdout.toString(),
+        ) as { streams: { codec_type: string; codec_name: string }[] };
+        expect(probe.streams.find((s) => s.codec_type === "video")).toMatchObject({ codec_name: "h264" });
+        expect(probe.streams.find((s) => s.codec_type === "audio")).toMatchObject({ codec_name: "aac" });
+        instance.delivered("tt-dash-av1");
+        expect(readdirSync(tmp)).toEqual([]);
+      }
+
       // Download failure cleans up and returns render: video failed.
       const failed = await instance.startTranscode("tt-fail", {
         kind: "download",
