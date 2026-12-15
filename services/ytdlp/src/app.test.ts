@@ -1105,7 +1105,7 @@ describe("POST / con videos de Facebook", () => {
     ]);
   });
 
-  test("video solo progresivo → túnel fb_video directo", async () => {
+  test("video solo progresivo → redirect directo al CDN de Meta con dl=1; DASH silencioso → túnel fb_video", async () => {
     const { app, fetched } = setup({
       resolve: async () => ({
         ok: true,
@@ -1121,12 +1121,30 @@ describe("POST / con videos de Facebook", () => {
       filename: string;
       thumb?: string;
     };
-    expect(data.status).toBe("tunnel");
+    expect(data.status).toBe("redirect");
+    expect(data.url).toBe(`${FB_CDN}hd.mp4?dl=1`);
     expect(data.filename).toBe("facebook-2316577405780062.mp4");
     expect(data.thumb).toBeUndefined();
-    await (await app.fetch(new Request(data.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
-    expect(fetched).toEqual([
-      { kind: "fb_video", url: `${FB_CDN}hd.mp4`, filename: "facebook-2316577405780062.mp4", ext: "mp4" },
+    expect(fetched).toEqual([]);
+
+    // Silent DASH video_only stays tunneled through fb_video.
+    const silent = setup({
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "2316577405780063",
+          formats: [{ format_id: "v", url: `${FB_CDN}silent.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "avc1.640028", acodec: "none" }],
+        },
+      }),
+    });
+    const silentData = (await (await silent.app.fetch(post({ url: "https://www.facebook.com/100088728371740/videos/2316577405780063/" }))).json()) as {
+      status: string;
+      url: string;
+    };
+    expect(silentData.status).toBe("tunnel");
+    await (await silent.app.fetch(new Request(silentData.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
+    expect(silent.fetched).toEqual([
+      { kind: "fb_video", url: `${FB_CDN}silent.mp4`, filename: "facebook-2316577405780063.mp4", ext: "mp4" },
     ]);
   });
 
@@ -1203,12 +1221,14 @@ describe("POST / con videos de Facebook", () => {
       }),
     });
     const longData = (await (await longVideo.app.fetch(post({ url: FB_LINK }))).json()) as {
+      status: string;
       url: string;
       prepare?: boolean;
     };
+    expect(longData.status).toBe("redirect");
     expect(longData.prepare).toBeUndefined();
-    await (await longVideo.app.fetch(new Request(longData.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
-    expect(longVideo.fetched).toMatchObject([{ kind: "fb_video", url: `${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829` }]);
+    expect(longData.url).toBe(`${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829&dl=1`);
+    expect(longVideo.fetched).toEqual([]);
   });
 
   test("video borrado o privado de Facebook (Cannot parse data) → fetch.empty sin reintentar", async () => {
@@ -1389,7 +1409,7 @@ describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
       },
     ]);
 
-    // 720p H.264 Reel: delivered directly without prepare.
+    // 720p H.264 Reel: delivered directly from Meta CDN with dl=1, without prepare or VPS egress.
     const ig720 = setup({
       renders: fakeRenders().renders,
       resolve: async () => ({
@@ -1402,25 +1422,18 @@ describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
       }),
     });
     const res720 = (await (await ig720.app.fetch(post({ url: "https://www.instagram.com/instagram/reel/Dfp2916y8mk/" }))).json()) as {
+      status: string;
       url: string;
       filename: string;
       prepare?: boolean;
     };
+    expect(res720.status).toBe("redirect");
     expect(res720.filename).toBe("instagram-Dfp2916y8mk.mp4");
     expect(res720.prepare).toBeUndefined();
-    await (await ig720.app.fetch(new Request(res720.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
-    expect(ig720.fetched).toEqual([
-      {
-        kind: "fb_video",
-        url: `${IG_CDN}720.mp4?efg=${efg720}`,
-        cdn: "instagram",
-        headers: { Referer: "https://www.instagram.com/" },
-        filename: "instagram-Dfp2916y8mk.mp4",
-        ext: "mp4",
-      },
-    ]);
+    expect(res720.url).toBe(`${IG_CDN}720.mp4?efg=${efg720}&dl=1`);
+    expect(ig720.fetched).toEqual([]);
 
-    // Long Instagram Reel (duration_s > MAX_TRANSCODE_SECONDS in efg) skips transcode immediately -> direct 720p H.264.
+    // Long Instagram Reel (duration_s > MAX_TRANSCODE_SECONDS in efg) skips transcode immediately -> direct 720p H.264 redirect.
     const efgLong = encodeURIComponent(
       Buffer.from(JSON.stringify({ vencode_tag: "ig-xpvds.clips.igwww-C3.dash_r2evevp9", duration_s: MAX_TRANSCODE_SECONDS + 10 })).toString("base64"),
     );
@@ -1440,12 +1453,14 @@ describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
       }),
     });
     const resLong = (await (await igLong.app.fetch(post({ url: IG_LINK }))).json()) as {
+      status: string;
       url: string;
       prepare?: boolean;
     };
+    expect(resLong.status).toBe("redirect");
     expect(resLong.prepare).toBeUndefined();
-    await (await igLong.app.fetch(new Request(resLong.url.replace("https://media.example.com/", "http://ytdlp:9100/")))).text();
-    expect(igLong.fetched).toMatchObject([{ kind: "fb_video", cdn: "instagram", url: `${IG_CDN}720.mp4?efg=${efg720}` }]);
+    expect(resLong.url).toBe(`${IG_CDN}720.mp4?efg=${efg720}&dl=1`);
+    expect(igLong.fetched).toEqual([]);
   });
 });
 

@@ -1,8 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { cookieHeader } from "./cookies";
 import { errorCodeFor, failureClass, isTransient } from "./errors";
+import { metaDirectDownloadUrl } from "./facebook";
 import { isAac, isDirectTikTokCodec, metaDuration, mirrorUrlsFor, pickFormat, pickMetaFormat, pickThumbnail } from "./formats";
-import { networkOf } from "./hosts";
+import { isFacebookCdnUrl, isInstagramCdnUrl, networkOf } from "./hosts";
 import { type PhotoPost, photoPostFrom } from "./posts";
 import { MAX_TRANSCODE_SECONDS, type RenderJob, type createRenderer } from "./render";
 import { MAX_VIDEO_SECONDS } from "./slideshow";
@@ -465,8 +466,12 @@ export function createApp(deps: AppDeps) {
               picked.video.width % 2 === 0 &&
               picked.video.height % 2 === 0,
           );
-        const url =
-          picked.kind === "transcode"
+        const directMeta =
+          picked.kind === "progressive" &&
+          (network === "instagram" ? isInstagramCdnUrl(picked.video.url) : isFacebookCdnUrl(picked.video.url));
+        const url = directMeta
+          ? metaDirectDownloadUrl(picked.video.url)
+          : picked.kind === "transcode"
             ? tunnelUrl({
                 kind: "fb_transcode",
                 videoUrl: picked.video.url,
@@ -511,7 +516,7 @@ export function createApp(deps: AppDeps) {
           : undefined;
         return Response.json(
           {
-            status: "tunnel",
+            status: directMeta ? "redirect" : "tunnel",
             url,
             filename,
             ...(picked.kind === "transcode" ? { prepare: true } : {}),

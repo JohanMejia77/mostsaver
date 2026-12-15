@@ -125,6 +125,7 @@ export function SingleResult({
                 src={pictureUrl}
                 alt={pictureAlt}
                 decoding="async"
+                referrerPolicy="no-referrer"
                 data-loaded={pictureLoaded || undefined}
                 onLoad={(event) => {
                   const image = event.currentTarget;
@@ -164,7 +165,8 @@ export function SingleResult({
           <a
             href={file.url}
             download={file.filename}
-            rel="noopener"
+            rel="noopener noreferrer"
+            referrerPolicy="no-referrer"
             onClick={(event) => {
               stopLoadingThumbnail();
               onDownload(event, { kind: "single" });
@@ -421,7 +423,7 @@ function ItemPicture({ item, name, labels }: { item: PickerItem; name: string; l
     <>
       {preview ? (
         // eslint-disable-next-line @next/next/no-img-element -- remote tunnel URLs, unknown sizes
-        <img src={preview} alt={name} loading="lazy" decoding="async" className="size-full object-cover" />
+        <img src={preview} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="size-full object-cover" />
       ) : (
         <span className="flex size-full items-center justify-center text-[var(--accent-to)]">
           <PlayGlyph size={28} />
@@ -456,7 +458,8 @@ function ItemDownload({
   return (
     <a
       href={item.url}
-      rel="noopener"
+      rel="noopener noreferrer"
+      referrerPolicy="no-referrer"
       onClick={(event) => onDownload(event, { kind: "item", index })}
       className={`btn ${primary ? "btn-accent" : "btn-glass border-[var(--line)]"} inline-flex h-11 items-center justify-center gap-2 rounded-full text-sm font-medium`}
     >
@@ -472,7 +475,8 @@ function AudioDownload({ audio, labels, onDownload }: { audio: MediaFile; labels
     <a
       href={audio.url}
       download={audio.filename}
-      rel="noopener"
+      rel="noopener noreferrer"
+      referrerPolicy="no-referrer"
       onClick={(event) => onDownload(event, { kind: "audio" })}
       className="btn btn-glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium"
     >

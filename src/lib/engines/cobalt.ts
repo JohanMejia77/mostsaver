@@ -1,3 +1,4 @@
+import { downloadUrl, isMetaCdnUrl } from "@/lib/story-button/story-button";
 import type {
   EngineFailure,
   MediaEngine,
@@ -87,8 +88,11 @@ function toPickerItem(entry: CobaltPickerEntry): PickerItem | null {
   const type = entry.type;
   if (type !== "photo" && type !== "video" && type !== "gif") return null;
   if (typeof entry.url !== "string") return null;
-  const item: PickerItem = { type, url: entry.url };
+  const directMeta = isMetaCdnUrl(entry.url);
+  const url = directMeta ? downloadUrl(entry.url) : entry.url;
+  const item: PickerItem = { type, url };
   if (typeof entry.thumb === "string") item.thumb = entry.thumb;
+  else if (directMeta && type === "photo") item.thumb = entry.url;
   return item;
 }
 
@@ -104,7 +108,8 @@ function mapResponse(data: Record<string, unknown>): Mapped {
     case "redirect": {
       if (typeof data.url !== "string") break;
       const filename = typeof data.filename === "string" ? data.filename : "file";
-      const file: MediaFile = { url: data.url, filename, type: typeFromFilename(filename) };
+      const url = data.status === "redirect" && isMetaCdnUrl(data.url) ? downloadUrl(data.url) : data.url;
+      const file: MediaFile = { url, filename, type: typeFromFilename(filename) };
       if (typeof data.thumb === "string") file.thumb = data.thumb;
       if (data.prepare === true) file.prepare = true;
       return {
@@ -154,9 +159,10 @@ function mapResponse(data: Record<string, unknown>): Mapped {
 }
 
 /**
- * Talks to a self-hosted Cobalt instance (https://github.com/imputnet/cobalt).
- * Files are always tunneled through Cobalt so the browser downloads them from
- * our media domain, never from the network directly.
+ * Talks to a self-hosted Cobalt instance (https://github.com/imputnet/cobalt)
+ * or our compatible yt-dlp service. Files from X and TikTok stay tunneled
+ * through our media domain; progressive Meta files (Facebook/Instagram CDN,
+ * which honor `&dl=1` as attachments) download straight from Meta's CDN.
  */
 export function createCobaltEngine(config: CobaltConfig): MediaEngine {
   const doFetch = config.fetch ?? fetch;
@@ -185,7 +191,7 @@ export function createCobaltEngine(config: CobaltConfig): MediaEngine {
             },
             body: JSON.stringify({
               url: url.href,
-              alwaysProxy: true,
+              alwaysProxy: tool.network !== "instagram",
               filenameStyle: "basic",
               videoQuality: "max",
               tiktokFullAudio: true,

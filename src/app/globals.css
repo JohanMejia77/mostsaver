@@ -393,6 +393,50 @@ main > .hero--grow:last-child {
   }
 }
 
+/* A tool's hero from 1024px: until a link resolves, the frame beside the form
+   would be empty, so the words and the form stand centered on the grid. When
+   the result comes they glide to their five columns and the result slides in
+   beside them, a beat later. The shift is half of what the column leaves:
+   3.5 columns and gaps, (100% + gap) * 7 / 24 of the grid, measured on the
+   grid itself as a container. Under reduced motion they jump and the result
+   only fades, like any frame. */
+@keyframes tool-result-in {
+  from {
+    opacity: 0.01;
+    translate: 48px 0;
+    scale: 0.98;
+  }
+}
+@keyframes tool-result-in-rtl {
+  from {
+    opacity: 0.01;
+    translate: -48px 0;
+    scale: 0.98;
+  }
+}
+@media (min-width: 1024px) {
+  .tool-grid {
+    container-type: inline-size;
+  }
+  .tool-grid[data-centered] > .hero-copy {
+    translate: calc((100cqw + 1.5rem) * 7 / 24) 0;
+  }
+  [dir="rtl"] .tool-grid[data-centered] > .hero-copy {
+    translate: calc((100cqw + 1.5rem) * -7 / 24) 0;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .tool-grid > .hero-copy {
+    transition: translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero[data-enter] .tool-grid > .hero-art[data-state="result"] {
+    animation: tool-result-in 700ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+  }
+  [dir="rtl"] .hero[data-enter] .tool-grid > .hero-art[data-state="result"] {
+    animation-name: tool-result-in-rtl;
+  }
+}
+
 /* The twilight canvas behind the hero, tinted with the page's accent */
 .hero__bg {
   position: absolute;

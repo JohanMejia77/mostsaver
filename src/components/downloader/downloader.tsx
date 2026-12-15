@@ -57,7 +57,8 @@ export type StoryButton = {
 function startDownload(href: string) {
   const link = document.createElement("a");
   link.href = href;
-  link.rel = "noopener";
+  link.rel = "noopener noreferrer";
+  link.referrerPolicy = "no-referrer";
   document.body.append(link);
   link.click();
   link.remove();
@@ -467,9 +468,18 @@ export function Downloader({
     </p>
   ) : null;
 
+  // On a computer the frame beside the form stays empty until a link resolves:
+  // the words and the form stand centered until then, and glide to their
+  // column as the result comes in (globals.css, "tool-grid"). The button's
+  // tools always show its steps there, so they never center.
+  const centered = !storyButton && !hasResult;
+
   return (
-    <div className="hero-grid grid gap-8 lg:grid-cols-12 lg:gap-6">
-      <div className="grid content-start gap-6 lg:col-span-5">
+    <div
+      className="hero-grid tool-grid grid gap-8 lg:grid-cols-12 lg:gap-6"
+      data-centered={centered ? "" : undefined}
+    >
+      <div className="hero-copy grid content-start gap-6 lg:col-span-5">
         {children}
         {storyButton ? (
           <div data-rise style={{ ["--rise" as string]: 2 }}>

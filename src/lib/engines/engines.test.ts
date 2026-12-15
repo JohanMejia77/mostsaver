@@ -108,6 +108,42 @@ describe("cobalt engine", () => {
     expect(result).toMatchObject({ status: "single", file: { type } });
   });
 
+  test("Instagram usa descarga directa al CDN de Meta con dl=1 en redirect y picker, conservando thumb limpio", async () => {
+    const calls: FakeCall[] = [];
+    const igPhoto = getTool("instagram-photo");
+    const photoUrl = "https://scontent-iad3-1.cdninstagram.com/v/t51/photo.jpg?oh=abc&oe=123";
+    const videoUrl = "https://video-iad6-1.xx.fbcdn.net/o1/v/clip.mp4?oh=xyz";
+
+    const picker = await cobalt(
+      () =>
+        json({
+          status: "picker",
+          picker: [
+            { type: "photo", url: photoUrl },
+            { type: "video", url: videoUrl, thumb: "https://m/thumb" },
+          ],
+        }),
+      calls,
+    ).resolve({ url: new URL("https://www.instagram.com/natgeo/p/DfpvJ5tl7g4/"), tool: igPhoto });
+
+    expect(JSON.parse(String(calls[0].init.body))).toMatchObject({ alwaysProxy: false });
+    expect(picker).toEqual({
+      status: "picker",
+      items: [
+        { type: "photo", url: `${photoUrl}&dl=1`, thumb: photoUrl },
+        { type: "video", url: `${videoUrl}&dl=1`, thumb: "https://m/thumb" },
+      ],
+    });
+
+    const single = await cobalt(() =>
+      json({ status: "redirect", url: `${videoUrl}&dl=1`, filename: "instagram-1.mp4" }),
+    ).resolve({ url: new URL("https://www.instagram.com/reel/abc/"), tool: getTool("instagram-reel") });
+    expect(single).toEqual({
+      status: "single",
+      file: { url: `${videoUrl}&dl=1`, filename: "instagram-1.mp4", type: "video" },
+    });
+  });
+
   test("picker con audio → picker + audio", async () => {
     const result = await cobalt(() =>
       json({
