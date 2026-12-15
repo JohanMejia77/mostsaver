@@ -1,7 +1,7 @@
 /** Every site language; the order is the language menu's. */
 export const LOCALES = [
-  "en", "vi", "ar", "cs", "de", "es", "fr", "hi", "id", "it",
-  "ja", "ko", "pl", "pt", "ro", "ru", "th", "tr", "uk", "zh-CN",
+  "es", "en", "ja", "vi", "ar", "cs", "de", "fr", "hi", "id",
+  "it", "ko", "pl", "pt", "ro", "ru", "th", "tr", "uk", "zh-CN",
   "zh-TW", "ms", "hu", "nl", "el", "he", "fa", "nb", "sv", "fi",
 ] as const;
 
