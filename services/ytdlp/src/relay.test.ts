@@ -3,7 +3,15 @@ import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createByteBudget } from "./mux";
-import { FFMPEG_ARGS, downloadWithFallback, isMp3, mp3FileArgs, relayFile, relayVideo } from "./relay";
+import {
+  FFMPEG_ARGS,
+  downloadWithFallback,
+  extractAudioToMp3,
+  isMp3,
+  mp3FileArgs,
+  relayFile,
+  relayVideo,
+} from "./relay";
 import type { Download } from "./ytdlp";
 
 const PHOTO = "https://p16-common-sign.tiktokcdn.com/tos/a~tplv-photomode-image.jpeg?x-signature=1";
@@ -665,5 +673,57 @@ describe("downloadWithFallback", () => {
     await pending.catch(() => {});
     expect(primaryKilled).toBe(true);
     expect(fallbackCalls).toBe(0);
+  });
+});
+
+describe("extractAudioToMp3", () => {
+  const makeDl = (bytes: Uint8Array, size?: number): Download => ({
+    stdout: new Response(Buffer.from(bytes)).body as ReadableStream<Uint8Array>,
+    kill() {},
+    exited: Promise.resolve(0),
+    size: Promise.resolve(size),
+    stderr: Promise.resolve(""),
+  });
+
+  test("convierte a MP3 en tmpfs, anuncia el Content-Length exacto y borra el temporal", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "mostsaver-extract-audio-"));
+    try {
+      const fakeFfmpeg = join(dir, "ffmpeg");
+      writeFileSync(
+        fakeFfmpeg,
+        `#!/bin/sh
+out=""
+for arg in "$@"; do out="$arg"; done
+cat > /dev/null
+printf 'ID3EXTRACTEDMP3' > "$out"
+`,
+      );
+      chmodSync(fakeFfmpeg, 0o755);
+
+      const dl = extractAudioToMp3(() => makeDl(new Uint8Array([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70])), {
+        ffmpeg: fakeFfmpeg,
+        maxMs: 5000,
+        tmpDir: dir,
+        maxBufferedBytes: 1 << 20,
+      });
+      const out = await bytesOf(dl.stdout);
+      expect(new TextDecoder().decode(out)).toBe("ID3EXTRACTEDMP3");
+      expect(await dl.size).toBe(15);
+      expect(await dl.exited).toBe(0);
+      expect(readdirSync(dir).filter((f) => f.endsWith(".mp3"))).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("si la fuente ya es MP3, pasa directa sin lanzar ffmpeg", async () => {
+    const mp3 = new Uint8Array([0x49, 0x44, 0x33, 0x03, 0x00, 0x01, 0x02]);
+    const dl = extractAudioToMp3(() => makeDl(mp3, mp3.byteLength), {
+      ffmpeg: "/nonexistent/ffmpeg",
+      maxMs: 5000,
+    });
+    expect(await bytesOf(dl.stdout)).toEqual(mp3);
+    expect(await dl.size).toBe(mp3.byteLength);
+    expect(await dl.exited).toBe(0);
   });
 });

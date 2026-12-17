@@ -1668,6 +1668,69 @@ describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
     expect(resLong.url).toBe(`${IG_CDN}720.mp4?efg=${efg720}&dl=1`);
     expect(igLong.fetched).toEqual([]);
   });
+
+  test("los videos de TikTok, Facebook e Instagram devuelven un túnel de audio MP3 (y los silenciosos, no)", async () => {
+    const tt = setup();
+    const ttRes = (await (await tt.app.fetch(post({ url: VIDEO }))).json()) as {
+      audio?: string;
+      audioFilename?: string;
+    };
+    expect(ttRes.audioFilename).toBe("tiktok-7704834703446117662-audio.mp3");
+    expect(ttRes.audio).toStartWith("https://media.example.com/ytdlp/tunnel?id=");
+    const ttAudioResp = await tt.app.fetch(new Request(ttRes.audio!));
+    expect(ttAudioResp.status).toBe(200);
+    expect(ttAudioResp.headers.get("content-type")).toBe("audio/mpeg");
+    expect(ttAudioResp.headers.get("content-disposition")).toBe('attachment; filename="tiktok-7704834703446117662-audio.mp3"');
+    expect(tt.fetched.at(-1)).toMatchObject({ kind: "video_audio", cdn: "tiktok", filename: "tiktok-7704834703446117662-audio.mp3" });
+
+    const fbUrl = "https://www.facebook.com/watch/?v=42";
+    const fbCdn = "https://video.xx.fbcdn.net/v/";
+    const fb = setup({
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "fb42",
+          formats: [
+            { format_id: "dash-v", url: `${fbCdn}v.mp4`, ext: "mp4", vcodec: "avc1.640028", acodec: "none", width: 1080, height: 1920, tbr: 2000 },
+            { format_id: "dash-a", url: `${fbCdn}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.2", abr: 128 },
+          ],
+        },
+      }),
+    });
+    const fbRes = (await (await fb.app.fetch(post({ url: fbUrl }))).json()) as {
+      audio?: string;
+      audioFilename?: string;
+    };
+    expect(fbRes.audioFilename).toBe("facebook-fb42-audio.mp3");
+    const fbAudioResp = await fb.app.fetch(new Request(fbRes.audio!));
+    expect(fbAudioResp.status).toBe(200);
+    expect(fbAudioResp.headers.get("content-type")).toBe("audio/mpeg");
+    expect(fb.fetched.at(-1)).toMatchObject({
+      kind: "video_audio",
+      cdn: "facebook",
+      urls: [`${fbCdn}a.m4a`],
+      filename: "facebook-fb42-audio.mp3",
+    });
+
+    // Silent Facebook video (video_only with no audio track) omits audio.
+    const fbSilent = setup({
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "fbSilent",
+          formats: [
+            { format_id: "dash-v", url: `${fbCdn}v.mp4`, ext: "mp4", vcodec: "avc1.640028", acodec: "none", width: 1080, height: 1920 },
+          ],
+        },
+      }),
+    });
+    const silentRes = (await (await fbSilent.app.fetch(post({ url: fbUrl }))).json()) as {
+      audio?: string;
+      audioFilename?: string;
+    };
+    expect(silentRes.audio).toBeUndefined();
+    expect(silentRes.audioFilename).toBeUndefined();
+  });
 });
 
 describe("otras rutas", () => {

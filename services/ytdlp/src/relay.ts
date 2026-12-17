@@ -960,3 +960,248 @@ export function downloadWithFallback(primary: () => Download, fallback: () => Do
 
   return { stdout, kill: stop, exited, size, stderr };
 }
+
+export interface ExtractAudioOptions {
+  /** ffmpeg binary path for extracting/converting audio to MP3. */
+  ffmpeg: string;
+  /** Maximum total duration in milliseconds. */
+  maxMs: number;
+  /** Tmpfs directory for buffering converted MP3 so exact `Content-Length` is known upfront. */
+  tmpDir?: string;
+  /** Largest MP3 buffer reservation (bytes) in tmpfs. */
+  maxBufferedBytes?: number;
+  /** Shared byte cap across concurrent tmpfs buffers. */
+  budget?: ByteBudget;
+}
+
+/**
+ * Extracts and converts the audio track from any `Download` source (a DASH
+ * audio stream or a progressive video stream) to MP3 via ffmpeg (`-map 0:a:0`,
+ * LAME VBR `-q:a 4`). When `tmpDir` is configured, buffers the small MP3 output
+ * to tmpfs so exact `Content-Length` is sent; already-MP3 sources pass through.
+ */
+export function extractAudioToMp3(openSource: () => Download, options: ExtractAudioOptions): Download {
+  const controller = new AbortController();
+  let reason = "";
+  let source: Download | undefined;
+  let converter: ReturnType<typeof Bun.spawn> | undefined;
+  let output: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let outPath: string | undefined;
+  let releaseBudget: (() => void) | null = null;
+  let settled = false;
+  let settle!: (code: number) => void;
+  const exited = new Promise<number>((resolve) => {
+    settle = resolve;
+  });
+  let sizeSettled = false;
+  let resolveSize!: (bytes: number | undefined) => void;
+  const settleSize = (bytes: number | undefined) => {
+    if (sizeSettled) return;
+    sizeSettled = true;
+    resolveSize(bytes);
+  };
+  const size = new Promise<number | undefined>((resolve) => {
+    resolveSize = resolve;
+  });
+
+  const cleanupTemp = () => {
+    if (outPath) {
+      const path = outPath;
+      outPath = undefined;
+      try {
+        rmSync(path, { force: true });
+      } catch {
+        // tmpfs file already gone
+      }
+    }
+    if (releaseBudget) {
+      const release = releaseBudget;
+      releaseBudget = null;
+      release();
+    }
+  };
+
+  const fail = (why: string) => {
+    if (settled) return;
+    settled = true;
+    reason = why;
+    clearTimeout(timer);
+    controller.abort();
+    output?.cancel().catch(() => {});
+    source?.kill();
+    converter?.kill("SIGKILL");
+    cleanupTemp();
+    settleSize(undefined);
+    settle(1);
+  };
+  const succeed = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    cleanupTemp();
+    settleSize(undefined);
+    settle(0);
+  };
+  const timer = setTimeout(() => fail("relay: timed out"), options.maxMs);
+
+  async function start(): Promise<ReadableStream<Uint8Array> | null> {
+    source = openSource();
+    const reader = source.stdout.getReader();
+    let head: Uint8Array;
+    try {
+      head = await readHead(reader, 4);
+    } catch {
+      reader.cancel().catch(() => {});
+      fail("relay: source failed");
+      return null;
+    }
+    if (head.byteLength === 0) {
+      const sourceReason = source.stderr ? (await source.stderr).trim() : "";
+      fail(sourceReason || "relay: empty file");
+      return null;
+    }
+    if (settled) {
+      reader.cancel().catch(() => {});
+      return null;
+    }
+
+    const inputStream = new ReadableStream<Uint8Array>({
+      async pull(ctrl) {
+        if (head.byteLength > 0) {
+          const first = head;
+          head = new Uint8Array(0);
+          ctrl.enqueue(first);
+          return;
+        }
+        try {
+          const next = await reader.read();
+          if (next.done) {
+            ctrl.close();
+            return;
+          }
+          ctrl.enqueue(next.value);
+        } catch (err) {
+          ctrl.error(err);
+        }
+      },
+      cancel() {
+        reader.cancel().catch(() => {});
+        source?.kill();
+      },
+    });
+
+    if (isMp3(head)) {
+      if (source.size) {
+        const known = await source.size;
+        if (settled) return null;
+        if (known !== undefined && known > 0) {
+          settleSize(known);
+          return inputStream;
+        }
+      }
+      settleSize(undefined);
+      return inputStream;
+    }
+
+    const maxBuffered = options.maxBufferedBytes ?? 0;
+    if (options.tmpDir && maxBuffered > 0) {
+      const reserveBytes = Math.min(maxBuffered, 16 << 20);
+      if (options.budget) {
+        releaseBudget = options.budget.acquire
+          ? await options.budget.acquire(reserveBytes, Math.min(15_000, options.maxMs), controller.signal)
+          : options.budget.tryReserve(reserveBytes);
+      } else {
+        releaseBudget = () => {};
+      }
+      if (settled) {
+        reader.cancel().catch(() => {});
+        source.kill();
+        cleanupTemp();
+        return null;
+      }
+    }
+
+    if (releaseBudget && options.tmpDir) {
+      const path = join(options.tmpDir, `video-audio-${crypto.randomUUID()}.mp3`);
+      outPath = path;
+      converter = Bun.spawn([options.ffmpeg, ...mp3FileArgs(path)], {
+        stdin: inputStream,
+        stdout: "ignore",
+        stderr: "ignore",
+      });
+      const code = await converter.exited;
+      converter = undefined;
+      if (settled) {
+        try {
+          rmSync(path, { force: true });
+        } catch {
+          // already removed
+        }
+        cleanupTemp();
+        return null;
+      }
+      if (code !== 0) {
+        fail("relay: converter failed");
+        return null;
+      }
+      let fileSize: number;
+      try {
+        fileSize = (await stat(path)).size;
+      } catch {
+        fail("relay: converter failed");
+        return null;
+      }
+      if (settled || fileSize <= 0) {
+        if (!settled) fail("relay: empty file");
+        return null;
+      }
+      settleSize(fileSize);
+      return Bun.file(path).stream() as ReadableStream<Uint8Array>;
+    }
+
+    settleSize(undefined);
+    converter = Bun.spawn([options.ffmpeg, ...FFMPEG_ARGS], {
+      stdin: inputStream,
+      stdout: "pipe",
+      stderr: "ignore",
+    });
+    return converter.stdout as ReadableStream<Uint8Array>;
+  }
+
+  const stdout = new ReadableStream<Uint8Array>({
+    async pull(out) {
+      try {
+        if (!output) {
+          const stream = await start();
+          if (!stream) {
+            out.close();
+            return;
+          }
+          output = stream.getReader();
+        }
+        const next = await output.read();
+        if (!next.done) {
+          out.enqueue(next.value);
+          return;
+        }
+        if (converter && (await converter.exited) !== 0) fail("relay: converter failed");
+        succeed();
+        out.close();
+      } catch {
+        fail("relay: failed");
+        out.close();
+      }
+    },
+    cancel() {
+      fail("relay: stopped");
+    },
+  }, { highWaterMark: 0 });
+
+  return {
+    stdout,
+    kill: () => fail("relay: stopped"),
+    exited,
+    size,
+    stderr: exited.then(() => reason),
+  };
+}

@@ -18,6 +18,12 @@ export interface CobaltConfig {
   apiKey: string;
   fetch?: typeof fetch;
   timeoutMs?: number;
+  /**
+   * When true (Cobalt itself, not the yt-dlp service which returns `audio` inline),
+   * also requests an MP3 audio tunnel (`downloadMode: "audio"`, `audioFormat: "mp3"`)
+   * for single videos so X and Cobalt-fallback videos offer MP3 downloads too.
+   */
+  fetchAudio?: boolean;
   /** Told why, when the engine gives no answer about the post (`engine_down`, `rate_limited`). */
   onFailure?: (failure: EngineFailure) => void;
 }
@@ -112,10 +118,19 @@ function mapResponse(data: Record<string, unknown>): Mapped {
       const file: MediaFile = { url, filename, type: typeFromFilename(filename) };
       if (typeof data.thumb === "string") file.thumb = data.thumb;
       if (data.prepare === true) file.prepare = true;
+      const audio: MediaFile | undefined =
+        typeof data.audio === "string"
+          ? {
+              url: data.audio,
+              filename: typeof data.audioFilename === "string" ? data.audioFilename : "audio.mp3",
+              type: "audio",
+            }
+          : undefined;
       return {
         result: {
           status: "single",
           file,
+          ...(audio ? { audio } : {}),
           ...storyFlag(data),
         },
       };
@@ -168,8 +183,40 @@ export function createCobaltEngine(config: CobaltConfig): MediaEngine {
   const doFetch = config.fetch ?? fetch;
   const timeoutMs = config.timeoutMs ?? COBALT_TIMEOUT_MS;
 
+  async function requestCobaltAudio(url: URL, signal: AbortSignal): Promise<MediaFile | undefined> {
+    try {
+      const response = await doFetch(config.apiUrl, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: `Api-Key ${config.apiKey}`,
+        },
+        body: JSON.stringify({
+          url: url.href,
+          alwaysProxy: true,
+          filenameStyle: "basic",
+          downloadMode: "audio",
+          audioFormat: "mp3",
+        }),
+        signal,
+      });
+      const data = (await response.json()) as unknown;
+      if (!data || typeof data !== "object") return undefined;
+      const record = data as Record<string, unknown>;
+      if ((record.status === "tunnel" || record.status === "redirect") && typeof record.url === "string") {
+        const filename = typeof record.filename === "string" ? record.filename : "audio.mp3";
+        return { url: record.url, filename, type: "audio" };
+      }
+      return undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   return {
     async resolve({ url, tool }) {
+      const started = Date.now();
       const controller = new AbortController();
       let timer: ReturnType<typeof setTimeout> | undefined;
       const timeout = new Promise<never>((_, reject) => {
@@ -178,6 +225,12 @@ export function createCobaltEngine(config: CobaltConfig): MediaEngine {
           reject(new CallFailure({ reason: "timeout" }));
         }, timeoutMs);
       });
+
+      const audioController = config.fetchAudio ? new AbortController() : undefined;
+      const prefetchAudio =
+        config.fetchAudio && tool.kind === "video" && audioController
+          ? requestCobaltAudio(url, audioController.signal)
+          : undefined;
 
       const request = (async () => {
         let response: Response;
@@ -222,6 +275,39 @@ export function createCobaltEngine(config: CobaltConfig): MediaEngine {
         clearTimeout(timer);
         request.catch(() => {});
       }
+
+      if (
+        config.fetchAudio &&
+        audioController &&
+        mapped.result.status === "single" &&
+        mapped.result.file.type === "video" &&
+        !mapped.result.audio
+      ) {
+        const remainingMs = Math.max(0, timeoutMs - (Date.now() - started));
+        if (remainingMs > 250) {
+          const audioPromise = prefetchAudio ?? requestCobaltAudio(url, audioController.signal);
+          let audioTimer: ReturnType<typeof setTimeout> | undefined;
+          try {
+            const audio = await Promise.race([
+              audioPromise,
+              new Promise<undefined>((done) => {
+                audioTimer = setTimeout(() => {
+                  audioController.abort();
+                  done(undefined);
+                }, remainingMs);
+              }),
+            ]);
+            if (audio) mapped.result.audio = audio;
+          } finally {
+            clearTimeout(audioTimer);
+          }
+        } else {
+          audioController.abort();
+        }
+      } else {
+        audioController?.abort();
+      }
+
       if (mapped.failure) config.onFailure?.({ ...mapped.failure, tool: tool.id });
       return mapped.result;
     },

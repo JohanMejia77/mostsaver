@@ -44,6 +44,7 @@ export function getEngines(env: Env, hooks: EngineHooks = {}): Record<EngineId, 
       ? createCobaltEngine({
           apiUrl: env.COBALT_API_URL,
           apiKey: env.COBALT_API_KEY,
+          fetchAudio: true,
           onFailure: onCobaltFailure,
         })
       : failingEngine("engine_down", onCobaltFailure);

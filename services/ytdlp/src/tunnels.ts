@@ -103,6 +103,20 @@ export type TunnelEntry =
       ext: string;
     }
   | {
+      /** MP3 audio extracted from a video (or its paired DASH audio track) on TikTok, Facebook or Instagram. */
+      kind: "video_audio";
+      cdn: SupportedNetwork;
+      /** Candidate CDN URLs (e.g. TikTok DASH audio or video mirrors, or a Meta DASH audio/progressive URL). */
+      urls?: string[];
+      headers?: Record<string, string>;
+      cookie?: string;
+      /** TikTok link + formatId for yt-dlp fallback when CDN mirrors are unavailable or fail. */
+      source?: string;
+      formatId?: string;
+      filename: string;
+      ext: "mp3";
+    }
+  | {
       /** A photo post as a video: its photos over its whole sound, made on demand. */
       kind: "slideshow";
       photos: { url: string; ext: string }[];

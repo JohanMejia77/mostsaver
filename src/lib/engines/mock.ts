@@ -59,6 +59,11 @@ export function createMockEngine(): MediaEngine {
           filename: "mock-video.mp4",
           type: "video",
         },
+        audio: {
+          url: "https://media.invalid/tunnel?id=mock-audio",
+          filename: "mock-video-audio.mp3",
+          type: "audio",
+        },
         ...story,
       };
     },

@@ -41,12 +41,14 @@ const GUESSED_RATIO = 9 / 16;
  */
 export function SingleResult({
   file,
+  audio,
   labels,
   video,
   onDownload,
   onPrepare,
 }: {
   file: MediaFile;
+  audio?: MediaFile;
   labels: Labels;
   video?: VideoState;
   onDownload: DownloadClick;
@@ -151,32 +153,45 @@ export function SingleResult({
           <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
           <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
         </div>
-        {file.prepare && onPrepare && video ? (
-          <PreparedSingleDownload
-            video={video}
-            labels={labels}
-            errorId={errorId}
-            onPrepare={() => {
-              stopLoadingThumbnail();
-              onPrepare();
-            }}
-          />
-        ) : (
-          <a
-            href={file.url}
-            download={file.filename}
-            rel="noopener noreferrer"
-            referrerPolicy="no-referrer"
-            onClick={(event) => {
-              stopLoadingThumbnail();
-              onDownload(event, { kind: "single" });
-            }}
-            className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
-          >
-            <DownloadGlyph />
-            {labels.download}
-          </a>
-        )}
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          {file.prepare && onPrepare && video ? (
+            <PreparedSingleDownload
+              video={video}
+              labels={labels}
+              errorId={errorId}
+              onPrepare={() => {
+                stopLoadingThumbnail();
+                onPrepare();
+              }}
+            />
+          ) : (
+            <a
+              href={file.url}
+              download={file.filename}
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              onClick={(event) => {
+                stopLoadingThumbnail();
+                onDownload(event, { kind: "single" });
+              }}
+              className="btn btn-accent inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium sm:w-auto"
+            >
+              <DownloadGlyph />
+              {labels.download}
+            </a>
+          )}
+          {audio ? (
+            <AudioDownload
+              audio={audio}
+              labels={labels}
+              className="w-full sm:w-auto"
+              onDownload={(event, target) => {
+                stopLoadingThumbnail();
+                onDownload(event, target);
+              }}
+            />
+          ) : null}
+        </div>
       </div>
       {file.prepare && video?.phase === "failed" ? (
         <p id={errorId} className="mt-2 text-[13px] font-medium text-ink">
@@ -470,7 +485,17 @@ function ItemDownload({
   );
 }
 
-function AudioDownload({ audio, labels, onDownload }: { audio: MediaFile; labels: Labels; onDownload: DownloadClick }) {
+function AudioDownload({
+  audio,
+  labels,
+  className,
+  onDownload,
+}: {
+  audio: MediaFile;
+  labels: Labels;
+  className?: string;
+  onDownload: DownloadClick;
+}) {
   return (
     <a
       href={audio.url}
@@ -478,7 +503,7 @@ function AudioDownload({ audio, labels, onDownload }: { audio: MediaFile; labels
       rel="noopener noreferrer"
       referrerPolicy="no-referrer"
       onClick={(event) => onDownload(event, { kind: "audio" })}
-      className="btn btn-glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium"
+      className={`btn btn-glass inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium${className ? ` ${className}` : ""}`}
     >
       <AudioGlyph size={18} />
       {labels.audio}

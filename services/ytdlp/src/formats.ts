@@ -578,3 +578,24 @@ export function pickInstagramFormat(
 ): FacebookMedia | null {
   return pickMetaFormat(formats, { ...options, network: "instagram" });
 }
+
+/**
+ * Picks the best audio source for a Meta (Facebook or Instagram) video so the
+ * service can offer an MP3 audio download alongside the video. Prefers a small
+ * DASH audio-only stream (even when the video itself is progressive), falls
+ * back to the progressive video when no separate DASH audio exists, and
+ * returns null for genuinely silent (`video_only`) videos.
+ */
+export function pickMetaAudio(
+  formats: readonly YtdlpFormat[],
+  picked: FacebookMedia,
+  network: "facebook" | "instagram",
+): YtdlpFormat | null {
+  if (picked.kind === "mux") return picked.audio;
+  if (picked.kind === "transcode" && picked.audio) return picked.audio;
+  if (picked.kind === "video_only") return null;
+  const dashAudios = formats.filter((f) => isDirectMedia(f, network) && hasAudio(f) && f.vcodec === "none");
+  const bestDashAudio = bestBy(dashAudios, (f) => [isAac(f) ? 1 : 0, f.abr ?? f.tbr ?? 0]);
+  if (bestDashAudio) return bestDashAudio;
+  return isVideoOnly(picked.video) ? null : picked.video;
+}

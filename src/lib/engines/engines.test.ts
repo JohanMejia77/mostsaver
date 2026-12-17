@@ -399,6 +399,91 @@ describe("getEngines con yt-dlp", () => {
   });
 });
 
+describe("audio MP3 en videos individuales", () => {
+  test("tunnel/redirect con audio y audioFilename incluye audio en el resultado single", async () => {
+    const engine = createCobaltEngine({
+      apiUrl: "http://ytdlp:9100/",
+      apiKey: "k",
+      fetch: (async () =>
+        json({
+          status: "tunnel",
+          url: "https://m/ytdlp/tunnel?id=v1",
+          filename: "tiktok-1.mp4",
+          audio: "https://m/ytdlp/tunnel?id=a1",
+          audioFilename: "tiktok-1-audio.mp3",
+        })) as unknown as typeof fetch,
+    });
+    expect(await engine.resolve({ url, tool })).toEqual({
+      status: "single",
+      file: { url: "https://m/ytdlp/tunnel?id=v1", filename: "tiktok-1.mp4", type: "video" },
+      audio: { url: "https://m/ytdlp/tunnel?id=a1", filename: "tiktok-1-audio.mp3", type: "audio" },
+    });
+  });
+
+  test("fetchAudio pide audio MP3 a Cobalt en paralelo para videos (como X) y lo adjunta", async () => {
+    const xTool = getTool("x-video");
+    const xUrl = new URL("https://x.com/user/status/12345");
+    const bodies: Record<string, unknown>[] = [];
+    const engine = createCobaltEngine({
+      apiUrl: "http://cobalt:9000/",
+      apiKey: "k",
+      fetchAudio: true,
+      fetch: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        bodies.push(body);
+        if (body.downloadMode === "audio") {
+          return json({
+            status: "tunnel",
+            url: "https://m/tunnel?id=x-audio",
+            filename: "twitter_12345.mp3",
+          });
+        }
+        return json({
+          status: "tunnel",
+          url: "https://m/tunnel?id=x-video",
+          filename: "twitter_12345.mp4",
+        });
+      }) as typeof fetch,
+    });
+    const result = await engine.resolve({ url: xUrl, tool: xTool });
+    expect(result).toEqual({
+      status: "single",
+      file: { url: "https://m/tunnel?id=x-video", filename: "twitter_12345.mp4", type: "video" },
+      audio: { url: "https://m/tunnel?id=x-audio", filename: "twitter_12345.mp3", type: "audio" },
+    });
+    expect(bodies.some((b) => b.downloadMode === "audio" && b.audioFormat === "mp3" && b.alwaysProxy === true)).toBe(true);
+  });
+
+  test("fetchAudio ignora fallos del audio sin romper el video ni reportar error", async () => {
+    const xTool = getTool("x-video");
+    const xUrl = new URL("https://x.com/user/status/12345");
+    const failures: EngineFailure[] = [];
+    const engine = createCobaltEngine({
+      apiUrl: "http://cobalt:9000/",
+      apiKey: "k",
+      fetchAudio: true,
+      onFailure: (f) => failures.push(f),
+      fetch: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        if (body.downloadMode === "audio") {
+          return json({ status: "error", error: { code: "error.api.fetch.fail" } }, 400);
+        }
+        return json({
+          status: "tunnel",
+          url: "https://m/tunnel?id=x-video",
+          filename: "twitter_12345.mp4",
+        });
+      }) as typeof fetch,
+    });
+    const result = await engine.resolve({ url: xUrl, tool: xTool });
+    expect(result).toEqual({
+      status: "single",
+      file: { url: "https://m/tunnel?id=x-video", filename: "twitter_12345.mp4", type: "video" },
+    });
+    expect(failures).toEqual([]);
+  });
+});
+
 describe("getEngines", () => {
   test("MEDIA_ENGINE=mock usa el mock en los motores del servidor; el del navegador sigue pidiendo el botón", async () => {
     const engines = getEngines({ MEDIA_ENGINE: "mock" });

@@ -18,6 +18,7 @@ export type DownloaderState =
   | {
       phase: "single";
       file: MediaFile;
+      audio?: MediaFile;
       resolvedAt: number;
       url: string;
       suggestedTool?: ToolId;
@@ -59,7 +60,14 @@ function fromResult(result: ResolveResult, at: number, url: string): DownloaderS
   const suggestion = result.suggestedTool ? { suggestedTool: result.suggestedTool } : {};
   switch (result.status) {
     case "single":
-      return { phase: "single", file: result.file, resolvedAt: at, url, ...suggestion };
+      return {
+        phase: "single",
+        file: result.file,
+        ...(result.audio ? { audio: result.audio } : {}),
+        resolvedAt: at,
+        url,
+        ...suggestion,
+      };
     case "picker":
       return {
         phase: "picker",

@@ -10,6 +10,7 @@ import {
   metaDuration,
   mirrorUrlsFor,
   pickFormat,
+  pickMetaAudio,
   pickMetaFormat,
   pickThumbnail,
   pickTikTokDashAudio,
@@ -547,12 +548,30 @@ export function createApp(deps: AppDeps) {
               ext: cover.ext,
             })
           : undefined;
+        const audioSource = pickMetaAudio(result.info.formats, picked, network);
+        const audioFilename = audioSource ? `${network}-${safeId}-audio.mp3` : undefined;
+        const audioRawHeaders =
+          audioSource && network === "instagram" ? (audioSource.http_headers ?? result.info.headers) : undefined;
+        const audioHeadersOpt =
+          audioRawHeaders && Object.keys(audioRawHeaders).length > 0 ? { headers: audioRawHeaders } : {};
+        const audioUrl =
+          audioSource && audioFilename
+            ? tunnelUrl({
+                kind: "video_audio",
+                cdn: network,
+                urls: [audioSource.url],
+                ...audioHeadersOpt,
+                filename: audioFilename,
+                ext: "mp3",
+              })
+            : undefined;
         const needsPrepare = picked.kind === "transcode" || (picked.kind === "mux" && canPrepareMux);
         return Response.json(
           {
             status: directMeta ? "redirect" : "tunnel",
             url,
             filename,
+            ...(audioUrl && audioFilename ? { audio: audioUrl, audioFilename } : {}),
             ...(needsPrepare ? { prepare: true } : {}),
             ...(thumb ? { thumb } : {}),
           },
@@ -663,12 +682,30 @@ export function createApp(deps: AppDeps) {
       const thumb = cover
         ? tunnelUrl({ kind: "photo", url: cover.url, filename: `tiktok-${safeId}-thumb.${cover.ext}`, ext: cover.ext })
         : undefined;
+      const videoAudioDash = dashAudio ?? pickTikTokDashAudio(format, result.info.dashAudios, result.info.formats);
+      const hasVideoAudio = Boolean(videoAudioDash) || !isVideoOnly(format);
+      const audioFilename = hasVideoAudio ? `tiktok-${safeId}-audio.mp3` : undefined;
+      const audioUrls = videoAudioDash ? videoAudioDash.urls : urls;
+      const audioUrl =
+        hasVideoAudio && audioFilename
+          ? tunnelUrl({
+              kind: "video_audio",
+              cdn: "tiktok",
+              ...(audioUrls.length > 0 ? { urls: audioUrls } : {}),
+              ...(audioUrls.length > 0 && headers ? { headers } : {}),
+              ...(audioUrls.length > 0 && cookie ? { cookie } : {}),
+              ...(!isVideoOnly(format) ? { source: link, formatId: format.format_id } : {}),
+              filename: audioFilename,
+              ext: "mp3",
+            })
+          : undefined;
       const needsPrepare = needsTranscode || (needsMux && canPrepareMux);
       return Response.json(
         {
           status: "tunnel",
           url,
           filename,
+          ...(audioUrl && audioFilename ? { audio: audioUrl, audioFilename } : {}),
           ...(needsPrepare ? { prepare: true } : {}),
           ...(thumb ? { thumb } : {}),
           ...storyOf(result.info),

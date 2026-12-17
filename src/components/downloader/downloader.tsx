@@ -66,8 +66,10 @@ function startDownload(href: string) {
 
 function hrefFor(result: ResolveResult, target: DownloadTarget): string | undefined {
   if (target.kind === "single") return result.status === "single" ? result.file.url : undefined;
-  if (result.status !== "picker") return undefined;
-  return target.kind === "audio" ? result.audio?.url : result.items[target.index]?.url;
+  if (target.kind === "audio") {
+    return result.status === "single" || result.status === "picker" ? result.audio?.url : undefined;
+  }
+  return result.status === "picker" ? result.items[target.index]?.url : undefined;
 }
 
 /** What a download link gives, as the usage statistics name it. */
@@ -602,6 +604,7 @@ export function Downloader({
                 <SingleResult
                   key={state.file.url}
                   file={state.file}
+                  audio={state.audio}
                   labels={labels}
                   video={state.file.prepare ? video : undefined}
                   onDownload={onDownload}

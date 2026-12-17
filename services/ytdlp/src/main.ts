@@ -2,7 +2,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { MAX_BODY_BYTES, createApp } from "./app";
 import { createByteBudget, muxStreams } from "./mux";
-import { downloadWithFallback, relayFile, relayVideo } from "./relay";
+import { downloadWithFallback, extractAudioToMp3, relayFile, relayVideo } from "./relay";
 import { MAX_MUX_BYTES, createRenderer } from "./render";
 import { createFailureReporter } from "./report";
 import { serveApp } from "./server";
@@ -161,8 +161,47 @@ const app = createApp({
     if (entry.kind === "audio") {
       return relayFile(entry.url, {
         kind: "audio",
+        cdn: entry.cdn,
+        headers: entry.headers,
         ffmpeg,
         maxBytes: 64 << 20,
+        maxMs: 5 * 60_000,
+        tmpDir,
+        maxBufferedBytes: 32 << 20,
+        budget: audioBudget,
+      });
+    }
+    if (entry.kind === "video_audio") {
+      const openSource = () => {
+        if (entry.cdn === "tiktok") {
+          const fallback =
+            entry.source && entry.formatId
+              ? () => startDownload(entry.source!, entry.formatId!, { bin, maxMs: 5 * 60_000 })
+              : undefined;
+          if (entry.urls && entry.urls.length > 0) {
+            const primary = () =>
+              relayVideo({
+                urls: entry.urls!,
+                cdn: "tiktok",
+                headers: entry.headers,
+                cookie: entry.cookie,
+                maxBytes: 256 << 20,
+                maxMs: 5 * 60_000,
+              });
+            return fallback ? downloadWithFallback(primary, fallback) : primary();
+          }
+          if (fallback) return fallback();
+        }
+        return relayVideo({
+          urls: entry.urls ?? [],
+          cdn: entry.cdn,
+          headers: entry.headers,
+          maxBytes: 256 << 20,
+          maxMs: 5 * 60_000,
+        });
+      };
+      return extractAudioToMp3(openSource, {
+        ffmpeg,
         maxMs: 5 * 60_000,
         tmpDir,
         maxBufferedBytes: 32 << 20,

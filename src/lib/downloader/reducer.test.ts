@@ -42,6 +42,17 @@ describe("reducer", () => {
     });
   });
 
+  test("resolved single conserva audio cuando el motor lo entrega", () => {
+    const audio = { url: "https://m/audio", filename: "a-audio.mp3", type: "audio" as const };
+    expect(reducer(loading, { type: "resolved", result: { ...single, audio }, at: 5 })).toEqual({
+      phase: "single",
+      file: single.file,
+      audio,
+      resolvedAt: 5,
+      url: "https://x.com/u/status/1",
+    });
+  });
+
   test("resolved picker empieza con todo seleccionado y conserva audio y sugerencia", () => {
     expect(reducer(loading, { type: "resolved", result: picker, at: 5 })).toEqual({
       phase: "picker",

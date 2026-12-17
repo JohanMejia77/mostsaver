@@ -40,7 +40,7 @@ export type PickerItem = {
 type StoryFlag = { story?: boolean };
 
 export type ResolveResult =
-  | ({ status: "single"; file: MediaFile; suggestedTool?: ToolId } & StoryFlag)
+  | ({ status: "single"; file: MediaFile; audio?: MediaFile; suggestedTool?: ToolId } & StoryFlag)
   | ({
       status: "picker";
       items: PickerItem[];
