@@ -71,9 +71,11 @@ const maxMuxBytes = lowMem ? 112 << 20 : MAX_MUX_BYTES;
 // while queueing excess mixed bursts before the host can swap thrash.
 const encodeBudget = createByteBudget((lowMem ? 420 : midMem ? 840 : 1536) << 20, { maxWaiting: 32 });
 // Bounded tmpfs budgets inside `/tmp` (scaled down on <=1.5 GiB hosts so tmpfs
-// never crowds physical RAM or swaps out system daemons).
+// never crowds physical RAM or swaps out system daemons). `stageBudget` uses
+// actual declared Content-Length bytes: 72 MiB fits 3 typical 3–20 MiB videos
+// or 2 large 30 MiB videos while queueing a 3rd large video safely.
 const muxBudget = createByteBudget((lowMem ? 128 : 192) << 20, { maxWaiting: 24 });
-const stageBudget = createByteBudget((lowMem ? 96 : 160) << 20, { maxWaiting: 24 });
+const stageBudget = createByteBudget((lowMem ? 72 : 160) << 20, { maxWaiting: 24 });
 const audioBudget = createByteBudget((lowMem ? 48 : 64) << 20, { maxWaiting: 32 });
 
 // Failure lines also go to Sentry when SENTRY_DSN is set (report.ts).

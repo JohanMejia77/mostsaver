@@ -276,15 +276,16 @@ fotograma.
 Coste: a 24 fps con expansión P-skip cada video de carrusel cuesta una fracción
 de la CPU y memoria habituales (~90 MB pico en el contenedor) y cada
 transcodificación AV1/VP9 → H.264 1080p/2K con `bframes=0`, `rc-lookahead=0` y
-entrada directa por tubería DASH usa ~123–148 MB pico (0 bytes de entrada en
-`/tmp`); ffmpeg corre con prioridad mínima (`nice -n 19`) y un presupuesto
-compartido de RAM (`encodeBudget`) gobierna la mezcla de carruseles y
-transcodificaciones simultáneas sin provocar presión de swap. Si
-`SLIDESHOW_RENDERS` se deja vacío, el servicio escala automáticamente según la
-RAM y las CPU (3–6 carruseles y 3–4 transcodificaciones en paralelo, en colas
-separadas); los demás esperan su turno hasta 3 minutos. Con
-`SLIDESHOW_RENDERS=0` en `infra/.env` y `docker compose up -d ytdlp`, la web
-deja de ofrecer el video y quedan las fotos y el MP3.
+descarga previa en `/tmp` gobernada por bytes exactos (`stageBudget`) usa
+~123–148 MB pico (cerrando el CDN en <1 s para no sufrir cortes bajo carga);
+ffmpeg corre con prioridad mínima (`nice -n 19`) y un presupuesto compartido de
+RAM (`encodeBudget`) gobierna la mezcla de carruseles y transcodificaciones
+simultáneas sin provocar presión de swap. Si `SLIDESHOW_RENDERS` se deja vacío,
+el servicio escala automáticamente según la RAM y las CPU (3–6 carruseles y 3–4
+transcodificaciones en paralelo, en colas separadas); los demás esperan su turno
+hasta 3 minutos. Con `SLIDESHOW_RENDERS=0` en `infra/.env` y
+`docker compose up -d ytdlp`, la web deja de ofrecer el video y quedan las fotos
+y el MP3.
 
 ### Historias de TikTok
 

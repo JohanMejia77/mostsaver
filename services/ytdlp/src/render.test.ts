@@ -12,7 +12,6 @@ import {
   TRANSCODE_SD_ENCODE_RAM,
   type RendererOptions,
   createRenderer,
-  isPipeStreamableMp4,
   transcodeArgs,
 } from "./render";
 import { planCompactSlideshow, planPasses, planSlideshow } from "./slideshow";
@@ -379,10 +378,10 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
     expect(dash.at(-1)).toBe("/tmp/out.mp4");
 
     const single = transcodeArgs(
-      { video: "pipe:0", output: "/tmp/out.mp4" },
-      { threads: 1, copyAudio: false, evenDimensions: false, duration: 45, vcodec: "vp09.00.40.08", inputProtocol: "pipe" },
+      { video: "/tmp/in.mp4", output: "/tmp/out.mp4" },
+      { threads: 1, copyAudio: false, evenDimensions: false, duration: 45, vcodec: "vp09.00.40.08" },
     );
-    expect(single).toContain("pipe");
+    expect(single).toContain("file");
     expect(single).not.toContain("-max_frame_delay");
     expect(single).toContain("0:a:0?");
     expect(single).not.toContain("1:a:0");
@@ -391,20 +390,6 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
     expect(single).toContain("25");
     expect(single[single.indexOf("-x264-params") + 1]).not.toContain("sliced-threads=1");
     expect(single).toContain("128k");
-  });
-
-  test("isPipeStreamableMp4 distingue MP4 con moov al principio (DASH) frente a mdat primero", () => {
-    const box = (type: string, bodyLen: number) => {
-      const buf = new Uint8Array(8 + bodyLen);
-      new DataView(buf.buffer).setUint32(0, 8 + bodyLen, false);
-      for (let i = 0; i < 4; i += 1) buf[4 + i] = type.charCodeAt(i);
-      return buf;
-    };
-    const faststart = new Uint8Array(Buffer.concat([box("ftyp", 16), box("moov", 24), box("mdat", 32)]));
-    const nonFaststart = new Uint8Array(Buffer.concat([box("ftyp", 16), box("free", 0), box("mdat", 32)]));
-    expect(isPipeStreamableMp4(faststart)).toBe(true);
-    expect(isPipeStreamableMp4(nonFaststart)).toBe(false);
-    expect(isPipeStreamableMp4(new Uint8Array([1, 2, 3]))).toBe(false);
   });
 
   test("rechaza URLs fuera de fbcdn.net, HTML, duraciones largas y falta de turno sin ejecutar ffmpeg", async () => {
@@ -1091,7 +1076,7 @@ describe("simultaneidad multiusuario, descarga sin bloquear CPU y protección de
   );
 
   test.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))(
-    "con ffmpeg real, 3 videos de Facebook de distintos usuarios se transcodifican simultáneamente por tubería sin copiar entradas a tmpfs",
+    "con ffmpeg real, 3 videos de Facebook de distintos usuarios se transcodifican simultáneamente, reservan bytes exactos en stageBudget y limpian entradas al terminar",
     async () => {
       const media = mkdtempSync(join(dir, "fb-conc-"));
       const make = (args: string[], file: string): Uint8Array<ArrayBuffer> => {
@@ -1112,30 +1097,35 @@ describe("simultaneidad multiusuario, descarga sin bloquear CPU y protección de
         v: `https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/u${n}.mp4`,
         a: `https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/a${n}.m4a`,
       }));
-      const { doFetch } = server(
-        Object.fromEntries(
-          fbUrls.flatMap((u) => [
-            [u.v, { bytes: dashVideo, type: "video/mp4" }],
-            [u.a, { bytes: dashAudio, type: "audio/mp4" }],
-          ]),
-        ),
+      const byUrl = new Map(
+        fbUrls.flatMap((u) => [
+          [u.v, { bytes: dashVideo, type: "video/mp4" }],
+          [u.a, { bytes: dashAudio, type: "audio/mp4" }],
+        ]),
       );
+      const doFetch = (async (input: RequestInfo | URL) => {
+        const entry = byUrl.get(String(input));
+        if (!entry) return new Response("Not found", { status: 404 });
+        return new Response(entry.bytes, {
+          status: 200,
+          headers: { "content-type": entry.type, "content-length": String(entry.bytes.byteLength) },
+        });
+      }) as typeof fetch;
       const tmp = work();
       const transcodeSlots = createSlots(3);
       const encodeBudget = createByteBudget(3 * TRANSCODE_HD_ENCODE_RAM);
+      const stageBudget = createByteBudget(8 << 20);
       let peakActive = 0;
-      let sawStagedInput = false;
       const sample = setInterval(() => {
         peakActive = Math.max(peakActive, transcodeSlots.active());
-        for (const sub of readdirSync(tmp)) {
-          if (existsSync(join(tmp, sub, "source.mp4"))) sawStagedInput = true;
-        }
       }, 5);
       const { instance } = renderer({
         tmpDir: tmp,
         fetch: doFetch,
         slots: createSlots(3),
         transcodeSlots,
+        fetchSlots: createSlots(6),
+        stageBudget,
         encodeBudget,
         threads: 1,
         maxVideoBytes: 32 << 20,
@@ -1157,11 +1147,12 @@ describe("simultaneidad multiusuario, descarga sin bloquear CPU y protección de
       clearInterval(sample);
 
       expect(peakActive).toBeGreaterThanOrEqual(2);
-      expect(sawStagedInput).toBe(false);
       expect(encodeBudget.used()).toBe(0);
+      expect(stageBudget.used()).toBe(0);
       for (const [idx, outcome] of outcomes.entries()) {
         expect(outcome.ok).toBe(true);
         if (!outcome.ok) continue;
+        expect(readdirSync(dirname(outcome.path))).toEqual(["video.mp4"]);
         const outBytes = readFileSync(outcome.path);
         expect(outcome.size).toBe(outBytes.byteLength);
         expect(outBytes.indexOf("moov")).toBeGreaterThan(0);
