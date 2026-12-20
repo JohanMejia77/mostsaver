@@ -724,6 +724,7 @@ export function createRenderer(options: RendererOptions) {
             state: expandState,
           });
           if (!expanded) {
+            log(`ytdlp: compact slideshow fallback: ${expandState.failReason ?? "incompatible"}`);
             expandedOk = false;
             break;
           }
@@ -753,6 +754,7 @@ export function createRenderer(options: RendererOptions) {
           );
         } else {
           const names: string[] = [];
+          const fallbackThreads = threadsForEncode();
           let made = 0;
           for (const pass of passes) {
             const name = `pass-${names.length + 1}.mp4`;
@@ -760,7 +762,7 @@ export function createRenderer(options: RendererOptions) {
               pass.plan,
               { ...layout, fit: pass.photos.map((photo) => layout.fit[photo]) },
               { photos: pass.photos.map((photo) => photos[photo]), output: join(dir, name) },
-              { threads: threadsForEncode() },
+              { threads: fallbackThreads },
             );
             await ffmpeg(args, (frame) => reached(made + frame));
             made += pass.plan.frames;

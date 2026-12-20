@@ -285,7 +285,7 @@ describe.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))("createRenderer c
   test("en pasadas de una foto sale el mismo video: todo el sonido, 24 fps y solo el MP4 al final", async () => {
     const tmp = work();
     const { doFetch } = server(files);
-    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, photosPerPass: 1 });
+    const { instance, logs } = renderer({ tmpDir: tmp, fetch: doFetch, photosPerPass: 1 });
     const job = instance.start("passes", { photos: [...photos, photos[0]], audio: SOUND });
     const seen: number[] = [];
     const watch = setInterval(() => seen.push(job.progress), 5);
@@ -293,6 +293,7 @@ describe.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))("createRenderer c
     clearInterval(watch);
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
+    expect(logs).toEqual([]);
     expect(job.progress).toBe(1);
     expect(seen.every((value, n) => n === 0 || value >= seen[n - 1])).toBe(true);
     expect(readdirSync(dirname(outcome.path))).toEqual(["video.mp4"]);

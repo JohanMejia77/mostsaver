@@ -202,6 +202,8 @@ describe("slideshowGraph y slideshowArgs", () => {
         "superfast",
         "-crf",
         "23",
+        "-chroma_sample_location",
+        "left",
         "-frames:v",
         "27",
         "-f",
@@ -210,7 +212,9 @@ describe("slideshowGraph y slideshowArgs", () => {
         "expr:eq(n,0)+eq(n,13)+eq(n,26)",
       ]),
     );
-    expect(args.join(" ")).toContain("bframes=0:ref=1:weightp=0:rc-lookahead=5:mbtree=1:scenecut=0");
+    expect(args.join(" ")).toContain(
+      "bframes=0:ref=1:weightp=0:rc-lookahead=5:mbtree=1:scenecut=0:keyint=240:min-keyint=1:slices=1:chromaloc=0:colorprim=bt709:transfer=bt709:colormatrix=bt709:fullrange=off:sar=1/1",
+    );
 
     const mux = muxSlideshowArgs({
       video: "/tmp/a/video.h264",

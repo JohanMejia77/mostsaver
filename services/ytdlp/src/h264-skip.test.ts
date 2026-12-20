@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createExpandState, encodeCabacAllSkip, expandH264Holds, parsePps, parseSps, splitAnnexB } from "./h264-skip";
+import { compactSlideshowArgs, muxSlideshowArgs, planCompactSlideshow, planLayout, planPasses } from "./slideshow";
 
 const dir = mkdtempSync(join(tmpdir(), "h264-skip-test-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -103,6 +104,99 @@ describe("h264-skip", () => {
         "-f", "null", "-",
       ]).stderr.toString();
       expect(psnr).toContain("average:inf");
+    },
+  );
+
+  test.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))(
+    "varias pasadas con JPEGs yuvj420p (chroma_location=center), PNGs, blurs, holds de 241 frames y distinto número de hilos mantienen SPS/PPS idénticos y 0 advertencias",
+    () => {
+      // Regression test: FFmpeg 7.1 preserves chroma_location=center from JPEG inputs on pass 1
+      // ([h0]) while hstack on pass 2 ([s0]) resets chroma_location=unspecified, causing SPS mismatch.
+      // Also tests hold=241 ((hold - 1) % 240 === 0) so periodic IDR never collides with pass 2's opening IDR.
+      const photoPaths: string[] = [];
+      const specs: { ext: string; size: string; pixFmt?: string; color: string }[] = [
+        { ext: "jpg", size: "1467x2880", pixFmt: "yuvj420p", color: "red" },
+        { ext: "jpg", size: "978x1920", pixFmt: "yuvj420p", color: "blue" },
+        { ext: "png", size: "1000x1000", color: "green" },
+        { ext: "jpg", size: "978x1920", pixFmt: "yuvj420p", color: "yellow" },
+        { ext: "jpg", size: "828x1626", pixFmt: "yuvj420p", color: "purple" },
+      ];
+      for (let i = 0; i < specs.length; i += 1) {
+        const s = specs[i];
+        const file = join(dir, `multi-${i + 1}.${s.ext}`);
+        const cmd = [
+          "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+          "-f", "lavfi", "-i", `color=c=${s.color}:s=${s.size}`,
+          ...(s.pixFmt ? ["-pix_fmt", s.pixFmt] : []),
+          "-frames:v", "1", file,
+        ];
+        expect(Bun.spawnSync(cmd).exitCode).toBe(0);
+        photoPaths.push(file);
+      }
+
+      const layout = planLayout([
+        { width: 1467, height: 2880 },
+        { width: 978, height: 1920 },
+        { width: 1000, height: 1000 },
+        { width: 978, height: 1920 },
+        { width: 828, height: 1626 },
+      ]);
+      // Construct a multi-pass plan whose pass 1 ends on hold=241 ((hold - 1) % 240 === 0).
+      const plan = { frames: 241 + 12 + 241 + 12 + 60 + 12 + 60 + 12 + 60, holds: [241, 241, 60, 60, 60], slide: 12 };
+      const passes = planPasses(plan, 2);
+      expect(passes.length).toBe(3);
+
+      const state = createExpandState();
+      const chunks: Uint8Array[] = [];
+      for (let n = 0; n < passes.length; n += 1) {
+        const pass = passes[n];
+        const compact = planCompactSlideshow(pass.plan);
+        const passH264 = join(dir, `multi-pass-${n + 1}.h264`);
+        const args = compactSlideshowArgs(
+          pass.plan,
+          { ...layout, fit: pass.photos.map((p) => layout.fit[p]) },
+          { photos: pass.photos.map((p) => photoPaths[p]), output: passH264 },
+          { threads: n === 0 ? 2 : 1 },
+        );
+        expect(Bun.spawnSync(["ffmpeg", ...args]).exitCode).toBe(0);
+        const expanded = expandH264Holds(readFileSync(passH264), compact.holdCounts, {
+          expectedCompactFrames: compact.frames,
+          keyint: 240,
+          state,
+        });
+        expect(expanded, `pass ${n + 1}: ${state.failReason}`).not.toBeNull();
+        chunks.push(expanded!);
+      }
+
+      const merged = join(dir, "multi-merged.h264");
+      writeFileSync(merged, Buffer.concat(chunks));
+      const outMp4 = join(dir, "multi-out.mp4");
+      expect(Bun.spawnSync(["ffmpeg", ...muxSlideshowArgs({ video: merged, output: outMp4 })]).exitCode).toBe(0);
+
+      const verify = Bun.spawnSync([
+        "ffmpeg", "-hide_banner", "-v", "warning", "-err_detect", "crccheck+bitstream+buffer+explode",
+        "-i", outMp4, "-f", "null", "-",
+      ]);
+      expect(verify.exitCode).toBe(0);
+      expect(verify.stderr.toString().trim()).toBe("");
+
+      const probe = JSON.parse(
+        Bun.spawnSync([
+          "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+          "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames,color_range,color_space,color_primaries,color_transfer",
+          "-of", "json", outMp4,
+        ]).stdout.toString(),
+      ) as { streams: Record<string, string | number>[] };
+      expect(probe.streams[0]).toMatchObject({
+        width: 978,
+        height: 1920,
+        r_frame_rate: "24/1",
+        nb_read_frames: String(plan.frames),
+        color_range: "tv",
+        color_space: "bt709",
+        color_primaries: "bt709",
+        color_transfer: "bt709",
+      });
     },
   );
 });

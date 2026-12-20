@@ -468,6 +468,8 @@ export interface ExpandStreamState {
   ppsHex?: string;
   lastFrameWasIdr: boolean;
   lastIdrPicId: number | null;
+  /** Fixed-vocabulary reason when `expandH264Holds` returns `null`. */
+  failReason?: string;
 }
 
 export function createExpandState(): ExpandStreamState {
@@ -509,28 +511,25 @@ export function expandH264Holds(
     }
   }
 
-  if (
-    !sps ||
-    !pps ||
-    !spsNal ||
-    !ppsNal ||
-    frames.length !== options.expectedCompactFrames ||
-    sps.picOrderCntType !== 2 ||
-    !sps.frameMbsOnly ||
-    pps.weightedPred ||
-    pps.redundantPicCntPresent
-  ) {
+  const state = options.state;
+  const fail = (reason: string): null => {
+    if (state) state.failReason = reason;
     return null;
+  };
+  if (state) state.failReason = undefined;
+
+  if (!sps || !pps || !spsNal || !ppsNal) return fail("invalid headers");
+  if (frames.length !== options.expectedCompactFrames) return fail("frame count mismatch");
+  if (sps.picOrderCntType !== 2 || !sps.frameMbsOnly || pps.weightedPred || pps.redundantPicCntPresent) {
+    return fail("unsupported stream");
   }
 
   // Verify SPS/PPS remain byte-identical across concatenated passes so MP4 `avcC` matches every pass.
-  const state = options.state;
   const spsHex = Buffer.from(spsNal).toString("hex");
   const ppsHex = Buffer.from(ppsNal).toString("hex");
   if (state) {
-    if (state.spsHex !== undefined && (state.spsHex !== spsHex || state.ppsHex !== ppsHex)) {
-      return null;
-    }
+    if (state.spsHex !== undefined && state.spsHex !== spsHex) return fail("sps mismatch");
+    if (state.ppsHex !== undefined && state.ppsHex !== ppsHex) return fail("pps mismatch");
     state.spsHex = spsHex;
     state.ppsHex = ppsHex;
   }
@@ -559,16 +558,16 @@ export function expandH264Holds(
     const type = nal[0] & 0x1f;
     if (type === 5) {
       const idrId = readIdrPicId(nal, sps.log2MaxFrameNum);
-      if (idrId === null) return null;
+      if (idrId === null) return fail("idr parse failed");
       // H.264 §7.4.1.2.4 forbids two consecutive IDR pictures with the same idr_pic_id.
-      if (lastWasIdr && lastIdrPicId === idrId) return null;
+      if (lastWasIdr && lastIdrPicId === idrId) return fail("idr collision");
       chunks.push(START_CODE, nal);
       frameNum = 1;
       lastWasIdr = true;
       lastIdrPicId = idrId;
     } else {
       const patched = patchPFrameNum(nal, sps.log2MaxFrameNum, frameNum);
-      if (!patched) return null;
+      if (!patched) return fail("p-frame patch failed");
       chunks.push(START_CODE, patched);
       frameNum = (frameNum + 1) % maxFrameNum;
       lastWasIdr = false;
@@ -577,8 +576,9 @@ export function expandH264Holds(
     const hold = holdCountsByCompactFrame.get(f);
     if (hold && hold > 1) {
       for (let rep = 1; rep < hold; rep += 1) {
-        // Re-emit an IDR hold frame every `keyint` frames (zero re-encoding, keeps long holds seekable).
-        if (type === 5 && keyint > 0 && rep % keyint === 0) {
+        // Re-emit an IDR hold frame every `keyint` frames (zero re-encoding, keeps long holds seekable),
+        // skipping the final second so a hold never ends on an IDR right before the next slide or pass.
+        if (type === 5 && keyint > 0 && rep % keyint === 0 && hold - rep >= 24) {
           chunks.push(START_CODE, spsNal, START_CODE, ppsNal, START_CODE, nal);
           frameNum = 1;
           lastWasIdr = true;
