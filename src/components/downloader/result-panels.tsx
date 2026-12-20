@@ -147,10 +147,7 @@ export function SingleResult({
             <Glyph size={24} />
           </span>
         )}
-        <p className="order-1 min-w-0 flex-1 text-[13px] text-muted-ink sm:order-2 sm:basis-full sm:flex-none">
-          {labels.types[file.type]}
-        </p>
-        <div className="order-2 flex w-full flex-wrap items-center gap-2 sm:order-1 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {file.prepare && onPrepare && video ? (
             <PreparedSingleDownload
               video={video}
