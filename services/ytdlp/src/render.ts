@@ -692,6 +692,9 @@ export function createRenderer(options: RendererOptions) {
       if (useCompact) {
         // Encode only 1 frame per still hold + slide frames, expand holds with
         // zero-loss H.264 P-skip slices, then wrap into +faststart MP4 with -c:v copy.
+        // Lock thread count once for all passes of this job so libx264 emits byte-identical
+        // SPS/PPS across passes even if another user joins mid-slideshow.
+        const passThreads = threadsForEncode();
         const reachedCompact = (frames: number) => {
           job.progress = Math.max(job.progress, 0.1 + 0.85 * Math.min(1, frames / plan.frames));
         };
@@ -707,7 +710,7 @@ export function createRenderer(options: RendererOptions) {
             pass.plan,
             { ...layout, fit: pass.photos.map((photo) => layout.fit[photo]) },
             { photos: pass.photos.map((photo) => photos[photo]), output: passH264 },
-            { threads: threadsForEncode() },
+            { threads: passThreads },
           );
           await ffmpeg(args, (frame) => {
             const share = Math.min(1, frame / Math.max(1, compact.frames));
