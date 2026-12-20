@@ -141,19 +141,16 @@ export function SingleResult({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {showPicture ? null : (
           <span className="fade-in inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container text-accent-fg">
             <Glyph size={24} />
           </span>
         )}
-        {/* Its width never comes from the name: a long one (an Instagram CDN
-            file's) is cut short instead of widening the card past the screen. */}
-        <div className="min-w-0 flex-1 [contain:inline-size]">
-          <p className="truncate text-[15px] font-medium text-ink">{file.filename}</p>
-          <p className="text-[13px] text-muted-ink">{labels.types[file.type]}</p>
-        </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <p className="order-1 min-w-0 flex-1 text-[13px] text-muted-ink sm:order-2 sm:basis-full sm:flex-none">
+          {labels.types[file.type]}
+        </p>
+        <div className="order-2 flex w-full flex-wrap items-center gap-2 sm:order-1 sm:w-auto">
           {file.prepare && onPrepare && video ? (
             <PreparedSingleDownload
               video={video}
