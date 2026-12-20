@@ -19,7 +19,12 @@
 		max_size 16KB
 	}
 	reverse_proxy web:3000 {
+		lb_try_duration 10s
+		lb_try_interval 250ms
 		transport http {
+			dial_timeout 3s
+			keepalive 60s
+			keepalive_idle_conns 32
 			read_buffer 64kb
 			write_buffer 64kb
 		}
@@ -33,7 +38,12 @@
 	@tunnel path /tunnel /tunnel/*
 	handle @tunnel {
 		reverse_proxy cobalt:9000 {
+			lb_try_duration 10s
+			lb_try_interval 250ms
 			transport http {
+				dial_timeout 3s
+				keepalive 60s
+				keepalive_idle_conns 16
 				read_buffer 64kb
 				write_buffer 64kb
 			}
@@ -48,6 +58,13 @@
 	handle @ytdlp_prepare {
 		reverse_proxy ytdlp:9100 {
 			flush_interval -1
+			lb_try_duration 10s
+			lb_try_interval 250ms
+			transport http {
+				dial_timeout 3s
+				keepalive 60s
+				keepalive_idle_conns 16
+			}
 		}
 	}
 	# TikTok, Facebook and Instagram binary downloads from the yt-dlp service:
@@ -58,7 +75,12 @@
 	}
 	handle @ytdlp {
 		reverse_proxy ytdlp:9100 {
+			lb_try_duration 10s
+			lb_try_interval 250ms
 			transport http {
+				dial_timeout 3s
+				keepalive 60s
+				keepalive_idle_conns 32
 				read_buffer 64kb
 				write_buffer 64kb
 			}

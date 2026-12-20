@@ -1,4 +1,4 @@
-import { availableParallelism, tmpdir } from "node:os";
+import { availableParallelism, tmpdir, totalmem } from "node:os";
 import { fileURLToPath } from "node:url";
 import { MAX_BODY_BYTES, createApp } from "./app";
 import { createByteBudget, muxStreams } from "./mux";
@@ -24,33 +24,45 @@ const ffmpeg = process.env.FFMPEG_BIN ?? "ffmpeg";
 const ffprobe = process.env.FFPROBE_BIN ?? "ffprobe";
 const port = Number(process.env.PORT ?? 9100);
 const cpus = Math.max(1, availableParallelism());
+const totalMemMiB = Math.floor(totalmem() / (1024 * 1024));
+const lowMem = totalMemMiB <= 1536;
+const midMem = !lowMem && totalMemMiB <= 3072;
 // Concurrent slideshow renders: with H.264 P-skip expansion each carousel uses
-// ~55 MB RAM and ~5–50× less CPU, so 3–6 users run simultaneously without
-// starving the host. Set SLIDESHOW_RENDERS=0 to disable renders/transcodes.
+// ~100 MB peak RSS (1 photo/pass) on <=1.5 GiB VPSs or ~130–160 MB on larger
+// hosts. Scale concurrency and pass size by host RAM so concurrent jobs never
+// push a 1 GiB server into swap thrashing. Set SLIDESHOW_RENDERS=0 to disable.
 const rawRenders = process.env.SLIDESHOW_RENDERS?.trim();
 const renders = rawRenders
   ? Math.max(0, Math.floor(Number(rawRenders)) || 0)
-  : Math.min(6, Math.max(3, cpus + 1));
+  : lowMem
+    ? 2
+    : Math.min(6, Math.max(3, cpus + 1));
 // Separate pool for heavier AV1/VP9 → H.264 transcodes so long transcodes (or
-// background prewarms) never block carousels, while still allowing 2–4 at once.
+// background prewarms) never block carousels, bounded by host RAM.
 const transcodeRenders = rawRenders
-  ? Math.max(0, Math.min(4, renders))
-  : Math.min(4, Math.max(2, cpus));
-// Total encoder thread budget shared dynamically across active encodes: a solo
-// job uses all threads; concurrent jobs drop to 1 thread each for peak throughput.
+  ? Math.max(0, Math.min(lowMem ? 2 : 4, renders))
+  : lowMem
+    ? 1
+    : Math.min(4, Math.max(2, cpus));
+// Total encoder thread budget shared dynamically across active encodes: on
+// <=1.5 GiB hosts, 1 thread saves ~20–30 MB per ffmpeg and leaves CPU headroom
+// for Caddy, web, dockerd, and concurrent users; larger hosts use 2–4 threads.
 const rawThreads = process.env.RENDER_THREADS?.trim();
 const renderThreads = rawThreads
   ? Math.max(1, Math.min(8, Math.floor(Number(rawThreads)) || 2))
-  : Math.max(2, Math.min(4, cpus));
+  : lowMem
+    ? 1
+    : Math.max(2, Math.min(4, cpus));
+// Fewer photos per ffmpeg pass on small-RAM hosts cuts peak RSS from ~177 MB
+// (4 photos/pass) down to ~100 MB (1 photo/pass) with identical output quality.
+const photosPerPass = lowMem ? 1 : midMem ? 2 : 4;
 // A tmpfs in the container: slideshow renders, transcodes, DASH remuxes and MP3 buffers never touch disk.
 const tmpDir = process.env.TMPDIR ?? tmpdir();
-// Bounded tmpfs budgets inside `/tmp` (512 MiB tmpfs):
-// - 192 MiB across active DASH remuxes (pipe-to-file holds 1× output size, up to 160 MiB)
-// - 160 MiB across staged transcode source downloads while fetching/encoding
-// - 64 MiB for MP3 audio conversions and rare chunked photo relays
-const muxBudget = createByteBudget(192 << 20);
-const stageBudget = createByteBudget(160 << 20);
-const audioBudget = createByteBudget(64 << 20);
+// Bounded tmpfs budgets inside `/tmp` (scaled down on <=1.5 GiB hosts so tmpfs
+// never crowds physical RAM or swaps out system daemons).
+const muxBudget = createByteBudget((lowMem ? 128 : 192) << 20);
+const stageBudget = createByteBudget((lowMem ? 96 : 160) << 20);
+const audioBudget = createByteBudget((lowMem ? 32 : 64) << 20);
 
 // Failure lines also go to Sentry when SENTRY_DSN is set (report.ts).
 const report = createFailureReporter({ dsn: process.env.SENTRY_DSN, release: process.env.SENTRY_RELEASE || undefined });
@@ -67,7 +79,7 @@ const app = createApp({
   store: createTunnelStore({ ttlMs: 600_000 }),
   // Waits are short (8 s for a resolve, 10 s for a download) and the queues
   // are bounded, so a flood is refused at once instead of piling up.
-  slots: createSlots(Math.min(6, Math.max(4, cpus)), { maxWaiting: 24 }),
+  slots: createSlots(lowMem ? 3 : Math.min(6, Math.max(4, cpus)), { maxWaiting: 24 }),
   // Downloads run longer than resolves: their own pool, each capped at 15 minutes.
   downloads: createSlots(16, { maxWaiting: 48 }),
   // Photos are plain async relays, and concurrent carousels load many thumbnails at once.
@@ -245,8 +257,8 @@ const app = createApp({
     slotWaitMs: 2 * 60_000,
     maxMs: 10 * 60_000,
     keepMs: 3 * 60_000,
-    maxKept: 12,
-    maxKeptBytes: 160 << 20,
+    maxKept: lowMem ? 6 : 12,
+    maxKeptBytes: (lowMem ? 64 : 160) << 20,
     abandonMs: 10_000,
     maxPhotoBytes: 32 << 20,
     maxAudioBytes: 64 << 20,
@@ -254,6 +266,7 @@ const app = createApp({
     maxMuxBytes: MAX_MUX_BYTES,
     muxBudget,
     threads: renderThreads,
+    photosPerPass,
   }),
 });
 

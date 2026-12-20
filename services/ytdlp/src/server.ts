@@ -66,10 +66,12 @@ export function serveApp(options: ServeOptions): Promise<RunningServer> {
     void handle(req, res);
   });
   // Disable Node/Bun's fixed 5-minute request timeout: slow downloads run up
-  // to 15 minutes and slideshow renders up to 12. The per-request idle timer
-  // below bounds stalled requests instead.
+  // to 15 minutes and slideshow renders up to 12. Keep idle sockets alive for
+  // 65 s (> Caddy's 60 s keepalive) so reverse-proxy requests reuse pooled
+  // connections without repeated Docker DNS lookups.
   server.requestTimeout = 0;
-  server.headersTimeout = 30_000;
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 70_000;
 
   async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
     res.on("error", () => {});
