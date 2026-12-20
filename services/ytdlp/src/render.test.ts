@@ -11,7 +11,7 @@ import {
   createRenderer,
   transcodeArgs,
 } from "./render";
-import { planPasses, planSlideshow } from "./slideshow";
+import { planCompactSlideshow, planPasses, planSlideshow } from "./slideshow";
 import { createSlots } from "./slots";
 
 const CDN = "https://p16-common-sign.tiktokcdn.com/tos/";
@@ -167,14 +167,14 @@ describe("createRenderer: fallos antes de ffmpeg", () => {
 });
 
 describe("createRenderer: en varias pasadas", () => {
-  test("una pasada por cada pocas fotos y una unión al final; solo queda el video y el avance llega a 1", async () => {
+  test("si la expansión P-skip falla (p. ej. salida no válida), recurre a las pasadas completas y unión; solo queda el video y el avance llega a 1", async () => {
     const log = join(dir, "ffmpeg-passes.log");
     const ffprobe = join(dir, "ffprobe-4s");
     writeFileSync(
       ffprobe,
       `#!/bin/sh\ncase "$*" in\n  *a:0*) echo '{"streams":[{"codec_name":"aac","sample_rate":"1000"}],"frames":[{"nb_samples":4000}]}' ;;\n  *) echo '{"streams":[{"width":1080,"height":1920}]}' ;;\nesac\n`,
     );
-    // Notes each call (and the join's list), reports its -frames:v as progress and writes its output.
+    // Notes each call (and the join's list), reports its -frames:v as progress and writes a non-H.264 stub (triggering fallback).
     const ffmpeg = join(dir, "ffmpeg-fake");
     writeFileSync(
       ffmpeg,
@@ -200,15 +200,19 @@ describe("createRenderer: en varias pasadas", () => {
     const passes = planPasses(planSlideshow(4, 5), 2);
     const lines = readFileSync(log, "utf8").trim().split("\n");
     const calls = lines.filter((line) => line.startsWith("-hide_banner"));
-    expect(calls).toHaveLength(passes.length + 1);
+    // First call tried compact P-skip (saw stub 'x' -> cleanly fell back to full passes + concat join).
+    expect(calls).toHaveLength(1 + passes.length + 1);
+    expect(calls[0]).toContain(`-frames:v ${planCompactSlideshow(passes[0].plan).frames} `);
+    expect(calls[0]).toContain("-f h264");
+    const fallbackCalls = calls.slice(1);
     passes.forEach((pass, n) => {
-      expect(calls[n]).toContain(`-frames:v ${pass.plan.frames} `);
-      expect(calls[n]).toEndWith(`/pass-${n + 1}.mp4`);
+      expect(fallbackCalls[n]).toContain(`-frames:v ${pass.plan.frames} `);
+      expect(fallbackCalls[n]).toEndWith(`/pass-${n + 1}.mp4`);
       // Video only: the sound goes in at the join.
-      expect(calls[n]).not.toContain("/sound");
+      expect(fallbackCalls[n]).not.toContain("/sound");
     });
-    expect(calls[passes.length]).toContain("-f concat -protocol_whitelist file -i ");
-    expect(calls[passes.length]).toContain("-c:a copy");
+    expect(fallbackCalls[passes.length]).toContain("-f concat -protocol_whitelist file -i ");
+    expect(fallbackCalls[passes.length]).toContain("-c:a copy");
     expect(lines.slice(-4)).toEqual(["ffconcat version 1.0", "file pass-1.mp4", "file pass-2.mp4", "file pass-3.mp4"]);
     expect(readdirSync(dirname(outcome.path))).toEqual(["video.mp4"]);
     expect(job.progress).toBe(1);
@@ -349,6 +353,8 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
       { threads: 2, copyAudio: true, evenDimensions: true },
     );
     expect(dash).toContain("-protocol_whitelist");
+    // Decoder threads are explicitly bounded before `-i` to prevent unbounded libdav1d/vp9 thread pools.
+    expect(dash.indexOf("-threads")).toBeLessThan(dash.indexOf("-i"));
     expect(dash).toContain("1:a:0");
     expect(dash).toContain("veryfast");
     expect(dash).toContain("24");
@@ -885,4 +891,172 @@ describe("createRenderer: remux DASH (startMux)", () => {
     });
     expect(readdirSync(tmp)).toEqual([]);
   });
+});
+
+describe("simultaneidad multiusuario, descarga sin bloquear CPU y protección de descargas activas", () => {
+  const FB_VID = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/1080.mp4";
+
+  test("las descargas se solapan con la codificación de otros usuarios sin ocupar hueco de CPU, y transcodeSlots no bloquea carruseles", async () => {
+    const tmp = work();
+    const events: string[] = [];
+    const cpuSlots = createSlots(1);
+    const transcodeSlots = createSlots(1);
+    const fetchSlots = createSlots(4);
+    // Hold the single CPU slideshow slot and the single transcode slot.
+    const holdSlideshowCpu = await cpuSlots.acquire(10);
+    const holdTranscodeCpu = await transcodeSlots.acquire(10);
+
+    const ffprobe = join(dir, "ffprobe-conc");
+    writeFileSync(
+      ffprobe,
+      `#!/bin/sh\ncase "$*" in\n  *a:0*) echo '{"streams":[{"codec_name":"aac","sample_rate":"1000"}],"frames":[{"nb_samples":2000}]}' ;;\n  *) echo '{"streams":[{"width":1080,"height":1440}]}' ;;\nesac\n`,
+    );
+    const ffmpeg = join(dir, "ffmpeg-conc");
+    writeFileSync(
+      ffmpeg,
+      `#!/bin/sh\nout=""\nfor a in "$@"; do out="$a"; done\nprintf 'MP4' > "$out"\n`,
+    );
+    chmodSync(ffprobe, 0o755);
+    chmodSync(ffmpeg, 0o755);
+
+    const doFetch = (async (input: RequestInfo | URL) => {
+      events.push(`fetch:${String(input).split("/").pop()}`);
+      return new Response(JPEG_HEAD, { headers: { "content-type": "image/jpeg" } });
+    }) as typeof fetch;
+
+    const { instance } = renderer({
+      tmpDir: tmp,
+      fetch: doFetch,
+      ffprobe,
+      ffmpeg,
+      slots: cpuSlots,
+      transcodeSlots,
+      fetchSlots,
+      slotWaitMs: 2000,
+    });
+
+    // Even while cpuSlots is held AND transcodeSlots is completely full, User 2's carousel
+    // immediately downloads its photos via fetchSlots without waiting for CPU!
+    const carousel = instance.start("u2", { photos: [{ url: `${CDN}c1.jpeg`, ext: "jpg" }] });
+    for (let w = 0; events.length === 0 && w < 1000; w += 10) await Bun.sleep(10);
+    expect(events).toEqual(["fetch:c1.jpeg"]);
+
+    // Releasing only the slideshow CPU slot lets User 2 finish even though transcodeSlots is STILL held!
+    holdSlideshowCpu?.();
+    const outcome = await carousel.done;
+    expect(outcome.ok).toBe(true);
+    holdTranscodeCpu?.();
+    instance.delivered("u2");
+    expect(readdirSync(tmp)).toEqual([]);
+  });
+
+  test("evict y delivered nunca borran un video terminado mientras un usuario lo está descargando (watchers > 0)", async () => {
+    const tmp = work();
+    const ffmpeg = join(dir, "ffmpeg-evict-watch");
+    writeFileSync(ffmpeg, `#!/bin/sh\nout=""\nfor a in "$@"; do out="$a"; done\nhead -c 1024 /dev/zero > "$out"\n`);
+    chmodSync(ffmpeg, 0o755);
+
+    const { doFetch } = server({
+      [FB_VID]: { bytes: new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70]), type: "video/mp4" },
+    });
+    const { instance } = renderer({ tmpDir: tmp, fetch: doFetch, ffmpeg, maxKept: 1, maxKeptBytes: 1500 });
+
+    const job1 = instance.startTranscode("u1", { videoUrl: FB_VID, duration: 5 });
+    const unwatch1 = instance.watch("u1"); // User 1 is actively downloading/waiting
+    const out1 = await job1.done;
+    expect(out1.ok).toBe(true);
+    if (!out1.ok) return;
+
+    // User 2 finishes and exceeds both maxKept (1) and maxKeptBytes (1500): User 1's file MUST survive!
+    const out2 = await instance.startTranscode("u2", { videoUrl: FB_VID, duration: 5 }).done;
+    expect(out2.ok).toBe(true);
+    if (!out2.ok) return;
+    expect(existsSync(out1.path)).toBe(true);
+    expect(existsSync(out2.path)).toBe(true);
+
+    // delivered() while a watcher is still attached keeps the file; once the watcher detaches, eviction/delivery cleans up.
+    instance.delivered("u1");
+    expect(existsSync(out1.path)).toBe(true);
+    unwatch1();
+    expect(existsSync(out1.path)).toBe(false);
+    instance.delivered("u2");
+    expect(readdirSync(tmp)).toEqual([]);
+  });
+
+  test.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))(
+    "con ffmpeg real, 3 carruseles de distintos usuarios se procesan a la vez con P-skip, cero ffprobe en fotos y 0 advertencias de decodificación",
+    async () => {
+      const media = mkdtempSync(join(dir, "conc-real-"));
+      const make = (args: string[], file: string): Uint8Array<ArrayBuffer> => {
+        const path = join(media, file);
+        const run = Bun.spawnSync(["ffmpeg", "-hide_banner", "-loglevel", "error", ...args, "-y", path]);
+        if (run.exitCode !== 0) throw new Error(run.stderr.toString());
+        return new Uint8Array(readFileSync(path));
+      };
+      const p1 = make(["-f", "lavfi", "-i", "color=c=red:s=720x960", "-frames:v", "1"], "p1.jpg");
+      const p2 = make(["-f", "lavfi", "-i", "color=c=blue:s=800x800", "-frames:v", "1"], "p2.jpg");
+      const p3 = make(["-f", "lavfi", "-i", "color=c=green:s=720x960", "-frames:v", "1"], "p3.jpg");
+      const snd = make(["-f", "lavfi", "-i", "sine=frequency=440:duration=4", "-c:a", "aac", "-f", "ipod"], "s.m4a");
+
+      // Wrapper ffprobe that FAILS if called on any photo (proves pure-TS readImageSize eliminated all photo ffprobes!).
+      const audioOnlyProbe = join(dir, "ffprobe-audio-only");
+      writeFileSync(
+        audioOnlyProbe,
+        `#!/bin/sh\ncase "$*" in\n  *v:0*) echo "photo ffprobe should not be called" >&2; exit 1 ;;\n  *) exec "${Bun.which("ffprobe")}" "$@" ;;\nesac\n`,
+      );
+      chmodSync(audioOnlyProbe, 0o755);
+
+      const { doFetch } = server({
+        [`${CDN}p1.jpeg`]: { bytes: p1, type: "image/jpeg" },
+        [`${CDN}p2.jpeg`]: { bytes: p2, type: "image/jpeg" },
+        [`${CDN}p3.jpeg`]: { bytes: p3, type: "image/jpeg" },
+        [SOUND]: { bytes: snd, type: "audio/x-m4a" },
+      });
+
+      const tmp = work();
+      const slots = createSlots(3);
+      let peakActive = 0;
+      const sample = setInterval(() => {
+        peakActive = Math.max(peakActive, slots.active());
+      }, 5);
+      const { instance } = renderer({
+        tmpDir: tmp,
+        fetch: doFetch,
+        ffprobe: audioOnlyProbe,
+        slots,
+        fetchSlots: createSlots(6),
+        threads: 2,
+      });
+
+      const sources = [
+        { photos: [{ url: `${CDN}p1.jpeg`, ext: "jpg" }, { url: `${CDN}p2.jpeg`, ext: "jpg" }], audio: SOUND },
+        { photos: [{ url: `${CDN}p2.jpeg`, ext: "jpg" }, { url: `${CDN}p3.jpeg`, ext: "jpg" }, { url: `${CDN}p1.jpeg`, ext: "jpg" }], audio: SOUND },
+        { photos: [{ url: `${CDN}p3.jpeg`, ext: "jpg" }], audio: SOUND },
+      ];
+      const outcomes = await Promise.all(sources.map((s, idx) => instance.start(`user-${idx}`, s).done));
+      clearInterval(sample);
+
+      expect(peakActive).toBeGreaterThanOrEqual(2);
+      for (const [idx, outcome] of outcomes.entries()) {
+        expect(outcome.ok).toBe(true);
+        if (!outcome.ok) continue;
+        // Strict H.264 decode check: zero warnings on every concurrent output!
+        const verify = Bun.spawnSync([
+          "ffmpeg", "-hide_banner", "-v", "warning", "-err_detect", "crccheck+bitstream+buffer+explode",
+          "-i", outcome.path, "-f", "null", "-",
+        ]);
+        expect(verify.exitCode).toBe(0);
+        expect(verify.stderr.toString().trim()).toBe("");
+        const probe = JSON.parse(
+          Bun.spawnSync([
+            "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+            "-show_entries", "stream=codec_name,r_frame_rate,nb_read_frames", "-of", "json", outcome.path,
+          ]).stdout.toString(),
+        ) as { streams: Record<string, string | number>[] };
+        expect(probe.streams[0]).toMatchObject({ codec_name: "h264", r_frame_rate: "24/1", nb_read_frames: "96" });
+        instance.delivered(`user-${idx}`);
+      }
+      expect(readdirSync(tmp)).toEqual([]);
+    },
+  );
 });

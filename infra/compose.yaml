@@ -139,26 +139,24 @@ services:
     # and DASH +faststart remuxes while being made and downloaded (deleted
     # immediately once delivered, or after keepMs). Counts toward mem_limit.
     tmpfs:
-      - /tmp:size=384m
+      - /tmp:size=512m
     # Least privilege: no Linux capabilities, no privilege gain through setuid
-    # binaries, and caps on processes and memory for at most 14 processes at
-    # once (4 yt-dlp resolves, 8 downloads: yt-dlp for videos, ffmpeg for
-    # sounds, and 2 ffmpeg making photo posts' videos). Photos are relayed
-    # without a process. Measured: the server 10 MB, each yt-dlp up to 43 MB,
-    # each photo post's video about 100 MB (made 4 photos at a time).
+    # binaries, and caps on processes/threads and memory for concurrent yt-dlp
+    # resolves, downloads, P-skip slideshow encodes (~55 MB each), transcodes,
+    # and DASH remuxes. Photos are relayed without a process.
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
-    pids_limit: 128
+    pids_limit: 256
     mem_limit: 1536m
     environment:
       YTDLP_API_KEY: ${YTDLP_API_KEY}
       PUBLIC_URL: ${MEDIA_URL}
-      # Renders and transcodes made at once (each keeps a CPU busy); 1 avoids
-      # swap/CPU thrashing on 1 GB VPSs, 2+ suits larger hosts, 0 turns them off.
-      SLIDESHOW_RENDERS: ${SLIDESHOW_RENDERS:-1}
-      RENDER_THREADS: ${RENDER_THREADS:-2}
+      # Concurrent slideshow renders; empty auto-scales by CPU (3–6 carousels
+      # and 2–4 transcodes at once, sharing RENDER_THREADS dynamically); 0 turns them off.
+      SLIDESHOW_RENDERS: ${SLIDESHOW_RENDERS:-}
+      RENDER_THREADS: ${RENDER_THREADS:-}
       # Its failures go to Sentry with the web's (README.md, "Errores").
       SENTRY_DSN: ${SENTRY_DSN:-}
     # bash's /dev/tcp: lighter than starting Bun for every check.

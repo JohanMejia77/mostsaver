@@ -321,6 +321,31 @@ describe("createSlots", () => {
     expect(typeof granted).toBe("function");
     granted?.();
   });
+
+  test("expone active, waiting y hasRoom en tiempo real", async () => {
+    const slots = createSlots(2, { maxWaiting: 1 });
+    expect(slots.active()).toBe(0);
+    expect(slots.waiting()).toBe(0);
+    expect(slots.hasRoom()).toBe(true);
+
+    const a = await slots.acquire(100);
+    const b = await slots.acquire(100);
+    expect(slots.active()).toBe(2);
+    expect(slots.hasRoom()).toBe(true); // 1 wait slot left
+
+    const queued = slots.acquire(1000);
+    expect(slots.waiting()).toBe(1);
+    expect(slots.hasRoom()).toBe(false);
+
+    a?.();
+    const c = await queued;
+    expect(slots.active()).toBe(2);
+    expect(slots.waiting()).toBe(0);
+    expect(slots.hasRoom()).toBe(true);
+    b?.();
+    c?.();
+    expect(slots.active()).toBe(0);
+  });
 });
 
 describe("errorCodeFor", () => {

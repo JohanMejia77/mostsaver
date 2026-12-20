@@ -431,8 +431,11 @@ export function createApp(deps: AppDeps) {
     const link = new URL(input as string).href;
 
     const started = Date.now();
-    const release = await deps.slots.acquire(slotWaitMs);
-    if (!release) return error(429, "error.api.rate_exceeded");
+    const release = await deps.slots.acquire(slotWaitMs, request.signal);
+    if (!release) {
+      if (request.signal.aborted) return plain(499, "Client closed request");
+      return error(429, "error.api.rate_exceeded");
+    }
     try {
       const remaining = resolveTimeoutMs - (Date.now() - started);
       if (remaining <= 0) return error(400, "error.api.fetch.fail");
@@ -827,9 +830,10 @@ export function createApp(deps: AppDeps) {
 
     // Photos are light relays; videos and sounds run a process (yt-dlp, ffmpeg).
     const pool = entry.kind === "photo" ? deps.relays : deps.downloads;
-    const release = await pool.acquire(downloadWaitMs);
+    const release = await pool.acquire(downloadWaitMs, request.signal);
     if (!release) {
       leave();
+      if (request.signal.aborted) return plain(499, "Client closed request");
       return plain(503, "Busy", { "Retry-After": "30" });
     }
 

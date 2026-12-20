@@ -55,5 +55,17 @@ export function createSlots(max: number, options: { maxWaiting?: number } = {}) 
         waiting.push(turn);
       });
     },
+    /** Number of slots currently held. */
+    active(): number {
+      return active;
+    },
+    /** Number of callers currently queued for a slot. */
+    waiting(): number {
+      return waiting.length;
+    },
+    /** True when a new request can start immediately or enter the wait queue. */
+    hasRoom(): boolean {
+      return active < max || waiting.length < maxWaiting;
+    },
   };
 }

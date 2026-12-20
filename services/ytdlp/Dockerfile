@@ -58,11 +58,11 @@ RUN tar -xJf /tmp/ffmpeg.tar.xz --strip-components=1 \
       --enable-libmp3lame \
       --enable-libdav1d \
       --enable-protocol=file,pipe \
-      --enable-demuxer=mov,mp3,aac,image2,image_jpeg_pipe,image_png_pipe,image_webp_pipe,concat \
+      --enable-demuxer=mov,mp3,aac,h264,image2,image_jpeg_pipe,image_png_pipe,image_webp_pipe,concat \
       --enable-decoder=aac,mp3,mp3float,opus,mjpeg,png,webp,hevc,h264,libdav1d,vp9 \
       --enable-parser=aac,mpegaudio,opus,mjpeg,png,webp,hevc,h264,av1,vp9 \
       --enable-encoder=libx264,aac,libmp3lame \
-      --enable-muxer=mp4,mp3 \
+      --enable-muxer=mp4,mp3,h264 \
       --enable-bsf=aac_adtstoasc,h264_mp4toannexb,vp9_superframe \
       --enable-filter=scale,crop,setsar,format,split,gblur,eq,overlay,loop,settb,setpts,hstack,concat,fps,aresample,aformat,anull,null,xstack,pad,transpose,hflip,vflip \
       --enable-indev=lavfi \

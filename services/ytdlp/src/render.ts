@@ -1,16 +1,22 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
-import { mkdtemp, rm, stat } from "node:fs/promises";
+import { appendFile, mkdtemp, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { Writable } from "node:stream";
+import { createExpandState, expandH264Holds } from "./h264-skip";
 import type { SupportedNetwork } from "./hosts";
+import { readImageSize } from "./image-size";
 import { type ByteBudget, muxFileArgs, waitForDrain } from "./mux";
 import { isImage, openCdnFile, raceVideoMirrors } from "./relay";
 import {
   MAX_VIDEO_SECONDS,
   type PhotoSize,
+  SLIDESHOW_KEYINT,
+  compactSlideshowArgs,
   joinArgs,
   joinList,
+  muxSlideshowArgs,
+  planCompactSlideshow,
   planLayout,
   planPasses,
   planSlideshow,
@@ -102,7 +108,11 @@ export function transcodeArgs(
   files: { video: string; audio?: string; output: string },
   options: { threads: number; copyAudio?: boolean; evenDimensions?: boolean; duration?: number },
 ): string[] {
-  const input = (path: string) => ["-protocol_whitelist", "file", "-i", path];
+  // Bound decoder threads (libdav1d/vp9) as well as encoder threads so concurrent
+  // transcodes never spawn unbounded thread pools or spike RAM/pids_limit.
+  const decoderThreads = Math.max(1, Math.min(2, options.threads));
+  const videoInput = ["-threads", String(decoderThreads), "-protocol_whitelist", "file", "-i", files.video];
+  const audioInput = files.audio ? ["-protocol_whitelist", "file", "-i", files.audio] : [];
   const audioArgs = options.copyAudio ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "128k"];
   const fastMode = options.duration !== undefined && options.duration > FAST_TRANSCODE_SECONDS;
   const preset = fastMode ? "superfast" : "veryfast";
@@ -115,8 +125,8 @@ export function transcodeArgs(
     "-nostats",
     "-progress",
     "pipe:1",
-    ...input(files.video),
-    ...(files.audio ? input(files.audio) : []),
+    ...videoInput,
+    ...audioInput,
     "-map",
     "0:v:0",
     "-map",
@@ -161,10 +171,20 @@ export interface RendererOptions {
   nice?: string;
   /** Each render works in its own folder in here (a tmpfs in the container). */
   tmpDir: string;
-  /** Renders at once: each one keeps a CPU busy. */
+  /** Concurrent slideshow encodes (lightweight with P-skip hold expansion). */
   slots: ReturnType<typeof createSlots>;
+  /** Concurrent heavy AV1/VP9 → H.264 transcodes; defaults to `slots`. */
+  transcodeSlots?: ReturnType<typeof createSlots>;
+  /**
+   * Optional I/O slots for downloading source photos/video before acquiring a
+   * CPU encode slot, so slow CDN downloads overlap across users instead of
+   * holding CPU slots idle. When omitted, the CPU slot covers the whole job.
+   */
+  fetchSlots?: ReturnType<typeof createSlots>;
   /** Concurrent I/O-bound DASH remuxes (`-c copy`, minimal CPU); defaults to `slots`. */
   muxSlots?: ReturnType<typeof createSlots>;
+  /** Optional shared tmpfs byte budget across staged transcode inputs when `fetchSlots` is enabled. */
+  stageBudget?: ByteBudget;
   /** How long a render waits for its turn before giving up as busy. */
   slotWaitMs: number;
   /** The most one render may take, from its first download to ffmpeg's end. */
@@ -194,7 +214,7 @@ export interface RendererOptions {
   log?: (line: string) => void;
 }
 
-const PARALLEL_DOWNLOADS = 4;
+const PARALLEL_DOWNLOADS = 6;
 /**
  * ffprobe processes at once: the sound's and up to three photos'. Each holds
  * about 10 MB of its own, so a 35-photo post probed all at once took 191 MB.
@@ -485,8 +505,8 @@ export function createRenderer(options: RendererOptions) {
     removeDir(job.dir);
   }
 
-  /** Keeps at most `maxKept` finished videos (and within `maxKeptBytes` when set): the oldest goes first. */
-  function evict() {
+  /** Keeps at most `maxKept` finished videos (and within `maxKeptBytes` when set): unwatched oldest goes first. */
+  function evict(protectKey?: string) {
     const finished = [...jobs].filter(([, job]) => job.finished);
     let count = finished.length;
     let bytes = finished.reduce((sum, [, job]) => sum + (job.size ?? 0), 0);
@@ -494,10 +514,22 @@ export function createRenderer(options: RendererOptions) {
       const overCount = count > options.maxKept;
       const overBytes = options.maxKeptBytes !== undefined && count > 1 && bytes > options.maxKeptBytes;
       if (!overCount && !overBytes) break;
+      // Never delete a finished video while a client is actively downloading it,
+      // nor the video that just finished (whose client is about to start downloading).
+      if (key === protectKey || job.watchers > 0) continue;
       discard(key);
       count -= 1;
       bytes -= job.size ?? 0;
     }
+  }
+
+  /** Shares the total thread budget dynamically across concurrent encodes so solo jobs get full speed and parallel jobs stay lean. */
+  function threadsForEncode(): number {
+    const slideshowActive = options.slots.active?.() ?? 1;
+    const transcodeActive =
+      options.transcodeSlots && options.transcodeSlots !== options.slots ? (options.transcodeSlots.active?.() ?? 0) : 0;
+    const active = Math.max(1, slideshowActive + transcodeActive);
+    return Math.max(1, Math.floor(options.threads / active));
   }
 
   /** Runs ffmpeg (below the site with `nice`) until `controller` aborts; each `-progress` line goes to `onLine`. */
@@ -537,8 +569,33 @@ export function createRenderer(options: RendererOptions) {
 
   async function render(job: Job, source: SlideshowSource): Promise<RenderOutcome> {
     const controller = job.controller;
-    const release = await options.slots.acquire(options.slotWaitMs, controller.signal);
-    if (!release) return { ok: false, reason: job.abandoned ? "render: abandoned" : "render: busy" };
+    const staged = Boolean(options.fetchSlots);
+    if (staged && options.slots.hasRoom && !options.slots.hasRoom()) {
+      return { ok: false, reason: "render: busy" };
+    }
+    let releaseFetch: (() => void) | null = null;
+    let releaseEncode: (() => void) | null = null;
+    const freeFetch = () => {
+      if (!releaseFetch) return;
+      const done = releaseFetch;
+      releaseFetch = null;
+      done();
+    };
+    const freeEncode = () => {
+      if (!releaseEncode) return;
+      const done = releaseEncode;
+      releaseEncode = null;
+      done();
+    };
+
+    if (staged) {
+      releaseFetch = await options.fetchSlots!.acquire(options.slotWaitMs, controller.signal);
+      if (!releaseFetch) return { ok: false, reason: job.abandoned ? "render: abandoned" : "render: busy" };
+    } else {
+      releaseEncode = await options.slots.acquire(options.slotWaitMs, controller.signal);
+      if (!releaseEncode) return { ok: false, reason: job.abandoned ? "render: abandoned" : "render: busy" };
+    }
+
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
@@ -576,13 +633,29 @@ export function createRenderer(options: RendererOptions) {
       );
       if (failure !== undefined) throw failure;
 
-      const [sound, sizes] = await Promise.all([
+      // Read JPEG/PNG/WebP dimensions in pure TS (0 spawned processes); fall back
+      // to ffprobe only for unrecognized formats (HEIC, exotic containers, mocks).
+      const fastSizes = await Promise.all(photos.map((photo) => readImageSize(photo)));
+      const needProbeIndexes: number[] = [];
+      for (let i = 0; i < fastSizes.length; i += 1) {
+        if (fastSizes[i] === null) needProbeIndexes.push(i);
+      }
+      const [sound, probedSizes] = await Promise.all([
         audio ? probeSound(options.ffprobe, audio, controller.signal) : Promise.resolve(null),
-        inTurns(
-          photos.map((photo) => () => probePhoto(options.ffprobe, photo, controller.signal)),
-          audio ? PARALLEL_PROBES - 1 : PARALLEL_PROBES,
-        ),
+        needProbeIndexes.length > 0
+          ? inTurns(
+              needProbeIndexes.map((idx) => () => probePhoto(options.ffprobe, photos[idx], controller.signal)),
+              audio ? PARALLEL_PROBES - 1 : PARALLEL_PROBES,
+            )
+          : Promise.resolve([]),
       ]);
+      const sizes: (PhotoSize | null)[] = [...fastSizes];
+      needProbeIndexes.forEach((idx, pos) => {
+        sizes[idx] = probedSizes[pos] ?? null;
+      });
+      // Network I/O and probing are complete: release fetch slot before waiting on CPU encode.
+      freeFetch();
+
       if (timedOut) throw new Failure("render: timed out");
       if (job.abandoned) throw new Failure("render: abandoned");
       if (audio && !sound) throw new Failure("render: audio unreadable");
@@ -596,42 +669,110 @@ export function createRenderer(options: RendererOptions) {
       const output = join(dir, "video.mp4");
       const soundFile = audio && sound ? { path: audio, aac: sound.aac } : undefined;
 
+      if (!releaseEncode) {
+        releaseEncode = await options.slots.acquire(options.slotWaitMs, controller.signal);
+        if (!releaseEncode) {
+          throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
+        }
+      }
+      if (timedOut) throw new Failure("render: timed out");
+      if (job.abandoned) throw new Failure("render: abandoned");
+
       const ffmpeg = (args: string[], onFrame: (frame: number) => void = () => {}) =>
         runFfmpeg(args, controller, () => timedOut, () => job.abandoned, (line) => {
           const frame = /^frame=(\d+)/.exec(line);
           if (frame) onFrame(Number(frame[1]));
         });
-      const reached = (frames: number) => {
-        job.progress = 0.1 + 0.9 * Math.min(1, frames / plan.frames);
-      };
 
       const passes = planPasses(plan, options.photosPerPass ?? PHOTOS_PER_PASS);
-      if (passes.length === 1) {
-        await ffmpeg(slideshowArgs(plan, layout, { photos, audio: soundFile, output }, { threads: options.threads }), reached);
-      } else {
-        // A few photos per run, then the runs joined under the sound without encoding them again.
-        const names: string[] = [];
+      const compactPasses = passes.map((pass) => planCompactSlideshow(pass.plan));
+      const useCompact = compactPasses.some((c) => c.expandable);
+      let completedCompact = false;
+
+      if (useCompact) {
+        // Encode only 1 frame per still hold + slide frames, expand holds with
+        // zero-loss H.264 P-skip slices, then wrap into +faststart MP4 with -c:v copy.
+        const reachedCompact = (frames: number) => {
+          job.progress = Math.max(job.progress, 0.1 + 0.85 * Math.min(1, frames / plan.frames));
+        };
+        const videoH264 = join(dir, "video.h264");
+        const expandState = createExpandState();
         let made = 0;
-        for (const pass of passes) {
-          const name = `pass-${names.length + 1}.mp4`;
-          const args = slideshowArgs(
+        let expandedOk = true;
+        for (let n = 0; n < passes.length; n += 1) {
+          const pass = passes[n];
+          const compact = compactPasses[n];
+          const passH264 = join(dir, `pass-${n + 1}.h264`);
+          const args = compactSlideshowArgs(
             pass.plan,
             { ...layout, fit: pass.photos.map((photo) => layout.fit[photo]) },
-            { photos: pass.photos.map((photo) => photos[photo]), output: join(dir, name) },
-            { threads: options.threads },
+            { photos: pass.photos.map((photo) => photos[photo]), output: passH264 },
+            { threads: threadsForEncode() },
           );
-          await ffmpeg(args, (frame) => reached(made + frame));
+          await ffmpeg(args, (frame) => {
+            const share = Math.min(1, frame / Math.max(1, compact.frames));
+            reachedCompact(made + share * pass.plan.frames);
+          });
+          const rawPass = await Bun.file(passH264).bytes();
+          await rm(passH264, { force: true });
+          const expanded = expandH264Holds(rawPass, compact.holdCounts, {
+            expectedCompactFrames: compact.frames,
+            keyint: SLIDESHOW_KEYINT,
+            state: expandState,
+          });
+          if (!expanded) {
+            expandedOk = false;
+            break;
+          }
+          await appendFile(videoH264, expanded);
           made += pass.plan.frames;
-          names.push(name);
+          reachedCompact(made);
         }
-        const list = join(dir, "passes.ffconcat");
-        await Bun.write(list, joinList(names));
-        await ffmpeg(joinArgs({ list, audio: soundFile, output }));
-        await Promise.all([list, ...names.map((name) => join(dir, name))].map((path) => rm(path, { force: true })));
+        if (expandedOk) {
+          await ffmpeg(muxSlideshowArgs({ video: videoH264, audio: soundFile, output }));
+          await rm(videoH264, { force: true });
+          completedCompact = true;
+        } else {
+          await rm(videoH264, { force: true });
+        }
+      }
+
+      if (!completedCompact) {
+        // Fallback for rapid-fire 1-frame-per-photo slideshows (no holds to skip) or
+        // unexpected encoder SPS/PPS: full-frame encode with optional multi-pass join.
+        const reached = (frames: number) => {
+          job.progress = Math.max(job.progress, 0.1 + 0.9 * Math.min(1, frames / plan.frames));
+        };
+        if (passes.length === 1) {
+          await ffmpeg(
+            slideshowArgs(plan, layout, { photos, audio: soundFile, output }, { threads: threadsForEncode() }),
+            reached,
+          );
+        } else {
+          const names: string[] = [];
+          let made = 0;
+          for (const pass of passes) {
+            const name = `pass-${names.length + 1}.mp4`;
+            const args = slideshowArgs(
+              pass.plan,
+              { ...layout, fit: pass.photos.map((photo) => layout.fit[photo]) },
+              { photos: pass.photos.map((photo) => photos[photo]), output: join(dir, name) },
+              { threads: threadsForEncode() },
+            );
+            await ffmpeg(args, (frame) => reached(made + frame));
+            made += pass.plan.frames;
+            names.push(name);
+          }
+          const list = join(dir, "passes.ffconcat");
+          await Bun.write(list, joinList(names));
+          await ffmpeg(joinArgs({ list, audio: soundFile, output }));
+          await Promise.all([list, ...names.map((name) => join(dir, name))].map((path) => rm(path, { force: true })));
+        }
       }
 
       await Promise.all([...photos, ...(audio ? [audio] : [])].map((path) => rm(path, { force: true })));
       const { size } = await stat(output);
+      if (!(size > 0)) throw new Failure("render: ffmpeg failed");
       job.progress = 1;
       return { ok: true, path: output, size };
     } catch (error) {
@@ -645,7 +786,8 @@ export function createRenderer(options: RendererOptions) {
       return { ok: false, reason };
     } finally {
       clearTimeout(timer);
-      release();
+      freeFetch();
+      freeEncode();
     }
   }
 
@@ -654,8 +796,42 @@ export function createRenderer(options: RendererOptions) {
       return { ok: false, reason: "render: too long" };
     }
     const controller = job.controller;
-    const release = await options.slots.acquire(options.slotWaitMs, controller.signal);
-    if (!release) return { ok: false, reason: job.abandoned ? "render: abandoned" : "render: busy" };
+    const encodeSlots = options.transcodeSlots ?? options.slots;
+    const staged = Boolean(options.fetchSlots);
+    if (staged && encodeSlots.hasRoom && !encodeSlots.hasRoom()) {
+      return { ok: false, reason: "render: busy" };
+    }
+
+    let releaseFetch: (() => void) | null = null;
+    let releaseEncode: (() => void) | null = null;
+    let releaseStage: (() => void) | null = null;
+    const freeFetch = () => {
+      if (!releaseFetch) return;
+      const done = releaseFetch;
+      releaseFetch = null;
+      done();
+    };
+    const freeEncode = () => {
+      if (!releaseEncode) return;
+      const done = releaseEncode;
+      releaseEncode = null;
+      done();
+    };
+    const freeStage = () => {
+      if (!releaseStage) return;
+      const done = releaseStage;
+      releaseStage = null;
+      done();
+    };
+
+    if (staged) {
+      releaseFetch = await options.fetchSlots!.acquire(options.slotWaitMs, controller.signal);
+      if (!releaseFetch) return { ok: false, reason: job.abandoned ? "render: abandoned" : "render: busy" };
+    } else {
+      releaseEncode = await encodeSlots.acquire(options.slotWaitMs, controller.signal);
+      if (!releaseEncode) return { ok: false, reason: job.abandoned ? "render: abandoned" : "render: busy" };
+    }
+
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
@@ -663,6 +839,16 @@ export function createRenderer(options: RendererOptions) {
     }, options.maxMs);
     try {
       if (job.abandoned) throw new Failure("render: abandoned");
+      if (options.stageBudget) {
+        // Reserve typical staged footprint so concurrent transcode downloads never fill tmpfs.
+        const reserve = Math.min(maxVideoBytes, 48 << 20);
+        releaseStage = options.stageBudget.acquire
+          ? await options.stageBudget.acquire(reserve, options.slotWaitMs, controller.signal)
+          : options.stageBudget.tryReserve(reserve);
+        if (!releaseStage) {
+          throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
+        }
+      }
       job.dir = await mkdtemp(join(options.tmpDir, "transcode-"));
       const dir = job.dir;
       const videoPath = join(dir, "source.mp4");
@@ -735,16 +921,28 @@ export function createRenderer(options: RendererOptions) {
         source.duration && source.duration > 0
           ? source.duration
           : await probeDuration(options.ffprobe, videoPath, controller.signal);
+      // Downloads and probing are done: release fetch slot before waiting on CPU encode.
+      freeFetch();
+
       if (timedOut) throw new Failure("render: timed out");
       if (job.abandoned) throw new Failure("render: abandoned");
       if (seconds === null) throw new Failure("render: video unreadable");
       if (seconds > MAX_TRANSCODE_SECONDS) throw new Failure("render: too long");
 
+      if (!releaseEncode) {
+        releaseEncode = await encodeSlots.acquire(options.slotWaitMs, controller.signal);
+        if (!releaseEncode) {
+          throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
+        }
+      }
+      if (timedOut) throw new Failure("render: timed out");
+      if (job.abandoned) throw new Failure("render: abandoned");
+
       const output = join(dir, "video.mp4");
       const args = transcodeArgs(
         { video: videoPath, audio: audioPath, output },
         {
-          threads: options.threads,
+          threads: threadsForEncode(),
           copyAudio: source.copyAudio,
           evenDimensions: source.evenDimensions,
           duration: seconds,
@@ -759,6 +957,7 @@ export function createRenderer(options: RendererOptions) {
       });
 
       await Promise.all([videoPath, ...(audioPath ? [audioPath] : [])].map((path) => rm(path, { force: true })));
+      freeStage();
       const { size } = await stat(output);
       if (!(size > 0)) throw new Failure("render: ffmpeg failed");
       job.progress = 1;
@@ -774,7 +973,9 @@ export function createRenderer(options: RendererOptions) {
       return { ok: false, reason };
     } finally {
       clearTimeout(timer);
-      release();
+      freeFetch();
+      freeStage();
+      freeEncode();
     }
   }
 
@@ -1102,7 +1303,7 @@ export function createRenderer(options: RendererOptions) {
       job.finished = true;
       job.size = outcome.size;
       job.expiry = setTimeout(() => discard(key), options.keepMs);
-      evict();
+      evict(key);
       return outcome;
     });
     return job;
@@ -1137,6 +1338,10 @@ export function createRenderer(options: RendererOptions) {
         if (released) return;
         released = true;
         job.watchers = Math.max(0, job.watchers - 1);
+        if (job.finished && job.watchers === 0) {
+          evict();
+          return;
+        }
         if (job.finished || job.abandoned || job.watchers > 0 || abandonMs <= 0) return;
         job.abandonTimer = setTimeout(() => {
           job.abandonTimer = undefined;
@@ -1147,8 +1352,10 @@ export function createRenderer(options: RendererOptions) {
         }, abandonMs);
       };
     },
-    /** The video went out whole: its files go at once. */
+    /** The video went out whole: its files go at once unless another client is still reading it. */
     delivered(key: string): void {
+      const job = jobs.get(key);
+      if (!job || job.watchers > 0) return;
       discard(key);
     },
     /** Renders that exist now, running or finished. */

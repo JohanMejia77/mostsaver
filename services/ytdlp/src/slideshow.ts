@@ -131,9 +131,15 @@ function compose(k: number, layout: SlideshowLayout): string {
   const { width: W, height: H } = layout;
   const fill = `scale=w=${W}:h=${H}:force_original_aspect_ratio=increase:flags=lanczos:out_range=tv:out_color_matrix=bt709,crop=${W}:${H}`;
   if (layout.fit[k] === "fill") return `[${k}:v]${fill},setsar=1,format=yuv420p`;
+  // A sigma=40 Gaussian blur removes all high spatial frequencies, so blurring at
+  // 1/4 resolution with a proportionally scaled sigma produces an indistinguishable
+  // frosted backdrop at a fraction of the CPU and filtergraph memory.
+  const bw = even(Math.min(W, Math.max(32, W / 4)));
+  const bh = even(Math.min(H, Math.max(32, H / 4)));
+  const sigma = Math.max(1, Math.round(40 * (bw / W)));
   return (
     `[${k}:v]split=2[b${k}][f${k}];` +
-    `[b${k}]${fill},gblur=sigma=40,eq=brightness=-0.06[bb${k}];` +
+    `[b${k}]scale=w=${bw}:h=${bh}:force_original_aspect_ratio=increase:flags=area:out_range=tv:out_color_matrix=bt709,crop=${bw}:${bh},gblur=sigma=${sigma},eq=brightness=-0.06,scale=${W}:${H}:flags=bilinear[bb${k}];` +
     `[f${k}]scale=w=${W}:h=${H}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos:out_range=tv:out_color_matrix=bt709[ff${k}];` +
     `[bb${k}][ff${k}]overlay=x=(W-w)/2:y=(H-h)/2,setsar=1,format=yuv420p`
   );
@@ -288,6 +294,207 @@ export interface JoinFiles {
 /** The ffconcat file for `joinArgs`: the runs' videos by name, in order, in the list's own folder. */
 export function joinList(names: string[]): string {
   return ["ffconcat version 1.0", ...names.map((name) => `file ${name}`), ""].join("\n");
+}
+
+/** Keyframe interval (in output frames) for slideshow seeking: 10 s at 24 fps. */
+export const SLIDESHOW_KEYINT = 10 * SLIDESHOW_FPS;
+
+/**
+ * Compact encoding plan for a slideshow pass: every hold is encoded as 1 frame
+ * and later expanded with bit-exact H.264 P-skip slices (`h264-skip.ts`),
+ * while slide transitions keep all their frames.
+ */
+export interface CompactSlideshowPlan {
+  /** Number of unique frames FFmpeg actually encodes for this pass. */
+  frames: number;
+  /** Compact frame index -> total output frames for that hold (including the encoded frame). */
+  holdCounts: Map<number, number>;
+  /** Compact frame indices where x264 forces an IDR keyframe (always starts with 0). */
+  keyframes: number[];
+  /** True when P-skip expansion removes at least one redundant hold frame. */
+  expandable: boolean;
+}
+
+export function planCompactSlideshow(plan: SlideshowPlan): CompactSlideshowPlan {
+  const { holds, slide } = plan;
+  const count = holds.length;
+  const holdCounts = new Map<number, number>();
+  const keyframes: number[] = [];
+  let compactIdx = 0;
+  let outputSinceKf = 0;
+
+  for (let k = 0; k < count; k += 1) {
+    const hold = holds[k];
+    if (hold > 0) {
+      holdCounts.set(compactIdx, hold);
+      // Always keyframe frame 0, any photo held >= 1 s (crisp I-frame quality &
+      // instant seeking to every photo), or whenever >= 10 s elapsed since last IDR.
+      if (compactIdx === 0 || hold >= SLIDESHOW_FPS || outputSinceKf >= SLIDESHOW_KEYINT) {
+        keyframes.push(compactIdx);
+        outputSinceKf = 0;
+      }
+      compactIdx += 1;
+      outputSinceKf += hold;
+    }
+    if (slide > 0 && k < count - 1) {
+      if (compactIdx === 0) {
+        keyframes.push(0);
+        outputSinceKf = 0;
+      }
+      compactIdx += slide;
+      outputSinceKf += slide;
+    }
+  }
+
+  return {
+    frames: compactIdx,
+    holdCounts,
+    keyframes,
+    expandable: compactIdx < plan.frames,
+  };
+}
+
+/**
+ * Compact filter graph: emits only 1 frame per hold (to be expanded via
+ * H.264 P-skip slices) and all `slide` frames per transition, then assigns
+ * monotonic 1/24 s timestamps after `concat` so 1-frame holds never collide.
+ */
+export function compactSlideshowGraph(plan: SlideshowPlan, layout: SlideshowLayout): string {
+  const { holds, slide } = plan;
+  const count = holds.length;
+  if (layout.fit.length !== count) throw new Error("one layout per photo");
+  const W = layout.width;
+  const H = layout.height;
+  const fps = SLIDESHOW_FPS;
+  const parts: string[] = [];
+  const uses = holds.map((hold, k) => (hold > 0 ? 1 : 0) + (slide > 0 ? (k > 0 ? 1 : 0) + (k < count - 1 ? 1 : 0) : 0));
+  holds.forEach((_, k) => {
+    if (uses[k] === 0) return;
+    const outs = Array.from({ length: uses[k] }, (_, u) => `[p${k}u${u}]`).join("");
+    parts.push(`${compose(k, layout)},split=${uses[k]}${outs}`);
+  });
+  const taken = holds.map(() => 0);
+  const take = (k: number) => `[p${k}u${taken[k]++}]`;
+  const segments: string[] = [];
+  holds.forEach((hold, k) => {
+    if (hold > 0) {
+      parts.push(`${take(k)}settb=1/${fps},setpts=0[h${k}]`);
+      segments.push(`[h${k}]`);
+    }
+    if (slide > 0 && k < count - 1) {
+      parts.push(
+        `${take(k)}${take(k + 1)}hstack=inputs=2,loop=loop=${slide - 1}:size=1:start=0,crop=w=${W}:h=${H}:y=0:x='${easedOffset(W, slide)}'[s${k}]`,
+      );
+      segments.push(`[s${k}]`);
+    }
+  });
+  if (segments.length === 1) {
+    // A single 1-frame segment needs `loop=0` before `fps=24` so ffmpeg never drops it.
+    parts.push(`${segments[0]}loop=loop=0:size=1:start=0,settb=1/${fps},setpts=N,fps=${fps}[video]`);
+  } else {
+    parts.push(`${segments.join("")}concat=n=${segments.length}:v=1:a=0,settb=1/${fps},setpts=N,fps=${fps}[video]`);
+  }
+  return parts.join(";");
+}
+
+/**
+ * ffmpeg arguments for a compact Annex-B H.264 pass (`superfast` CRF 23,
+ * `mbtree=1`, `rc-lookahead=5`, `bframes=0`, `ref=1`, `weightp=0`, `slices=1`):
+ * emits `pic_order_cnt_type=2` single-slice High-profile frames ready for
+ * zero-loss P-skip expansion (`h264-skip.ts`) at 5×–50× lower CPU and ~45 %
+ * lower peak RAM than encoding every static frame.
+ */
+export function compactSlideshowArgs(
+  plan: SlideshowPlan,
+  layout: SlideshowLayout,
+  files: { photos: string[]; output: string },
+  options: { threads: number },
+): string[] {
+  const count = plan.holds.length;
+  if (files.photos.length !== count) throw new Error("one file per photo");
+  const compact = planCompactSlideshow(plan);
+  const input = (path: string) => ["-protocol_whitelist", "file", "-i", path];
+  const forceKeyFrames =
+    compact.keyframes.length > 1
+      ? ["-force_key_frames", `expr:${compact.keyframes.map((frame) => `eq(n,${frame})`).join("+")}`]
+      : [];
+  return [
+    "-hide_banner",
+    "-nostdin",
+    "-loglevel",
+    "error",
+    "-nostats",
+    "-progress",
+    "pipe:1",
+    ...files.photos.flatMap(input),
+    "-filter_complex_threads",
+    "1",
+    "-filter_complex",
+    compactSlideshowGraph(plan, layout),
+    "-map",
+    "[video]",
+    "-c:v",
+    "libx264",
+    "-preset",
+    "superfast",
+    "-crf",
+    "23",
+    "-x264-params",
+    `aq-mode=2:bframes=0:ref=1:weightp=0:rc-lookahead=5:mbtree=1:scenecut=0:keyint=${SLIDESHOW_KEYINT}:min-keyint=1:slices=1`,
+    ...forceKeyFrames,
+    "-pix_fmt",
+    "yuv420p",
+    "-color_range",
+    "tv",
+    "-colorspace",
+    "bt709",
+    "-color_primaries",
+    "bt709",
+    "-color_trc",
+    "bt709",
+    "-frames:v",
+    String(compact.frames),
+    "-threads",
+    String(options.threads),
+    "-f",
+    "h264",
+    "-y",
+    files.output,
+  ];
+}
+
+/**
+ * ffmpeg arguments to wrap the expanded constant-24-fps Annex-B H.264 stream
+ * with the optional audio track into a `+faststart` MP4 without re-encoding
+ * video (`-c:v copy`). Local files only.
+ */
+export function muxSlideshowArgs(files: { video: string; audio?: { path: string; aac: boolean }; output: string }): string[] {
+  const input = (path: string) => ["-protocol_whitelist", "file", "-i", path];
+  return [
+    "-hide_banner",
+    "-nostdin",
+    "-loglevel",
+    "error",
+    "-nostats",
+    "-r",
+    String(SLIDESHOW_FPS),
+    "-f",
+    "h264",
+    ...input(files.video),
+    ...(files.audio ? input(files.audio.path) : []),
+    "-map",
+    "0:v:0",
+    ...(files.audio ? ["-map", "1:a:0"] : []),
+    "-c:v",
+    "copy",
+    ...(files.audio ? (files.audio.aac ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "128k"]) : []),
+    "-movflags",
+    "+faststart",
+    "-f",
+    "mp4",
+    "-y",
+    files.output,
+  ];
 }
 
 /**

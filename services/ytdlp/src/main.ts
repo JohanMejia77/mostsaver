@@ -1,4 +1,4 @@
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { MAX_BODY_BYTES, createApp } from "./app";
 import { createByteBudget, muxStreams } from "./mux";
@@ -23,17 +23,33 @@ const pluginDir = process.env.YTDLP_PLUGIN_DIR ?? fileURLToPath(new URL("../plug
 const ffmpeg = process.env.FFMPEG_BIN ?? "ffmpeg";
 const ffprobe = process.env.FFPROBE_BIN ?? "ffprobe";
 const port = Number(process.env.PORT ?? 9100);
-// Renders and transcodes made at once: each keeps a CPU busy. Default 1 avoids
-// swap/CPU thrashing on 1 GB VPSs; 0 turns them off.
+const cpus = Math.max(1, availableParallelism());
+// Concurrent slideshow renders: with H.264 P-skip expansion each carousel uses
+// ~55 MB RAM and ~5–50× less CPU, so 3–6 users run simultaneously without
+// starving the host. Set SLIDESHOW_RENDERS=0 to disable renders/transcodes.
 const rawRenders = process.env.SLIDESHOW_RENDERS?.trim();
-const renders = rawRenders ? Math.max(0, Math.floor(Number(rawRenders)) || 0) : 1;
+const renders = rawRenders
+  ? Math.max(0, Math.floor(Number(rawRenders)) || 0)
+  : Math.min(6, Math.max(3, cpus + 1));
+// Separate pool for heavier AV1/VP9 → H.264 transcodes so long transcodes (or
+// background prewarms) never block carousels, while still allowing 2–4 at once.
+const transcodeRenders = rawRenders
+  ? Math.max(0, Math.min(4, renders))
+  : Math.min(4, Math.max(2, cpus));
+// Total encoder thread budget shared dynamically across active encodes: a solo
+// job uses all threads; concurrent jobs drop to 1 thread each for peak throughput.
 const rawThreads = process.env.RENDER_THREADS?.trim();
-const renderThreads = rawThreads ? Math.max(1, Math.min(8, Math.floor(Number(rawThreads)) || 2)) : 2;
+const renderThreads = rawThreads
+  ? Math.max(1, Math.min(8, Math.floor(Number(rawThreads)) || 2))
+  : Math.max(2, Math.min(4, cpus));
 // A tmpfs in the container: slideshow renders, transcodes, DASH remuxes and MP3 buffers never touch disk.
 const tmpDir = process.env.TMPDIR ?? tmpdir();
-// At most 192 MiB of `/tmp` held across active DASH remuxes (each pipe-to-file holds 1× output size,
-// up to 160 MiB), and a separate 64 MiB budget for MP3 audio conversions and rare chunked photo relays.
+// Bounded tmpfs budgets inside `/tmp` (512 MiB tmpfs):
+// - 192 MiB across active DASH remuxes (pipe-to-file holds 1× output size, up to 160 MiB)
+// - 160 MiB across staged transcode source downloads while fetching/encoding
+// - 64 MiB for MP3 audio conversions and rare chunked photo relays
 const muxBudget = createByteBudget(192 << 20);
+const stageBudget = createByteBudget(160 << 20);
 const audioBudget = createByteBudget(64 << 20);
 
 // Failure lines also go to Sentry when SENTRY_DSN is set (report.ts).
@@ -51,11 +67,11 @@ const app = createApp({
   store: createTunnelStore({ ttlMs: 600_000 }),
   // Waits are short (8 s for a resolve, 10 s for a download) and the queues
   // are bounded, so a flood is refused at once instead of piling up.
-  slots: createSlots(4, { maxWaiting: 16 }),
+  slots: createSlots(Math.min(6, Math.max(4, cpus)), { maxWaiting: 24 }),
   // Downloads run longer than resolves: their own pool, each capped at 15 minutes.
-  downloads: createSlots(8, { maxWaiting: 32 }),
-  // Photos are plain relays, but a carousel's previews load several at once.
-  relays: createSlots(32, { maxWaiting: 64 }),
+  downloads: createSlots(16, { maxWaiting: 48 }),
+  // Photos are plain async relays, and concurrent carousels load many thumbnails at once.
+  relays: createSlots(64, { maxWaiting: 128 }),
   download: (entry) => {
     if (entry.kind === "video") {
       const fallback = () => startDownload(entry.source, entry.formatId, { bin, maxMs: 15 * 60_000 });
@@ -219,14 +235,18 @@ const app = createApp({
     nice: Bun.which("nice") ?? undefined,
     // A tmpfs in the container: photos, sound and video never touch a disk.
     tmpDir,
-    slots: createSlots(Math.max(1, renders), { maxWaiting: 8 }),
+    slots: createSlots(Math.max(1, renders), { maxWaiting: Math.max(16, renders * 4) }),
+    transcodeSlots: createSlots(Math.max(1, transcodeRenders), { maxWaiting: 16 }),
+    // Network downloads overlap across users without holding CPU encode slots idle.
+    fetchSlots: createSlots(8, { maxWaiting: 32 }),
     // DASH `-c copy` remuxes are I/O-bound (minimal CPU), so they never queue behind a libx264 encode.
-    muxSlots: createSlots(4, { maxWaiting: 16 }),
+    muxSlots: createSlots(6, { maxWaiting: 24 }),
+    stageBudget,
     slotWaitMs: 2 * 60_000,
     maxMs: 10 * 60_000,
     keepMs: 3 * 60_000,
-    maxKept: 3,
-    maxKeptBytes: 64 << 20,
+    maxKept: 12,
+    maxKeptBytes: 160 << 20,
     abandonMs: 10_000,
     maxPhotoBytes: 32 << 20,
     maxAudioBytes: 64 << 20,

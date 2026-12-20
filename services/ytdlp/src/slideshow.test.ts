@@ -5,8 +5,12 @@ import { join } from "node:path";
 import {
   SILENT_PHOTO_SECONDS,
   SLIDESHOW_FPS,
+  compactSlideshowArgs,
+  compactSlideshowGraph,
   joinArgs,
   joinList,
+  muxSlideshowArgs,
+  planCompactSlideshow,
   planLayout,
   planPasses,
   planSlideshow,
@@ -112,9 +116,10 @@ describe("slideshowGraph y slideshowArgs", () => {
     expect(graph).toContain(
       "[0:v]scale=w=1080:h=1440:force_original_aspect_ratio=increase:flags=lanczos:out_range=tv:out_color_matrix=bt709,crop=1080:1440,setsar=1",
     );
-    // the other shape: whole, over a blurred copy of itself, never over black
-    expect(graph).toContain("[1:v]split=2[b1][f1];[b1]scale=w=1080:h=1440:force_original_aspect_ratio=increase");
-    expect(graph).toContain("gblur=sigma=40");
+    // the other shape: whole, over a 1/4-scale blurred copy of itself, never over black
+    expect(graph).toContain("[1:v]split=2[b1][f1];[b1]scale=w=270:h=360:force_original_aspect_ratio=increase");
+    expect(graph).toContain("gblur=sigma=10");
+    expect(graph).toContain("scale=1080:1440:flags=bilinear[bb1]");
     expect(graph).toContain("[bb1][ff1]overlay=x=(W-w)/2:y=(H-h)/2");
     expect(graph).not.toContain("color=black");
     expect(graph).not.toContain("pad=");
@@ -164,6 +169,57 @@ describe("slideshowGraph y slideshowArgs", () => {
     expect(encode).toEqual(expect.arrayContaining(["-c:a", "aac", "-b:a", "128k"]));
     const silent = slideshowArgs(planSlideshow(6, 2), two, files, { threads: 1 });
     expect(silent.join(" ")).not.toMatch(/-c:a|a:0/);
+  });
+
+  test("planCompactSlideshow, compactSlideshowArgs y muxSlideshowArgs codifican solo 1 fotograma por pausa y empaquetan a 24 fps", () => {
+    const plan = planSlideshow(28, 3); // 672 frames, slide=12
+    const compact = planCompactSlideshow(plan);
+    expect(compact.expandable).toBe(true);
+    expect(compact.frames).toBe(3 + 2 * 12); // 27 unique frames instead of 672!
+    expect(compact.holdCounts.get(0)).toBe(plan.holds[0]);
+    expect(compact.holdCounts.get(13)).toBe(plan.holds[1]);
+    expect(compact.holdCounts.get(26)).toBe(plan.holds[2]);
+    expect(compact.keyframes).toEqual([0, 13, 26]);
+
+    // Rapid-fire 1-frame-per-photo slideshow has no holds to expand.
+    const rapid = planCompactSlideshow(planSlideshow(1, 30));
+    expect(rapid.expandable).toBe(false);
+
+    const graph = compactSlideshowGraph(plan, layout);
+    expect(graph).toContain("concat=n=5:v=1:a=0,settb=1/24,setpts=N,fps=24[video]");
+    const singleGraph = compactSlideshowGraph(planSlideshow(10, 1), { width: 1080, height: 1440, fit: ["fill"] });
+    expect(singleGraph).toContain("loop=loop=0:size=1:start=0,settb=1/24,setpts=N,fps=24[video]");
+
+    const args = compactSlideshowArgs(
+      plan,
+      layout,
+      { photos: ["/tmp/a/1.jpg", "/tmp/a/2.jpg", "/tmp/a/3.jpg"], output: "/tmp/a/p1.h264" },
+      { threads: 1 },
+    );
+    expect(args).toEqual(
+      expect.arrayContaining([
+        "-preset",
+        "superfast",
+        "-crf",
+        "23",
+        "-frames:v",
+        "27",
+        "-f",
+        "h264",
+        "-force_key_frames",
+        "expr:eq(n,0)+eq(n,13)+eq(n,26)",
+      ]),
+    );
+    expect(args.join(" ")).toContain("bframes=0:ref=1:weightp=0:rc-lookahead=5:mbtree=1:scenecut=0");
+
+    const mux = muxSlideshowArgs({
+      video: "/tmp/a/video.h264",
+      audio: { path: "/tmp/a/sound", aac: true },
+      output: "/tmp/a/video.mp4",
+    });
+    expect(mux).toEqual(
+      expect.arrayContaining(["-r", "24", "-f", "h264", "-protocol_whitelist", "file", "-c:v", "copy", "-c:a", "copy", "+faststart"]),
+    );
   });
 });
 

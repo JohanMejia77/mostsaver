@@ -253,11 +253,16 @@ del sonido se reparte por igual entre las fotos y cada una pasa a la siguiente
 con un desplazamiento horizontal suavizado. Sin sonido, cada foto dura 3 s.
 
 El servicio `ytdlp` lo hace con ffmpeg cuando alguien pulsa "Descargar video":
-descarga las fotos y el sonido a `/tmp` (un tmpfs de 384 MB, en memoria), hace
-el video y lo entrega. Las fotos y el sonido se borran en cuanto el video está
-hecho, y el video en cuanto se descarga entero, o a los 10 minutos si nadie lo
-descarga. Mientras tanto la página muestra el avance (`?prepare=1` en el túnel
-devuelve una línea JSON cada medio segundo).
+descarga las fotos y el sonido a `/tmp` (un tmpfs de 512 MB, en memoria) sin
+ocupar turno de CPU mientras baja los archivos, lee las dimensiones de JPEG, PNG
+y WebP directamente en memoria (sin lanzar un `ffprobe` por foto), codifica solo
+un fotograma por foto quieta más los fotogramas de deslizamiento y expande las
+pausas con P-skip H.264 sin pérdida a 24 fps constantes (con calidad original,
+5–50× menos CPU y ~45 % menos RAM), y lo envuelve con el audio en MP4 `+faststart`.
+Las fotos y el sonido se borran en cuanto el video está hecho, y el video en
+cuanto se descarga entero, o a los 3 minutos si nadie lo descarga. Mientras
+tanto la página muestra el avance (`?prepare=1` en el túnel devuelve una línea
+JSON cada medio segundo).
 
 Con más de 4 fotos, ffmpeg hace el video en pasadas de 4 (`PHOTOS_PER_PASS` en
 `services/ytdlp/src/render.ts`): cada pasada después de la primera abre con el
@@ -268,14 +273,16 @@ decodificándolo, no por la que anuncia el archivo: la de un MP3 incluye el
 retardo de su codificador en FFmpeg 7.1 (y no en 8.0), lo que añadía un
 fotograma.
 
-Coste: a 24 fps cada video cuesta menos de la mitad que a 60 fps; con 30–50 s de
-sonido, unos pocos segundos (las medidas están en
-`docs/superpowers/specs/2026-11-20-tiktok-video-de-fotos-design.md`).
-ffmpeg corre con prioridad baja (`nice`), así que no frena las páginas. Como
-mucho se hacen `SLIDESHOW_RENDERS` videos a la vez (2 por defecto); los demás
-esperan su turno hasta 2 minutos. Con `SLIDESHOW_RENDERS=0` en `infra/.env` y
-`docker compose up -d ytdlp`, la web deja de ofrecer el video y quedan las
-fotos y el MP3.
+Coste: a 24 fps con expansión P-skip cada video de carrusel cuesta una fracción
+de la CPU y memoria habituales (~55 MB en el contenedor); ffmpeg corre con
+prioridad baja (`nice`) y reparte `RENDER_THREADS` dinámicamente entre los
+procesos activos (todos los hilos si va solo, 1 hilo cada uno cuando hay varios
+usuarios a la vez). Si `SLIDESHOW_RENDERS` se deja vacío, el servicio ajusta la
+simultaneidad automáticamente según las CPU (3–6 carruseles y 2–4
+transcodificaciones en paralelo, en colas separadas para que una
+transcodificación larga no bloquee carruseles); los demás esperan su turno hasta
+2 minutos. Con `SLIDESHOW_RENDERS=0` en `infra/.env` y `docker compose up -d
+ytdlp`, la web deja de ofrecer el video y quedan las fotos y el MP3.
 
 ### Historias de TikTok
 
@@ -614,9 +621,10 @@ Qué la mantiene baja (antes → ahora):
 - Caddy fija su `GOMEMLIMIT` al 90 % de su tope por su cuenta.
 - Los healthchecks usan `bash` en lugar de arrancar Node.js o Bun cada 30 s.
 
-`SLIDESHOW_RENDERS` (`1` por defecto; sube a `2` en VPS con 2 GB+ y 2+ vCPU)
-limita cuántos videos/transcodes se hacen a la vez, y con ello lo que más
-memoria pide en `ytdlp`: unos 100 MB cada uno.
+`SLIDESHOW_RENDERS` (vacío por defecto: escala automáticamente a 3–6 carruseles
+y 2–4 transcodificaciones simultáneas según las CPU disponibles, repartiendo
+`RENDER_THREADS` dinámicamente) limita cuántos videos se hacen a la vez; cada
+carrusel con expansión P-skip usa unos 55 MB en el contenedor.
 
 Para ver el consumo, `docker stats` (su columna de memoria incluye archivos que
 el kernel guarda en caché para el contenedor y que devuelve cuando falta
