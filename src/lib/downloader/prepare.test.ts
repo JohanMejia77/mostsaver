@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { PrepareError, prepareUrl, prepareVideo } from "./prepare";
+import { PrepareError, prepareUrl, prepareVideo, prewarmVideo } from "./prepare";
 
 const VIDEO = "https://media.example.com/ytdlp/tunnel?id=abc";
 
@@ -71,5 +71,17 @@ describe("prepareVideo", () => {
   test("las líneas que no son JSON se ignoran", async () => {
     const { doFetch } = stream(["hola\n", '{"ready":true}\n']);
     await expect(prepareVideo(VIDEO, { fetch: doFetch })).resolves.toBeUndefined();
+  });
+
+  test("prewarmVideo añade prewarm=1 y devuelve deferred cuando el servidor está ocupado con otro usuario", async () => {
+    expect(prepareUrl(VIDEO, { prewarm: true })).toBe(`${VIDEO}&prepare=1&prewarm=1`);
+    const deferred = stream(['{"deferred":true}\n']);
+    expect(await prewarmVideo(VIDEO, { fetch: deferred.doFetch })).toBe("deferred");
+    expect(deferred.requested[0].url).toBe(`${VIDEO}&prepare=1&prewarm=1`);
+
+    const ready = stream(['{"progress":0.4}\n', '{"ready":true}\n']);
+    const seen: number[] = [];
+    expect(await prewarmVideo(VIDEO, { fetch: ready.doFetch, onProgress: (f) => seen.push(f) })).toBe("ready");
+    expect(seen).toEqual([0.4]);
   });
 });

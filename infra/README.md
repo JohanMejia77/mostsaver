@@ -274,15 +274,17 @@ retardo de su codificador en FFmpeg 7.1 (y no en 8.0), lo que añadía un
 fotograma.
 
 Coste: a 24 fps con expansión P-skip cada video de carrusel cuesta una fracción
-de la CPU y memoria habituales (~55 MB en el contenedor); ffmpeg corre con
-prioridad baja (`nice`) y reparte `RENDER_THREADS` dinámicamente entre los
-procesos activos (todos los hilos si va solo, 1 hilo cada uno cuando hay varios
-usuarios a la vez). Si `SLIDESHOW_RENDERS` se deja vacío, el servicio ajusta la
-simultaneidad automáticamente según las CPU (3–6 carruseles y 2–4
-transcodificaciones en paralelo, en colas separadas para que una
-transcodificación larga no bloquee carruseles); los demás esperan su turno hasta
-2 minutos. Con `SLIDESHOW_RENDERS=0` en `infra/.env` y `docker compose up -d
-ytdlp`, la web deja de ofrecer el video y quedan las fotos y el MP3.
+de la CPU y memoria habituales (~90 MB pico en el contenedor) y cada
+transcodificación AV1/VP9 → H.264 1080p/2K con `bframes=0`, `rc-lookahead=0` y
+entrada directa por tubería DASH usa ~123–148 MB pico (0 bytes de entrada en
+`/tmp`); ffmpeg corre con prioridad mínima (`nice -n 19`) y un presupuesto
+compartido de RAM (`encodeBudget`) gobierna la mezcla de carruseles y
+transcodificaciones simultáneas sin provocar presión de swap. Si
+`SLIDESHOW_RENDERS` se deja vacío, el servicio escala automáticamente según la
+RAM y las CPU (3–6 carruseles y 3–4 transcodificaciones en paralelo, en colas
+separadas); los demás esperan su turno hasta 3 minutos. Con
+`SLIDESHOW_RENDERS=0` en `infra/.env` y `docker compose up -d ytdlp`, la web
+deja de ofrecer el video y quedan las fotos y el MP3.
 
 ### Historias de TikTok
 
@@ -622,9 +624,9 @@ Qué la mantiene baja (antes → ahora):
 - Los healthchecks usan `bash` en lugar de arrancar Node.js o Bun cada 30 s.
 
 `SLIDESHOW_RENDERS` (vacío por defecto: escala automáticamente a 3–6 carruseles
-y 2–4 transcodificaciones simultáneas según las CPU disponibles, repartiendo
-`RENDER_THREADS` dinámicamente) limita cuántos videos se hacen a la vez; cada
-carrusel con expansión P-skip usa unos 55 MB en el contenedor.
+y 3–4 transcodificaciones simultáneas según la RAM y CPU disponibles, bajo un
+presupuesto compartido de RAM `encodeBudget` y con `MALLOC_ARENA_MAX=2`) limita
+cuántos videos se hacen a la vez.
 
 Para ver el consumo, `docker stats` (su columna de memoria incluye archivos que
 el kernel guarda en caché para el contenedor y que devuelve cuando falta

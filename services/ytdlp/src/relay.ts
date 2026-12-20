@@ -24,6 +24,8 @@ export const FFMPEG_ARGS = [
   "-nostats",
   "-loglevel",
   "error",
+  "-threads",
+  "1",
   "-protocol_whitelist",
   "pipe",
   "-i",
@@ -46,6 +48,8 @@ export function mp3FileArgs(outputPath: string): string[] {
     "-nostats",
     "-loglevel",
     "error",
+    "-threads",
+    "1",
     "-protocol_whitelist",
     "pipe",
     "-i",
@@ -76,6 +80,8 @@ export interface RelayOptions {
   maxMs: number;
   /** ffmpeg's path, for sounds that are not MP3 already. */
   ffmpeg?: string;
+  /** Optional `nice` binary to run MP3 encoding below interactive HTTP traffic. */
+  nice?: string;
   /** Tmpfs directory for buffering converted MP3s up to `maxBufferedBytes` so exact `Content-Length` is sent. */
   tmpDir?: string;
   /** Largest source audio size (bytes) eligible for buffered MP3 conversion. */
@@ -415,7 +421,10 @@ export function relayFile(url: string, options: RelayOptions): Download {
     if (releaseBudget && options.tmpDir) {
       const path = join(options.tmpDir, `audio-${crypto.randomUUID()}.mp3`);
       outPath = path;
-      converter = Bun.spawn([options.ffmpeg, ...mp3FileArgs(path)], {
+      const cmd = options.nice
+        ? [options.nice, "-n", "10", options.ffmpeg, ...mp3FileArgs(path)]
+        : [options.ffmpeg, ...mp3FileArgs(path)];
+      converter = Bun.spawn(cmd, {
         stdin: source,
         stdout: "ignore",
         stderr: "ignore",
@@ -451,7 +460,10 @@ export function relayFile(url: string, options: RelayOptions): Download {
     }
     // Converting to MP3 on the fly: final size is not known ahead of time.
     settleSize(undefined);
-    converter = Bun.spawn([options.ffmpeg, ...FFMPEG_ARGS], { stdin: source, stdout: "pipe", stderr: "ignore" });
+    const streamCmd = options.nice
+      ? [options.nice, "-n", "10", options.ffmpeg, ...FFMPEG_ARGS]
+      : [options.ffmpeg, ...FFMPEG_ARGS];
+    converter = Bun.spawn(streamCmd, { stdin: source, stdout: "pipe", stderr: "ignore" });
     return converter.stdout as ReadableStream<Uint8Array>;
   }
 
@@ -964,6 +976,8 @@ export function downloadWithFallback(primary: () => Download, fallback: () => Do
 export interface ExtractAudioOptions {
   /** ffmpeg binary path for extracting/converting audio to MP3. */
   ffmpeg: string;
+  /** Optional `nice` binary to run MP3 encoding below interactive HTTP traffic. */
+  nice?: string;
   /** Maximum total duration in milliseconds. */
   maxMs: number;
   /** Tmpfs directory for buffering converted MP3 so exact `Content-Length` is known upfront. */
@@ -1105,7 +1119,23 @@ export function extractAudioToMp3(openSource: () => Download, options: ExtractAu
 
     const maxBuffered = options.maxBufferedBytes ?? 0;
     if (options.tmpDir && maxBuffered > 0) {
-      const reserveBytes = Math.min(maxBuffered, 16 << 20);
+      // Size the tmpfs reservation realistically so many users extract MP3s concurrently
+      // instead of reserving a flat 16 MiB for a ~500 KB audio track.
+      let knownSourceSize: number | undefined;
+      if (source.size) {
+        let sizeTimer: ReturnType<typeof setTimeout> | undefined;
+        knownSourceSize = await Promise.race([
+          source.size.catch(() => undefined),
+          new Promise<undefined>((done) => {
+            sizeTimer = setTimeout(() => done(undefined), 25);
+          }),
+        ]);
+        clearTimeout(sizeTimer);
+      }
+      const reserveBytes =
+        knownSourceSize !== undefined && knownSourceSize > 0 && knownSourceSize <= 8 << 20
+          ? Math.min(maxBuffered, Math.max(2 << 20, Math.ceil(knownSourceSize * 2) + 256 * 1024))
+          : Math.min(maxBuffered, 6 << 20);
       if (options.budget) {
         releaseBudget = options.budget.acquire
           ? await options.budget.acquire(reserveBytes, Math.min(15_000, options.maxMs), controller.signal)
@@ -1124,7 +1154,10 @@ export function extractAudioToMp3(openSource: () => Download, options: ExtractAu
     if (releaseBudget && options.tmpDir) {
       const path = join(options.tmpDir, `video-audio-${crypto.randomUUID()}.mp3`);
       outPath = path;
-      converter = Bun.spawn([options.ffmpeg, ...mp3FileArgs(path)], {
+      const cmd = options.nice
+        ? [options.nice, "-n", "10", options.ffmpeg, ...mp3FileArgs(path)]
+        : [options.ffmpeg, ...mp3FileArgs(path)];
+      converter = Bun.spawn(cmd, {
         stdin: inputStream,
         stdout: "ignore",
         stderr: "ignore",
@@ -1160,7 +1193,10 @@ export function extractAudioToMp3(openSource: () => Download, options: ExtractAu
     }
 
     settleSize(undefined);
-    converter = Bun.spawn([options.ffmpeg, ...FFMPEG_ARGS], {
+    const streamCmd = options.nice
+      ? [options.nice, "-n", "10", options.ffmpeg, ...FFMPEG_ARGS]
+      : [options.ffmpeg, ...FFMPEG_ARGS];
+    converter = Bun.spawn(streamCmd, {
       stdin: inputStream,
       stdout: "pipe",
       stderr: "ignore",

@@ -49,6 +49,9 @@ export type TunnelEntry =
       audioUrls?: string[];
       headers?: Record<string, string>;
       cookie?: string;
+      vcodec?: string;
+      width?: number;
+      height?: number;
       copyAudio?: boolean;
       evenDimensions?: boolean;
       duration?: number;
@@ -83,6 +86,9 @@ export type TunnelEntry =
       audioUrl?: string;
       cdn?: "facebook" | "instagram";
       headers?: Record<string, string>;
+      vcodec?: string;
+      width?: number;
+      height?: number;
       /** True when audio is already AAC (`mp4a.*`) and can be copied bit-exact without re-encoding. */
       copyAudio?: boolean;
       /** True when width and height are already known to be even (skips the crop filter). */

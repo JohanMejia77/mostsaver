@@ -849,13 +849,15 @@ const videoDir = mkdtempSync(join(tmpdir(), "app-video-"));
 afterAll(() => rmSync(videoDir, { recursive: true, force: true }));
 
 /** A renderer stand-in: one job per key, settled when the test says so (or born settled with `outcome`). */
-function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
+function fakeRenders(progress = 0.4, outcome?: RenderOutcome, opts: { idle?: boolean } = {}) {
   const started: { key: string; source: SlideshowSource }[] = [];
   const transcoded: { key: string; source: TranscodeSource }[] = [];
   const muxed: { key: string; source: MuxSource }[] = [];
   const delivered: string[] = [];
   const watched: string[] = [];
+  const watchedPrewarm: boolean[] = [];
   const unwatched: string[] = [];
+  let idle = opts.idle ?? true;
   const jobs = new Map<string, RenderJob & { settle: (outcome: RenderOutcome) => void }>();
   const getOrCreate = (key: string) => {
     let job = jobs.get(key);
@@ -881,8 +883,9 @@ function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
       muxed.push({ key, source });
       return getOrCreate(key);
     },
-    watch(key: string) {
+    watch(key: string, watchOpts?: { prewarm?: boolean }) {
       watched.push(key);
+      watchedPrewarm.push(Boolean(watchOpts?.prewarm));
       let left = false;
       return () => {
         if (left) return;
@@ -890,6 +893,8 @@ function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
         unwatched.push(key);
       };
     },
+    has: (key: string) => jobs.has(key),
+    isEncodeIdle: () => idle,
     delivered(key: string) {
       delivered.push(key);
     },
@@ -898,7 +903,10 @@ function fakeRenders(progress = 0.4, outcome?: RenderOutcome) {
   const settleAll = (outcome: RenderOutcome) => {
     for (const job of jobs.values()) job.settle(outcome);
   };
-  return { renders, started, transcoded, muxed, delivered, watched, unwatched, settleAll };
+  const setIdle = (value: boolean) => {
+    idle = value;
+  };
+  return { renders, started, transcoded, muxed, delivered, watched, watchedPrewarm, unwatched, settleAll, setIdle };
 }
 
 function videoFile(content: string): { path: string; size: number } {
@@ -1235,6 +1243,9 @@ describe("POST / con videos de Facebook", () => {
     expect(transcoded[0].source).toEqual({
       videoUrl: `${FB_CDN}1080.mp4`,
       audioUrl: `${FB_CDN}a.m4a`,
+      vcodec: "av01.0.08M.08",
+      width: 1080,
+      height: 1920,
       copyAudio: true,
       evenDimensions: true,
       duration: 6.6,
@@ -1273,6 +1284,73 @@ describe("POST / con videos de Facebook", () => {
     expect(longData.prepare).toBeUndefined();
     expect(longData.url).toBe(`${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829&dl=1`);
     expect(longVideo.fetched).toEqual([]);
+  });
+
+  test("prewarm=1 en una transcodificación se aplaza si hay otra codificación activa, pero corre si está libre y en remux siempre corre", async () => {
+    const busy = fakeRenders(0.5, undefined, { idle: false });
+    const { app } = setup({
+      renders: busy.renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "pw1",
+          duration: 15,
+          formats: [
+            { format_id: "aud", url: `${FB_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 54 },
+            { format_id: "v1080", url: `${FB_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "av01.0.08M.08", acodec: "none", tbr: 882 },
+          ],
+        },
+      }),
+    });
+    const data = (await (await app.fetch(post({ url: FB_LINK }))).json()) as { url: string };
+    const localUrl = data.url.replace("https://media.example.com/", "http://ytdlp:9100/");
+
+    // Server busy -> prewarm defers without starting transcode.
+    const deferredRes = await app.fetch(new Request(`${localUrl}&prepare=1&prewarm=1`));
+    expect(deferredRes.status).toBe(200);
+    expect(await lines(deferredRes)).toEqual([{ deferred: true }]);
+    expect(busy.transcoded).toHaveLength(0);
+
+    // Explicit prepare (without prewarm=1) ALWAYS starts immediately even when busy.
+    const file = videoFile("EXPLICIT");
+    const explicitRes = await app.fetch(new Request(`${localUrl}&prepare=1`));
+    setTimeout(() => busy.settleAll({ ok: true, ...file }), 20);
+    expect((await lines(explicitRes)).at(-1)).toEqual({ ready: true, size: file.size });
+    expect(busy.transcoded).toHaveLength(1);
+    expect(busy.watchedPrewarm).toEqual([false]);
+
+    // Idle server -> prewarm starts and tags watcher as prewarm.
+    busy.setIdle(true);
+    const data2 = (await (await app.fetch(post({ url: FB_LINK }))).json()) as { url: string };
+    const localUrl2 = data2.url.replace("https://media.example.com/", "http://ytdlp:9100/");
+    const warmRes = await app.fetch(new Request(`${localUrl2}&prepare=1&prewarm=1`));
+    setTimeout(() => busy.settleAll({ ok: true, ...videoFile("WARMED") }), 20);
+    expect((await lines(warmRes)).at(-1)).toMatchObject({ ready: true });
+    expect(busy.watchedPrewarm.at(-1)).toBe(true);
+
+    // Light DASH mux prewarm runs even when another CPU encode is active.
+    const muxBusy = fakeRenders(0.5, undefined, { idle: false });
+    const muxApp = setup({
+      renders: muxBusy.renders,
+      resolve: async () => ({
+        ok: true,
+        info: {
+          id: "pw2",
+          duration: 15,
+          formats: [
+            { format_id: "aud", url: `${FB_CDN}a.m4a`, ext: "m4a", vcodec: "none", acodec: "mp4a.40.5", tbr: 54 },
+            { format_id: "v1080", url: `${FB_CDN}1080.mp4`, ext: "mp4", width: 1080, height: 1920, vcodec: "avc1.640028", acodec: "none", tbr: 882 },
+          ],
+        },
+      }),
+    });
+    const muxData = (await (await muxApp.app.fetch(post({ url: FB_LINK }))).json()) as { url: string };
+    const muxWarm = await muxApp.app.fetch(
+      new Request(`${muxData.url.replace("https://media.example.com/", "http://ytdlp:9100/")}&prepare=1&prewarm=1`),
+    );
+    setTimeout(() => muxBusy.settleAll({ ok: true, ...videoFile("MUXWARM") }), 20);
+    expect((await lines(muxWarm)).at(-1)).toMatchObject({ ready: true });
+    expect(muxBusy.muxed).toHaveLength(1);
   });
 
   test("video borrado o privado de Facebook (Cannot parse data) → fetch.empty sin reintentar", async () => {
@@ -1600,6 +1678,9 @@ describe("TikTok 1080p HEVC/AV1 e Instagram Reels en POST /", () => {
       audioUrl: `${IG_CDN}a.m4a`,
       cdn: "instagram",
       headers: { Referer: "https://www.instagram.com/" },
+      vcodec: "vp09.00.41.08",
+      width: 1080,
+      height: 1920,
       copyAudio: true,
       evenDimensions: true,
     });

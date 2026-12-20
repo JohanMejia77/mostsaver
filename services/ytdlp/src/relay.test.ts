@@ -726,4 +726,51 @@ printf 'ID3EXTRACTEDMP3' > "$out"
     expect(await dl.size).toBe(mp3.byteLength);
     expect(await dl.exited).toBe(0);
   });
+
+  test("varias extracciones MP3 simultáneas reservan según el tamaño real y caben en paralelo en audioBudget", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "mostsaver-extract-conc-"));
+    try {
+      const fakeFfmpeg = join(dir, "ffmpeg");
+      writeFileSync(
+        fakeFfmpeg,
+        `#!/bin/sh
+out=""
+for arg in "$@"; do out="$arg"; done
+cat > /dev/null
+sleep 0.06
+printf 'ID3CONCURRENTMP3' > "$out"
+`,
+      );
+      chmodSync(fakeFfmpeg, 0o755);
+
+      // 10 MiB budget fits 5 concurrent small DASH audio extractions (2 MiB each) instead of 0 under the old 16 MiB cap.
+      const budget = createByteBudget(10 << 20);
+      const peakUsed: number[] = [];
+      const jobs = Array.from({ length: 4 }, () => {
+        const dl = extractAudioToMp3(
+          () => makeDl(new Uint8Array([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70]), 500_000),
+          {
+            ffmpeg: fakeFfmpeg,
+            maxMs: 5000,
+            tmpDir: dir,
+            maxBufferedBytes: 32 << 20,
+            budget,
+          },
+        );
+        return (async () => {
+          const out = await bytesOf(dl.stdout);
+          peakUsed.push(budget.used());
+          expect(await dl.size).toBe(16);
+          expect(await dl.exited).toBe(0);
+          return new TextDecoder().decode(out);
+        })();
+      });
+      const results = await Promise.all(jobs);
+      expect(results).toEqual(["ID3CONCURRENTMP3", "ID3CONCURRENTMP3", "ID3CONCURRENTMP3", "ID3CONCURRENTMP3"]);
+      expect(budget.used()).toBe(0);
+      expect(readdirSync(dir).filter((f) => f.endsWith(".mp3"))).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

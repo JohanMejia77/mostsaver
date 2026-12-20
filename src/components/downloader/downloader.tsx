@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { rememberPendingUrl, takePendingUrl } from "@/lib/downloader/pending";
-import { PrepareError, prepareVideo } from "@/lib/downloader/prepare";
+import { PrepareError, type PrepareOutcome, prepareVideo, prewarmVideo } from "@/lib/downloader/prepare";
 import { type DownloaderState, isStale, initialState, reducer } from "@/lib/downloader/reducer";
 import { requestResolve } from "@/lib/downloader/request";
 import { reportProblem } from "@/lib/monitoring/client";
@@ -37,6 +37,14 @@ import { BusyLabel } from "./busy-label";
 import { type DownloadTarget, PickerResult, SingleResult, type VideoState } from "./result-panels";
 import { StoryButtonPanel } from "./story-button-panel";
 import { StoryVideo } from "./story-video";
+
+type PrewarmHandle = {
+  url: string;
+  controller: AbortController;
+  status: "running" | "ready" | "deferred" | "failed";
+  progress: number;
+  promise: Promise<PrepareOutcome>;
+};
 
 const MULTI_DOWNLOAD_GAP_MS = 700;
 
@@ -156,7 +164,9 @@ export function Downloader({
   const [video, setVideo] = useState<VideoState>({ phase: "idle" });
   const videoRun = useRef<AbortController | null>(null);
   // Silent background pre-warm for single prepared videos while the user views the preview card.
-  const prewarmRun = useRef<AbortController | null>(null);
+  // Clicking Download attaches to this in-flight stream instead of aborting and reopening it.
+  const prewarmRun = useRef<PrewarmHandle | null>(null);
+  const prewarmListener = useRef<((fraction: number) => void) | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const stepsRef = useRef<HTMLHeadingElement>(null);
@@ -169,7 +179,9 @@ export function Downloader({
   );
 
   function stopPrewarm() {
-    prewarmRun.current?.abort();
+    prewarmListener.current = null;
+    if (!prewarmRun.current) return;
+    prewarmRun.current.controller.abort();
     prewarmRun.current = null;
   }
 
@@ -181,22 +193,53 @@ export function Downloader({
   }
 
   useEffect(() => () => {
-    prewarmRun.current?.abort();
+    prewarmRun.current?.controller.abort();
     videoRun.current?.abort();
   }, []);
 
   // A single prepared video has only one action (Download): quietly warm the
   // server's render while the user sees the thumbnail so clicking Download
-  // joins in progress or starts immediately.
+  // attaches directly to the running stream (or starts immediately if already ready).
+  // When other users are actively encoding, the server answers `deferred` so
+  // background previews never steal CPU/RAM slots.
   const prewarmUrl = state.phase === "single" && state.file.prepare ? state.file.url : null;
   useEffect(() => {
     if (!prewarmUrl) return;
-    const warm = new AbortController();
-    prewarmRun.current = warm;
-    void prepareVideo(prewarmUrl, { signal: warm.signal }).catch(() => {});
+    const controller = new AbortController();
+    const handle: PrewarmHandle = {
+      url: prewarmUrl,
+      controller,
+      status: "running",
+      progress: 0,
+      promise: Promise.resolve("deferred"),
+    };
+    const promise = prewarmVideo(prewarmUrl, {
+      signal: controller.signal,
+      onProgress: (fraction) => {
+        handle.progress = fraction;
+        if (prewarmRun.current === handle) prewarmListener.current?.(fraction);
+      },
+    }).then(
+      (outcome) => {
+        handle.status = outcome;
+        if (outcome === "ready") handle.progress = 1;
+        return outcome;
+      },
+      (error) => {
+        handle.status = "failed";
+        throw error;
+      },
+    );
+    // Prevent unhandled rejection when nobody clicks Download while prewarm fails/aborts.
+    promise.catch(() => {});
+    handle.promise = promise;
+    prewarmRun.current = handle;
     return () => {
-      warm.abort();
-      if (prewarmRun.current === warm) prewarmRun.current = null;
+      if (prewarmRun.current === handle) {
+        prewarmListener.current = null;
+        prewarmRun.current = null;
+      }
+      controller.abort();
     };
   }, [prewarmUrl]);
 
@@ -308,6 +351,9 @@ export function Downloader({
       event.preventDefault();
       return;
     }
+    // If the user opted for MP3 audio instead of the prepared video, cancel any
+    // speculative background video prewarm so MP3 extraction gets full priority.
+    if (target.kind === "audio") stopPrewarm();
     const file = downloadFile(state, target);
     if (file) trackEvent({ name: "download", data: { tool: toolId, file } });
     if (!isStale(state, Date.now())) return;
@@ -344,10 +390,8 @@ export function Downloader({
     const isSlideshow = state.phase === "picker" && Boolean(state.slideshow);
     const isPreparedSingle = state.phase === "single" && Boolean(state.file.prepare);
     if ((!isSlideshow && !isPreparedSingle) || refreshing.current || videoRun.current) return;
-    stopPrewarm();
     const run = new AbortController();
     videoRun.current = run;
-    setVideo({ phase: "preparing", progress: 0 });
     // Kept for a failure, so the button's fill and label fade out where they stopped.
     let reached = 0;
     try {
@@ -355,7 +399,20 @@ export function Downloader({
         state.phase === "picker" ? (state.slideshow?.url ?? "") : state.file.url;
       let needsPrepare = true;
       let fileKind: DownloadFile = state.phase === "picker" ? "slideshow" : state.file.type;
-      if (isStale(state, Date.now())) {
+      const stale = isStale(state, Date.now());
+      const warm = !stale && isPreparedSingle && prewarmRun.current?.url === href ? prewarmRun.current : null;
+      if (warm?.status === "ready") {
+        // Background prewarm already finished: start the download immediately.
+        prewarmRun.current = null;
+        startDownload(href);
+        trackEvent({ name: "download", data: { tool: toolId, file: fileKind } });
+        setVideo({ phase: "started" });
+        return;
+      }
+      if (!warm) stopPrewarm();
+      reached = warm?.status === "running" ? warm.progress : 0;
+      setVideo({ phase: "preparing", progress: reached });
+      if (stale) {
         const fresh = await refresh();
         if (isSlideshow) {
           if (!fresh || fresh.status !== "picker" || !fresh.slideshow) throw new PrepareError("failed");
@@ -368,13 +425,32 @@ export function Downloader({
         }
       }
       if (needsPrepare) {
-        await prepareVideo(href, {
-          signal: run.signal,
-          onProgress: (progress) => {
+        let ready = false;
+        if (warm && warm.status === "running") {
+          const onRunAbort = () => warm.controller.abort();
+          run.signal.addEventListener("abort", onRunAbort, { once: true });
+          prewarmListener.current = (progress) => {
             reached = progress;
             if (!run.signal.aborted) setVideo({ phase: "preparing", progress });
-          },
-        });
+          };
+          try {
+            const outcome = await warm.promise;
+            if (outcome === "ready") ready = true;
+          } finally {
+            prewarmListener.current = null;
+            run.signal.removeEventListener("abort", onRunAbort);
+            if (prewarmRun.current === warm) prewarmRun.current = null;
+          }
+        }
+        if (!ready && !run.signal.aborted) {
+          await prepareVideo(href, {
+            signal: run.signal,
+            onProgress: (progress) => {
+              reached = progress;
+              if (!run.signal.aborted) setVideo({ phase: "preparing", progress });
+            },
+          });
+        }
       }
       if (run.signal.aborted) return;
       startDownload(href);

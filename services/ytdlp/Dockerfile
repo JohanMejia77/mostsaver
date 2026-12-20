@@ -102,6 +102,7 @@ COPY --link plugins ./plugins
 ENV NODE_ENV=production \
     PORT=9100 \
     PYTHONDONTWRITEBYTECODE=1 \
+    MALLOC_ARENA_MAX=2 \
     YTDLP_BIN=/usr/local/bin/yt-dlp \
     YTDLP_PLUGIN_DIR=/app/plugins \
     FFMPEG_BIN=/usr/local/bin/ffmpeg \

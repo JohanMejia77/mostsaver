@@ -85,6 +85,8 @@ export interface ByteBudget {
   acquire?(bytes: number, timeoutMs: number, signal?: AbortSignal): Promise<(() => void) | null>;
   /** Bytes currently reserved. */
   used(): number;
+  /** Total capacity of this budget in bytes. */
+  limit?(): number;
 }
 
 export function createByteBudget(limitBytes: number, options: { maxWaiting?: number } = {}): ByteBudget {
@@ -151,6 +153,7 @@ export function createByteBudget(limitBytes: number, options: { maxWaiting?: num
       });
     },
     used: () => active,
+    limit: () => limitBytes,
   };
 }
 

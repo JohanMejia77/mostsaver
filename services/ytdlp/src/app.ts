@@ -514,6 +514,9 @@ export function createApp(deps: AppDeps) {
                 ...(picked.audio ? { audioUrl: picked.audio.url } : {}),
                 ...cdnOpt,
                 ...headersOpt,
+                ...(picked.video.vcodec ? { vcodec: picked.video.vcodec } : {}),
+                ...(picked.video.width ? { width: picked.video.width } : {}),
+                ...(picked.video.height ? { height: picked.video.height } : {}),
                 ...(copyAudio ? { copyAudio: true } : {}),
                 ...(evenDimensions ? { evenDimensions: true } : {}),
                 ...(duration ? { duration } : {}),
@@ -652,6 +655,9 @@ export function createApp(deps: AppDeps) {
             ...(dashAudio ? { audioUrls: dashAudio.urls } : {}),
             ...(urls.length > 0 && headers ? { headers } : {}),
             ...(urls.length > 0 && cookie ? { cookie } : {}),
+            ...(format.vcodec ? { vcodec: format.vcodec } : {}),
+            ...(format.width ? { width: format.width } : {}),
+            ...(format.height ? { height: format.height } : {}),
             ...(copyAudio ? { copyAudio: true } : {}),
             ...(evenDimensions ? { evenDimensions: true } : {}),
             ...(result.info.duration ? { duration: result.info.duration } : {}),
@@ -720,7 +726,13 @@ export function createApp(deps: AppDeps) {
     }
   }
 
-  async function tunnel(request: Request, id: string | null, prepare: boolean, server?: IdleTimeouts): Promise<Response> {
+  async function tunnel(
+    request: Request,
+    id: string | null,
+    prepare: boolean,
+    prewarm: boolean,
+    server?: IdleTimeouts,
+  ): Promise<Response> {
     const entry = id ? deps.store.get(id) : undefined;
     if (!id || !entry) return plain(404, "Not found");
 
@@ -729,6 +741,20 @@ export function createApp(deps: AppDeps) {
     const isPreparedMux = (entry.kind === "fb_mux" || entry.kind === "tiktok_mux") && canPrepareMux;
     if (isRenderEntry || isPreparedMux) {
       if ((isRenderEntry && !canRender) || !deps.renders) return plain(404, "Not found");
+      // Speculative background prewarms for CPU-heavy transcodes only run when no other user is
+      // actively encoding, so preview cards never steal CPU/RAM from users who clicked Download.
+      if (
+        prepare &&
+        prewarm &&
+        (entry.kind === "fb_transcode" || entry.kind === "tiktok_transcode") &&
+        !deps.renders.has?.(id) &&
+        deps.renders.isEncodeIdle &&
+        !deps.renders.isEncodeIdle()
+      ) {
+        return new Response('{"deferred":true}\n', {
+          headers: { ...NO_STORE, "Content-Type": "application/x-ndjson", "Access-Control-Allow-Origin": "*" },
+        });
+      }
       const leave = enter(id);
       if (!leave) return tooMany();
       const job =
@@ -804,6 +830,9 @@ export function createApp(deps: AppDeps) {
                             }),
                         }
                       : {}),
+                    ...(entry.vcodec ? { vcodec: entry.vcodec } : {}),
+                    ...(entry.width ? { width: entry.width } : {}),
+                    ...(entry.height ? { height: entry.height } : {}),
                     copyAudio: entry.copyAudio,
                     evenDimensions: entry.evenDimensions,
                     duration: entry.duration,
@@ -813,11 +842,14 @@ export function createApp(deps: AppDeps) {
                     audioUrl: entry.audioUrl,
                     ...(entry.cdn ? { cdn: entry.cdn } : {}),
                     ...(entry.headers ? { headers: entry.headers } : {}),
+                    ...(entry.vcodec ? { vcodec: entry.vcodec } : {}),
+                    ...(entry.width ? { width: entry.width } : {}),
+                    ...(entry.height ? { height: entry.height } : {}),
                     copyAudio: entry.copyAudio,
                     evenDimensions: entry.evenDimensions,
                     duration: entry.duration,
                   });
-      const unwatch = deps.renders.watch?.(id) ?? (() => {});
+      const unwatch = deps.renders.watch?.(id, prewarm ? { prewarm: true } : undefined) ?? (() => {});
       const release = () => {
         leave();
         unwatch();
@@ -950,7 +982,13 @@ export function createApp(deps: AppDeps) {
       const url = new URL(request.url);
       if (request.method === "POST" && url.pathname === "/") return resolve(request);
       if (request.method === "GET" && url.pathname === "/ytdlp/tunnel") {
-        return tunnel(request, url.searchParams.get("id"), url.searchParams.has("prepare"), server);
+        return tunnel(
+          request,
+          url.searchParams.get("id"),
+          url.searchParams.has("prepare"),
+          url.searchParams.has("prewarm"),
+          server,
+        );
       }
       if (request.method === "GET" && url.pathname === "/health") return new Response("ok");
       return new Response("Not found", { status: 404 });

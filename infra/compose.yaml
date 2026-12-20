@@ -100,6 +100,8 @@ services:
       API_AUTH_REQUIRED: 1
       # A tunnel lives 10 minutes; the site resolves again after 8.
       TUNNEL_LIFESPAN: 600
+      # Allow concurrent multi-photo carousels and X downloads behind shared NATs.
+      TUNNEL_RATELIMIT_MAX: 120
       # V8's young generation at 3 x 2 MiB instead of up to 3 x 16 MiB: about
       # 50 MB at rest instead of 70 MB, and 55 MB after a burst instead of
       # 107 MB, at the same speed.
@@ -153,8 +155,8 @@ services:
     environment:
       YTDLP_API_KEY: ${YTDLP_API_KEY}
       PUBLIC_URL: ${MEDIA_URL}
-      # Concurrent slideshow renders; empty auto-scales by CPU (3–6 carousels
-      # and 2–4 transcodes at once, sharing RENDER_THREADS dynamically); 0 turns them off.
+      # Concurrent slideshow renders; empty auto-scales by host RAM/CPU (3–6 carousels
+      # and 3–4 transcodes at once, governed by a shared RAM encode budget); 0 turns them off.
       SLIDESHOW_RENDERS: ${SLIDESHOW_RENDERS:-}
       RENDER_THREADS: ${RENDER_THREADS:-}
       # Its failures go to Sentry with the web's (README.md, "Errores").

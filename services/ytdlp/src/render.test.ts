@@ -7,8 +7,12 @@ import {
   MAX_MUX_BYTES,
   MAX_TRANSCODE_SECONDS,
   PARALLEL_PROBES,
+  SLIDESHOW_ENCODE_RAM,
+  TRANSCODE_HD_ENCODE_RAM,
+  TRANSCODE_SD_ENCODE_RAM,
   type RendererOptions,
   createRenderer,
+  isPipeStreamableMp4,
   transcodeArgs,
 } from "./render";
 import { planCompactSlideshow, planPasses, planSlideshow } from "./slideshow";
@@ -348,18 +352,26 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
   const FB_VID = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/1080.mp4";
   const FB_AUD = "https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/audio.m4a";
 
-  test("transcodeArgs bloquea entradas a file, copia AAC si ya es AAC, omite crop si es par y aplica compresión compacta", () => {
+  test("transcodeArgs bloquea entradas a file/pipe, aplica modo de baja memoria sin lookahead y sintoniza libdav1d", () => {
     const dash = transcodeArgs(
       { video: "/tmp/in.mp4", audio: "/tmp/a.m4a", output: "/tmp/out.mp4" },
-      { threads: 2, copyAudio: true, evenDimensions: true },
+      { threads: 2, copyAudio: true, evenDimensions: true, vcodec: "av01.0.08M.08" },
     );
     expect(dash).toContain("-protocol_whitelist");
-    // Decoder threads are explicitly bounded before `-i` to prevent unbounded libdav1d/vp9 thread pools.
+    // Decoder threads and libdav1d max_frame_delay are explicitly bounded before `-i`.
     expect(dash.indexOf("-threads")).toBeLessThan(dash.indexOf("-i"));
+    expect(dash.indexOf("-max_frame_delay")).toBeLessThan(dash.indexOf("-i"));
+    expect(dash).toContain("-filter_threads");
     expect(dash).toContain("1:a:0");
-    expect(dash).toContain("veryfast");
+    expect(dash).toContain("superfast");
     expect(dash).toContain("24");
-    expect(dash).toContain("aq-mode=2");
+    const dashParams = dash[dash.indexOf("-x264-params") + 1];
+    expect(dashParams).toContain("aq-mode=2");
+    expect(dashParams).toContain("bframes=0");
+    expect(dashParams).toContain("rc-lookahead=0");
+    expect(dashParams).toContain("sync-lookahead=0");
+    expect(dashParams).toContain("partitions=none");
+    expect(dashParams).toContain("sliced-threads=1");
     expect(dash).toContain("copy");
     expect(dash).not.toContain("-vf");
     expect(dash).toContain("yuv420p");
@@ -367,15 +379,32 @@ describe("startTranscode (Facebook H.264 + AAC)", () => {
     expect(dash.at(-1)).toBe("/tmp/out.mp4");
 
     const single = transcodeArgs(
-      { video: "/tmp/in.mp4", output: "/tmp/out.mp4" },
-      { threads: 2, copyAudio: false, evenDimensions: false, duration: 45 },
+      { video: "pipe:0", output: "/tmp/out.mp4" },
+      { threads: 1, copyAudio: false, evenDimensions: false, duration: 45, vcodec: "vp09.00.40.08", inputProtocol: "pipe" },
     );
+    expect(single).toContain("pipe");
+    expect(single).not.toContain("-max_frame_delay");
     expect(single).toContain("0:a:0?");
     expect(single).not.toContain("1:a:0");
     expect(single).toContain("-vf");
     expect(single).toContain("superfast");
     expect(single).toContain("25");
+    expect(single[single.indexOf("-x264-params") + 1]).not.toContain("sliced-threads=1");
     expect(single).toContain("128k");
+  });
+
+  test("isPipeStreamableMp4 distingue MP4 con moov al principio (DASH) frente a mdat primero", () => {
+    const box = (type: string, bodyLen: number) => {
+      const buf = new Uint8Array(8 + bodyLen);
+      new DataView(buf.buffer).setUint32(0, 8 + bodyLen, false);
+      for (let i = 0; i < 4; i += 1) buf[4 + i] = type.charCodeAt(i);
+      return buf;
+    };
+    const faststart = new Uint8Array(Buffer.concat([box("ftyp", 16), box("moov", 24), box("mdat", 32)]));
+    const nonFaststart = new Uint8Array(Buffer.concat([box("ftyp", 16), box("free", 0), box("mdat", 32)]));
+    expect(isPipeStreamableMp4(faststart)).toBe(true);
+    expect(isPipeStreamableMp4(nonFaststart)).toBe(false);
+    expect(isPipeStreamableMp4(new Uint8Array([1, 2, 3]))).toBe(false);
   });
 
   test("rechaza URLs fuera de fbcdn.net, HTML, duraciones largas y falta de turno sin ejecutar ffmpeg", async () => {
@@ -1060,4 +1089,185 @@ describe("simultaneidad multiusuario, descarga sin bloquear CPU y protección de
       expect(readdirSync(tmp)).toEqual([]);
     },
   );
+
+  test.skipIf(!Bun.which("ffmpeg") || !Bun.which("ffprobe"))(
+    "con ffmpeg real, 3 videos de Facebook de distintos usuarios se transcodifican simultáneamente por tubería sin copiar entradas a tmpfs",
+    async () => {
+      const media = mkdtempSync(join(dir, "fb-conc-"));
+      const make = (args: string[], file: string): Uint8Array<ArrayBuffer> => {
+        const path = join(media, file);
+        const run = Bun.spawnSync(["ffmpeg", "-hide_banner", "-loglevel", "error", ...args, "-y", path]);
+        if (run.exitCode !== 0) throw new Error(run.stderr.toString());
+        return new Uint8Array(readFileSync(path));
+      };
+      const dashVideo = make(
+        ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:d=2:r=24", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-movflags", "+frag_keyframe+empty_moov", "-f", "mp4"],
+        "v1080.mp4",
+      );
+      const dashAudio = make(
+        ["-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-c:a", "aac", "-b:a", "64k", "-movflags", "+frag_keyframe+empty_moov", "-f", "mp4"],
+        "a.m4a",
+      );
+      const fbUrls = [1, 2, 3].map((n) => ({
+        v: `https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/u${n}.mp4`,
+        a: `https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/a${n}.m4a`,
+      }));
+      const { doFetch } = server(
+        Object.fromEntries(
+          fbUrls.flatMap((u) => [
+            [u.v, { bytes: dashVideo, type: "video/mp4" }],
+            [u.a, { bytes: dashAudio, type: "audio/mp4" }],
+          ]),
+        ),
+      );
+      const tmp = work();
+      const transcodeSlots = createSlots(3);
+      const encodeBudget = createByteBudget(3 * TRANSCODE_HD_ENCODE_RAM);
+      let peakActive = 0;
+      let sawStagedInput = false;
+      const sample = setInterval(() => {
+        peakActive = Math.max(peakActive, transcodeSlots.active());
+        for (const sub of readdirSync(tmp)) {
+          if (existsSync(join(tmp, sub, "source.mp4"))) sawStagedInput = true;
+        }
+      }, 5);
+      const { instance } = renderer({
+        tmpDir: tmp,
+        fetch: doFetch,
+        slots: createSlots(3),
+        transcodeSlots,
+        encodeBudget,
+        threads: 1,
+        maxVideoBytes: 32 << 20,
+      });
+
+      const outcomes = await Promise.all(
+        fbUrls.map((u, idx) =>
+          instance.startTranscode(`fb-user-${idx}`, {
+            videoUrl: u.v,
+            audioUrl: u.a,
+            copyAudio: true,
+            evenDimensions: true,
+            duration: 2,
+            width: 1080,
+            height: 1920,
+          }).done,
+        ),
+      );
+      clearInterval(sample);
+
+      expect(peakActive).toBeGreaterThanOrEqual(2);
+      expect(sawStagedInput).toBe(false);
+      expect(encodeBudget.used()).toBe(0);
+      for (const [idx, outcome] of outcomes.entries()) {
+        expect(outcome.ok).toBe(true);
+        if (!outcome.ok) continue;
+        const outBytes = readFileSync(outcome.path);
+        expect(outcome.size).toBe(outBytes.byteLength);
+        expect(outBytes.indexOf("moov")).toBeGreaterThan(0);
+        expect(outBytes.indexOf("moov")).toBeLessThan(outBytes.indexOf("mdat"));
+        const verify = Bun.spawnSync([
+          "ffmpeg", "-hide_banner", "-v", "warning", "-err_detect", "crccheck+bitstream+buffer+explode",
+          "-i", outcome.path, "-f", "null", "-",
+        ]);
+        expect(verify.exitCode).toBe(0);
+        expect(verify.stderr.toString().trim()).toBe("");
+        instance.delivered(`fb-user-${idx}`);
+      }
+      expect(readdirSync(tmp)).toEqual([]);
+    },
+  );
+
+  test("encodeBudget gobierna la RAM compartida entre transcodificaciones y carruseles, y prewarmAbandonMs cancela vistas previas abandonadas", async () => {
+    const tmp = work();
+    const ffmpeg = join(dir, "ffmpeg-gov");
+    writeFileSync(
+      ffmpeg,
+      `#!/bin/sh\nout=""\nfor a in "$@"; do out="$a"; done\nsleep 0.08\nprintf 'MP4' > "$out"\n`,
+    );
+    chmodSync(ffmpeg, 0o755);
+
+    const { doFetch } = server({
+      [FB_VID]: { bytes: new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70]), type: "video/mp4" },
+    });
+    // Budget fits 1 HD (135 MiB) + 1 SD (80 MiB) simultaneously (215 <= 220 MiB), queues a 2nd HD cleanly.
+    const encodeBudget = createByteBudget(TRANSCODE_HD_ENCODE_RAM + TRANSCODE_SD_ENCODE_RAM + (5 << 20));
+    const { instance } = renderer({
+      tmpDir: tmp,
+      fetch: doFetch,
+      ffmpeg,
+      slots: createSlots(3),
+      transcodeSlots: createSlots(3),
+      encodeBudget,
+      slotWaitMs: 3000,
+      abandonMs: 500,
+      prewarmAbandonMs: 30,
+    });
+
+    expect(instance.isEncodeIdle()).toBe(true);
+    const [hd1, sd1, hd2] = await Promise.all([
+      instance.startTranscode("hd1", { videoUrl: FB_VID, duration: 5, width: 1080, height: 1920 }).done,
+      instance.startTranscode("sd1", { videoUrl: FB_VID, duration: 5, width: 720, height: 1280 }).done,
+      instance.startTranscode("hd2", { videoUrl: FB_VID, duration: 5, width: 1080, height: 1920 }).done,
+    ]);
+    expect(hd1.ok && sd1.ok && hd2.ok).toBe(true);
+    expect(encodeBudget.used()).toBe(0);
+    expect(instance.isEncodeIdle()).toBe(true);
+    instance.delivered("hd1");
+    instance.delivered("sd1");
+    instance.delivered("hd2");
+
+    // Prewarm-only watcher disconnects -> aborts rapidly via prewarmAbandonMs (30 ms << 500 ms).
+    const slowFfmpeg = join(dir, "ffmpeg-prewarm-sleep");
+    writeFileSync(slowFfmpeg, "#!/bin/sh\nexec sleep 30\n");
+    chmodSync(slowFfmpeg, 0o755);
+    const { instance: pw } = renderer({
+      tmpDir: tmp,
+      fetch: doFetch,
+      ffmpeg: slowFfmpeg,
+      abandonMs: 5000,
+      prewarmAbandonMs: 30,
+    });
+    const t0 = Date.now();
+    const job = pw.startTranscode("pw1", { videoUrl: FB_VID, duration: 5 });
+    const unwatch = pw.watch("pw1", { prewarm: true });
+    expect(pw.has("pw1")).toBe(true);
+    unwatch();
+    expect(await job.done).toEqual({ ok: false, reason: "render: abandoned" });
+    expect(Date.now() - t0).toBeLessThan(1000);
+    expect(SLIDESHOW_ENCODE_RAM).toBeLessThan(TRANSCODE_HD_ENCODE_RAM);
+  });
+
+  test("startMux recurre al respaldo progresivo si muxBudget no admite un archivo que supera el tope del presupuesto", async () => {
+    const tmp = work();
+    const fallbackBytes = new TextEncoder().encode("FALLBACKMP4");
+    const bigDashFetch = (async (input: RequestInfo | URL) =>
+      new Response(String(input).endsWith("a.m4a") ? "A" : "V", {
+        headers: { "content-type": "video/mp4", "content-length": String(input).endsWith("a.m4a") ? "100" : "500000" },
+      })) as typeof fetch;
+    // Budget cap is 100 KiB, while maxMuxBytes is 2 MiB: 500 KB stream cannot fit in muxBudget -> uses fallback instead of busy!
+    const { instance } = renderer({
+      tmpDir: tmp,
+      fetch: bigDashFetch,
+      maxMuxBytes: 2 << 20,
+      muxBudget: createByteBudget(100 * 1024),
+    });
+    const out = await instance.startMux("over-budget", {
+      videoUrls: ["https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/big.mp4"],
+      audioUrls: ["https://video.feyp1-1.fna.fbcdn.net/o1/v/t2/f2/a.m4a"],
+      cdn: "facebook",
+      fallback: () => ({
+        stdout: new Response(fallbackBytes).body as ReadableStream<Uint8Array>,
+        kill() {},
+        exited: Promise.resolve(0),
+        size: Promise.resolve(fallbackBytes.byteLength),
+      }),
+    }).done;
+    expect(out.ok).toBe(true);
+    if (out.ok) {
+      expect(readFileSync(out.path, "utf8")).toBe("FALLBACKMP4");
+      instance.delivered("over-budget");
+    }
+    expect(readdirSync(tmp)).toEqual([]);
+  });
 });

@@ -44,6 +44,11 @@ export type TranscodeSource =
       videoUrl: string;
       audioUrl?: string;
       headers?: Record<string, string>;
+      /** Source video codec (e.g. `av01.0.08M.08` or `vp09...`), used for decoder tuning. */
+      vcodec?: string;
+      /** Source video dimensions, used to size the shared RAM encode budget. */
+      width?: number;
+      height?: number;
       /** Copy the audio stream bit-exact (`-c:a copy`) when it is already AAC. */
       copyAudio?: boolean;
       /** Omit the even-dimension crop filter when width and height are already even. */
@@ -56,6 +61,11 @@ export type TranscodeSource =
       download: () => Download;
       /** Optional separate DASH audio stream (e.g. TikTok DASH audio mirror relay). */
       audioDownload?: () => Download;
+      /** Source video codec (e.g. `av01.0.08M.08` or `vp09...`), used for decoder tuning. */
+      vcodec?: string;
+      /** Source video dimensions, used to size the shared RAM encode budget. */
+      width?: number;
+      height?: number;
       /** Copy the audio stream bit-exact (`-c:a copy`) when it is already AAC. */
       copyAudio?: boolean;
       /** Omit the even-dimension crop filter when width and height are already even. */
@@ -85,38 +95,110 @@ export interface MuxSource {
  * within `/tmp`'s tmpfs cap.
  */
 export const MAX_TRANSCODE_SECONDS = 300;
-/** Short clips (≤ 20 s) use `veryfast` CRF 24 for minimum size; longer clips switch to `superfast` CRF 25 (1.7× faster, compact, SSIM > 0.970). */
+/** Short clips (≤ 20 s) use CRF 24; longer clips switch to CRF 25 (both preserve SSIM > 0.993 at original resolution). */
 export const FAST_TRANSCODE_SECONDS = 20;
-/** Grace period after the last client disconnects before aborting an in-progress render. */
+/** Grace period after the last explicit client disconnects before aborting an in-progress render. */
 export const DEFAULT_ABANDON_MS = 10_000;
+/** Shorter grace period for speculative background prewarms whose tab closed or switched links. */
+export const DEFAULT_PREWARM_ABANDON_MS = 2_000;
 /** Largest DASH remux buffered in tmpfs (pipe-to-file holds 1× output size only). */
 export const MAX_MUX_BYTES = 160 << 20;
 const DEFAULT_MAX_VIDEO_BYTES = 64 << 20;
+/** Conservative RAM estimates used by `encodeBudget` to govern mixed slideshow + transcode concurrency. */
+export const SLIDESHOW_ENCODE_RAM = 90 << 20;
+export const TRANSCODE_HD_ENCODE_RAM = 135 << 20;
+export const TRANSCODE_SD_ENCODE_RAM = 80 << 20;
+
+/**
+ * Checks whether the opening bytes of an ISO BMFF / MP4 stream place `moov`
+ * before `mdat`, meaning FFmpeg can demux it sequentially from `pipe:0` /
+ * `pipe:3` with zero temporary input staging in tmpfs. Every Meta and TikTok
+ * DASH track starts with `ftyp` followed immediately by `moov` (~800 bytes).
+ */
+export function isPipeStreamableMp4(head: Uint8Array): boolean {
+  if (head.byteLength < 16) return false;
+  const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
+  let pos = 0;
+  let sawFtyp = false;
+  for (let boxes = 0; boxes < 8 && pos + 8 <= head.byteLength; boxes += 1) {
+    const rawSize = view.getUint32(pos, false);
+    const type = String.fromCharCode(head[pos + 4], head[pos + 5], head[pos + 6], head[pos + 7]);
+    if (boxes === 0) {
+      if (type !== "ftyp" && type !== "styp") return false;
+      sawFtyp = true;
+    } else if (type === "moov") {
+      return sawFtyp;
+    } else if (type === "mdat") {
+      return false;
+    }
+    let size = rawSize;
+    if (size === 1) {
+      if (pos + 16 > head.byteLength) return false;
+      const hi = view.getUint32(pos + 8, false);
+      const lo = view.getUint32(pos + 12, false);
+      size = hi * 4_294_967_296 + lo;
+    }
+    if (size < 8 || !Number.isFinite(size)) return false;
+    pos += size;
+  }
+  return false;
+}
 
 /**
  * ffmpeg arguments to transcode a non-H.264 video (AV1/VP9) and optional DASH
- * audio track into a compact, universally playable 8-bit H.264 High + AAC
- * `+faststart` MP4 (QuickTime, Safari, iOS, Android, Windows).
+ * audio track into a universally playable 8-bit H.264 High + AAC `+faststart`
+ * MP4 (QuickTime, Safari, iOS, Android, Windows) at full original resolution.
  *
- * Duration-adaptive preset:
- * - ≤ 20 s: `veryfast` + CRF 24 + `aq-mode=2` (smallest possible file, VMAF ~94–97)
- * - > 20 s: `superfast` + CRF 25 + `aq-mode=2` (~1.7× faster, ~2.6× smaller than
- *   `ultrafast`, preserving SSIM > 0.970 so longer 1080p videos stay full res)
- * Copies AAC audio bit-exact. Local inputs only.
+ * Tuned for low peak RSS (~123–148 MiB at 1080p/2K vs ~241–305 MiB before) and
+ * ~1.8–2.3× faster throughput so multiple users transcode simultaneously on a
+ * 1 GiB VPS without swap pressure:
+ * - Zero B-frame/lookahead buffering (`bframes=0:rc-lookahead=0:sync-lookahead=0:ref=1:weightp=0:partitions=none`)
+ * - Preserves `cabac=1`, `8x8dct=1`, `deblock`, `subme=1`, and `aq-mode=2` for
+ *   original visual quality (SSIM 0.993–0.997, exceeding prior `veryfast` CRF 24)
+ * - Uses `sliced-threads=1` when `threads > 1` so multi-threaded solo encodes
+ *   keep single-thread memory footprint
+ * - Bounds `libdav1d` to `-max_frame_delay 1` on AV1 inputs and `-filter_threads 1`
+ * - Copies AAC audio bit-exact (`-c:a copy`)
  */
 export function transcodeArgs(
   files: { video: string; audio?: string; output: string },
-  options: { threads: number; copyAudio?: boolean; evenDimensions?: boolean; duration?: number },
+  options: {
+    threads: number;
+    copyAudio?: boolean;
+    evenDimensions?: boolean;
+    duration?: number;
+    vcodec?: string;
+    inputProtocol?: "file" | "pipe";
+  },
 ): string[] {
+  const proto = options.inputProtocol ?? "file";
   // Bound decoder threads (libdav1d/vp9) as well as encoder threads so concurrent
   // transcodes never spawn unbounded thread pools or spike RAM/pids_limit.
   const decoderThreads = Math.max(1, Math.min(2, options.threads));
-  const videoInput = ["-threads", String(decoderThreads), "-protocol_whitelist", "file", "-i", files.video];
-  const audioInput = files.audio ? ["-protocol_whitelist", "file", "-i", files.audio] : [];
+  const isAv1 = /^av0?1/i.test(options.vcodec ?? "");
+  const videoInput = [
+    "-threads",
+    String(decoderThreads),
+    ...(isAv1 ? ["-max_frame_delay", "1"] : []),
+    "-protocol_whitelist",
+    proto,
+    "-i",
+    files.video,
+  ];
+  const audioInput = files.audio ? ["-protocol_whitelist", proto, "-i", files.audio] : [];
   const audioArgs = options.copyAudio ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "128k"];
   const fastMode = options.duration !== undefined && options.duration > FAST_TRANSCODE_SECONDS;
-  const preset = fastMode ? "superfast" : "veryfast";
   const crf = fastMode ? "25" : "24";
+  const x264Params = [
+    "aq-mode=2",
+    "bframes=0",
+    "rc-lookahead=0",
+    "sync-lookahead=0",
+    "ref=1",
+    "weightp=0",
+    "partitions=none",
+    ...(options.threads > 1 ? ["sliced-threads=1"] : []),
+  ].join(":");
   return [
     "-hide_banner",
     "-nostdin",
@@ -127,6 +209,8 @@ export function transcodeArgs(
     "pipe:1",
     ...videoInput,
     ...audioInput,
+    "-filter_threads",
+    "1",
     "-map",
     "0:v:0",
     "-map",
@@ -135,11 +219,11 @@ export function transcodeArgs(
     "-c:v",
     "libx264",
     "-preset",
-    preset,
+    "superfast",
     "-crf",
     crf,
     "-x264-params",
-    "aq-mode=2",
+    x264Params,
     "-pix_fmt",
     "yuv420p",
     "-threads",
@@ -185,6 +269,8 @@ export interface RendererOptions {
   muxSlots?: ReturnType<typeof createSlots>;
   /** Optional shared tmpfs byte budget across staged transcode inputs when `fetchSlots` is enabled. */
   stageBudget?: ByteBudget;
+  /** Optional shared RAM budget across active CPU encodes (slideshows + transcodes) to prevent swap thrashing. */
+  encodeBudget?: ByteBudget;
   /** How long a render waits for its turn before giving up as busy. */
   slotWaitMs: number;
   /** The most one render may take, from its first download to ffmpeg's end. */
@@ -197,6 +283,8 @@ export interface RendererOptions {
   maxKeptBytes?: number;
   /** Grace period (ms) before killing an in-progress render after all clients disconnect (0 disables). */
   abandonMs?: number;
+  /** Shorter grace period (ms) when only speculative prewarm clients were watching. */
+  prewarmAbandonMs?: number;
   maxPhotoBytes: number;
   maxAudioBytes: number;
   /** Largest downloaded video track for on-demand transcoding (64 MiB by default). */
@@ -238,6 +326,8 @@ type Job = {
   abandoned: boolean;
   /** Active HTTP listeners (`?prepare=1` or waiting downloads) attached to this job. */
   watchers: number;
+  /** True once a non-prewarm client has watched this job (uses full `abandonMs`). */
+  explicitWatched: boolean;
   abandonTimer?: ReturnType<typeof setTimeout>;
   /** The job's folder, once it exists. */
   dir?: string;
@@ -273,6 +363,7 @@ async function fetchTo(
   doFetch: typeof fetch,
   cdn: SupportedNetwork = "tiktok",
   headers?: Record<string, string>,
+  onProgress?: (bytes: number, total?: number) => void,
 ): Promise<void> {
   const response = await openCdnFile(url, signal, doFetch, cdn, headers);
   if (typeof response === "string") throw new Failure(`render: ${kind} ${response.replace("relay: ", "")}`);
@@ -303,6 +394,7 @@ async function fetchTo(
       size += chunk.byteLength;
       if (size > max) throw new Failure(`render: ${kind} too large`);
       writer.write(chunk);
+      onProgress?.(size, declared);
     }
   } catch (error) {
     reader.cancel().catch(() => {});
@@ -312,6 +404,93 @@ async function fetchTo(
   }
   if (size === 0) throw new Failure(`render: ${kind} empty`);
   if (declared !== undefined && size !== declared) throw new Failure(`render: ${kind} truncated`);
+}
+
+type OpenedPipeTrack = {
+  head: Uint8Array;
+  reader: ReadableStreamDefaultReader<Uint8Array>;
+  declared?: number;
+  stop: () => void;
+  exited?: Promise<number>;
+};
+
+/** Reads at least `minBytes` from a stream (or until EOF) so MP4 top-level boxes are inspectable. */
+async function readAtLeast(
+  head: Uint8Array,
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  minBytes: number,
+  maxBytes: number,
+): Promise<{ head: Uint8Array; eof: boolean }> {
+  if (head.byteLength >= minBytes) return { head, eof: false };
+  const chunks: Uint8Array[] = head.byteLength > 0 ? [head] : [];
+  let total = head.byteLength;
+  let eof = false;
+  while (total < minBytes) {
+    const next = await reader.read();
+    if (next.done) {
+      eof = true;
+      break;
+    }
+    total += next.value.byteLength;
+    if (total > maxBytes) throw new Failure("render: video too large");
+    chunks.push(next.value);
+  }
+  const merged = chunks.length === 1 ? chunks[0] : new Uint8Array(Buffer.concat(chunks));
+  return { head: merged, eof };
+}
+
+/** Writes an already-opened track (`head` + remaining `reader`) to a local file in tmpfs. */
+async function writeOpenedTrackTo(
+  track: OpenedPipeTrack,
+  path: string,
+  kind: "video" | "audio",
+  max: number,
+  signal: AbortSignal,
+  onProgress?: (bytes: number, total?: number) => void,
+): Promise<void> {
+  if (track.declared !== undefined && track.declared > max) {
+    track.stop();
+    throw new Failure(`render: ${kind} too large`);
+  }
+  if (track.head.byteLength > max) {
+    track.stop();
+    throw new Failure(`render: ${kind} too large`);
+  }
+  const writer = Bun.file(path).writer();
+  let size = track.head.byteLength;
+  try {
+    if (size > 0) {
+      writer.write(track.head);
+      onProgress?.(size, track.declared);
+    }
+    for (;;) {
+      const { done, value: chunk } = await track.reader.read();
+      if (done) break;
+      size += chunk.byteLength;
+      if (size > max || (track.declared !== undefined && size > track.declared)) {
+        throw new Failure(`render: ${kind} too large`);
+      }
+      writer.write(chunk);
+      onProgress?.(size, track.declared);
+    }
+    if (track.exited) {
+      const code = await track.exited;
+      if (signal.aborted) throw new Failure("render: timed out");
+      if (code !== 0) throw new Failure(`render: ${kind} failed`);
+    }
+  } catch (error) {
+    track.stop();
+    throw error;
+  } finally {
+    await writer.end();
+  }
+  if (size === 0) throw new Failure(`render: ${kind} empty`);
+  if (track.declared !== undefined && size !== track.declared) throw new Failure(`render: ${kind} truncated`);
+}
+
+function transcodeRamBytes(source: Pick<TranscodeSource, "width" | "height">): number {
+  const maxSide = Math.max(source.width ?? 0, source.height ?? 0);
+  return maxSide > 0 && maxSide <= 1280 ? TRANSCODE_SD_ENCODE_RAM : TRANSCODE_HD_ENCODE_RAM;
 }
 
 /** Writes a streamed `Download` (e.g. TikTok mirror relay + yt-dlp fallback) to `path`, enforcing size and exit status. */
@@ -484,6 +663,8 @@ export function createRenderer(options: RendererOptions) {
   const log = options.log ?? ((line: string) => console.error(line));
   const maxVideoBytes = options.maxVideoBytes ?? DEFAULT_MAX_VIDEO_BYTES;
   const abandonMs = options.abandonMs ?? DEFAULT_ABANDON_MS;
+  const prewarmAbandonMs =
+    options.prewarmAbandonMs ?? (abandonMs > 0 ? Math.min(abandonMs, DEFAULT_PREWARM_ABANDON_MS) : 0);
   const jobs = new Map<string, Job>();
 
   function removeDir(dir?: string) {
@@ -532,7 +713,7 @@ export function createRenderer(options: RendererOptions) {
     return Math.max(1, Math.floor(options.threads / active));
   }
 
-  /** Runs ffmpeg (below the site with `nice`) until `controller` aborts; each `-progress` line goes to `onLine`. */
+  /** Runs CPU-heavy ffmpeg at lowest scheduling priority (`nice -n 19`) so Caddy, web, DNS and resolves stay instant. */
   async function runFfmpeg(
     args: string[],
     controller: AbortController,
@@ -543,7 +724,7 @@ export function createRenderer(options: RendererOptions) {
     if (controller.signal.aborted) {
       throw new Failure(isTimedOut() ? "render: timed out" : isAbandoned() ? "render: abandoned" : "render: failed");
     }
-    const command = options.nice ? [options.nice, "-n", "10", options.ffmpeg, ...args] : [options.ffmpeg, ...args];
+    const command = options.nice ? [options.nice, "-n", "19", options.ffmpeg, ...args] : [options.ffmpeg, ...args];
     const proc = Bun.spawn(command, { stdin: "ignore", stdout: "pipe", stderr: "ignore" });
     const stop = () => proc.kill("SIGKILL");
     controller.signal.addEventListener("abort", stop, { once: true });
@@ -575,6 +756,7 @@ export function createRenderer(options: RendererOptions) {
     }
     let releaseFetch: (() => void) | null = null;
     let releaseEncode: (() => void) | null = null;
+    let releaseEncodeRam: (() => void) | null = null;
     const freeFetch = () => {
       if (!releaseFetch) return;
       const done = releaseFetch;
@@ -585,6 +767,12 @@ export function createRenderer(options: RendererOptions) {
       if (!releaseEncode) return;
       const done = releaseEncode;
       releaseEncode = null;
+      done();
+    };
+    const freeEncodeRam = () => {
+      if (!releaseEncodeRam) return;
+      const done = releaseEncodeRam;
+      releaseEncodeRam = null;
       done();
     };
 
@@ -672,6 +860,14 @@ export function createRenderer(options: RendererOptions) {
       if (!releaseEncode) {
         releaseEncode = await options.slots.acquire(options.slotWaitMs, controller.signal);
         if (!releaseEncode) {
+          throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
+        }
+      }
+      if (options.encodeBudget) {
+        releaseEncodeRam = options.encodeBudget.acquire
+          ? await options.encodeBudget.acquire(SLIDESHOW_ENCODE_RAM, options.slotWaitMs, controller.signal)
+          : options.encodeBudget.tryReserve(SLIDESHOW_ENCODE_RAM);
+        if (!releaseEncodeRam) {
           throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
         }
       }
@@ -792,6 +988,7 @@ export function createRenderer(options: RendererOptions) {
     } finally {
       clearTimeout(timer);
       freeFetch();
+      freeEncodeRam();
       freeEncode();
     }
   }
@@ -802,13 +999,21 @@ export function createRenderer(options: RendererOptions) {
     }
     const controller = job.controller;
     const encodeSlots = options.transcodeSlots ?? options.slots;
-    const staged = Boolean(options.fetchSlots);
+    const hasDuration = Boolean(source.duration && source.duration > 0);
+    const hasSeparateAudio = source.kind === "download" ? Boolean(source.audioDownload) : Boolean(source.audioUrl);
+    // Stream DASH video + audio directly into ffmpeg via pipes whenever duration is
+    // already known: saves 100% of input tmpfs RAM (3–64 MiB per concurrent user)
+    // and overlaps network transfer with decode/encode. Non-faststart MP4s
+    // (`mdat` before `moov`) transparently fall back to staged files.
+    const tryPipeFirst = hasDuration && hasSeparateAudio;
+    const staged = Boolean(options.fetchSlots) && !tryPipeFirst;
     if (staged && encodeSlots.hasRoom && !encodeSlots.hasRoom()) {
       return { ok: false, reason: "render: busy" };
     }
 
     let releaseFetch: (() => void) | null = null;
     let releaseEncode: (() => void) | null = null;
+    let releaseEncodeRam: (() => void) | null = null;
     let releaseStage: (() => void) | null = null;
     const freeFetch = () => {
       if (!releaseFetch) return;
@@ -822,11 +1027,49 @@ export function createRenderer(options: RendererOptions) {
       releaseEncode = null;
       done();
     };
+    const freeEncodeRam = () => {
+      if (!releaseEncodeRam) return;
+      const done = releaseEncodeRam;
+      releaseEncodeRam = null;
+      done();
+    };
     const freeStage = () => {
       if (!releaseStage) return;
       const done = releaseStage;
       releaseStage = null;
       done();
+    };
+
+    const acquireEncodeSlotAndRam = async () => {
+      if (!releaseEncode) {
+        releaseEncode = await encodeSlots.acquire(options.slotWaitMs, controller.signal);
+        if (!releaseEncode) {
+          throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
+        }
+      }
+      if (options.encodeBudget && !releaseEncodeRam) {
+        const ramBytes = transcodeRamBytes(source);
+        releaseEncodeRam = options.encodeBudget.acquire
+          ? await options.encodeBudget.acquire(ramBytes, options.slotWaitMs, controller.signal)
+          : options.encodeBudget.tryReserve(ramBytes);
+        if (!releaseEncodeRam) {
+          throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
+        }
+      }
+    };
+
+    const reserveStageBytes = async (estimatedBytes?: number) => {
+      if (!options.stageBudget || releaseStage) return;
+      const reserve =
+        estimatedBytes !== undefined && estimatedBytes > 0
+          ? Math.min(maxVideoBytes, Math.ceil(estimatedBytes * 1.05) + 256 * 1024)
+          : Math.min(maxVideoBytes, 16 << 20);
+      releaseStage = options.stageBudget.acquire
+        ? await options.stageBudget.acquire(reserve, options.slotWaitMs, controller.signal)
+        : options.stageBudget.tryReserve(reserve);
+      if (!releaseStage) {
+        throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
+      }
     };
 
     if (staged) {
@@ -844,24 +1087,349 @@ export function createRenderer(options: RendererOptions) {
     }, options.maxMs);
     try {
       if (job.abandoned) throw new Failure("render: abandoned");
-      if (options.stageBudget) {
-        // Reserve typical staged footprint so concurrent transcode downloads never fill tmpfs.
-        const reserve = Math.min(maxVideoBytes, 48 << 20);
-        releaseStage = options.stageBudget.acquire
-          ? await options.stageBudget.acquire(reserve, options.slotWaitMs, controller.signal)
-          : options.stageBudget.tryReserve(reserve);
-        if (!releaseStage) {
-          throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
+
+      // Acquire RAM encode budget before opening piped CDN connections so queued
+      // jobs never hold idle HTTP streams open while waiting for RAM headroom.
+      if (tryPipeFirst) {
+        await acquireEncodeSlotAndRam();
+        if (timedOut) throw new Failure("render: timed out");
+        if (job.abandoned) throw new Failure("render: abandoned");
+
+        const openCdnTrack = async (
+          url: string,
+          kind: "video" | "audio",
+          max: number,
+          cdn: SupportedNetwork,
+          headers?: Record<string, string>,
+        ): Promise<OpenedPipeTrack> => {
+          const response = await openCdnFile(url, controller.signal, doFetch, cdn, headers);
+          if (typeof response === "string") throw new Failure(`render: ${kind} ${response.replace("relay: ", "")}`);
+          const type = response.headers.get("content-type") ?? "";
+          const declared = declaredLengthOf(response);
+          if ((declared ?? Number(response.headers.get("content-length"))) > max) {
+            response.body?.cancel().catch(() => {});
+            throw new Failure(`render: ${kind} too large`);
+          }
+          const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+          const stop = () => {
+            reader.cancel().catch(() => {});
+          };
+          const first = await reader.read();
+          if (first.done || !first.value?.byteLength) {
+            stop();
+            throw new Failure(`render: ${kind} empty`);
+          }
+          if (/^text\//i.test(type) || looksLikeHtml(first.value)) {
+            stop();
+            throw new Failure(kind === "audio" ? "render: not audio" : "render: not video");
+          }
+          const { head } = await readAtLeast(first.value, reader, 64, max);
+          if (head.byteLength > max || (declared !== undefined && head.byteLength > declared)) {
+            stop();
+            throw new Failure(`render: ${kind} too large`);
+          }
+          return { head, reader, declared, stop };
+        };
+
+        const openDownloadTrack = async (
+          dl: Download,
+          kind: "video" | "audio",
+          max: number,
+        ): Promise<OpenedPipeTrack> => {
+          const stopDl = () => dl.kill();
+          if (controller.signal.aborted) {
+            stopDl();
+            throw new Failure(timedOut ? "render: timed out" : "render: abandoned");
+          }
+          controller.signal.addEventListener("abort", stopDl, { once: true });
+          const reader = dl.stdout.getReader();
+          let declared: number | undefined;
+          dl.size?.then(
+            (bytes) => {
+              if (typeof bytes === "number" && Number.isSafeInteger(bytes) && bytes > 0) declared = bytes;
+            },
+            () => {},
+          );
+          const stop = () => {
+            controller.signal.removeEventListener("abort", stopDl);
+            dl.kill();
+            reader.cancel().catch(() => {});
+          };
+          try {
+            const first = await reader.read();
+            if (first.done || !first.value?.byteLength) {
+              const code = await dl.exited;
+              stop();
+              if (controller.signal.aborted) throw new Failure(timedOut ? "render: timed out" : "render: abandoned");
+              throw new Failure(code !== 0 ? `render: ${kind} failed` : `render: ${kind} empty`);
+            }
+            if (looksLikeHtml(first.value)) {
+              stop();
+              throw new Failure(kind === "audio" ? "render: not audio" : "render: not video");
+            }
+            const { head } = await readAtLeast(first.value, reader, 64, max);
+            if (head.byteLength > max) {
+              stop();
+              throw new Failure(`render: ${kind} too large`);
+            }
+            return {
+              head,
+              reader,
+              declared,
+              stop,
+              exited: dl.exited.finally(() => controller.signal.removeEventListener("abort", stopDl)),
+            };
+          } catch (error) {
+            stop();
+            throw error;
+          }
+        };
+
+        const openedTracks: OpenedPipeTrack[] = [];
+        const trackOpen = async (p: Promise<OpenedPipeTrack>): Promise<OpenedPipeTrack> => {
+          const track = await p;
+          openedTracks.push(track);
+          return track;
+        };
+        let videoTrack: OpenedPipeTrack;
+        let audioTrack: OpenedPipeTrack;
+        try {
+          if (source.kind === "download") {
+            [videoTrack, audioTrack] = await Promise.all([
+              trackOpen(openDownloadTrack(source.download(), "video", maxVideoBytes)),
+              trackOpen(openDownloadTrack(source.audioDownload!(), "audio", options.maxAudioBytes)),
+            ]);
+          } else {
+            const cdn = source.cdn ?? "facebook";
+            [videoTrack, audioTrack] = await Promise.all([
+              trackOpen(openCdnTrack(source.videoUrl, "video", maxVideoBytes, cdn, source.headers)),
+              trackOpen(openCdnTrack(source.audioUrl!, "audio", options.maxAudioBytes, cdn, source.headers)),
+            ]);
+          }
+        } catch (error) {
+          for (const track of openedTracks) track.stop();
+          throw error;
         }
+
+        if (timedOut || job.abandoned) {
+          videoTrack.stop();
+          audioTrack.stop();
+          throw new Failure(timedOut ? "render: timed out" : "render: abandoned");
+        }
+
+        const seconds = source.duration!;
+        job.dir = await mkdtemp(join(options.tmpDir, "transcode-"));
+        const dir = job.dir;
+        const output = join(dir, "video.mp4");
+
+        if (isPipeStreamableMp4(videoTrack.head) && isPipeStreamableMp4(audioTrack.head)) {
+          // Zero-staging direct pipe transcode: video -> pipe:0, audio -> pipe:3, progress -> pipe:1.
+          const args = transcodeArgs(
+            { video: "pipe:0", audio: "pipe:3", output },
+            {
+              threads: threadsForEncode(),
+              copyAudio: source.copyAudio,
+              evenDimensions: source.evenDimensions,
+              duration: seconds,
+              vcodec: source.vcodec,
+              inputProtocol: "pipe",
+            },
+          );
+          let proc: ChildProcess;
+          try {
+            const command = options.nice ?? options.ffmpeg;
+            const spawnArgs = options.nice ? ["-n", "19", options.ffmpeg, ...args] : args;
+            proc = spawn(command, spawnArgs, { stdio: ["pipe", "pipe", "ignore", "pipe"] });
+          } catch {
+            videoTrack.stop();
+            audioTrack.stop();
+            throw new Failure("render: ffmpeg failed");
+          }
+
+          const stdin = proc.stdin;
+          const progressOut = proc.stdout;
+          const audioPipe = proc.stdio[3] as Writable | null;
+          if (!stdin || !progressOut || !audioPipe) {
+            videoTrack.stop();
+            audioTrack.stop();
+            try {
+              proc.kill("SIGKILL");
+            } catch {
+              // already gone
+            }
+            throw new Failure("render: ffmpeg failed");
+          }
+          stdin.on("error", () => {});
+          audioPipe.on("error", () => {});
+          progressOut.on("error", () => {});
+
+          let pumpReason: string | undefined;
+          const stopAll = (why?: string) => {
+            if (why && !pumpReason) pumpReason = why;
+            videoTrack.stop();
+            audioTrack.stop();
+            try {
+              stdin.destroy();
+              audioPipe.destroy();
+              progressOut.destroy();
+              proc.kill("SIGKILL");
+            } catch {
+              // already gone
+            }
+          };
+          const onAbort = () => stopAll();
+          if (controller.signal.aborted) onAbort();
+          else controller.signal.addEventListener("abort", onAbort, { once: true });
+
+          let pendingProgress = "";
+          progressOut.setEncoding("utf8");
+          progressOut.on("data", (chunk: string) => {
+            pendingProgress += chunk;
+            const lines = pendingProgress.split("\n");
+            pendingProgress = lines.pop() ?? "";
+            for (const line of lines) {
+              const outTimeUs = /^out_time_us=(\d+)/.exec(line.trim());
+              if (outTimeUs) {
+                const outSeconds = Number(outTimeUs[1]) / 1_000_000;
+                job.progress = Math.max(job.progress, 0.05 + 0.94 * Math.min(1, outSeconds / seconds));
+              }
+            }
+          });
+
+          let procExited = false;
+          const procClosed = new Promise<number | null>((resolve) => {
+            proc.once("close", (code) => {
+              procExited = true;
+              videoTrack.stop();
+              audioTrack.stop();
+              resolve(code);
+            });
+            proc.once("error", () => {
+              procExited = true;
+              videoTrack.stop();
+              audioTrack.stop();
+              resolve(null);
+            });
+          });
+
+          job.progress = Math.max(job.progress, 0.05);
+          const pumpPipe = async (track: OpenedPipeTrack, sink: Writable, kind: "video" | "audio", max: number): Promise<boolean> => {
+            let trackBytes = track.head.byteLength;
+            if (trackBytes > max) {
+              stopAll(`render: ${kind} too large`);
+              return false;
+            }
+            if (sink.destroyed || sink.writableEnded) return false;
+            if (!sink.write(track.head) && !(await waitForDrain(sink))) return false;
+            try {
+              for (;;) {
+                const next = await track.reader.read();
+                if (next.done) {
+                  if (track.declared !== undefined && trackBytes !== track.declared) {
+                    stopAll(`render: ${kind} truncated`);
+                    return false;
+                  }
+                  if (track.exited) {
+                    const code = await track.exited;
+                    if (code !== 0) {
+                      stopAll(`render: ${kind} failed`);
+                      return false;
+                    }
+                  }
+                  if (!sink.destroyed && !sink.writableEnded) sink.end();
+                  return true;
+                }
+                trackBytes += next.value.byteLength;
+                if (trackBytes > max || (track.declared !== undefined && trackBytes > track.declared)) {
+                  stopAll(`render: ${kind} too large`);
+                  return false;
+                }
+                if (sink.destroyed || sink.writableEnded) return false;
+                if (!sink.write(next.value) && !(await waitForDrain(sink))) return false;
+              }
+            } catch {
+              if (!procExited) stopAll(`render: ${kind} failed`);
+              return false;
+            }
+          };
+
+          const [exitCode, [videoOk, audioOk]] = await Promise.all([
+            procClosed,
+            Promise.all([
+              pumpPipe(videoTrack, stdin, "video", maxVideoBytes),
+              pumpPipe(audioTrack, audioPipe, "audio", options.maxAudioBytes),
+            ]),
+          ]);
+          controller.signal.removeEventListener("abort", onAbort);
+
+          if (timedOut) throw new Failure("render: timed out");
+          if (job.abandoned) throw new Failure("render: abandoned");
+          if (pumpReason) throw new Failure(pumpReason);
+          if (exitCode !== 0 || !videoOk || !audioOk) throw new Failure("render: ffmpeg failed");
+
+          const { size } = await stat(output);
+          if (!(size > 0)) throw new Failure("render: ffmpeg failed");
+          job.progress = 1;
+          return { ok: true, path: output, size };
+        }
+
+        // Non-faststart MP4 (`mdat` before `moov`): fall back to staged local files using the already-open streams.
+        const videoPath = join(dir, "source.mp4");
+        const audioPath = join(dir, "audio.m4a");
+        const estBytes =
+          videoTrack.declared !== undefined || audioTrack.declared !== undefined
+            ? (videoTrack.declared ?? 0) + (audioTrack.declared ?? 0)
+            : undefined;
+        try {
+          await reserveStageBytes(estBytes);
+        } catch (error) {
+          videoTrack.stop();
+          audioTrack.stop();
+          throw error;
+        }
+        await Promise.all([
+          writeOpenedTrackTo(videoTrack, videoPath, "video", maxVideoBytes, controller.signal),
+          writeOpenedTrackTo(audioTrack, audioPath, "audio", options.maxAudioBytes, controller.signal),
+        ]);
+        job.progress = Math.max(job.progress, 0.1);
+        const args = transcodeArgs(
+          { video: videoPath, audio: audioPath, output },
+          {
+            threads: threadsForEncode(),
+            copyAudio: source.copyAudio,
+            evenDimensions: source.evenDimensions,
+            duration: seconds,
+            vcodec: source.vcodec,
+          },
+        );
+        await runFfmpeg(args, controller, () => timedOut, () => job.abandoned, (line) => {
+          const outTimeUs = /^out_time_us=(\d+)/.exec(line);
+          if (outTimeUs) {
+            const outSeconds = Number(outTimeUs[1]) / 1_000_000;
+            job.progress = Math.max(job.progress, 0.1 + 0.89 * Math.min(1, outSeconds / seconds));
+          }
+        });
+        await Promise.all([videoPath, audioPath].map((path) => rm(path, { force: true })));
+        freeStage();
+        const { size } = await stat(output);
+        if (!(size > 0)) throw new Failure("render: ffmpeg failed");
+        job.progress = 1;
+        return { ok: true, path: output, size };
       }
+
+      // Staged transcode path (progressive single-track video or unknown duration needing ffprobe).
       job.dir = await mkdtemp(join(options.tmpDir, "transcode-"));
       const dir = job.dir;
       const videoPath = join(dir, "source.mp4");
       let audioPath: string | undefined;
       if (source.kind === "download") {
+        await reserveStageBytes();
         audioPath = source.audioDownload ? join(dir, "audio.m4a") : undefined;
         const tasks = [
-          () => fetchDownloadTo(source.download(), videoPath, "video", maxVideoBytes, controller.signal),
+          () =>
+            fetchDownloadTo(source.download(), videoPath, "video", maxVideoBytes, controller.signal, (bytes, total) => {
+              if (total && total > 0) job.progress = Math.max(job.progress, 0.09 * Math.min(1, bytes / total));
+            }),
           ...(source.audioDownload && audioPath
             ? [() => fetchDownloadTo(source.audioDownload!(), audioPath as string, "audio", options.maxAudioBytes, controller.signal)]
             : []),
@@ -878,29 +1446,83 @@ export function createRenderer(options: RendererOptions) {
               return;
             }
             fetched += 1;
-            job.progress = 0.1 * (fetched / tasks.length);
+            job.progress = Math.max(job.progress, 0.1 * (fetched / tasks.length));
           }),
         );
         if (failure !== undefined) throw failure;
       } else {
         const cdn = source.cdn ?? "facebook";
         audioPath = source.audioUrl ? join(dir, "audio.m4a") : undefined;
+        // Open CDN stream(s) first so stageBudget reserves actual declared bytes instead of a flat 48 MiB.
+        const openForStage = async (url: string, kind: "video" | "audio", max: number): Promise<OpenedPipeTrack> => {
+          const response = await openCdnFile(url, controller.signal, doFetch, cdn, source.headers);
+          if (typeof response === "string") throw new Failure(`render: ${kind} ${response.replace("relay: ", "")}`);
+          const type = response.headers.get("content-type") ?? "";
+          const declared = declaredLengthOf(response);
+          if ((declared ?? Number(response.headers.get("content-length"))) > max) {
+            response.body?.cancel().catch(() => {});
+            throw new Failure(`render: ${kind} too large`);
+          }
+          const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+          const stop = () => {
+            reader.cancel().catch(() => {});
+          };
+          const first = await reader.read();
+          if (first.done || !first.value?.byteLength) {
+            stop();
+            throw new Failure(`render: ${kind} empty`);
+          }
+          if (/^text\//i.test(type) || looksLikeHtml(first.value)) {
+            stop();
+            throw new Failure(kind === "audio" ? "render: not audio" : "render: not video");
+          }
+          if (first.value.byteLength > max || (declared !== undefined && first.value.byteLength > declared)) {
+            stop();
+            throw new Failure(`render: ${kind} too large`);
+          }
+          return { head: first.value, reader, declared, stop };
+        };
+
+        const openedTracks: OpenedPipeTrack[] = [];
+        const trackOpen = async (p: Promise<OpenedPipeTrack>): Promise<OpenedPipeTrack> => {
+          const track = await p;
+          openedTracks.push(track);
+          return track;
+        };
+        let videoTrack: OpenedPipeTrack;
+        let audioTrack: OpenedPipeTrack | undefined;
+        try {
+          if (source.audioUrl && audioPath) {
+            [videoTrack, audioTrack] = await Promise.all([
+              trackOpen(openForStage(source.videoUrl, "video", maxVideoBytes)),
+              trackOpen(openForStage(source.audioUrl, "audio", options.maxAudioBytes)),
+            ]);
+          } else {
+            videoTrack = await trackOpen(openForStage(source.videoUrl, "video", maxVideoBytes));
+          }
+        } catch (error) {
+          for (const track of openedTracks) track.stop();
+          throw error;
+        }
+        const estBytes =
+          videoTrack.declared !== undefined || audioTrack?.declared !== undefined
+            ? (videoTrack.declared ?? 0) + (audioTrack?.declared ?? 0)
+            : undefined;
+        try {
+          await reserveStageBytes(estBytes);
+        } catch (error) {
+          videoTrack.stop();
+          audioTrack?.stop();
+          throw error;
+        }
+
         const tasks = [
-          () => fetchTo(source.videoUrl, videoPath, "video", maxVideoBytes, controller.signal, doFetch, cdn, source.headers),
-          ...(source.audioUrl && audioPath
-            ? [
-                () =>
-                  fetchTo(
-                    source.audioUrl as string,
-                    audioPath as string,
-                    "audio",
-                    options.maxAudioBytes,
-                    controller.signal,
-                    doFetch,
-                    cdn,
-                    source.headers,
-                  ),
-              ]
+          () =>
+            writeOpenedTrackTo(videoTrack!, videoPath, "video", maxVideoBytes, controller.signal, (bytes, total) => {
+              if (total && total > 0) job.progress = Math.max(job.progress, 0.09 * Math.min(1, bytes / total));
+            }),
+          ...(audioTrack && audioPath
+            ? [() => writeOpenedTrackTo(audioTrack!, audioPath as string, "audio", options.maxAudioBytes, controller.signal)]
             : []),
         ];
         let fetched = 0;
@@ -915,7 +1537,7 @@ export function createRenderer(options: RendererOptions) {
               return;
             }
             fetched += 1;
-            job.progress = 0.1 * (fetched / tasks.length);
+            job.progress = Math.max(job.progress, 0.1 * (fetched / tasks.length));
           }),
         );
         if (failure !== undefined) throw failure;
@@ -934,12 +1556,7 @@ export function createRenderer(options: RendererOptions) {
       if (seconds === null) throw new Failure("render: video unreadable");
       if (seconds > MAX_TRANSCODE_SECONDS) throw new Failure("render: too long");
 
-      if (!releaseEncode) {
-        releaseEncode = await encodeSlots.acquire(options.slotWaitMs, controller.signal);
-        if (!releaseEncode) {
-          throw new Failure(timedOut ? "render: timed out" : job.abandoned ? "render: abandoned" : "render: busy");
-        }
-      }
+      await acquireEncodeSlotAndRam();
       if (timedOut) throw new Failure("render: timed out");
       if (job.abandoned) throw new Failure("render: abandoned");
 
@@ -951,6 +1568,7 @@ export function createRenderer(options: RendererOptions) {
           copyAudio: source.copyAudio,
           evenDimensions: source.evenDimensions,
           duration: seconds,
+          vcodec: source.vcodec,
         },
       );
       await runFfmpeg(args, controller, () => timedOut, () => job.abandoned, (line) => {
@@ -980,6 +1598,7 @@ export function createRenderer(options: RendererOptions) {
       clearTimeout(timer);
       freeFetch();
       freeStage();
+      freeEncodeRam();
       freeEncode();
     }
   }
@@ -1015,8 +1634,10 @@ export function createRenderer(options: RendererOptions) {
       const runFallback = async (): Promise<RenderOutcome> => {
         if (!source.fallback) throw new Failure("render: video failed");
         freeBudget();
+        const budgetLimit = options.muxBudget?.limit?.();
+        const fallbackMax = budgetLimit !== undefined ? Math.min(maxMuxBytes, budgetLimit) : maxMuxBytes;
         if (options.muxBudget) {
-          const reserve = Math.min(32 << 20, maxMuxBytes);
+          const reserve = Math.min(32 << 20, fallbackMax);
           releaseBudget = options.muxBudget.acquire
             ? await options.muxBudget.acquire(reserve, options.slotWaitMs, controller.signal)
             : options.muxBudget.tryReserve(reserve);
@@ -1027,7 +1648,7 @@ export function createRenderer(options: RendererOptions) {
         const dir = await ensureDir();
         const output = join(dir, "video.mp4");
         await rm(output, { force: true });
-        await fetchDownloadTo(source.fallback(), output, "video", maxMuxBytes, controller.signal, (bytes, total) => {
+        await fetchDownloadTo(source.fallback(), output, "video", fallbackMax, controller.signal, (bytes, total) => {
           if (total && total > 0) {
             job.progress = Math.max(job.progress, Math.min(0.98, 0.02 + 0.96 * (bytes / total)));
           } else {
@@ -1124,7 +1745,11 @@ export function createRenderer(options: RendererOptions) {
           : options.muxBudget.tryReserve(reserveBytes);
         if (!releaseBudget) {
           cancelTracks();
-          throw new Failure(job.abandoned ? "render: abandoned" : timedOut ? "render: timed out" : "render: busy");
+          if (job.abandoned) throw new Failure("render: abandoned");
+          if (timedOut) throw new Failure("render: timed out");
+          // If the stream exceeded the mux budget cap (e.g. unknown size at resolve time), fall back to progressive.
+          if (source.fallback) return await runFallback();
+          throw new Failure("render: busy");
         }
       }
 
@@ -1282,6 +1907,7 @@ export function createRenderer(options: RendererOptions) {
       finished: false,
       abandoned: false,
       watchers: 0,
+      explicitWatched: false,
       controller: new AbortController(),
       done: Promise.resolve({ ok: false, reason: "render: failed" }),
     };
@@ -1329,13 +1955,15 @@ export function createRenderer(options: RendererOptions) {
     },
     /**
      * Tracks an active client request for `key`. When all watchers leave an
-     * in-progress render and none reconnect within `abandonMs`, the render is
-     * aborted so abandoned FFmpeg jobs never burn CPU or RAM in the background.
+     * in-progress render and none reconnect within `abandonMs` (or shorter
+     * `prewarmAbandonMs` when only speculative prewarms were attached), the
+     * render is aborted so abandoned FFmpeg jobs never burn CPU or RAM.
      */
-    watch(key: string): () => void {
+    watch(key: string, watchOptions: { prewarm?: boolean } = {}): () => void {
       const job = jobs.get(key);
       if (!job || job.abandoned) return () => {};
       job.watchers += 1;
+      if (!watchOptions.prewarm) job.explicitWatched = true;
       clearTimeout(job.abandonTimer);
       job.abandonTimer = undefined;
       let released = false;
@@ -1347,15 +1975,30 @@ export function createRenderer(options: RendererOptions) {
           evict();
           return;
         }
-        if (job.finished || job.abandoned || job.watchers > 0 || abandonMs <= 0) return;
+        const delay = job.explicitWatched ? abandonMs : prewarmAbandonMs;
+        if (job.finished || job.abandoned || job.watchers > 0 || delay <= 0) return;
         job.abandonTimer = setTimeout(() => {
           job.abandonTimer = undefined;
           if (job.finished || job.abandoned || job.watchers > 0) return;
           job.abandoned = true;
           if (jobs.get(key) === job) jobs.delete(key);
           job.controller.abort();
-        }, abandonMs);
+        }, delay);
       };
+    },
+    /** True when a non-abandoned job (running or finished) already exists for `key`. */
+    has(key: string): boolean {
+      const job = jobs.get(key);
+      return Boolean(job && !job.abandoned);
+    },
+    /** True when no slideshow or transcode CPU job is currently active or queued. */
+    isEncodeIdle(): boolean {
+      const slideActive = (options.slots.active?.() ?? 0) + (options.slots.waiting?.() ?? 0);
+      const transcodeActive =
+        options.transcodeSlots && options.transcodeSlots !== options.slots
+          ? (options.transcodeSlots.active?.() ?? 0) + (options.transcodeSlots.waiting?.() ?? 0)
+          : 0;
+      return slideActive === 0 && transcodeActive === 0;
     },
     /** The video went out whole: its files go at once unless another client is still reading it. */
     delivered(key: string): void {
