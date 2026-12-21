@@ -88,8 +88,7 @@ export function StoryButtonPanel({
     <div
       data-state="button"
       // Beside the explainer video, which is taller, the frame keeps its own height.
-      className="hero-art relative min-h-[220px] scroll-mt-[calc(var(--nav)+16px)] overflow-hidden rounded-[2rem] lg:col-span-6 lg:col-start-7 lg:self-start"
-      style={{ background: "var(--ground-bg)" }}
+      className="hero-art ground-bg relative min-h-[220px] scroll-mt-[calc(var(--nav)+16px)] overflow-clip rounded-[2rem] lg:col-span-6 lg:col-start-7 lg:self-start"
     >
       <div className="grid gap-5 p-5 sm:p-8">
         <div className="grid gap-2">

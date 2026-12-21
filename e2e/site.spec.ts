@@ -215,6 +215,74 @@ test("el degradado de los botones se anima suavemente y respeta prefers-reduced-
   expect(reduced.beforeAnim).toBe("none");
 });
 
+test("el degradado de los fondos se anima suavemente y respeta prefers-reduced-motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/es/instagram/descargar-historias");
+
+  const inspectBg = (locator: ReturnType<typeof page.locator>) =>
+    locator.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const before = getComputedStyle(el, "::before");
+      const after = getComputedStyle(el, "::after");
+      return {
+        overflow: style.overflow,
+        isolation: style.isolation,
+        bg: style.backgroundImage,
+        beforeContent: before.content,
+        beforeBg: before.backgroundImage,
+        beforeAnim: before.animationName,
+        beforeState: before.animationPlayState,
+        afterContent: after.content,
+        afterBg: after.backgroundImage,
+        afterAnim: after.animationName,
+        afterState: after.animationPlayState,
+      };
+    });
+
+  const heroBg = page.locator(".hero__bg");
+  const panelBg = page.locator('.hero-art[data-state="button"].ground-bg');
+  const howBg = page.locator("#how .mo-pc__visual--lit.ground-bg").first();
+
+  for (const target of [heroBg, panelBg, howBg]) {
+    const active = await inspectBg(target);
+    expect(active.overflow).toBe("clip");
+    expect(active.bg).toContain("linear-gradient(");
+    expect(active.bg).not.toContain("radial-gradient(");
+    expect(active.beforeContent).toBe('""');
+    expect(active.beforeBg).toContain("radial-gradient(");
+    expect(active.beforeAnim).toBe("bg-glow-a");
+    expect(active.beforeState).toBe("running");
+    expect(active.afterContent).toBe('""');
+    expect(active.afterBg).toContain("radial-gradient(");
+    expect(active.afterAnim).toBe("bg-glow-b");
+    expect(active.afterState).toBe("running");
+  }
+  expect((await inspectBg(panelBg)).isolation).toBe("isolate");
+  expect((await inspectBg(howBg)).isolation).toBe("isolate");
+
+  // Under prefers-reduced-motion: reduce, backgrounds fall back cleanly to static glows.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const target of [heroBg, panelBg, howBg]) {
+    const reduced = await inspectBg(target);
+    expect(reduced.bg).toContain("radial-gradient(");
+    expect(reduced.bg).toContain("linear-gradient(");
+    expect(reduced.beforeContent).toBe("none");
+    expect(reduced.beforeAnim).toBe("none");
+    expect(reduced.afterContent).toBe("none");
+    expect(reduced.afterAnim).toBe("none");
+  }
+
+  // With html[data-motion="off"], backgrounds also stay static.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => document.documentElement.setAttribute("data-motion", "off"));
+  for (const target of [heroBg, panelBg, howBg]) {
+    const off = await inspectBg(target);
+    expect(off.bg).toContain("radial-gradient(");
+    expect(off.beforeContent).toBe("none");
+    expect(off.afterContent).toBe("none");
+  }
+});
+
 test("el pie de página muestra el crédito de desarrollo localizado", async ({ page }) => {
   await page.goto("/es");
   await expect(page.locator("footer")).toContainText("Desarrollado por Johan Mejia desde Colombia 🇨🇴");

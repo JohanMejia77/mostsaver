@@ -15,7 +15,7 @@ const SAMPLE_LINK: Record<NetworkId, string> = {
 /** A drawn window on the lit ground: the picture for one step. */
 function Window({ children, padding = "p-5" }: { children: React.ReactNode; padding?: string }) {
   return (
-    <figure className="mo-pc__visual mo-pc__visual--lit" aria-hidden="true">
+    <figure className="mo-pc__visual mo-pc__visual--lit ground-bg" aria-hidden="true">
       <div className={`w-full max-w-[380px] raised rounded-3xl ${padding}`}>
         {children}
       </div>

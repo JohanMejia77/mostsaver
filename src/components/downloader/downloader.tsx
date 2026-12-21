@@ -658,8 +658,7 @@ export function Downloader({
       {state.phase === "single" || state.phase === "picker" ? (
         <div
           data-state="result"
-          className={`hero-art relative min-h-[220px] scroll-mt-[calc(var(--nav)+16px)] overflow-hidden rounded-[2rem] lg:col-span-6 lg:col-start-7 ${storyButton ? "lg:self-start" : ""}`}
-          style={{ background: "var(--ground-bg)" }}
+          className={`hero-art ground-bg relative min-h-[220px] scroll-mt-[calc(var(--nav)+16px)] overflow-clip rounded-[2rem] lg:col-span-6 lg:col-start-7 ${storyButton ? "lg:self-start" : ""}`}
         >
           <div className="grid gap-5 p-5 sm:p-8">
             <div className="flex items-center justify-between gap-3">
