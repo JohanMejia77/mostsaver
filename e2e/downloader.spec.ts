@@ -477,6 +477,20 @@ test("una historia de Facebook pegada en Videos lleva a Historias de Facebook", 
   await expect(status.getByRole("link", { name: "Ir a Historias de Facebook" })).toHaveAttribute("href", FB_STORY_TOOL);
 });
 
+test("un enlace /share/ de historia de Facebook pegado en Videos lleva a Historias y conserva el enlace", async ({ page }) => {
+  const share = "https://www.facebook.com/share/1storyMock/?mibextid=wwXIfr";
+  await page.goto("/es/facebook/descargar-videos");
+  await field(page).fill(share);
+  await submit(page).click();
+  const status = page.getByRole("status");
+  await expect(status.filter({ hasText: "Facebook solo muestra las historias" })).toBeVisible();
+  const go = status.getByRole("link", { name: "Ir a Historias de Facebook" });
+  await expect(go).toHaveAttribute("href", FB_STORY_TOOL);
+  await go.click();
+  await expect(page).toHaveURL(new RegExp(`${FB_STORY_TOOL}$`));
+  await expect(steps(page).getByRole("link", { name: "Abrir esta historia en Facebook" })).toHaveAttribute("href", share);
+});
+
 test('enlace "private" → mensaje de contenido privado o eliminado', async ({ page }) => {
   await page.goto("/es/x/descargar-videos");
   await field(page).fill("https://x.com/private/status/1");

@@ -177,8 +177,14 @@ export async function resolveRequest(
   }
   // A story or a profile pasted in another tool still points to its own tool
   // when it fails there (on Instagram and Facebook it asks for the MostSaver
-  // button).
+  // button). An opaque short link (such as Facebook /share/…) that turns out
+  // to be a story only reveals itself here, once the engine resolves it.
   if (result.status === "error") {
+    if (result.code === "login_required" && !suggestedTool && engineTool.engine !== "browser" && tool.kind !== "story") {
+      const storyTool = kindToolFor(tool, "story", deps);
+      if (!storyTool) return fail("unsupported");
+      suggestedTool = storyTool.id;
+    }
     return fail(result.code, suggestedTool !== tool.id ? suggestedTool : undefined);
   }
 

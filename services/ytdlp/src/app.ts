@@ -453,8 +453,11 @@ export function createApp(deps: AppDeps) {
         }
       }
       if (!result.ok) {
-        log(`ytdlp: resolve failed: ${failureClass(result.stderr)}`);
-        return error(400, errorCodeFor(result.stderr));
+        const code = errorCodeFor(result.stderr);
+        if (code !== "error.api.content.story.login_required") {
+          log(`ytdlp: resolve failed: ${failureClass(result.stderr)}`);
+        }
+        return error(400, code);
       }
 
       if (network === "facebook" || network === "instagram") {

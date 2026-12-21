@@ -25,6 +25,13 @@ export function createMockEngine(): MediaEngine {
       if (href.includes("down")) {
         return { status: "error", code: "engine_down" };
       }
+      if (
+        url.hostname.endsWith("facebook.com") &&
+        /^\/share(?:\/|$)/i.test(url.pathname) &&
+        href.includes("story")
+      ) {
+        return { status: "error", code: "login_required" };
+      }
       const photos = href.includes("picker") ? 3 : href.includes("one-photo") ? 1 : 0;
       if (photos > 0) {
         const items: PickerItem[] = Array.from({ length: photos }, (_, index) => index + 1).map((n) => {

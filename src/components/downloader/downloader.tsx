@@ -89,14 +89,23 @@ function downloadFile(state: DownloaderState, target: DownloadTarget): DownloadF
 
 const subscribeNever = () => () => {};
 
-/** What the button's tool reads (a story, a profile) in what the visitor typed or pasted, as a link to open it. */
+/**
+ * What the button's tool reads (a story, a profile) in what the visitor typed
+ * or pasted, as a link to open it. Facebook `/share/…` links also count once
+ * handed over to `facebook-story`: Facebook redirects them straight to the
+ * story in a signed-in browser.
+ */
 function ownLink(tool: ButtonTool, text: string): string | undefined {
   const url = extractUrl(text);
   const classification = url ? classifyUrl(url) : null;
+  if (!classification?.ok) return undefined;
   const { network, kind } = getTool(tool);
-  return classification?.ok && classification.network === network && classification.kind === kind
-    ? classification.url.href
-    : undefined;
+  if (classification.network !== network) return undefined;
+  if (classification.kind === kind) return classification.url.href;
+  if (tool === "facebook-story" && /^\/share(?:\/|$)/i.test(classification.url.pathname)) {
+    return classification.url.href;
+  }
+  return undefined;
 }
 
 /** Why a network sends a link to the MostSaver button, in words for the tool it belongs to: stories or profile pictures. */

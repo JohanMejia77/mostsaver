@@ -65,6 +65,9 @@ function typeFromFilename(filename: string): MediaType {
 /** Cobalt error codes look like `error.api.content.post.private`. */
 function mapErrorCode(code: unknown): ResolveErrorCode {
   if (typeof code !== "string") return "engine_down";
+  if (code === "error.api.content.story.login_required") {
+    return "login_required";
+  }
   if (code.startsWith("error.api.content.") || code === "error.api.fetch.empty") {
     return "private_or_gone";
   }

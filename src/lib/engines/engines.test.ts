@@ -212,6 +212,7 @@ describe("cobalt engine", () => {
   });
 
   test.each([
+    ["error.api.content.story.login_required", "login_required"],
     ["error.api.content.post.private", "private_or_gone"],
     ["error.api.content.video.unavailable", "private_or_gone"],
     ["error.api.fetch.empty", "private_or_gone"],
@@ -308,7 +309,12 @@ describe("por qué un motor no da respuesta (avisos de error)", () => {
   });
 
   test("nada cuando la publicación no está o el enlace no vale, ni cuando todo va bien", async () => {
-    for (const code of ["error.api.content.post.private", "error.api.fetch.empty", "error.api.link.unsupported"]) {
+    for (const code of [
+      "error.api.content.story.login_required",
+      "error.api.content.post.private",
+      "error.api.fetch.empty",
+      "error.api.link.unsupported",
+    ]) {
       expect((await failureOf(() => json({ status: "error", error: { code } }, 400))).failures, code).toEqual([]);
     }
     expect((await failureOf(() => json({ status: "picker", picker: [] }))).failures).toEqual([]);

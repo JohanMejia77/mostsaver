@@ -15,7 +15,7 @@ import { STORY_BUTTON_VERSION } from "./version";
  * account's id from its stories page (`"page_id":"StoriesPage_<id>"`), then
  * the GraphQL query `PolarisStoriesV3ReelPageStandaloneQuery`, whose document
  * id and provided variables it reads from the page's own modules, so a new
- * version of the query keeps working; the id of that day is the fallback.
+ * version of the query keeps working; the id of 2026-12-21 is the fallback.
  *
  * It brings back what the visitor's own account can see, as Instagram shows
  * it to them: stories of public accounts, of private accounts they follow and
@@ -55,7 +55,7 @@ export const INSTAGRAM_CORE = String.raw`async (location, fetch, document, back,
     const owner = /"page_id":"StoriesPage_(\d+)"/.exec(await page.text());
     if (!owner) throw "gone";
     const query = module("PolarisStoriesV3ReelPageStandaloneQuery$Parameters");
-    const params = (query && query.params) || { id: "39989351314045574", name: "PolarisStoriesV3ReelPageStandaloneQuery", providedVariables: { __relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider: { get: () => true } } };
+    const params = (query && query.params) || { id: "29794010376906065", name: "PolarisStoriesV3ReelPageStandaloneQuery", providedVariables: { __relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider: { get: () => true }, __relay_internal__pv__PolarisLegalReportEnabledrelayprovider: { get: () => false } } };
     const variables = { media_id: null, reel_ids_arr: [owner[1]] };
     Object.keys(params.providedVariables || {}).forEach((key) => {
       variables[key] = params.providedVariables[key].get();

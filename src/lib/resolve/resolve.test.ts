@@ -154,6 +154,23 @@ describe("resolveRequest", () => {
     expect(r.calls).toEqual([{ url: "https://m.facebook.com/stories/170300091126641/", tool: "facebook-story" }]);
   });
 
+  test("enlace /share/ de Facebook que resulta ser una historia → login_required y sugiere Historias de Facebook", async () => {
+    const share = "https://www.facebook.com/share/1LzVayN3Yn/?mibextid=wwXIfr";
+    const loginErr: ResolveResult = { status: "error", code: "login_required" };
+    const inVideos = await run({ url: share, tool: "facebook-video" }, loginErr);
+    expect(inVideos.http).toBe(422);
+    expect(inVideos.result).toEqual({ status: "error", code: "login_required", suggestedTool: "facebook-story" });
+    expect(inVideos.calls).toEqual([{ url: share, tool: "facebook-video" }]);
+
+    const disabled = await run({ url: share, tool: "facebook-video" }, loginErr, ["facebook-story"]);
+    expect(disabled.http).toBe(422);
+    expect(disabled.result).toEqual({ status: "error", code: "unsupported" });
+
+    const inStories = await run({ url: share, tool: "facebook-story" }, loginErr);
+    expect(inStories.http).toBe(422);
+    expect(inStories.result).toEqual({ status: "error", code: "login_required" });
+  });
+
   test("un video de Facebook pegado en historias se descarga y lleva a Videos de Facebook", async () => {
     const r = await run({ url: "https://www.facebook.com/nba/videos/1820396745884976/", tool: "facebook-story" }, video);
     expect(r.http).toBe(200);

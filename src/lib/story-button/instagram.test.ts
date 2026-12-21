@@ -199,7 +199,7 @@ describe("the button on a story", () => {
     expect(handOver?.status === "stories" && handOver.stories.length).toBe(MAX_STORIES);
   });
 
-  test("without the query's module on the page, the query of 2026-11-24 is asked for", async () => {
+  test("without the query's module on the page, the fallback query of 2026-12-21 is asked for", async () => {
     const { handOver, requests } = await press({
       pathname: "/stories/natgeo/",
       graphql: graphql([photoItem("3489000000000000003")]),
@@ -207,8 +207,13 @@ describe("the button on a story", () => {
     });
     expect(handOver?.status).toBe("stories");
     const form = sentForm(requests[1]);
-    expect(form.doc_id).toBe("39989351314045574");
-    expect(JSON.parse(form.variables)).toEqual({ media_id: null, reel_ids_arr: [OWNER], [PROVIDED]: true });
+    expect(form.doc_id).toBe("29794010376906065");
+    expect(JSON.parse(form.variables)).toEqual({
+      media_id: null,
+      reel_ids_arr: [OWNER],
+      [PROVIDED]: true,
+      __relay_internal__pv__PolarisLegalReportEnabledrelayprovider: false,
+    });
   });
 
   test("an answer behind the `for (;;);` guard is read too", async () => {

@@ -1157,6 +1157,19 @@ describe("POST / con videos de Facebook", () => {
     expect(hugeData.url).toBe(`${FB_CDN}hd.mp4?efg=${efg720}&bitrate=967829&dl=1`);
   });
 
+  test("enlace /share/ que resulta ser una historia → story.login_required sin registrar fallo en Sentry", async () => {
+    const { app, logs } = setup({
+      resolve: async () => ({ ok: false, stderr: "ERROR: [facebook] story requires login" }),
+    });
+    const response = await app.fetch(post({ url: "https://www.facebook.com/share/1LzVayN3Yn/?mibextid=wwXIfr" }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      status: "error",
+      error: { code: "error.api.content.story.login_required" },
+    });
+    expect(logs).toEqual([]);
+  });
+
   test("video solo progresivo → redirect directo al CDN de Meta con dl=1; DASH silencioso → túnel fb_video", async () => {
     const { app, fetched } = setup({
       resolve: async () => ({

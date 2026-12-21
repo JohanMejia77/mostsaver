@@ -1,5 +1,7 @@
 /** Maps yt-dlp's error output to the Cobalt-style codes the web understands. */
 export function errorCodeFor(stderr: string): string {
+  // Facebook stories (/stories/… or /share/… redirecting to /stories/…) require a signed-in session.
+  if (/\[facebook\]\s+story requires login/i.test(stderr)) return "error.api.content.story.login_required";
   // "No suitable extractor": the link is not a post our extractors take (a profile, a live…)
   if (/unsupported url|no suitable extractor/i.test(stderr)) return "error.api.link.unsupported";
   // An HTTP 5xx is the network failing, not a post that is gone.

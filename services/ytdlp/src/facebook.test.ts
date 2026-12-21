@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NETWORKS } from "../../../src/lib/tools/registry";
 import { errorCodeFor, failureClass } from "./errors";
-import { FACEBOOK_MEDIA_UA, expandFacebookUrl, needsFacebookRedirect, normalizeFacebookUrl } from "./facebook";
+import { FACEBOOK_MEDIA_UA, FACEBOOK_STORY_STDERR, expandFacebookUrl, needsFacebookRedirect, normalizeFacebookUrl } from "./facebook";
 import { type YtdlpFormat, metaDuration, pickFacebookFormat, pickInstagramFormat, pickThumbnail } from "./formats";
 import { FACEBOOK_HOSTS, isFacebookCdnUrl, isFacebookUrl, networkOf } from "./hosts";
 import { MUX_FFMPEG_ARGS, createByteBudget, muxFileArgs, muxStreams } from "./mux";
@@ -174,6 +174,46 @@ describe("expandFacebookUrl", () => {
     });
     expect(busyRes.ok).toBe(false);
     if (!busyRes.ok) expect(failureClass(busyRes.stderr)).toBe("error.api.fetch.fail (HTTP 503)");
+  });
+
+  test("detecta historias de Facebook desde /share/ (redirección directa, login.php?next= o Link) y directas", async () => {
+    const storyUrl = "https://www.facebook.com/stories/122102758395574045/UzpfSVNDOjE0ODk2NjcwODkzMjU3NTU=/?view_single=1";
+
+    const directShare = fakeFetch(() => new Response(null, { status: 302, headers: { location: storyUrl } }));
+    const r1 = await expandFacebookUrl("https://www.facebook.com/share/1LzVayN3Yn/?mibextid=wwXIfr", {
+      timeoutMs: 2000,
+      fetch: directShare.doFetch,
+    });
+    expect(r1).toEqual({ ok: false, stderr: FACEBOOK_STORY_STDERR });
+    if (!r1.ok) expect(errorCodeFor(r1.stderr)).toBe("error.api.content.story.login_required");
+
+    const loginStory = fakeFetch(() =>
+      new Response(null, {
+        status: 302,
+        headers: { location: `https://www.facebook.com/login.php?next=${encodeURIComponent(storyUrl)}` },
+      }),
+    );
+    const r2 = await expandFacebookUrl("https://www.facebook.com/share/1LzVayN3Yn/", {
+      timeoutMs: 2000,
+      fetch: loginStory.doFetch,
+    });
+    expect(r2).toEqual({ ok: false, stderr: FACEBOOK_STORY_STDERR });
+
+    const viaLink = fakeFetch(() =>
+      new Response("<html></html>", {
+        status: 200,
+        headers: { link: `<${storyUrl}>; rel="canonical"` },
+      }),
+    );
+    const r3 = await expandFacebookUrl("https://fb.watch/story/", { timeoutMs: 2000, fetch: viaLink.doFetch });
+    expect(r3).toEqual({ ok: false, stderr: FACEBOOK_STORY_STDERR });
+
+    const { doFetch, calls } = fakeFetch(() => new Response("never"));
+    expect(await expandFacebookUrl(storyUrl, { timeoutMs: 2000, fetch: doFetch })).toEqual({
+      ok: false,
+      stderr: FACEBOOK_STORY_STDERR,
+    });
+    expect(calls).toHaveLength(0);
   });
 });
 
@@ -421,6 +461,27 @@ describe("errores y runYtdlp para Facebook", () => {
     expect(passed).not.toContain("generic");
     expect(passed).not.toContain("impersonate");
     expect(passed).toMatch(/-- https:\/\/www\.facebook\.com\/reel\/1460786532926224\/$/);
+  });
+
+  test("runYtdlp detecta un enlace /share/ que redirige a /stories/ sin ejecutar yt-dlp", async () => {
+    const marker = join(dir, "should-not-run");
+    const bin = script("fb-story-never.sh", `echo ran > "${marker}"; exit 9`);
+    const { doFetch } = fakeFetch(() =>
+      new Response(null, {
+        status: 302,
+        headers: {
+          location: "https://www.facebook.com/stories/122102758395574045/UzpfSVNDOjE0ODk2NjcwODkzMjU3NTU=/?view_single=1",
+        },
+      }),
+    );
+    const result = await runYtdlp("https://www.facebook.com/share/1LzVayN3Yn/?mibextid=wwXIfr", {
+      bin,
+      timeoutMs: 5000,
+      pluginDir: "/app/plugins",
+      fetch: doFetch,
+    });
+    expect(result).toEqual({ ok: false, stderr: FACEBOOK_STORY_STDERR });
+    expect(() => readFileSync(marker)).toThrow();
   });
 });
 

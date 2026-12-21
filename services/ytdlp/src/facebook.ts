@@ -63,6 +63,25 @@ function isLoginWall(input: string): boolean {
   }
 }
 
+/** Sentinel stderr emitted when a Facebook link points to a story (which requires a signed-in session). */
+export const FACEBOOK_STORY_STDERR = "ERROR: [facebook] story requires login";
+
+function isFacebookStory(input: string): boolean {
+  try {
+    const url = new URL(input);
+    if (/^\/stories(?:\/|$)/i.test(url.pathname)) return true;
+    if (isLoginWall(input)) {
+      const next = url.searchParams.get("next");
+      if (next && isFacebookUrl(next) && /^\/stories(?:\/|$)/i.test(new URL(next).pathname)) {
+        return true;
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 function linkHeaderTarget(header: string | null): string | null {
   if (!header) return null;
   const match = /<([^>]+)>/.exec(header);
@@ -81,6 +100,7 @@ export async function expandFacebookUrl(
   options: { timeoutMs: number; fetch?: typeof fetch },
 ): Promise<ExpandFacebookResult> {
   if (!isFacebookUrl(input)) return { ok: false, stderr: "ERROR: Unsupported URL" };
+  if (isFacebookStory(input)) return { ok: false, stderr: FACEBOOK_STORY_STDERR };
   if (!needsFacebookRedirect(input)) return { ok: true, url: normalizeFacebookUrl(input) };
 
   const doFetch = options.fetch ?? fetch;
@@ -95,6 +115,7 @@ export async function expandFacebookUrl(
   try {
     for (let hop = 0; hop < MAX_HOPS; hop += 1) {
       if (!isFacebookUrl(current)) return { ok: false, stderr: "ERROR: Unsupported URL" };
+      if (isFacebookStory(current)) return { ok: false, stderr: FACEBOOK_STORY_STDERR };
       if (isLoginWall(current)) return { ok: false, stderr: "ERROR: [facebook] login required" };
 
       let response: Response;
@@ -122,6 +143,7 @@ export async function expandFacebookUrl(
           return { ok: false, stderr: "ERROR: Unsupported URL" };
         }
         if (!isFacebookUrl(next)) return { ok: false, stderr: "ERROR: Unsupported URL" };
+        if (isFacebookStory(next)) return { ok: false, stderr: FACEBOOK_STORY_STDERR };
         if (isLoginWall(next)) return { ok: false, stderr: "ERROR: [facebook] login required" };
         current = next;
         if (!needsFacebookRedirect(current)) {
@@ -147,6 +169,7 @@ export async function expandFacebookUrl(
           return { ok: false, stderr: "ERROR: Unsupported URL" };
         }
         if (!isFacebookUrl(next)) return { ok: false, stderr: "ERROR: Unsupported URL" };
+        if (isFacebookStory(next)) return { ok: false, stderr: FACEBOOK_STORY_STDERR };
         if (isLoginWall(next)) return { ok: false, stderr: "ERROR: [facebook] login required" };
         current = next;
         if (!needsFacebookRedirect(current)) {
