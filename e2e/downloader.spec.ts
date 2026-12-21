@@ -291,6 +291,76 @@ test.describe("en una computadora", () => {
   }
 });
 
+test.describe("en Safari en teléfono", () => {
+  test.use({
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+  });
+
+  for (const [name, tool, video] of [
+    ["historias de Instagram", STORY_TOOL, "instagram-es-phone-safari"],
+    ["historias de Facebook", FB_STORY_TOOL, "facebook-es-phone-safari"],
+    ["fotos de perfil de Instagram", PROFILE_TOOL, "instagram-profile-es-phone-safari"],
+    ["historias en otro idioma (fallback inglés)", "/fr/instagram/story-downloader", "instagram-en-phone-safari"],
+  ] as const) {
+    test(`${name} → detecta Safari y muestra el video de Safari para teléfono`, async ({ page }) => {
+      const mp4Requests: string[] = [];
+      page.on("request", (req) => {
+        if (req.url().endsWith(".mp4")) mp4Requests.push(new URL(req.url()).pathname);
+      });
+      await page.goto(tool);
+      await expect(explainer(page)).toHaveCount(1);
+      await expect(explainer(page)).toHaveAttribute("src", `/videos/story-button/${video}.mp4`);
+      await expect(explainer(page)).toHaveAttribute("poster", `/videos/story-button/${video}.webp`);
+      // Never downloads the Chrome MP4 when Safari is detected.
+      expect(mp4Requests.every((path) => path.endsWith("-safari.mp4"))).toBe(true);
+    });
+  }
+});
+
+test.describe("en Safari en computadora", () => {
+  test.use({
+    isMobile: false,
+    hasTouch: false,
+    viewport: { width: 1280, height: 800 },
+    userAgent:
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+  });
+
+  for (const [name, tool, video] of [
+    ["historias de Instagram", STORY_TOOL, "instagram-es-desktop-safari"],
+    ["historias de Facebook", FB_STORY_TOOL, "facebook-es-desktop-safari"],
+    ["fotos de perfil de Instagram", PROFILE_TOOL, "instagram-profile-es-desktop-safari"],
+  ] as const) {
+    test(`${name} → detecta Safari y muestra el video de Safari para escritorio`, async ({ page }) => {
+      const mp4Requests: string[] = [];
+      page.on("request", (req) => {
+        if (req.url().endsWith(".mp4")) mp4Requests.push(new URL(req.url()).pathname);
+      });
+      await page.goto(tool);
+      await expect(explainer(page)).toHaveCount(1);
+      await expect(explainer(page)).toHaveAttribute("src", `/videos/story-button/${video}.mp4`);
+      await expect(explainer(page)).toHaveAttribute("poster", `/videos/story-button/${video}.webp`);
+      const box = (await explainer(page).boundingBox())!;
+      expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+      expect(box.y).toBeLessThan(800);
+      expect(mp4Requests.every((path) => path.endsWith("-safari.mp4"))).toBe(true);
+    });
+  }
+});
+
+test.describe("Chrome en iOS (CriOS) mantiene el video de Chrome por defecto", () => {
+  test.use({
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+  });
+
+  test("historias de Instagram en Chrome de iOS → video de Chrome", async ({ page }) => {
+    await page.goto(STORY_TOOL);
+    await expect(explainer(page)).toHaveAttribute("src", "/videos/story-button/instagram-es-phone.mp4");
+  });
+});
+
 test("el botón MostSaver vuelve con una historia → lista para descargar del CDN, sin el fragmento", async ({ page }) => {
   await page.route(`${CDN}/**`, (route) =>
     route.fulfill({ status: 200, headers: { "content-type": "image/png" }, body: PICTURE }),

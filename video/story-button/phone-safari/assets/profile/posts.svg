@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 828 550">
+  <!-- paw print -->
+  <g>
+    <rect width="272" height="272" fill="#eee8fb" />
+    <g fill="#cdbdf1">
+      <ellipse cx="136" cy="164" rx="48" ry="40" />
+      <circle cx="76" cy="122" r="20" />
+      <circle cx="111" cy="92" r="22" />
+      <circle cx="161" cy="92" r="22" />
+      <circle cx="196" cy="122" r="20" />
+    </g>
+  </g>
+  <!-- ball of wool -->
+  <g transform="translate(278 0)">
+    <rect width="272" height="272" fill="#fdeaf1" />
+    <circle cx="130" cy="138" r="66" fill="#f5bfd6" />
+    <g fill="none" stroke="#fdeaf1" stroke-width="8" stroke-linecap="round">
+      <path d="M76 122 C 104 98 148 92 184 108" />
+      <path d="M70 150 C 104 122 158 118 194 136" />
+      <path d="M92 190 C 98 150 118 108 150 78" />
+    </g>
+    <path d="M192 160 C 226 170 214 208 240 214" fill="none" stroke="#f5bfd6" stroke-width="8" stroke-linecap="round" />
+  </g>
+  <!-- moon -->
+  <g transform="translate(556 0)">
+    <rect width="272" height="272" fill="#fff1df" />
+    <circle cx="136" cy="136" r="66" fill="#fbd5a4" />
+    <circle cx="164" cy="116" r="56" fill="#fff1df" />
+  </g>
+  <!-- fish -->
+  <g transform="translate(0 278)">
+    <rect width="272" height="272" fill="#e8edfe" />
+    <path d="M62 136 C 84 96 150 90 184 128 L 220 100 C 214 124 214 148 220 172 L 184 144 C 150 182 84 176 62 136 Z" fill="#bccbfa" />
+    <circle cx="96" cy="128" r="7" fill="#e8edfe" />
+  </g>
+  <!-- cat's head -->
+  <g transform="translate(278 278)">
+    <rect width="272" height="272" fill="#f6eafb" />
+    <path
+      transform="translate(136 140) scale(0.5) translate(-270 -268)"
+      d="M146 262 C 138 206 138 150 150 116 C 178 132 208 160 226 186 C 254 178 286 178 314 186 C 332 160 362 132 390 116 C 402 150 402 206 394 262 C 412 330 372 420 270 420 C 168 420 128 330 146 262 Z"
+      fill="#dfc1f1"
+    />
+  </g>
+  <!-- stars -->
+  <g transform="translate(556 278)">
+    <rect width="272" height="272" fill="#fdeee6" />
+    <g fill="#f8c9b1">
+      <path d="M118 74 q8 44 52 52 q-44 8 -52 52 q-8 -44 -52 -52 q44 -8 52 -52z" />
+      <path d="M196 152 q4 24 28 28 q-24 4 -28 28 q-4 -24 -28 -28 q24 -4 28 -28z" />
+    </g>
+  </g>
+</svg>

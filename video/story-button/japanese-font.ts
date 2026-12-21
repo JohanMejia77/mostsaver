@@ -15,7 +15,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir);
-const VERSIONS = ["phone", "desktop"] as const;
+const VERSIONS = ["phone", "desktop", "phone-safari", "desktop-safari"] as const;
 
 /** The blocks the compositions' @font-face sends to this font (its unicode-range). */
 const JAPANESE = [

@@ -3,16 +3,20 @@
 Videos de 30 s, sin sonido, que explican paso a paso el botón MostSaver. En las
 herramientas que lee el botón (historias de Instagram y Facebook, y fotos de
 perfil de Instagram) ocupan el lugar del campo para pegar enlaces, que allí no
-sirve. Cada herramienta tiene dos:
+sirve. Cada herramienta tiene cuatro versiones (dos navegadores × dos formatos):
 
-| Versión   | Formato             | Flujo que enseña                                                                                       | Se ve en                                   |
-| --------- | ------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| `phone/`   | vertical 9:16, 1080 × 1920  | copiar el código, guardarlo como marcador, abrir la historia o el perfil en el navegador, escribir MostSaver en la barra y tocar el marcador | pantallas táctiles (`pointer: coarse`)     |
-| `desktop/` | horizontal 16:9, 1920 × 1080 | arrastrar el botón a la barra de marcadores y pulsarlo en la historia o el perfil                     | el resto (ratón o panel táctil)            |
+| Versión           | Formato                     | Flujo que enseña                                                                                                                      | Se ve en                                           |
+| ----------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `phone/`          | vertical 9:16, 1080 × 1920  | Chrome por defecto: copiar el código, guardarlo como marcador, abrir la historia o el perfil en el navegador, escribir MostSaver en la barra y tocar el marcador | pantallas táctiles (`pointer: coarse`), por defecto |
+| `desktop/`        | horizontal 16:9, 1920 × 1080 | Chrome por defecto: arrastrar el botón a la barra de marcadores y pulsarlo en la historia o el perfil                                 | resto (ratón o panel táctil), por defecto           |
+| `phone-safari/`   | vertical 9:16, 1080 × 1920  | Safari en iPhone: copiar el código, Compartir → Añadir marcador, editarlo en Marcadores, abrir la historia y tocar MostSaver en Marcadores | pantallas táctiles (`pointer: coarse`) en Safari   |
+| `desktop-safari/` | horizontal 16:9, 1920 × 1080 | Safari en Mac: arrastrar el botón a la barra de Favoritos y pulsarlo en la historia o el perfil                                      | resto (ratón o panel táctil) en Safari              |
 
 Es el mismo criterio con el que el panel del botón elige su pista (arrastrar o
-copiar el código). La versión de Facebook del teléfono activa antes el sitio de
-escritorio (`desktopSite`), porque el sitio para teléfonos no trae la historia.
+copiar el código), más la detección automática de Safari en el cliente
+(`detectStoryVideoBrowser` en `src/lib/story-button/video.ts`). La versión de
+Facebook del teléfono activa el sitio de escritorio (`desktopSite`), porque el
+sitio para teléfonos no trae la historia.
 
 Cada versión es un proyecto de [HyperFrames](https://hyperframes.heygen.com):
 una sola composición (`index.html`) cuyos textos, colores e icono salen de
@@ -25,13 +29,14 @@ guion) y `REVIEW.md` (última revisión).
 
 ## Versiones publicadas
 
-`public/videos/story-button/<video>-<idioma>-<phone|desktop>.mp4`, con su póster
-`.webp` (primer fotograma). `<video>` es `instagram` o `facebook` para las
-historias de cada red, e `instagram-profile` para las fotos de perfil. Hoy: los
-tres en español, inglés y japonés. Una página muestra los videos de su idioma si
-están en `STORY_VIDEO_LOCALES` (`src/lib/story-button/video.ts`); los otros 27
-idiomas muestran los ingleses (`STORY_VIDEO_FALLBACK`), el idioma por defecto del
-sitio.
+`public/videos/story-button/<video>-<idioma>-<phone|desktop>[-safari].mp4`, con
+su póster `.webp` (primer fotograma). `<video>` es `instagram` o `facebook`
+para las historias de cada red, e `instagram-profile` para las fotos de perfil.
+Hoy: los tres en español, inglés y japonés, tanto en Chrome (sin sufijo, por
+defecto) como en Safari (`-safari`, detectado automáticamente). Una página
+muestra los videos de su idioma si están en `STORY_VIDEO_LOCALES`
+(`src/lib/story-button/video.ts`); los otros 27 idiomas muestran los ingleses
+(`STORY_VIDEO_FALLBACK`), el idioma por defecto del sitio.
 
 ## Renderizar una versión
 
