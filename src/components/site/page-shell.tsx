@@ -5,6 +5,7 @@ import { themeStyle } from "@/lib/theme/style";
 import type { Locale, NetworkId, NetworkTheme } from "@/lib/tools/types";
 import { SiteFooter } from "./footer";
 import { SiteHeader } from "./header";
+import { OfflineBanner } from "./install-pwa";
 import { KitMotion } from "./kit-motion";
 
 /**
@@ -53,6 +54,7 @@ export function PageShell({
         closeHref={closeHref}
         style={style}
       />
+      <OfflineBanner label={dict.pwa.offline} />
       <KitMotion />
     </>
   );

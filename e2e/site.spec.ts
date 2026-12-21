@@ -289,3 +289,138 @@ test("el pie de página muestra el crédito de desarrollo localizado", async ({ 
   await page.goto("/en");
   await expect(page.locator("footer")).toContainText("Developed by Johan Mejia in Colombia 🇨🇴");
 });
+
+test("PWA: manifiesto localizado, íconos, cabeceras del Service Worker y metadatos Apple", async ({ page, request }) => {
+  await page.goto("/es");
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/es/manifest.webmanifest");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute("content", "yes");
+  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "MostSaver");
+  await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveAttribute("content", "default");
+
+  const esManifestRes = await request.get("/es/manifest.webmanifest");
+  expect(esManifestRes.status()).toBe(200);
+  expect(esManifestRes.headers()["content-type"]).toContain("application/manifest+json");
+  const esManifest = await esManifestRes.json();
+  expect(esManifest).toMatchObject({
+    id: "/",
+    scope: "/",
+    start_url: "/es",
+    name: "MostSaver",
+    short_name: "MostSaver",
+    lang: "es",
+    dir: "ltr",
+    display: "standalone",
+    share_target: {
+      action: "/es",
+      method: "GET",
+      params: { url: "share_url", text: "share_text", title: "share_title" },
+    },
+  });
+  for (const icon of esManifest.icons) {
+    const iconRes = await request.get(icon.src);
+    expect(iconRes.status(), icon.src).toBe(200);
+    expect(iconRes.headers()["content-type"], icon.src).toContain("image/png");
+  }
+
+  const arManifest = await (await request.get("/ar/manifest.webmanifest")).json();
+  expect(arManifest.dir).toBe("rtl");
+  expect(arManifest.start_url).toBe("/ar");
+  expect(arManifest.id).toBe("/");
+
+  const rootManifestRes = await request.get("/manifest.webmanifest");
+  expect(rootManifestRes.status()).toBe(200);
+
+  const swRes = await request.get("/sw.js");
+  expect(swRes.status()).toBe(200);
+  expect(swRes.headers()["content-type"]).toContain("application/javascript");
+  expect(swRes.headers()["cache-control"]).toBe("no-cache, no-store, must-revalidate");
+  expect(swRes.headers()["service-worker-allowed"]).toBe("/");
+
+  const offlineRes = await request.get("/offline.html");
+  expect(offlineRes.status()).toBe(200);
+
+  // Service worker registers after page load.
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const reg = await navigator.serviceWorker?.getRegistration("/");
+        return reg?.active?.scriptURL ?? reg?.installing?.scriptURL ?? reg?.waiting?.scriptURL ?? "";
+      }),
+    )
+    .toMatch(/\/sw\.js$/);
+});
+
+test("PWA: compartir un enlace por Web Share Target lleva directo a la herramienta y limpia la URL", async ({ page }) => {
+  await page.goto("/es?share_text=" + encodeURIComponent("Mira este video https://www.tiktok.com/@autor/video/123456"));
+  await expect(page).toHaveURL(/\/es\/tiktok\/descargar-videos$/);
+  await expect(page.locator('.hero-art[data-state="result"]')).toBeVisible();
+});
+
+test("PWA: botón de instalación con beforeinstallprompt, guía iOS y aviso sin conexión", async ({ page }) => {
+  await page.goto("/es");
+  // Hidden on desktop/Android until beforeinstallprompt fires.
+  await expect(page.getByRole("button", { name: "Instalar app" })).toHaveCount(0);
+
+  // Simulate browser beforeinstallprompt event and verify prompt invocation + hide after accept.
+  await page.evaluate(() => {
+    const event = new Event("beforeinstallprompt", { cancelable: true }) as Event & {
+      prompt: () => Promise<void>;
+      userChoice: Promise<{ outcome: "accepted"; platform: string }>;
+    };
+    (window as unknown as { __prompted?: boolean }).__prompted = false;
+    event.prompt = async () => {
+      (window as unknown as { __prompted?: boolean }).__prompted = true;
+    };
+    event.userChoice = Promise.resolve({ outcome: "accepted", platform: "web" });
+    window.dispatchEvent(event);
+  });
+
+  const installBtn = page.locator("header").getByRole("button", { name: "Instalar app" });
+  await expect(installBtn).toBeVisible();
+  await installBtn.click();
+  expect(await page.evaluate(() => (window as unknown as { __prompted?: boolean }).__prompted)).toBe(true);
+  await expect(installBtn).toHaveCount(0);
+
+  // Offline banner appears when offline event fires and disappears when back online.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
+    window.dispatchEvent(new Event("offline"));
+  });
+  await expect(page.getByRole("status").filter({ hasText: "Sin conexión" })).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
+    window.dispatchEvent(new Event("online"));
+  });
+  await expect(page.getByRole("status").filter({ hasText: "Sin conexión" })).toHaveCount(0);
+});
+
+test("PWA: en iOS abre el diálogo nativo con pasos para añadir a pantalla de inicio", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 375, height: 667 },
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    locale: "es-ES",
+  });
+  const page = await context.newPage();
+  await page.goto("/es");
+
+  const installBtn = page.locator("header").getByRole("button", { name: "Instalar app" });
+  await expect(installBtn).toBeVisible();
+  await installBtn.click();
+
+  const dialog = page.locator("dialog.pwa-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Instalar MostSaver");
+  await expect(dialog.locator("ol li")).toHaveCount(3);
+
+  await dialog.getByRole("button", { name: "Entendido" }).click();
+  await expect(dialog).toBeHidden();
+
+  // Reopen from the mobile menu row and verify backdrop light-dismiss works.
+  await page.locator("header").getByRole("button", { name: "Abrir menú" }).click();
+  await page.locator("#site-menu").getByRole("button", { name: "Instalar app" }).click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(4, 4);
+  await expect(dialog).toBeHidden();
+  await context.close();
+});

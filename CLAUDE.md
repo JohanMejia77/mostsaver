@@ -52,6 +52,13 @@ perfil de Instagram (desde el 2026-12-02), en 30 idiomas, móvil primero.
   `contrast.test.ts`.
 - Contraste AA, objetivos táctiles de 44 px o más, y campo y botón principal
   visibles sin desplazarse en 375 × 667.
+- PWA instalable (`src/app/manifest.ts`, `src/app/[lang]/manifest.webmanifest`,
+  `public/sw.js`, `public/offline.html`, `src/lib/pwa/`, `src/components/site/install-pwa.tsx`):
+  manifiesto localizado por idioma con `id: "/"` y `scope: "/"`, íconos PNG
+  estándar/`maskable` y `apple-icon.png`, botón de instalación en cabecera y
+  menú móvil (`beforeinstallprompt` en Chromium y guía nativa `<dialog>` en iOS),
+  aviso sin conexión y Web Share Target interceptado en cliente por el Service
+  Worker (el enlace compartido nunca llega al servidor).
 - Los textos no prometen contenido privado ni calidades que no se entregan, y
   no se repiten entre herramientas cambiando solo el nombre de la red. La
   única excepción al contenido privado son las historias de Instagram y

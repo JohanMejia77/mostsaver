@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fcf8ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12101f" media="(prefers-color-scheme: dark)" />
+    <title>Offline · MostSaver</title>
+    <script>
+      try {
+        var c = localStorage.getItem("color-scheme");
+        if (c === "light" || c === "dark") {
+          var m = document.querySelector('meta[name="color-scheme"]');
+          if (m) m.content = c;
+        }
+      } catch {}
+    </script>
+    <style>
+      :root {
+        --surface: #fcf8ff;
+        --on-surface: #1b1831;
+        --on-surface-variant: #474554;
+        --accent-from: #b4524a;
+        --accent-via: #8e4bb5;
+        --accent-to: #5341cd;
+        --accent-ink: #ffffff;
+        --line: rgb(27 24 49 / 0.12);
+        color-scheme: light dark;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+        --surface: #12101f;
+        --on-surface: #ece8ff;
+        --on-surface-variant: #cbc6dc;
+        --line: rgb(236 232 255 / 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+          --surface: #12101f;
+          --on-surface: #ece8ff;
+          --on-surface-variant: #cbc6dc;
+          --line: rgb(236 232 255 / 0.12);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: var(--surface);
+        color: var(--on-surface);
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        width: min(100%, 28rem);
+        display: grid;
+        gap: 1.25rem;
+        justify-items: start;
+      }
+      .mark {
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 1rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.25rem);
+        font-weight: 400;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+      }
+      p {
+        margin: 0;
+        color: var(--on-surface-variant);
+        line-height: 1.55;
+      }
+      button {
+        appearance: none;
+        border: 0;
+        cursor: pointer;
+        min-height: 3rem;
+        padding: 0 1.75rem;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, var(--accent-from), var(--accent-via) 55%, var(--accent-to));
+        color: var(--accent-ink);
+        font: inherit;
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent-to);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img class="mark" src="/icons/icon-192.png" alt="MostSaver" width="56" height="56" />
+      <h1 id="t">You're offline</h1>
+      <p id="b">MostSaver needs an internet connection to fetch and download files. Reconnect and try again.</p>
+      <button type="button" id="r" onclick="location.reload()">Try again</button>
+    </main>
+    <script>
+      (function () {
+        var copy = {
+          es: ["Sin conexión", "MostSaver necesita conexión a internet para buscar y descargar archivos. Vuelve a conectarte e inténtalo de nuevo.", "Reintentar"],
+          fr: ["Hors ligne", "MostSaver a besoin d’une connexion Internet pour récupérer et télécharger des fichiers. Reconnectez-vous et réessayez.", "Réessayer"],
+          de: ["Offline", "MostSaver benötigt eine Internetverbindung, um Dateien abzurufen und herunterzuladen. Verbinde dich erneut und versuche es noch einmal.", "Erneut versuchen"],
+          pt: ["Sem conexão", "O MostSaver precisa de conexão com a internet para buscar e baixar arquivos. Reconecte-se e tente novamente.", "Tentar novamente"],
+          it: ["Offline", "MostSaver ha bisogno di una connessione Internet per recuperare e scaricare file. Riconnettiti e riprova.", "Riprova"],
+          ar: ["غير متصل بالإنترنت", "يحتاج MostSaver إلى اتصال بالإنترنت لجلب الملفات وتنزيلها. أعد الاتصال وحاول مجدداً.", "إعادة المحاولة"],
+          he: ["ללא חיבור לאינטרנט", "MostSaver זקוק לחיבור אינטרנט כדי למצוא ולהוריד קבצים. התחבר שוב ונסה מחדש.", "נסה שוב"],
+          fa: ["آفلاین هستید", "MostSaver برای یافتن و دانلود فایل‌ها به اتصال اینترنت نیاز دارد. دوباره متصل شوید و امتحان کنید.", "تلاش دوباره"],
+          ja: ["オフラインです", "MostSaverでファイルを取得・ダウンロードするにはインターネット接続が必要です。接続してからもう一度お試しください。", "再試行"],
+          ko: ["오프라인 상태입니다", "MostSaver에서 파일을 가져오고 다운로드하려면 인터넷 연결이 필요합니다. 연결한 뒤 다시 시도해 주세요.", "다시 시도"],
+          zh: ["当前处于离线状态", "MostSaver 需要网络连接才能获取和下载文件。重新连接后再试一次。", "重试"],
+        };
+        var lang = (navigator.language || "en").toLowerCase();
+        var base = lang.split("-")[0];
+        var entry = copy[base];
+        if (!entry) return;
+        document.documentElement.lang = base;
+        if (base === "ar" || base === "he" || base === "fa") document.documentElement.dir = "rtl";
+        document.getElementById("t").textContent = entry[0];
+        document.getElementById("b").textContent = entry[1];
+        document.getElementById("r").textContent = entry[2];
+        document.title = entry[0] + " · MostSaver";
+      })();
+      window.addEventListener("online", function () {
+        location.reload();
+      });
+    </script>
+  </body>
+</html>

@@ -18,6 +18,18 @@
     "themeToDark": "Chuyển sang chế độ tối",
     "themeToLight": "Chuyển sang chế độ sáng"
   },
+  "pwa": {
+    "install": "Cài đặt ứng dụng",
+    "iosTitle": "Cài đặt MostSaver",
+    "iosIntro": "Thêm MostSaver vào màn hình chính để mở nhanh và dùng toàn màn hình.",
+    "iosSteps": [
+      "Chạm nút Chia sẻ trên thanh công cụ của trình duyệt.",
+      "Cuộn xuống và chọn «Thêm vào Màn hình chính».",
+      "Chạm «Thêm» ở góc trên để hoàn tất."
+    ],
+    "close": "Đã hiểu",
+    "offline": "Bạn đang ngoại tuyến. Hãy kết nối internet để tải xuống."
+  },
   "close": {
     "title": "Dán liên kết. Giữ lại tệp.",
     "button": "Dán liên kết"

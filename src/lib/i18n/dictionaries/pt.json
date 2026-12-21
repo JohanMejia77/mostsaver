@@ -18,6 +18,18 @@
     "themeToDark": "Mudar para modo escuro",
     "themeToLight": "Mudar para modo claro"
   },
+  "pwa": {
+    "install": "Instalar app",
+    "iosTitle": "Instalar MostSaver",
+    "iosIntro": "Adicione o MostSaver à tela inicial para abrir rápido e em tela cheia.",
+    "iosSteps": [
+      "Toque no botão Compartilhar na barra do navegador.",
+      "Role para baixo e toque em «Adicionar à Tela de Início».",
+      "Toque em «Adicionar» no canto superior para concluir."
+    ],
+    "close": "Entendi",
+    "offline": "Você está offline. Conecte-se à internet para baixar."
+  },
   "close": {
     "title": "Cole o link. Fique com o arquivo.",
     "button": "Colar um link"

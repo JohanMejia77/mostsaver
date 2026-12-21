@@ -18,6 +18,18 @@
     "themeToDark": "Bytt til mørk modus",
     "themeToLight": "Bytt til lys modus"
   },
+  "pwa": {
+    "install": "Installer app",
+    "iosTitle": "Installer MostSaver",
+    "iosIntro": "Legg til MostSaver på Hjem-skjermen for rask åpning i fullskjerm.",
+    "iosSteps": [
+      "Trykk på Del-knappen i verktøylinjen i nettleseren.",
+      "Rull ned og trykk på «Legg til på Hjem-skjerm».",
+      "Trykk på «Legg til» øverst i hjørnet for å fullføre."
+    ],
+    "close": "Forstått",
+    "offline": "Du er frakoblet. Koble til internett for å laste ned."
+  },
   "close": {
     "title": "Lim inn lenken. Behold filen.",
     "button": "Lim inn en lenke"

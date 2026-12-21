@@ -18,6 +18,18 @@
     "themeToDark": "Váltás sötét módra",
     "themeToLight": "Váltás világos módra"
   },
+  "pwa": {
+    "install": "Alkalmazás telepítése",
+    "iosTitle": "MostSaver telepítése",
+    "iosIntro": "Add hozzá a MostSavert a főképernyőhöz a gyors, teljes képernyős megnyitáshoz.",
+    "iosSteps": [
+      "Koppints a Megosztás gombra a böngésző eszköztárán.",
+      "Görgess le, és koppints a „Főképernyőhöz adás” lehetőségre.",
+      "A befejezéshez koppints a felső sarokban a „Hozzáadás” gombra."
+    ],
+    "close": "Értem",
+    "offline": "Offline vagy. A letöltéshez csatlakozz az internethez."
+  },
   "close": {
     "title": "Illeszd be a linket. Tartsd meg a fájlt.",
     "button": "Link beillesztése"

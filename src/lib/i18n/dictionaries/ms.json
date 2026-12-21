@@ -18,6 +18,18 @@
     "themeToDark": "Tukar ke mod gelap",
     "themeToLight": "Tukar ke mod cerah"
   },
+  "pwa": {
+    "install": "Pasang aplikasi",
+    "iosTitle": "Pasang MostSaver",
+    "iosIntro": "Tambah MostSaver ke skrin utama untuk akses pantas dan paparan skrin penuh.",
+    "iosSteps": [
+      "Ketik butang Kongsi pada bar alat pelayar.",
+      "Tatal ke bawah dan ketik «Tambah ke Skrin Utama».",
+      "Ketik «Tambah» di penjuru atas untuk selesai."
+    ],
+    "close": "Faham",
+    "offline": "Anda berada di luar talian. Sambung ke internet untuk memuat turun."
+  },
   "close": {
     "title": "Tampal pautan. Simpan fail.",
     "button": "Tampal pautan"

@@ -18,6 +18,18 @@
     "themeToDark": "Vaihda tummaan tilaan",
     "themeToLight": "Vaihda vaaleaan tilaan"
   },
+  "pwa": {
+    "install": "Asenna sovellus",
+    "iosTitle": "Asenna MostSaver",
+    "iosIntro": "Lisää MostSaver Koti-valikkoon nopeaa ja koko näytön käyttöä varten.",
+    "iosSteps": [
+      "Napauta Jaa-painiketta selaimen työkalupalkissa.",
+      "Vieritä alas ja napauta ”Lisää Koti-valikkoon”.",
+      "Viimeistele napauttamalla ”Lisää” yläkulmassa."
+    ],
+    "close": "Selvä",
+    "offline": "Olet offline-tilassa. Yhdistä internetiin ladataksesi."
+  },
   "close": {
     "title": "Liitä linkki. Pidä tiedosto.",
     "button": "Liitä linkki"

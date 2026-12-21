@@ -1,6 +1,7 @@
 import type { Dictionary } from "@/lib/i18n/types";
 import type { NavNetwork } from "@/lib/site/nav";
 import type { Locale, NetworkId } from "@/lib/tools/types";
+import { InstallPwaButton } from "./install-pwa";
 import { LanguageMenu } from "./language-menu";
 import { MobileMenu } from "./mobile-menu";
 import { ThemeToggle } from "./theme-toggle";
@@ -21,11 +22,11 @@ export function SiteHeader({
 }) {
   return (
     <header className="nav fixed inset-x-0 top-0 z-10 h-[var(--nav)] border-b border-[var(--line)] bg-surface">
-      <div className="wrap flex h-full items-center justify-between gap-6">
-        <a href={`/${locale}`} className="flex min-h-11 items-center text-xl font-medium tracking-[-0.02em] text-ink">
+      <div className="wrap flex h-full items-center justify-between gap-3 sm:gap-6 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <a href={`/${locale}`} className="flex min-h-11 items-center justify-self-start text-xl font-medium tracking-[-0.02em] text-ink">
           MostSaver
         </a>
-        <nav aria-label={dict.common.navLabel} className="hidden items-center gap-7 md:flex">
+        <nav aria-label={dict.common.navLabel} className="hidden items-center justify-self-center gap-7 md:flex">
           {networks.map((network) => (
             <a
               key={network.id}
@@ -37,7 +38,8 @@ export function SiteHeader({
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center justify-self-end gap-1 sm:gap-2">
+          <InstallPwaButton labels={dict.pwa} closeLabel={dict.common.menuClose} />
           <ThemeToggle labels={{ toDark: dict.common.themeToDark, toLight: dict.common.themeToLight }} />
           <LanguageMenu
             id="lang-menu-top"
@@ -49,7 +51,12 @@ export function SiteHeader({
           />
           <MobileMenu
             networks={networks}
-            labels={{ open: dict.common.menuOpen, close: dict.common.menuClose, nav: dict.common.navLabel }}
+            labels={{
+              open: dict.common.menuOpen,
+              close: dict.common.menuClose,
+              nav: dict.common.navLabel,
+              install: dict.pwa.install,
+            }}
           />
         </div>
       </div>

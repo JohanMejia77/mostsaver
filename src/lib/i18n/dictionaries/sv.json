@@ -18,6 +18,18 @@
     "themeToDark": "Byt till mörkt läge",
     "themeToLight": "Byt till ljust läge"
   },
+  "pwa": {
+    "install": "Installera app",
+    "iosTitle": "Installera MostSaver",
+    "iosIntro": "Lägg till MostSaver på hemskärmen för snabb åtkomst i helskärm.",
+    "iosSteps": [
+      "Tryck på Dela-knappen i webbläsarens verktygsfält.",
+      "Skrolla ned och tryck på ”Lägg till på hemskärmen”.",
+      "Tryck på ”Lägg till” i övre hörnet för att slutföra."
+    ],
+    "close": "Uppfattat",
+    "offline": "Du är offline. Anslut till internet för att ladda ner."
+  },
   "close": {
     "title": "Klistra in länken. Behåll filen.",
     "button": "Klistra in en länk"

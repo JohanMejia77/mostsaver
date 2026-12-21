@@ -19,11 +19,21 @@ export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl()),
-  applicationName: "MostSaver",
-  formatDetection: { telephone: false, email: false, address: false },
-};
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  const manifest = isLocale(lang) ? `/${lang}/manifest.webmanifest` : "/manifest.webmanifest";
+  return {
+    metadataBase: new URL(siteUrl()),
+    applicationName: "MostSaver",
+    manifest,
+    appleWebApp: {
+      capable: true,
+      title: "MostSaver",
+      statusBarStyle: "default",
+    },
+    formatDetection: { telephone: false, email: false, address: false },
+  };
+}
 
 // The browser bar and first paint follow the visitor's light or dark setting
 // (globals.css holds both palettes). `<meta name="color-scheme">` itself is

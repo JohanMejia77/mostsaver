@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { NavNetwork } from "@/lib/site/nav";
+import { InstallPwaMenuRow } from "./install-pwa";
 
 /**
  * The phone menu: a modal <dialog> that fills the screen with 56px rows and
@@ -12,7 +13,7 @@ export function MobileMenu({
   labels,
 }: {
   networks: NavNetwork[];
-  labels: { open: string; close: string; nav: string };
+  labels: { open: string; close: string; nav: string; install: string };
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -73,6 +74,7 @@ export function MobileMenu({
               ) : null}
             </div>
           ))}
+          <InstallPwaMenuRow label={labels.install} onSelect={() => dialog.current?.close()} />
         </nav>
       </dialog>
     </>

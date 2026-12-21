@@ -18,6 +18,18 @@
     "themeToDark": "Switch to dark mode",
     "themeToLight": "Switch to light mode"
   },
+  "pwa": {
+    "install": "Install app",
+    "iosTitle": "Install MostSaver",
+    "iosIntro": "Add MostSaver to your home screen for quick access and full-screen use.",
+    "iosSteps": [
+      "Tap the Share button in your browser's toolbar.",
+      "Scroll down and tap \"Add to Home Screen\".",
+      "Tap \"Add\" in the top corner to finish."
+    ],
+    "close": "Got it",
+    "offline": "You're offline. Connect to the internet to download."
+  },
   "close": {
     "title": "Paste the link. Keep the file.",
     "button": "Paste a link"

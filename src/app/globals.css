@@ -1172,6 +1172,34 @@ html:not([data-motion="off"]) .btn {
   background: var(--scrim);
 }
 
+/* Prevent scroll gestures inside modal dialogs or over their backdrop from
+   chaining to the underlying page without mutating html/body overflow. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Native modal dialog explaining iOS "Add to Home Screen" steps. Never sets
+   unconditional display so closed dialogs stay hidden by the UA sheet. */
+.pwa-dialog {
+  width: min(100vw - 2rem, 28rem);
+  max-height: min(100svh - 2rem, 36rem);
+  margin: auto;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  color: var(--on-surface);
+  padding: 1.5rem;
+  box-shadow: 0 32px 80px -32px var(--menu-shadow);
+}
+.pwa-dialog::backdrop {
+  background: var(--scrim);
+}
+
 /* Scripts whose letters join or sit on a shared line (Arabic, Persian,
    Devanagari, Thai) and CJK break under the Latin headlines' negative
    tracking, so they keep their natural spacing. */

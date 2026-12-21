@@ -18,6 +18,18 @@
     "themeToDark": "切換至深色模式",
     "themeToLight": "切換至淺色模式"
   },
+  "pwa": {
+    "install": "安裝應用程式",
+    "iosTitle": "安裝 MostSaver",
+    "iosIntro": "將 MostSaver 加入主畫面，快速開啟並全螢幕使用。",
+    "iosSteps": [
+      "點一下瀏覽器工具列上的「分享」按鈕。",
+      "向下捲動並點一下「加入主畫面」。",
+      "點一下右上角的「新增」即可完成。"
+    ],
+    "close": "知道了",
+    "offline": "目前已離線。請連線至網際網路再下載。"
+  },
   "close": {
     "title": "貼上連結，留下檔案。",
     "button": "貼上連結"

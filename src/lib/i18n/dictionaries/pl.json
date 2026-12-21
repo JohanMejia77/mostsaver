@@ -18,6 +18,18 @@
     "themeToDark": "Przełącz na tryb ciemny",
     "themeToLight": "Przełącz na tryb jasny"
   },
+  "pwa": {
+    "install": "Zainstaluj aplikację",
+    "iosTitle": "Zainstaluj MostSaver",
+    "iosIntro": "Dodaj MostSaver do ekranu początkowego, aby otwierać go szybko i na pełnym ekranie.",
+    "iosSteps": [
+      "Stuknij przycisk Udostępnij na pasku przeglądarki.",
+      "Przewiń w dół i stuknij „Do ekranu początkowego”.",
+      "Stuknij „Dodaj” w górnym rogu, aby zakończyć."
+    ],
+    "close": "Rozumiem",
+    "offline": "Jesteś offline. Połącz się z internetem, aby pobierać."
+  },
   "close": {
     "title": "Wklej link. Zachowaj plik.",
     "button": "Wklej link"

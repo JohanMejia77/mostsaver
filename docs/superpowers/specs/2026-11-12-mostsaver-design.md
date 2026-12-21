@@ -43,7 +43,12 @@ inglés.
 - ~~Unir fotos y audio de TikTok en un MP4. Se entregan por separado.~~
   Cambiado por el dueño el 2026-11-20: el video es la descarga por defecto
   (`2026-11-20-tiktok-video-de-fotos-design.md`).
-- PWA / "compartir con MostSaver" desde las apps.
+- ~~PWA / "compartir con MostSaver" desde las apps.~~
+  Cambiado por el dueño el 2026-12-21: PWA instalable con manifiesto localizado
+  por idioma (`/[lang]/manifest.webmanifest`, `id: "/"`), Service Worker en
+  `public/sw.js`, respaldo sin conexión (`public/offline.html`), botón/guía de
+  instalación en cabecera y menú móvil, y Web Share Target interceptado en el
+  cliente por el Service Worker para no enviar enlaces compartidos al servidor.
 - Contratar el VPS, el dominio y desplegar en producción: se entregan los
   archivos y las instrucciones, el despliegue lo hace el dueño.
 - Más idiomas o más redes (la estructura debe permitir añadirlos sin rehacer).

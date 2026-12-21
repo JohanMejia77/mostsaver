@@ -18,6 +18,18 @@
     "themeToDark": "Přepnout do tmavého režimu",
     "themeToLight": "Přepnout do světlého režimu"
   },
+  "pwa": {
+    "install": "Nainstalovat aplikaci",
+    "iosTitle": "Nainstalovat MostSaver",
+    "iosIntro": "Přidejte MostSaver na plochu pro rychlé otevření a používání na celou obrazovku.",
+    "iosSteps": [
+      "Klepněte na tlačítko Sdílet na panelu prohlížeče.",
+      "Přejděte dolů a klepněte na „Přidat na plochu“.",
+      "Dokončete klepnutím na „Přidat“ v horním rohu."
+    ],
+    "close": "Rozumím",
+    "offline": "Jste offline. Pro stahování se připojte k internetu."
+  },
   "close": {
     "title": "Vložte odkaz. Nechte si soubor.",
     "button": "Vložit odkaz"

@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { rememberPendingUrl } from "@/lib/downloader/pending";
+import { parseShareFromLocation } from "@/lib/pwa/share";
 import type { ToolId } from "@/lib/tools/types";
 import { classifyUrl } from "@/lib/url/classify";
 import { extractUrl } from "@/lib/url/extract";
@@ -57,6 +58,24 @@ export function UniversalInput({
     rememberPendingUrl(classification.url.href);
     window.location.assign(href);
   }
+
+  // Handle links shared to MostSaver from mobile apps via Web Share Target
+  // (`#share=...` written locally by `sw.js`, or `?share_*` fallback), clearing
+  // the address bar immediately so shared links never remain in history.
+  useEffect(() => {
+    function consumeShare() {
+      const shared = parseShareFromLocation(window.location.hash, window.location.search);
+      if (!shared) return;
+      window.history.replaceState(null, "", window.location.pathname);
+      if (!shared.input) return;
+      setValue(shared.input);
+      go(shared.input);
+    }
+    consumeShare();
+    window.addEventListener("hashchange", consumeShare);
+    return () => window.removeEventListener("hashchange", consumeShare);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on mount/hashchange with stable props
+  }, []);
 
   async function onPaste() {
     try {

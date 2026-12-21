@@ -18,6 +18,18 @@
     "themeToDark": "Koyu moda geç",
     "themeToLight": "Açık moda geç"
   },
+  "pwa": {
+    "install": "Uygulamayı yükle",
+    "iosTitle": "MostSaver'ı yükle",
+    "iosIntro": "Hızlı erişim ve tam ekran kullanım için MostSaver'ı ana ekranına ekle.",
+    "iosSteps": [
+      "Tarayıcının araç çubuğundaki Paylaş düğmesine dokun.",
+      "Aşağı kaydır ve «Ana Ekrana Ekle» seçeneğine dokun.",
+      "Bitirmek için üst köşedeki «Ekle» düğmesine dokun."
+    ],
+    "close": "Anladım",
+    "offline": "Çevrimdışısın. İndirmek için internete bağlan."
+  },
   "close": {
     "title": "Bağlantıyı yapıştır. Dosyayı sakla.",
     "button": "Bağlantı yapıştır"

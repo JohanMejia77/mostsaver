@@ -18,6 +18,18 @@
     "themeToDark": "Overschakelen naar donkere modus",
     "themeToLight": "Overschakelen naar lichte modus"
   },
+  "pwa": {
+    "install": "App installeren",
+    "iosTitle": "MostSaver installeren",
+    "iosIntro": "Voeg MostSaver toe aan je beginscherm om het snel en op volledig scherm te openen.",
+    "iosSteps": [
+      "Tik op de deelknop in de werkbalk van je browser.",
+      "Scrol omlaag en tik op ‘Zet op beginscherm’.",
+      "Tik op ‘Voeg toe’ in de bovenhoek om te voltooien."
+    ],
+    "close": "Begrepen",
+    "offline": "Je bent offline. Maak verbinding met internet om te downloaden."
+  },
   "close": {
     "title": "Plak de link. Houd het bestand.",
     "button": "Plak een link"

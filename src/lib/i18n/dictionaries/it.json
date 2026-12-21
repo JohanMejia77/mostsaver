@@ -18,6 +18,18 @@
     "themeToDark": "Passa alla modalità scura",
     "themeToLight": "Passa alla modalità chiara"
   },
+  "pwa": {
+    "install": "Installa app",
+    "iosTitle": "Installa MostSaver",
+    "iosIntro": "Aggiungi MostSaver alla schermata Home per aprirlo subito e a schermo intero.",
+    "iosSteps": [
+      "Tocca il pulsante Condividi nella barra del browser.",
+      "Scorri verso il basso e tocca «Aggiungi alla schermata Home».",
+      "Tocca «Aggiungi» nell'angolo in alto per confermare."
+    ],
+    "close": "Ho capito",
+    "offline": "Sei offline. Connettiti a Internet per scaricare."
+  },
   "close": {
     "title": "Incolla il link. Tieni il file.",
     "button": "Incolla un link"

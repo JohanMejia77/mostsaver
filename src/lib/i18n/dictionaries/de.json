@@ -18,6 +18,18 @@
     "themeToDark": "In den dunklen Modus wechseln",
     "themeToLight": "In den hellen Modus wechseln"
   },
+  "pwa": {
+    "install": "App installieren",
+    "iosTitle": "MostSaver installieren",
+    "iosIntro": "Füge MostSaver zum Home-Bildschirm hinzu, um ihn schnell und im Vollbild zu öffnen.",
+    "iosSteps": [
+      "Tippe in der Symbolleiste des Browsers auf Teilen.",
+      "Scrolle nach unten und tippe auf „Zum Home-Bildschirm“.",
+      "Tippe oben in der Ecke auf „Hinzufügen“."
+    ],
+    "close": "Verstanden",
+    "offline": "Du bist offline. Verbinde dich mit dem Internet, um herunterzuladen."
+  },
   "close": {
     "title": "Link einfügen. Datei behalten.",
     "button": "Link einfügen"

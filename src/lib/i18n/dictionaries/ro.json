@@ -18,6 +18,18 @@
     "themeToDark": "Comută la modul întunecat",
     "themeToLight": "Comută la modul luminos"
   },
+  "pwa": {
+    "install": "Instalează aplicația",
+    "iosTitle": "Instalează MostSaver",
+    "iosIntro": "Adaugă MostSaver pe ecranul principal pentru acces rapid și afișare pe tot ecranul.",
+    "iosSteps": [
+      "Atinge butonul Partajare din bara browserului.",
+      "Derulează în jos și atinge «Adăugați la ecranul principal».",
+      "Atinge «Adăugați» în colțul de sus pentru a finaliza."
+    ],
+    "close": "Am înțeles",
+    "offline": "Ești offline. Conectează-te la internet pentru a descărca."
+  },
   "close": {
     "title": "Lipește linkul. Păstrează fișierul.",
     "button": "Lipește un link"

@@ -18,6 +18,18 @@
     "themeToDark": "Beralih ke mode gelap",
     "themeToLight": "Beralih ke mode terang"
   },
+  "pwa": {
+    "install": "Pasang aplikasi",
+    "iosTitle": "Pasang MostSaver",
+    "iosIntro": "Tambahkan MostSaver ke layar utama untuk akses cepat dan tampilan layar penuh.",
+    "iosSteps": [
+      "Ketuk tombol Bagikan di bilah alat browser.",
+      "Gulir ke bawah lalu ketuk «Tambahkan ke Layar Utama».",
+      "Ketuk «Tambah» di sudut atas untuk selesai."
+    ],
+    "close": "Mengerti",
+    "offline": "Anda sedang offline. Hubungkan ke internet untuk mengunduh."
+  },
   "close": {
     "title": "Tempel tautannya. Simpan filenya.",
     "button": "Tempel tautan"
