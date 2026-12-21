@@ -11,7 +11,8 @@ TIME:    30 s x 30 fps = 900 frames. No music: it plays muted on the page.
 WHERE:   the tool's hero on a touch screen in Safari, about 300-340 px wide.
 LOOK:    identical design language to ../phone/ (site ground and glows, ink,
          network accent, Plus Jakarta Sans + Noto Sans JP subset). Whole iPhone
-         frame (top 530, height 1354, radius 108) so Safari's bottom address
+         frame (top 430, width 708, height 1460, ~2.06:1 iPhone ratio, radius
+         102) so Safari's bottom address
          pill (aA, centered domain, reload) and bottom toolbar (<, >, Share,
          Bookmarks, Tabs) sit clearly inside the frame. Native iOS light sheets
          (#f2f1f7 with white grouped cards) for Share, Add Bookmark, Bookmarks,
