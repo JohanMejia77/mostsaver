@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, test } from "bun:test";
 import ar from "@/lib/i18n/dictionaries/ar.json";
 import en from "@/lib/i18n/dictionaries/en.json";
@@ -5,6 +7,7 @@ import es from "@/lib/i18n/dictionaries/es.json";
 import { isIosDevice, isStandaloneDisplay, resolveInstallCapability } from "./install";
 import { buildManifest } from "./manifest";
 import { extractSharedInput, parseShareFromLocation } from "./share";
+import { APPLE_STARTUP_IMAGES, IOS_SPLASH_ASSETS, IOS_SPLASH_SPECS, SPLASH_INIT_SCRIPT } from "./splash";
 
 describe("buildManifest", () => {
   test("manifiesto raíz usa inglés por defecto con id y scope en /", () => {
@@ -160,5 +163,29 @@ describe("detección de instalación PWA", () => {
     expect(resolveInstallCapability({ ...android, standaloneMedia: true }, true)).toBe("hidden");
     expect(resolveInstallCapability(ios, false)).toBe("ios");
     expect(resolveInstallCapability({ ...ios, navigatorStandalone: true }, false)).toBe("hidden");
+  });
+});
+
+describe("splash screen PWA", () => {
+  test("cubre todos los dispositivos iOS en vertical y horizontal, claro y oscuro, y cada PNG existe en public/", () => {
+    expect(IOS_SPLASH_ASSETS).toHaveLength(IOS_SPLASH_SPECS.length * 4);
+    expect(APPLE_STARTUP_IMAGES).toHaveLength(IOS_SPLASH_ASSETS.length);
+
+    const urls = new Set<string>();
+    const publicDir = resolve(import.meta.dir, "../../../public");
+    for (const asset of IOS_SPLASH_ASSETS) {
+      urls.add(asset.url);
+      expect(asset.media).toContain(`orientation: ${asset.orientation}`);
+      expect(asset.media).toContain(`prefers-color-scheme: ${asset.scheme}`);
+      expect(existsSync(resolve(publicDir, asset.url.slice(1))), asset.url).toBe(true);
+    }
+    expect(urls.size).toBe(IOS_SPLASH_ASSETS.length);
+  });
+
+  test("SPLASH_INIT_SCRIPT solo activa data-pwa-splash en modo standalone y una vez por sesión", () => {
+    expect(SPLASH_INIT_SCRIPT).toContain("(display-mode: standalone)");
+    expect(SPLASH_INIT_SCRIPT).toContain("navigator.standalone");
+    expect(SPLASH_INIT_SCRIPT).toContain("mostsaver:splash-shown");
+    expect(SPLASH_INIT_SCRIPT).toContain("pwaSplash");
   });
 });

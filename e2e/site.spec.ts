@@ -295,8 +295,22 @@ test("PWA: manifiesto localizado, íconos, cabeceras del Service Worker y metada
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/es/manifest.webmanifest");
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
   await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute("content", "yes");
+  await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute("content", "yes");
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "MostSaver");
   await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveAttribute("content", "default");
+  await expect(page.locator('link[rel="apple-touch-startup-image"]')).toHaveCount(76);
+  await expect(page.locator('link[rel="apple-touch-startup-image"][media*="prefers-color-scheme: light"]')).toHaveCount(38);
+  await expect(page.locator('link[rel="apple-touch-startup-image"][media*="prefers-color-scheme: dark"]')).toHaveCount(38);
+
+  for (const splash of [
+    "/splash/apple-splash-1179x2556-light.png",
+    "/splash/apple-splash-1179x2556-dark.png",
+    "/splash/apple-splash-2556x1179-dark.png",
+  ]) {
+    const splashRes = await request.get(splash);
+    expect(splashRes.status(), splash).toBe(200);
+    expect(splashRes.headers()["content-type"], splash).toContain("image/png");
+  }
 
   const esManifestRes = await request.get("/es/manifest.webmanifest");
   expect(esManifestRes.status()).toBe(200);
@@ -423,4 +437,29 @@ test("PWA: en iOS abre el diálogo nativo con pasos para añadir a pantalla de i
   await page.mouse.click(4, 4);
   await expect(dialog).toBeHidden();
   await context.close();
+});
+
+test("PWA: splash screen solo aparece al abrir en modo standalone una vez por sesión", async ({ page }) => {
+  // Normal browser visit: splash stays hidden and data-pwa-splash is never set.
+  await page.goto("/es");
+  expect(await page.evaluate(() => document.documentElement.dataset.pwaSplash ?? null)).toBeNull();
+  expect(await page.locator(".pwa-splash").evaluate((el) => getComputedStyle(el).display)).toBe("none");
+
+  // Simulate standalone cold launch on a fresh session.
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "standalone", { configurable: true, get: () => true });
+  });
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto("/es", { waitUntil: "domcontentloaded" });
+
+  // Session storage marks the splash as shown, and the overlay cleans up once the CSS fade ends.
+  expect(await page.evaluate(() => sessionStorage.getItem("mostsaver:splash-shown"))).toBe("1");
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.pwaSplash ?? null))
+    .toBeNull();
+  expect(await page.locator(".pwa-splash").evaluate((el) => getComputedStyle(el).display)).toBe("none");
+
+  // Navigating to another page in the same standalone session never re-shows the splash.
+  await page.goto("/es/tiktok", { waitUntil: "domcontentloaded" });
+  expect(await page.evaluate(() => document.documentElement.dataset.pwaSplash ?? null)).toBeNull();
 });

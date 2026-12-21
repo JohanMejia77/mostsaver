@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
+import { PwaSplash } from "@/components/site/pwa-splash";
 import { ThemeSync } from "@/components/site/theme-toggle";
 import { isLocale, localeDir } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { APPLE_STARTUP_IMAGES, SPLASH_INIT_SCRIPT } from "@/lib/pwa/splash";
 import { siteUrl } from "@/lib/seo/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme/color-scheme";
 import { LOCALES } from "@/lib/tools/registry";
@@ -30,6 +32,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       capable: true,
       title: "MostSaver",
       statusBarStyle: "default",
+      startupImage: APPLE_STARTUP_IMAGES,
+    },
+    other: {
+      "apple-mobile-web-app-capable": "yes",
     },
     formatDetection: { telephone: false, email: false, address: false },
   };
@@ -59,11 +65,13 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <head>
         <meta name="color-scheme" content="light dark" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_INIT_SCRIPT }} />
         <meta name="page-type" content="software" />
         <meta name="site-kind" content="software" />
       </head>
       <body>
         <ThemeSync />
+        <PwaSplash />
         <a
           href="#main"
           className="fixed start-4 top-2 z-30 -translate-y-24 rounded-full bg-inverse px-5 py-3 text-sm font-medium text-on-inverse focus-visible:translate-y-0"

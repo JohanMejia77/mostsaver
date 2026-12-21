@@ -1,7 +1,7 @@
 /* MostSaver Service Worker: installable PWA, client-side Web Share Target
  * interception (shared links never hit the network), and offline resilience. */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `mostsaver-static-${VERSION}`;
 const PAGES_CACHE = `mostsaver-pages-${VERSION}`;
 const ACTIVE_CACHES = new Set([STATIC_CACHE, PAGES_CACHE]);
@@ -65,6 +65,7 @@ async function trimPageCache(cache) {
 function isStaticAsset(pathname) {
   return (
     pathname.startsWith("/icons/") ||
+    pathname.startsWith("/splash/") ||
     pathname.startsWith("/assets/") ||
     pathname === "/manifest.webmanifest" ||
     pathname.endsWith("/manifest.webmanifest") ||
